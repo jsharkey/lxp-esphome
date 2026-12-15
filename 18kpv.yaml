@@ -11,9 +11,9 @@ esp32:
 logger:
   baud_rate: 0
 
-api:
-ota:
-  platform: esphome
+packages:
+  common: !include common.yaml
+  auto: !include 18kpv_auto.yaml
 
 wifi:
   fast_connect: true
@@ -38,9 +38,6 @@ modbus_controller:
     modbus_id: modbus_inverter_1
     address: 1
     update_interval: 60s
-
-packages:
-  auto: !include 18kpv_auto.yaml
 
 time:
   - platform: sntp

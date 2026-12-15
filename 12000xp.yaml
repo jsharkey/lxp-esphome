@@ -11,14 +11,9 @@ esp32:
 logger:
   baud_rate: 0
 
-api:
-ota:
-  platform: esphome
-
-wifi:
-  fast_connect: true
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
+packages:
+  common: !include common.yaml
+  auto: !include 12000xp_auto.yaml
 
 uart:
   - id: uart_modbus_inverter_1
@@ -38,9 +33,6 @@ modbus_controller:
     modbus_id: modbus_inverter_1
     address: 1
     update_interval: 60s
-
-packages:
-  auto: !include 12000xp_auto.yaml
 
 time:
   - platform: sntp
