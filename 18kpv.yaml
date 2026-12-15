@@ -159,6 +159,8 @@ sensor:
     state_class: measurement
     entity_category: "diagnostic"
     lambda: |-
+      // Undefined with no EPS load (0 VA): skip publishing instead of NaN.
+      if (!(id(Seps).state > 0)) return {};
       return (id(Peps).state / id(Seps).state);
   - platform: modbus_controller
     modbus_controller_id: inverter_1

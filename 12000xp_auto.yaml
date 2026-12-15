@@ -623,6 +623,7 @@ sensor:
     modbus_controller_id: inverter_1
     id: Tinner
     name: 'Internal temperature'
+    internal: true
     register_type: read
     address: 64
     value_type: S_WORD
@@ -662,6 +663,7 @@ sensor:
     modbus_controller_id: inverter_1
     id: Tbat
     name: 'Battery temperature'
+    internal: true
     register_type: read
     address: 67
     value_type: S_WORD
@@ -922,7 +924,7 @@ sensor:
     internal: true
     register_type: read
     address: 125
-    value_type: U_DWORD
+    value_type: U_DWORD_R
     state_class: 'total_increasing'
     device_class: energy
     unit_of_measurement: 'kWh'

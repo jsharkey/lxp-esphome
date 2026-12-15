@@ -87,7 +87,7 @@ address	id	value_type	device_class	unit_of_measurement	state_class	multiply	name
 122	GenFreq	U_WORD	frequency	Hz	measurement	0.01	Generator frequency	diagnostic	TRUE
 123	GenPower	U_WORD	power	W	measurement	1	Generator power		TRUE
 124	Egen_day	U_WORD	energy	kWh	total_increasing	0.1	Generator energy today		TRUE
-125	Egen_all	U_DWORD	energy	kWh	total_increasing	0.1	Generator energy lifetime	diagnostic	TRUE
+125	Egen_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Generator energy lifetime	diagnostic	TRUE
 127	EPSVoltL1N	U_WORD	voltage	V	measurement	0.1	EPS L1N voltage	diagnostic	
 128	EPSVoltL2N	U_WORD	voltage	V	measurement	0.1	EPS L2N voltage	diagnostic	
 129	Peps_L1N	U_WORD	power	W	measurement	1	EPS L1N power	diagnostic	
