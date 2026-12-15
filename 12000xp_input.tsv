@@ -54,7 +54,8 @@ address	id	value_type	device_class	unit_of_measurement	state_class	multiply	name
 65	Tradiator1	S_WORD	temperature	°C	measurement	1	Radiator temperature 1	diagnostic	
 66	Tradiator2	S_WORD	temperature	°C	measurement	1	Radiator temperature 2	diagnostic	
 67	Tbat	S_WORD	temperature	°C	measurement	1	Battery temperature	diagnostic	TRUE
-69	RunningTime	U_DWORD_R	duration	s	total_increasing	1	Uptime	diagnostic	
+69	RunningTime	U_DWORD_R	duration	s	total_increasing	1	Uptime lifetime	diagnostic	
+77	ACInputType	U_WORD					AC input type	diagnostic	TRUE
 81	MaxChgCurr	U_WORD	current	A	measurement	0.1	BMS limited maximum charge current	diagnostic	
 82	MaxDischgCurr	U_WORD	current	A	measurement	0.1	BMS limited maximum discharge current	diagnostic	
 83	ChargeVoltRef	U_WORD	voltage	V	measurement	0.1	BMS recommended charging voltage	diagnostic	
@@ -82,6 +83,7 @@ address	id	value_type	device_class	unit_of_measurement	state_class	multiply	name
 105	BMSFWUpdateState	RAW_WORD					BMS update status (raw)	diagnostic	TRUE
 106	CycleCnt_BMS	U_WORD			measurement	1	Battery cycle count		
 107	BatVoltSample_INV	U_WORD	voltage	V	measurement	0.1	Inverter battery voltage sampling	diagnostic	
+108	T1	S_WORD	temperature	°C	measurement	0.1	12K BT temperature	diagnostic	TRUE
 120	VBusP	U_WORD	voltage	V	measurement	0.1	Half bus voltage	diagnostic	
 121	GenVolt	U_WORD	voltage	V	measurement	0.1	Generator voltage	diagnostic	TRUE
 122	GenFreq	U_WORD	frequency	Hz	measurement	0.01	Generator frequency	diagnostic	TRUE
