@@ -1066,7 +1066,7 @@ text_sensor:
     name: 'Operating mode (raw)'
     register_type: read
     address: 0
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1075,7 +1075,7 @@ text_sensor:
     name: 'Internal fault code (raw)'
     register_type: read
     address: 6
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1084,7 +1084,7 @@ text_sensor:
     name: 'Fault code (raw)'
     register_type: read
     address: 60
-    register_count: 2
+    response_size: 4
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1093,7 +1093,7 @@ text_sensor:
     name: 'Warning code (raw)'
     register_type: read
     address: 62
-    register_count: 2
+    response_size: 4
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1103,7 +1103,7 @@ text_sensor:
     internal: true
     register_type: read
     address: 85
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1113,7 +1113,7 @@ text_sensor:
     internal: true
     register_type: read
     address: 86
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1123,7 +1123,7 @@ text_sensor:
     internal: true
     register_type: read
     address: 87
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1133,7 +1133,7 @@ text_sensor:
     internal: true
     register_type: read
     address: 88
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1143,7 +1143,7 @@ text_sensor:
     internal: true
     register_type: read
     address: 89
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1153,7 +1153,7 @@ text_sensor:
     internal: true
     register_type: read
     address: 90
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1163,7 +1163,7 @@ text_sensor:
     internal: true
     register_type: read
     address: 91
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1173,7 +1173,7 @@ text_sensor:
     internal: true
     register_type: read
     address: 92
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1183,7 +1183,7 @@ text_sensor:
     internal: true
     register_type: read
     address: 93
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1193,7 +1193,7 @@ text_sensor:
     internal: true
     register_type: read
     address: 94
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1203,7 +1203,7 @@ text_sensor:
     internal: true
     register_type: read
     address: 95
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1212,7 +1212,7 @@ text_sensor:
     name: 'BMS fault code (raw)'
     register_type: read
     address: 99
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1221,7 +1221,7 @@ text_sensor:
     name: 'BMS warning code (raw)'
     register_type: read
     address: 100
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -1231,6 +1231,6 @@ text_sensor:
     internal: true
     register_type: read
     address: 105
-    register_count: 1
+    response_size: 2
     raw_encode: HEXBYTES
     entity_category: 'diagnostic'

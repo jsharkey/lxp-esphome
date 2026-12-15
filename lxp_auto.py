@@ -23,7 +23,7 @@ for row in reader:
   buf.write("\n    address: %s" % (row["address"]))
   if row["value_type"].startswith("RAW"):
     count = 2 if "DWORD" in row["value_type"] else 1
-    buf.write("\n    register_count: %d" % (count))
+    buf.write("\n    response_size: %d" % (count * 2))
     buf.write("\n    raw_encode: HEXBYTES")
   else:
     buf.write("\n    value_type: %s" % (row["value_type"]))
