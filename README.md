@@ -46,14 +46,16 @@ Note that the main file uses the `packages` feature to seamlessly merge in this 
 
 ### Holding registers
 
-Holding registers are read by a second `modbus_controller` (`inverter_1_hold`) for the same device, which is never polled on a timer.  Instead the `hold_refresh` script reads them all once at boot, when the inverter comes back online, and a few seconds after each write, so any value the inverter clamped or rejected is shown.
+Holding registers are read by a second `modbus_controller` (`inverter_1_hold`) for the same device, which is never polled on a timer.  Instead the `hold_refresh` script reads them all once at boot and again when the inverter comes back online.
+
+For now holding registers are **read-only**: every row becomes a `sensor` (or `text_sensor`), and the generator never emits a Modbus write.
 
 Columns in `<model>_hold.tsv`:
 
-* `platform`: `number`, `switch`, `select`, or read-only `sensor`/`text_sensor` (serial number, firmware versions).
-* `bitmask`: for fields packed into part of a register (bit flags, 2-bit enums, hour/minute byte pairs).  Writes to these do a read-modify-write against an internal `H<addr>_raw` copy of the whole register, so neighbouring fields are kept.  Writes are refused until the register has been read once.
-* `multiply`: register-to-engineering-units factor, as in the input TSV (for example `0.1` for 0.1 V units).  `min_value` and `max_value` are in engineering units.
-* `options`: for `select`, `value=label` pairs separated by `;`.
+* `platform`: the intended entity (`number`, `switch`, `select`, `sensor`, `text_sensor`).  Only `text_sensor` changes the output today; everything else is read as a `sensor`.  `min_value`, `max_value` and `step` are likewise kept for when writes are added.
+* `bitmask`: for fields packed into part of a register (bit flags, 2-bit enums, hour/minute byte pairs).  The value is masked and shifted down, so a 2-bit enum reads as 0-3.
+* `multiply`: register-to-engineering-units factor, as in the input TSV (for example `0.1` for 0.1 V units).
+* `entity_category`: the intended category.  Read-only sensors are always published as `diagnostic`, since Home Assistant does not allow sensors in the `config` category.
 * `internal`: `TRUE` hides the entity from Home Assistant; it is still read in bulk.
 
 Time (registers 12-14) is handled directly in the main YAML.

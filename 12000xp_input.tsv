@@ -57,7 +57,7 @@ address	id	value_type	device_class	unit_of_measurement	state_class	multiply	name
 69	RunningTime	U_DWORD_R	duration	s	total_increasing	1	Uptime	diagnostic	
 81	MaxChgCurr	U_WORD	current	A	measurement	0.1	BMS limited maximum charge current	diagnostic	
 82	MaxDischgCurr	U_WORD	current	A	measurement	0.1	BMS limited maximum discharge current	diagnostic	
-83	ChargeVoltRef	U_WORD	voltage	V	measurement	0.1	BMS recommended charging voltage	diagnostic	TRUE
+83	ChargeVoltRef	U_WORD	voltage	V	measurement	0.1	BMS recommended charging voltage	diagnostic	
 84	DischgCutVolt	U_WORD	voltage	V	measurement	0.1	BMS recommended discharge cut-off voltage	diagnostic	TRUE
 85	BatStatus0_BMS	RAW_WORD					BMS #0 status (raw)	diagnostic	TRUE
 86	BatStatus1_BMS	RAW_WORD					BMS #1 status (raw)	diagnostic	TRUE

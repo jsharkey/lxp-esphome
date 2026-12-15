@@ -4,7 +4,7 @@ esphome:
   on_boot:
     priority: -100
     then:
-      # Holding registers are config: read them once at boot, then only after writes.
+      # Holding registers are config: read them once at boot (and on reconnect).
       - delay: 15s
       - script.execute: hold_refresh
 
@@ -63,8 +63,8 @@ time:
         - script.execute: sync_time
 
 script:
-  # Re-read all holding registers a few seconds after the last write, so values
-  # the inverter clamped or rejected show up. mode: restart debounces bursts.
+  # Read all holding registers (read-only for now: nothing here writes them).
+  # mode: restart collapses back-to-back requests into one read.
   - id: hold_refresh
     mode: restart
     then:
