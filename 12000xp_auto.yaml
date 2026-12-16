@@ -4815,3 +4815,17 @@ text_sensor:
       std::string s = x;
       for (size_t i = 0; i + 1 < s.size(); i += 2) std::swap(s[i], s[i + 1]);
       return s;
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    id: FirmwareCode
+    name: 'Firmware code'
+    internal: true
+    entity_category: 'diagnostic'
+    register_type: holding
+    address: 7
+    response_size: 4
+    raw_encode: NONE
+    lambda: |-
+      std::string s = x;
+      for (size_t i = 0; i + 1 < s.size(); i += 2) std::swap(s[i], s[i + 1]);
+      return s;

@@ -98,6 +98,19 @@ button:
         - script.execute: sync_time
 
 text_sensor:
+  - platform: template
+    id: FirmwareVersion
+    name: "Firmware version"
+    entity_category: "diagnostic"
+    update_interval: 60s
+    lambda: |-
+      // Matches the inverter display, e.g. "ceaa-0202": firmware code (hold 7-8),
+      // then Com CPU and Control CPU versions (hold 9 high byte, 10 low byte) as hex.
+      if (id(FirmwareCode).state.empty() || std::isnan(id(ComVer).state) || std::isnan(id(CntlVer).state))
+        return {};
+      char ver[5];
+      snprintf(ver, sizeof(ver), "%02X%02X", (int) id(ComVer).state & 0xFF, (int) id(CntlVer).state & 0xFF);
+      return id(FirmwareCode).state + "-" + ver;
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     name: "Operating mode"

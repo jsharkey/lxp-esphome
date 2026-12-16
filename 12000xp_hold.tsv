@@ -1,5 +1,6 @@
 address	bitmask	id	platform	value_type	register_count	device_class	unit_of_measurement	multiply	min_value	max_value	step	name	entity_category	verified
 2		SerialNumber	text_sensor	ASCII_LE	5							Serial number	diagnostic	TRUE
+7		FirmwareCode	text_sensor	ASCII_LE	2							Firmware code	diagnostic	FALSE
 9	0x00FF	SlaveVer	sensor	U_WORD								Redundant CPU firmware version	diagnostic	TRUE
 9	0xFF00	ComVer	sensor	U_WORD								Communication CPU firmware version	diagnostic	TRUE
 10	0x00FF	CntlVer	sensor	U_WORD								Control CPU firmware version	diagnostic	TRUE
