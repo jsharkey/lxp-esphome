@@ -34,7 +34,7 @@ Each inverter model has up to two TSV files that summarize its registers:
 * `<model>_input.tsv`: input registers (read-only telemetry), polled every `update_interval`.
 * `<model>_hold.tsv`: holding registers (settings), exposed as `number`, `switch` and `select` entities with `entity_category: config`.
 
-If you want to customize your inverter, edit the relevant TSV file to change things like `entity_category` and `internal`.  (Note that most registers are still read even when marked `internal` to help batch RS485 transactions.)
+If you want to customize your inverter, edit the relevant TSV file to change things like `entity_category` and `verified`.  Only registers marked `verified` (seen reading sane values on a real device) are published; the rest are still read as `internal` so RS485 reads stay batched.  For the same reason `12000xp_input.tsv` lists `Unknown` placeholder registers in every address gap.  (Older TSVs use an `internal` column instead.)
 
 Then regenerate the ESPHome code using a command like this:
 

@@ -675,6 +675,15 @@ sensor:
       - filter_out: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
+    id: Unknown68
+    name: 'Unknown register 68'
+    internal: true
+    register_type: read
+    address: 68
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
     id: RunningTime
     name: 'Uptime lifetime'
     register_type: read
@@ -686,11 +695,92 @@ sensor:
     entity_category: 'diagnostic'
   - platform: modbus_controller
     modbus_controller_id: inverter_1
+    id: Unknown71
+    name: 'Unknown register 71'
+    internal: true
+    register_type: read
+    address: 71
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown72
+    name: 'Unknown register 72'
+    internal: true
+    register_type: read
+    address: 72
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown73
+    name: 'Unknown register 73'
+    internal: true
+    register_type: read
+    address: 73
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown74
+    name: 'Unknown register 74'
+    internal: true
+    register_type: read
+    address: 74
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown75
+    name: 'Unknown register 75'
+    internal: true
+    register_type: read
+    address: 75
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown76
+    name: 'Unknown register 76'
+    internal: true
+    register_type: read
+    address: 76
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
     id: ACInputType
     name: 'AC input type'
     internal: true
     register_type: read
     address: 77
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown78
+    name: 'Unknown register 78'
+    internal: true
+    register_type: read
+    address: 78
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown79
+    name: 'Unknown register 79'
+    internal: true
+    register_type: read
+    address: 79
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown80
+    name: 'Unknown register 80'
+    internal: true
+    register_type: read
+    address: 80
     value_type: U_WORD
     entity_category: 'diagnostic'
   - platform: modbus_controller
@@ -872,6 +962,105 @@ sensor:
     accuracy_decimals: 1
     filters:
       - multiply: 0.1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown109
+    name: 'Unknown register 109'
+    internal: true
+    register_type: read
+    address: 109
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown110
+    name: 'Unknown register 110'
+    internal: true
+    register_type: read
+    address: 110
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown111
+    name: 'Unknown register 111'
+    internal: true
+    register_type: read
+    address: 111
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown112
+    name: 'Unknown register 112'
+    internal: true
+    register_type: read
+    address: 112
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown113
+    name: 'Unknown register 113'
+    internal: true
+    register_type: read
+    address: 113
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown114
+    name: 'Unknown register 114'
+    internal: true
+    register_type: read
+    address: 114
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown115
+    name: 'Unknown register 115'
+    internal: true
+    register_type: read
+    address: 115
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown116
+    name: 'Unknown register 116'
+    internal: true
+    register_type: read
+    address: 116
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown117
+    name: 'Unknown register 117'
+    internal: true
+    register_type: read
+    address: 117
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown118
+    name: 'Unknown register 118'
+    internal: true
+    register_type: read
+    address: 118
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: Unknown119
+    name: 'Unknown register 119'
+    internal: true
+    register_type: read
+    address: 119
+    value_type: U_WORD
+    entity_category: 'diagnostic'
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     id: VBusP

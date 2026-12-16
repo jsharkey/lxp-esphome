@@ -29,6 +29,16 @@ def read_tsv(path):
     return list(csv.DictReader(f, delimiter='\t'))
 
 
+def is_internal(row):
+  """Unverified registers are still read (to batch requests) but not published.
+
+  Older TSVs have an `internal` column instead of `verified`.
+  """
+  if "verified" in row:
+    return row["verified"] != "TRUE"
+  return row["internal"] == "TRUE"
+
+
 def accuracy_decimals(multiply):
   return multiply.count("0")
 
@@ -44,7 +54,7 @@ def write_input(rows, sensors, text_sensors):
     buf.write("\n    modbus_controller_id: %s" % INPUT_CONTROLLER)
     buf.write("\n    id: %s" % (row["id"]))
     buf.write("\n    name: '%s'" % (row["name"]))
-    if row["internal"] == "TRUE":
+    if is_internal(row):
       buf.write("\n    internal: true")
     buf.write("\n    register_type: read")
     buf.write("\n    address: %s" % (row["address"]))
@@ -83,7 +93,7 @@ def write_hold(rows, sensors, text_sensors):
     buf.write("\n    modbus_controller_id: %s" % HOLD_CONTROLLER)
     buf.write("\n    id: %s" % (row["id"]))
     buf.write("\n    name: '%s'" % (row["name"]))
-    if row["internal"] == "TRUE":
+    if is_internal(row):
       buf.write("\n    internal: true")
     # Home Assistant rejects read-only sensors in the config category.
     buf.write("\n    entity_category: 'diagnostic'")
