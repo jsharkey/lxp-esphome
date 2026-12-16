@@ -268,6 +268,15 @@ address	bitmask	id	platform	value_type	register_count	device_class	unit_of_measu
 179	0x0010	FunctionEn2_VoltWattEn	switch	U_WORD								Volt-watt	config	FALSE
 179	0x0020	FunctionEn2_TriptimeUnit	switch	U_WORD								Trip time unit	config	FALSE
 179	0x0040	FunctionEn2_ActPowerCMDEn	switch	U_WORD								Active power command	config	FALSE
+179	0x0080	FunctionEn2_GridPeakShaving	switch	U_WORD								Grid peak shaving	config	FALSE
+179	0x0100	FunctionEn2_GenPeakShaving	switch	U_WORD								Generator peak shaving	config	FALSE
+179	0x0200	FunctionEn2_BatChgControl	switch	U_WORD								Battery charge control by voltage	config	FALSE
+179	0x0400	FunctionEn2_BatDischgControl	switch	U_WORD								Battery discharge control by voltage	config	FALSE
+179	0x0800	FunctionEn2_ACCoupling	switch	U_WORD								AC coupling	config	FALSE
+179	0x1000	FunctionEn2_PVArcEn	switch	U_WORD								PV arc detection	config	FALSE
+179	0x2000	FunctionEn2_SmartLoadEn	switch	U_WORD								Aux port as smart load	config	FALSE
+179	0x4000	FunctionEn2_RSDDisable	switch	U_WORD								Rapid shutdown disabled	config	FALSE
+179	0x8000	FunctionEn2_OnGridAlwaysOn	switch	U_WORD								Smart load on-grid always on	config	FALSE
 180		AFCIArcThreshold	number	U_WORD					0	65535		AFCI arc threshold	config	FALSE
 181		VoltWatt_V1	number	U_WORD		voltage	V	0.1	0	6553.5		Volt-watt V1	config	FALSE
 182		VoltWatt_V2	number	U_WORD		voltage	V	0.1	0	6553.5		Volt-watt V2	config	FALSE
@@ -287,3 +296,46 @@ address	bitmask	id	platform	value_type	register_count	device_class	unit_of_measu
 196		GenChgStartSOC	number	U_WORD		battery	%		0	90		Generator charge start SOC	config	TRUE
 197		GenChgEndSOC	number	U_WORD		battery	%		20	100		Generator charge end SOC	config	TRUE
 198		MaxGenChgBatCurr	number	U_WORD		current	A		0	60		Generator charge battery current	config	TRUE
+199		OverTempDeratePoint	number	S_WORD		temperature	°C	0.1	0	90		Over-temperature derate point	config	FALSE
+200		Unknown200_holding	number	U_WORD								Unknown holding register 200	config	FALSE
+201		ChgFirstEndVolt	number	U_WORD		voltage	V	0.1	48	59		Charge priority end voltage	config	FALSE
+202		ForceDischgEndVolt	number	U_WORD		voltage	V	0.1	40	56		Forced discharge end voltage	config	FALSE
+203		GridRegulation	number	U_WORD								Grid regulation	config	FALSE
+204		LeadCapacity	number	U_WORD			Ah		0	850		Lead-acid capacity	config	FALSE
+205		GridType	select	U_WORD								Grid type	config	FALSE
+206		PeakShavingPower	number	U_WORD		power	kW	0.1	0	25.5		Peak shaving power	config	FALSE
+207		PeakShavingSOC1	number	U_WORD		battery	%		0	100		Peak shaving SOC 1	config	FALSE
+208		PeakShavingVolt1	number	U_WORD		voltage	V	0.1	40	59		Peak shaving voltage 1	config	FALSE
+209	0x00FF	PeakShavingStartHour1	number	U_WORD					0	23		Peak shaving period 1 start hour	config	FALSE
+209	0xFF00	PeakShavingStartMinute1	number	U_WORD					0	59		Peak shaving period 1 start minute	config	FALSE
+210	0x00FF	PeakShavingEndHour1	number	U_WORD					0	23		Peak shaving period 1 end hour	config	FALSE
+210	0xFF00	PeakShavingEndMinute1	number	U_WORD					0	59		Peak shaving period 1 end minute	config	FALSE
+211	0x00FF	PeakShavingStartHour2	number	U_WORD					0	23		Peak shaving period 2 start hour	config	FALSE
+211	0xFF00	PeakShavingStartMinute2	number	U_WORD					0	59		Peak shaving period 2 start minute	config	FALSE
+212	0x00FF	PeakShavingEndHour2	number	U_WORD					0	23		Peak shaving period 2 end hour	config	FALSE
+212	0xFF00	PeakShavingEndMinute2	number	U_WORD					0	59		Peak shaving period 2 end minute	config	FALSE
+213		SmartLoadOnVolt	number	U_WORD		voltage	V	0.1	40	59		Smart load on voltage	config	FALSE
+214		SmartLoadOffVolt	number	U_WORD		voltage	V	0.1	40	59		Smart load off voltage	config	FALSE
+215		SmartLoadOnSOC	number	U_WORD		battery	%		0	100		Smart load on SOC	config	FALSE
+216		SmartLoadOffSOC	number	U_WORD		battery	%		0	100		Smart load off SOC	config	FALSE
+217		StartPVPower	number	U_WORD		power	kW	0.1	0	12		Smart load start PV power	config	FALSE
+218		PeakShavingSOC2	number	U_WORD		battery	%		0	100		Peak shaving SOC 2	config	FALSE
+219		PeakShavingVolt2	number	U_WORD		voltage	V	0.1	40	59		Peak shaving voltage 2	config	FALSE
+220		ACCoupleStartSOC	number	U_WORD		battery	%		0	100		AC couple start SOC	config	FALSE
+221		ACCoupleEndSOC	number	U_WORD		battery	%		0	100		AC couple end SOC	config	FALSE
+222		ACCoupleStartVolt	number	U_WORD		voltage	V	0.1	40	59		AC couple start voltage	config	FALSE
+223		ACCoupleEndVolt	number	U_WORD		voltage	V	0.1	40	59		AC couple end voltage	config	FALSE
+224	0x00FF	LCDVersion	sensor	U_WORD								LCD firmware version	config	FALSE
+224	0x0300	LCDScreenType	sensor	U_WORD								LCD screen type	config	FALSE
+224	0xFC00	LCDModelCode	sensor	U_WORD								LCD model code	config	FALSE
+225		Unknown225_holding	number	U_WORD								Unknown holding register 225	config	FALSE
+226	0x0004	FunctionEn3_ExCTEn	switch	U_WORD								External CT	config	FALSE
+226	0x0008	FunctionEn3_RunWithoutGrid	switch	U_WORD								Run without grid	config	FALSE
+226	0x0010	FunctionEn3_NPeRlyEn	switch	U_WORD								Neutral-ground relay	config	FALSE
+227		BatStopChgSOC	number	U_WORD		battery	%		10	101		Battery stop charge SOC	config	FALSE
+228		BatStopChgVolt	number	U_WORD		voltage	V	0.1	40	59.5		Battery stop charge voltage	config	FALSE
+229		Unknown229_holding	number	U_WORD								Unknown holding register 229	config	FALSE
+230		Unknown230_holding	number	U_WORD								Unknown holding register 230	config	FALSE
+231		Unknown231_holding	number	U_WORD								Unknown holding register 231	config	FALSE
+232		Unknown232_holding	number	U_WORD								Unknown holding register 232	config	FALSE
+233	0x0001	ACChgSporadicCharge	switch	U_WORD								AC charge sporadic charge	config	FALSE

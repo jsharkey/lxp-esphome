@@ -127,3 +127,64 @@ address	bitmask	id	value_type	device_class	unit_of_measurement	state_class	multi
 134		EepsL2N_day	U_WORD	energy	kWh	total_increasing	0.1	EPS L2N energy today	diagnostic	TRUE
 135		EepsL1N_all	U_DWORD_R	energy	kWh	total_increasing	0.1	EPS L1N energy lifetime	diagnostic	TRUE
 137		EepsL2N_all	U_DWORD_R	energy	kWh	total_increasing	0.1	EPS L2N energy lifetime	diagnostic	TRUE
+139		Unknown139	U_WORD					Unknown register 139		FALSE
+140		AFCI_CurrCH1	U_WORD	current	mA	measurement	0.1	AFCI current CH1	diagnostic	FALSE
+141		AFCI_CurrCH2	U_WORD	current	mA	measurement	0.1	AFCI current CH2	diagnostic	FALSE
+142		AFCI_CurrCH3	U_WORD	current	mA	measurement	0.1	AFCI current CH3	diagnostic	FALSE
+143		AFCI_CurrCH4	U_WORD	current	mA	measurement	0.1	AFCI current CH4	diagnostic	FALSE
+144	0x0001	AFCIFlag_Arc_CH1	U_WORD					AFCI alarm CH1	diagnostic	FALSE
+144	0x0002	AFCIFlag_Arc_CH2	U_WORD					AFCI alarm CH2	diagnostic	FALSE
+144	0x0004	AFCIFlag_Arc_CH3	U_WORD					AFCI alarm CH3	diagnostic	FALSE
+144	0x0008	AFCIFlag_Arc_CH4	U_WORD					AFCI alarm CH4	diagnostic	FALSE
+144	0x0010	AFCIFlag_SelfTest_CH1	U_WORD					AFCI self-test CH1	diagnostic	FALSE
+144	0x0020	AFCIFlag_SelfTest_CH2	U_WORD					AFCI self-test CH2	diagnostic	FALSE
+144	0x0040	AFCIFlag_SelfTest_CH3	U_WORD					AFCI self-test CH3	diagnostic	FALSE
+144	0x0080	AFCIFlag_SelfTest_CH4	U_WORD					AFCI self-test CH4	diagnostic	FALSE
+145		AFCI_ArcCH1	U_WORD			measurement		AFCI arc CH1	diagnostic	FALSE
+146		AFCI_ArcCH2	U_WORD			measurement		AFCI arc CH2	diagnostic	FALSE
+147		AFCI_ArcCH3	U_WORD			measurement		AFCI arc CH3	diagnostic	FALSE
+148		AFCI_ArcCH4	U_WORD			measurement		AFCI arc CH4	diagnostic	FALSE
+149		AFCI_MaxArcCH1	U_WORD			measurement		AFCI max arc CH1	diagnostic	FALSE
+150		AFCI_MaxArcCH2	U_WORD			measurement		AFCI max arc CH2	diagnostic	FALSE
+151		AFCI_MaxArcCH3	U_WORD			measurement		AFCI max arc CH3	diagnostic	FALSE
+152		AFCI_MaxArcCH4	U_WORD			measurement		AFCI max arc CH4	diagnostic	FALSE
+153		Pac_couple	U_WORD	power	W	measurement		AC couple power		FALSE
+154		Unknown154	U_WORD					Unknown register 154		FALSE
+155		Unknown155	U_WORD					Unknown register 155		FALSE
+156		Unknown156	U_WORD					Unknown register 156		FALSE
+157		Unknown157	U_WORD					Unknown register 157		FALSE
+158		Unknown158	U_WORD					Unknown register 158		FALSE
+159		Unknown159	U_WORD					Unknown register 159		FALSE
+160		Unknown160	U_WORD					Unknown register 160		FALSE
+161		Unknown161	U_WORD					Unknown register 161		FALSE
+162		Unknown162	U_WORD					Unknown register 162		FALSE
+163		Unknown163	U_WORD					Unknown register 163		FALSE
+164		Unknown164	U_WORD					Unknown register 164		FALSE
+165		Unknown165	U_WORD					Unknown register 165		FALSE
+166		Unknown166	U_WORD					Unknown register 166		FALSE
+167		Unknown167	U_WORD					Unknown register 167		FALSE
+168		Unknown168	U_WORD					Unknown register 168		FALSE
+169		Unknown169	U_WORD					Unknown register 169		FALSE
+170		PloadReg	U_WORD	power	W	measurement		Load power (register)		FALSE
+171		EloadReg_day	U_WORD	energy	kWh	total_increasing	0.1	Load energy today (register)		FALSE
+172		EloadReg_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Load energy lifetime (register)		FALSE
+174		Unknown174	U_WORD					Unknown register 174		FALSE
+175		Unknown175	U_WORD					Unknown register 175		FALSE
+176		Unknown176	U_WORD					Unknown register 176		FALSE
+177		Unknown177	U_WORD					Unknown register 177		FALSE
+178		Unknown178	U_WORD					Unknown register 178		FALSE
+179		Unknown179	U_WORD					Unknown register 179		FALSE
+180		Pinv_S	U_WORD	power	W	measurement		Inverter on-grid power phase S		FALSE
+181		Pinv_T	U_WORD	power	W	measurement		Inverter on-grid power phase T		FALSE
+182		Prec_S	U_WORD	power	W	measurement		Charging rectification power phase S		FALSE
+183		Prec_T	U_WORD	power	W	measurement		Charging rectification power phase T		FALSE
+184		Peps_terminal_S	U_WORD	power	W	measurement		Grid output load terminal power phase S		FALSE
+185		Peps_terminal_T	U_WORD	power	W	measurement		Grid output load terminal power phase T		FALSE
+186		Ptouser_S	U_WORD	power	W	measurement		Grid supply power phase S		FALSE
+187		Ptouser_T	U_WORD	power	W	measurement		Grid supply power phase T		FALSE
+188		Pgen_terminal_S	U_WORD	power	W	measurement		Generator terminal power phase S		FALSE
+189		Pgen_terminal_T	U_WORD	power	W	measurement		Generator terminal power phase T		FALSE
+190		IinvRMS_S	U_WORD	current	A	measurement	0.01	Inverter RMS current phase S		FALSE
+191		IinvRMS_T	U_WORD	current	A	measurement	0.01	Inverter RMS current phase T		FALSE
+192		PF_S	U_WORD	power_factor		measurement	0.001	Inverter power factor phase S		FALSE
+193		PF_T	U_WORD	power_factor		measurement	0.001	Inverter power factor phase T		FALSE
