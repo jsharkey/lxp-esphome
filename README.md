@@ -56,6 +56,6 @@ Columns in `<model>_hold.tsv`:
 * `bitmask`: for fields packed into part of a register (bit flags, 2-bit enums, hour/minute byte pairs).  The value is masked and shifted down, so a 2-bit enum reads as 0-3.
 * `multiply`: register-to-engineering-units factor, as in the input TSV (for example `0.1` for 0.1 V units).
 * `entity_category`: the intended category.  Read-only sensors are always published as `diagnostic`, since Home Assistant does not allow sensors in the `config` category.
-* `internal`: `TRUE` hides the entity from Home Assistant; it is still read in bulk.
+* `verified`: `TRUE` once the register has read a sane value on a real device.  Unverified registers are still read in bulk, as `internal`, but not published.
 
 Time (registers 12-14) is handled directly in the main YAML.

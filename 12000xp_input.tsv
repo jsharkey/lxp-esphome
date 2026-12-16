@@ -58,10 +58,10 @@ address	bitmask	id	value_type	device_class	unit_of_measurement	state_class	multi
 67		Tbat	S_WORD	temperature	°C	measurement	1	Battery temperature	diagnostic	FALSE
 68		Unknown68	U_WORD					Unknown register 68	diagnostic	FALSE
 69		RunningTime	U_DWORD_R	duration	s	total_increasing	1	Uptime lifetime	diagnostic	TRUE
-71	0x000F	AutoTestStart_input	U_WORD					Auto test started	diagnostic	FALSE
+71	0x000F	AutoTestStart	U_WORD					Auto test started	diagnostic	FALSE
 71	0x00F0	ubAutoTestStatus	U_WORD					Auto test status	diagnostic	FALSE
 71	0x0F00	ubAutoTestStep	U_WORD					Auto test step	diagnostic	FALSE
-72		wAutoTestLimit	U_WORD					Auto test limit (raw)	diagnostic	FALSE
+72		uwAutoTestLimit	U_WORD					Auto test limit (raw)	diagnostic	FALSE
 73		uwAutoTestDefaultTime	U_WORD	duration	ms	measurement	1	Auto test default time	diagnostic	FALSE
 74		uwAutoTestTripValue	U_WORD					Auto test trip value (raw)	diagnostic	FALSE
 75		uwAutoTestTripTime	U_WORD	duration	ms	measurement	1	Auto test trip time	diagnostic	FALSE
