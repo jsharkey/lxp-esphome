@@ -1,123 +1,129 @@
-address	id	value_type	device_class	unit_of_measurement	state_class	multiply	name	entity_category	verified
-0	State	RAW_WORD					Operating mode (raw)	diagnostic	TRUE
-1	Vpv1	U_WORD	voltage	V	measurement	0.1	PV1 voltage		TRUE
-2	Vpv2	U_WORD	voltage	V	measurement	0.1	PV2 voltage		TRUE
-3	Vpv3	U_WORD	voltage	V	measurement	0.1	PV3 voltage		FALSE
-4	Vbat	U_WORD	voltage	V	measurement	0.1	Battery voltage	diagnostic	TRUE
-6	InternalFault	RAW_WORD					Internal fault code (raw)	diagnostic	TRUE
-7	Ppv1	U_WORD	power	W	measurement	1	PV1 power		TRUE
-8	Ppv2	U_WORD	power	W	measurement	1	PV2 power		TRUE
-9	Ppv3	U_WORD	power	W	measurement	1	PV3 power		FALSE
-10	Pcharge	U_WORD	power	W	measurement	1	Battery charge power		TRUE
-11	Pdischarge	U_WORD	power	W	measurement	1	Battery discharge power		TRUE
-12	VacR	U_WORD	voltage	V	measurement	0.1	Grid L1 voltage	diagnostic	TRUE
-13	VacS	U_WORD	voltage	V	measurement	0.1	Grid L2 voltage	diagnostic	FALSE
-14	VacT	U_WORD	voltage	V	measurement	0.1	Grid L3 voltage	diagnostic	FALSE
-15	Fac	U_WORD	frequency	Hz	measurement	0.01	Grid frequency	diagnostic	TRUE
-16	Pinv	U_WORD	power	W	measurement	1	Inverter power	diagnostic	TRUE
-17	Prec	U_WORD	power	W	measurement	1	Rectifier power	diagnostic	TRUE
-18	IinvRMS	U_WORD	current	A	measurement	0.01	Inverter current	diagnostic	TRUE
-19	PF	S_WORD			measurement	0.001	Power factor	diagnostic	FALSE
-20	VepsR	U_WORD	voltage	V	measurement	0.1	EPS L1 voltage	diagnostic	TRUE
-21	VepsS	U_WORD	voltage	V	measurement	0.1	EPS L2 voltage	diagnostic	FALSE
-22	VepsT	U_WORD	voltage	V	measurement	0.1	EPS L3 voltage	diagnostic	FALSE
-23	Feps	U_WORD	frequency	Hz	measurement	0.01	EPS frequency	diagnostic	TRUE
-24	Peps	U_WORD	power	W	measurement	1	EPS power		TRUE
-25	Seps	U_WORD	apparent_power	VA	measurement	1	EPS apparent power	diagnostic	TRUE
-26	Ptogrid	U_WORD	power	W	measurement	1	Export to grid power		FALSE
-27	Ptouser	U_WORD	power	W	measurement	1	Import from grid power		TRUE
-28	Epv1_day	U_WORD	energy	kWh	total_increasing	0.1	PV1 energy today		TRUE
-29	Epv2_day	U_WORD	energy	kWh	total_increasing	0.1	PV2 energy today		TRUE
-30	Epv3_day	U_WORD	energy	kWh	total_increasing	0.1	PV3 energy today		FALSE
-31	Einv_day	U_WORD	energy	kWh	total_increasing	0.1	Inverter energy today	diagnostic	TRUE
-32	Erec_day	U_WORD	energy	kWh	total_increasing	0.1	Rectifier energy today	diagnostic	TRUE
-33	Echg_day	U_WORD	energy	kWh	total_increasing	0.1	Battery charged energy today		TRUE
-34	Edischg_day	U_WORD	energy	kWh	total_increasing	0.1	Battery discharged energy today		TRUE
-35	Eeps_day	U_WORD	energy	kWh	total_increasing	0.1	EPS energy today		TRUE
-36	Etogrid_day	U_WORD	energy	kWh	total_increasing	0.1	Export to grid energy today		FALSE
-37	Etouser_day	U_WORD	energy	kWh	total_increasing	0.1	Import from grid energy today		TRUE
-38	Vbus1	U_WORD	voltage	V	measurement	0.1	Bus 1 voltage	diagnostic	TRUE
-39	Vbus2	U_WORD	voltage	V	measurement	0.1	Bus 2 voltage	diagnostic	TRUE
-40	Epv1_all	U_DWORD_R	energy	kWh	total_increasing	0.1	PV1 energy lifetime	diagnostic	TRUE
-42	Epv2_all	U_DWORD_R	energy	kWh	total_increasing	0.1	PV2 energy lifetime	diagnostic	TRUE
-44	Epv3_all	U_DWORD_R	energy	kWh	total_increasing	0.1	PV3 energy lifetime	diagnostic	FALSE
-46	Einv_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Inverter energy lifetime	diagnostic	TRUE
-48	Erec_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Rectifier energy lifetime	diagnostic	TRUE
-50	Echg_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Battery charged energy lifetime	diagnostic	TRUE
-52	Edischg_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Battery discharged energy lifetime	diagnostic	TRUE
-54	Eeps_all	U_DWORD_R	energy	kWh	total_increasing	0.1	EPS energy lifetime	diagnostic	TRUE
-56	Etogrid_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Export to grid energy lifetime	diagnostic	FALSE
-58	Etouser_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Import from grid energy lifetime	diagnostic	TRUE
-60	FaultCode	RAW_DWORD					Fault code (raw)	diagnostic	TRUE
-62	WarningCode	RAW_DWORD					Warning code (raw)	diagnostic	TRUE
-64	Tinner	S_WORD	temperature	°C	measurement	1	Internal temperature	diagnostic	FALSE
-65	Tradiator1	S_WORD	temperature	°C	measurement	1	Radiator temperature 1	diagnostic	TRUE
-66	Tradiator2	S_WORD	temperature	°C	measurement	1	Radiator temperature 2	diagnostic	TRUE
-67	Tbat	S_WORD	temperature	°C	measurement	1	Battery temperature	diagnostic	FALSE
-68	Unknown68	U_WORD					Unknown register 68	diagnostic	FALSE
-69	RunningTime	U_DWORD_R	duration	s	total_increasing	1	Uptime lifetime	diagnostic	TRUE
-71	Unknown71	U_WORD					Unknown register 71	diagnostic	FALSE
-72	Unknown72	U_WORD					Unknown register 72	diagnostic	FALSE
-73	Unknown73	U_WORD					Unknown register 73	diagnostic	FALSE
-74	Unknown74	U_WORD					Unknown register 74	diagnostic	FALSE
-75	Unknown75	U_WORD					Unknown register 75	diagnostic	FALSE
-76	Unknown76	U_WORD					Unknown register 76	diagnostic	FALSE
-77	ACInputType	U_WORD					AC input type	diagnostic	FALSE
-78	Unknown78	U_WORD					Unknown register 78	diagnostic	FALSE
-79	Unknown79	U_WORD					Unknown register 79	diagnostic	FALSE
-80	Unknown80	U_WORD					Unknown register 80	diagnostic	FALSE
-81	MaxChgCurr	U_WORD	current	A	measurement	0.1	BMS limited maximum charge current	diagnostic	TRUE
-82	MaxDischgCurr	U_WORD	current	A	measurement	0.1	BMS limited maximum discharge current	diagnostic	TRUE
-83	ChargeVoltRef	U_WORD	voltage	V	measurement	0.1	BMS recommended charging voltage	diagnostic	TRUE
-84	DischgCutVolt	U_WORD	voltage	V	measurement	0.1	BMS recommended discharge cut-off voltage	diagnostic	FALSE
-85	BatStatus0_BMS	RAW_WORD					BMS #0 status (raw)	diagnostic	FALSE
-86	BatStatus1_BMS	RAW_WORD					BMS #1 status (raw)	diagnostic	FALSE
-87	BatStatus2_BMS	RAW_WORD					BMS #2 status (raw)	diagnostic	FALSE
-88	BatStatus3_BMS	RAW_WORD					BMS #3 status (raw)	diagnostic	FALSE
-89	BatStatus4_BMS	RAW_WORD					BMS #4 status (raw)	diagnostic	FALSE
-90	BatStatus5_BMS	RAW_WORD					BMS #5 status (raw)	diagnostic	FALSE
-91	BatStatus6_BMS	RAW_WORD					BMS #6 status (raw)	diagnostic	FALSE
-92	BatStatus7_BMS	RAW_WORD					BMS #7 status (raw)	diagnostic	FALSE
-93	BatStatus8_BMS	RAW_WORD					BMS #8 status (raw)	diagnostic	FALSE
-94	BatStatus9_BMS	RAW_WORD					BMS #9 status (raw)	diagnostic	FALSE
-95	BatStatus_INV	RAW_WORD					BMS summary status (raw)	diagnostic	FALSE
-96	BatParallelNum	U_WORD			measurement		Number of batteries in parallel		TRUE
-97	BatCapacity	U_WORD			measurement		Battery capacity (Ah)		TRUE
-98	BatCurrent_BMS	S_WORD	current	A	measurement	0.01	Battery current		TRUE
-99	FaultCode_BMS	RAW_WORD					BMS fault code (raw)	diagnostic	TRUE
-100	WarningCode_BMS	RAW_WORD					BMS warning code (raw)	diagnostic	TRUE
-101	MaxCellVolt_BMS	U_WORD	voltage	V	measurement	0.001	Battery cell voltage maximum	diagnostic	TRUE
-102	MinCellVolt_BMS	U_WORD	voltage	V	measurement	0.001	Battery cell voltage minimum	diagnostic	TRUE
-103	MaxCellTemp_BMS	S_WORD	temperature	°C	measurement	0.1	Battery cell temperature maximum	diagnostic	TRUE
-104	MinCellTemp_BMS	S_WORD	temperature	°C	measurement	0.1	Battery cell temperature minimum	diagnostic	TRUE
-105	BMSFWUpdateState	RAW_WORD					BMS update status (raw)	diagnostic	FALSE
-106	CycleCnt_BMS	U_WORD			measurement	1	Battery cycle count		TRUE
-107	BatVoltSample_INV	U_WORD	voltage	V	measurement	0.1	Inverter battery voltage sampling	diagnostic	TRUE
-108	T1	S_WORD	temperature	°C	measurement	0.1	12K BT temperature	diagnostic	FALSE
-109	Unknown109	U_WORD					Unknown register 109	diagnostic	FALSE
-110	Unknown110	U_WORD					Unknown register 110	diagnostic	FALSE
-111	Unknown111	U_WORD					Unknown register 111	diagnostic	FALSE
-112	Unknown112	U_WORD					Unknown register 112	diagnostic	FALSE
-113	Unknown113	U_WORD					Unknown register 113	diagnostic	FALSE
-114	Unknown114	U_WORD					Unknown register 114	diagnostic	FALSE
-115	Unknown115	U_WORD					Unknown register 115	diagnostic	FALSE
-116	Unknown116	U_WORD					Unknown register 116	diagnostic	FALSE
-117	Unknown117	U_WORD					Unknown register 117	diagnostic	FALSE
-118	Unknown118	U_WORD					Unknown register 118	diagnostic	FALSE
-119	Unknown119	U_WORD					Unknown register 119	diagnostic	FALSE
-120	VBusP	U_WORD	voltage	V	measurement	0.1	Half bus voltage	diagnostic	TRUE
-121	GenVolt	U_WORD	voltage	V	measurement	0.1	Generator voltage	diagnostic	FALSE
-122	GenFreq	U_WORD	frequency	Hz	measurement	0.01	Generator frequency	diagnostic	FALSE
-123	GenPower	U_WORD	power	W	measurement	1	Generator power		FALSE
-124	Egen_day	U_WORD	energy	kWh	total_increasing	0.1	Generator energy today		FALSE
-125	Egen_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Generator energy lifetime	diagnostic	FALSE
-127	EPSVoltL1N	U_WORD	voltage	V	measurement	0.1	EPS L1N voltage	diagnostic	TRUE
-128	EPSVoltL2N	U_WORD	voltage	V	measurement	0.1	EPS L2N voltage	diagnostic	TRUE
-129	Peps_L1N	U_WORD	power	W	measurement	1	EPS L1N power	diagnostic	TRUE
-130	Peps_L2N	U_WORD	power	W	measurement	1	EPS L2N power	diagnostic	TRUE
-131	Seps_L1N	U_WORD	apparent_power	VA	measurement	1	EPS L1N apparent power	diagnostic	TRUE
-132	Seps_L2N	U_WORD	apparent_power	VA	measurement	1	EPS L2N apparent power	diagnostic	TRUE
-133	EepsL1N_day	U_WORD	energy	kWh	total_increasing	0.1	EPS L1N energy today	diagnostic	TRUE
-134	EepsL2N_day	U_WORD	energy	kWh	total_increasing	0.1	EPS L2N energy today	diagnostic	TRUE
-135	EepsL1N_all	U_DWORD_R	energy	kWh	total_increasing	0.1	EPS L1N energy lifetime	diagnostic	TRUE
-137	EepsL2N_all	U_DWORD_R	energy	kWh	total_increasing	0.1	EPS L2N energy lifetime	diagnostic	TRUE
+address	bitmask	id	value_type	device_class	unit_of_measurement	state_class	multiply	name	entity_category	verified
+0		State	RAW_WORD					Operating mode (raw)	diagnostic	TRUE
+1		Vpv1	U_WORD	voltage	V	measurement	0.1	PV1 voltage		TRUE
+2		Vpv2	U_WORD	voltage	V	measurement	0.1	PV2 voltage		TRUE
+3		Vpv3	U_WORD	voltage	V	measurement	0.1	PV3 voltage		FALSE
+4		Vbat	U_WORD	voltage	V	measurement	0.1	Battery voltage	diagnostic	TRUE
+5	0x00FF	SOC	U_WORD	battery	%	measurement		Battery SOC		TRUE
+5	0xFF00	SOH	U_WORD		%	measurement		Battery SOH	diagnostic	TRUE
+6		InternalFault	RAW_WORD					Internal fault code (raw)	diagnostic	TRUE
+7		Ppv1	U_WORD	power	W	measurement	1	PV1 power		TRUE
+8		Ppv2	U_WORD	power	W	measurement	1	PV2 power		TRUE
+9		Ppv3	U_WORD	power	W	measurement	1	PV3 power		FALSE
+10		Pcharge	U_WORD	power	W	measurement	1	Battery charge power		TRUE
+11		Pdischarge	U_WORD	power	W	measurement	1	Battery discharge power		TRUE
+12		VacR	U_WORD	voltage	V	measurement	0.1	Grid L1 voltage	diagnostic	TRUE
+13		VacS	U_WORD	voltage	V	measurement	0.1	Grid L2 voltage	diagnostic	FALSE
+14		VacT	U_WORD	voltage	V	measurement	0.1	Grid L3 voltage	diagnostic	FALSE
+15		Fac	U_WORD	frequency	Hz	measurement	0.01	Grid frequency	diagnostic	TRUE
+16		Pinv	U_WORD	power	W	measurement	1	Inverter power	diagnostic	TRUE
+17		Prec	U_WORD	power	W	measurement	1	Rectifier power	diagnostic	TRUE
+18		IinvRMS	U_WORD	current	A	measurement	0.01	Inverter current	diagnostic	TRUE
+19		PF	S_WORD			measurement	0.001	Power factor	diagnostic	FALSE
+20		VepsR	U_WORD	voltage	V	measurement	0.1	EPS L1 voltage	diagnostic	TRUE
+21		VepsS	U_WORD	voltage	V	measurement	0.1	EPS L2 voltage	diagnostic	FALSE
+22		VepsT	U_WORD	voltage	V	measurement	0.1	EPS L3 voltage	diagnostic	FALSE
+23		Feps	U_WORD	frequency	Hz	measurement	0.01	EPS frequency	diagnostic	TRUE
+24		Peps	U_WORD	power	W	measurement	1	EPS power		TRUE
+25		Seps	U_WORD	apparent_power	VA	measurement	1	EPS apparent power	diagnostic	TRUE
+26		Ptogrid	U_WORD	power	W	measurement	1	Export to grid power		FALSE
+27		Ptouser	U_WORD	power	W	measurement	1	Import from grid power		TRUE
+28		Epv1_day	U_WORD	energy	kWh	total_increasing	0.1	PV1 energy today		TRUE
+29		Epv2_day	U_WORD	energy	kWh	total_increasing	0.1	PV2 energy today		TRUE
+30		Epv3_day	U_WORD	energy	kWh	total_increasing	0.1	PV3 energy today		FALSE
+31		Einv_day	U_WORD	energy	kWh	total_increasing	0.1	Inverter energy today	diagnostic	TRUE
+32		Erec_day	U_WORD	energy	kWh	total_increasing	0.1	Rectifier energy today	diagnostic	TRUE
+33		Echg_day	U_WORD	energy	kWh	total_increasing	0.1	Battery charged energy today		TRUE
+34		Edischg_day	U_WORD	energy	kWh	total_increasing	0.1	Battery discharged energy today		TRUE
+35		Eeps_day	U_WORD	energy	kWh	total_increasing	0.1	EPS energy today		TRUE
+36		Etogrid_day	U_WORD	energy	kWh	total_increasing	0.1	Export to grid energy today		FALSE
+37		Etouser_day	U_WORD	energy	kWh	total_increasing	0.1	Import from grid energy today		TRUE
+38		Vbus1	U_WORD	voltage	V	measurement	0.1	Bus 1 voltage	diagnostic	TRUE
+39		Vbus2	U_WORD	voltage	V	measurement	0.1	Bus 2 voltage	diagnostic	TRUE
+40		Epv1_all	U_DWORD_R	energy	kWh	total_increasing	0.1	PV1 energy lifetime	diagnostic	TRUE
+42		Epv2_all	U_DWORD_R	energy	kWh	total_increasing	0.1	PV2 energy lifetime	diagnostic	TRUE
+44		Epv3_all	U_DWORD_R	energy	kWh	total_increasing	0.1	PV3 energy lifetime	diagnostic	FALSE
+46		Einv_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Inverter energy lifetime	diagnostic	TRUE
+48		Erec_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Rectifier energy lifetime	diagnostic	TRUE
+50		Echg_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Battery charged energy lifetime	diagnostic	TRUE
+52		Edischg_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Battery discharged energy lifetime	diagnostic	TRUE
+54		Eeps_all	U_DWORD_R	energy	kWh	total_increasing	0.1	EPS energy lifetime	diagnostic	TRUE
+56		Etogrid_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Export to grid energy lifetime	diagnostic	FALSE
+58		Etouser_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Import from grid energy lifetime	diagnostic	TRUE
+60		FaultCode	RAW_DWORD					Fault code (raw)	diagnostic	TRUE
+62		WarningCode	RAW_DWORD					Warning code (raw)	diagnostic	TRUE
+64		Tinner	S_WORD	temperature	°C	measurement	1	Internal temperature	diagnostic	FALSE
+65		Tradiator1	S_WORD	temperature	°C	measurement	1	Radiator temperature 1	diagnostic	TRUE
+66		Tradiator2	S_WORD	temperature	°C	measurement	1	Radiator temperature 2	diagnostic	TRUE
+67		Tbat	S_WORD	temperature	°C	measurement	1	Battery temperature	diagnostic	FALSE
+68		Unknown68	U_WORD					Unknown register 68	diagnostic	FALSE
+69		RunningTime	U_DWORD_R	duration	s	total_increasing	1	Uptime lifetime	diagnostic	TRUE
+71	0x000F	AutoTestStart_input	U_WORD					Auto test started	diagnostic	FALSE
+71	0x00F0	ubAutoTestStatus	U_WORD					Auto test status	diagnostic	FALSE
+71	0x0F00	ubAutoTestStep	U_WORD					Auto test step	diagnostic	FALSE
+72		wAutoTestLimit	U_WORD					Auto test limit (raw)	diagnostic	FALSE
+73		uwAutoTestDefaultTime	U_WORD	duration	ms	measurement	1	Auto test default time	diagnostic	FALSE
+74		uwAutoTestTripValue	U_WORD					Auto test trip value (raw)	diagnostic	FALSE
+75		uwAutoTestTripTime	U_WORD	duration	ms	measurement	1	Auto test trip time	diagnostic	FALSE
+76		Unknown76	U_WORD					Unknown register 76	diagnostic	FALSE
+77		ACInputType	U_WORD					AC input type	diagnostic	FALSE
+78		Unknown78	U_WORD					Unknown register 78	diagnostic	FALSE
+79		Unknown79	U_WORD					Unknown register 79	diagnostic	FALSE
+80		Unknown80	U_WORD					Unknown register 80	diagnostic	FALSE
+81		MaxChgCurr	U_WORD	current	A	measurement	0.1	BMS limited maximum charge current	diagnostic	TRUE
+82		MaxDischgCurr	U_WORD	current	A	measurement	0.1	BMS limited maximum discharge current	diagnostic	TRUE
+83		ChargeVoltRef	U_WORD	voltage	V	measurement	0.1	BMS recommended charging voltage	diagnostic	TRUE
+84		DischgCutVolt	U_WORD	voltage	V	measurement	0.1	BMS recommended discharge cut-off voltage	diagnostic	FALSE
+85		BatStatus0_BMS	RAW_WORD					BMS #0 status (raw)	diagnostic	FALSE
+86		BatStatus1_BMS	RAW_WORD					BMS #1 status (raw)	diagnostic	FALSE
+87		BatStatus2_BMS	RAW_WORD					BMS #2 status (raw)	diagnostic	FALSE
+88		BatStatus3_BMS	RAW_WORD					BMS #3 status (raw)	diagnostic	FALSE
+89		BatStatus4_BMS	RAW_WORD					BMS #4 status (raw)	diagnostic	FALSE
+90		BatStatus5_BMS	RAW_WORD					BMS #5 status (raw)	diagnostic	FALSE
+91		BatStatus6_BMS	RAW_WORD					BMS #6 status (raw)	diagnostic	FALSE
+92		BatStatus7_BMS	RAW_WORD					BMS #7 status (raw)	diagnostic	FALSE
+93		BatStatus8_BMS	RAW_WORD					BMS #8 status (raw)	diagnostic	FALSE
+94		BatStatus9_BMS	RAW_WORD					BMS #9 status (raw)	diagnostic	FALSE
+95		BatStatus_INV	RAW_WORD					BMS summary status (raw)	diagnostic	FALSE
+96		BatParallelNum	U_WORD			measurement		Number of batteries in parallel		TRUE
+97		BatCapacity	U_WORD			measurement		Battery capacity (Ah)		TRUE
+98		BatCurrent_BMS	S_WORD	current	A	measurement	0.01	Battery current		TRUE
+99		FaultCode_BMS	RAW_WORD					BMS fault code (raw)	diagnostic	TRUE
+100		WarningCode_BMS	RAW_WORD					BMS warning code (raw)	diagnostic	TRUE
+101		MaxCellVolt_BMS	U_WORD	voltage	V	measurement	0.001	Battery cell voltage maximum	diagnostic	TRUE
+102		MinCellVolt_BMS	U_WORD	voltage	V	measurement	0.001	Battery cell voltage minimum	diagnostic	TRUE
+103		MaxCellTemp_BMS	S_WORD	temperature	°C	measurement	0.1	Battery cell temperature maximum	diagnostic	TRUE
+104		MinCellTemp_BMS	S_WORD	temperature	°C	measurement	0.1	Battery cell temperature minimum	diagnostic	TRUE
+105		BMSFWUpdateState	RAW_WORD					BMS update status (raw)	diagnostic	FALSE
+106		CycleCnt_BMS	U_WORD			measurement	1	Battery cycle count		TRUE
+107		BatVoltSample_INV	U_WORD	voltage	V	measurement	0.1	Inverter battery voltage sampling	diagnostic	TRUE
+108		T1	S_WORD	temperature	°C	measurement	0.1	12K BT temperature	diagnostic	FALSE
+109		T2	S_WORD	temperature	°C	measurement	0.1	T2 temperature	diagnostic	FALSE
+110		T3	S_WORD	temperature	°C	measurement	0.1	T3 temperature	diagnostic	FALSE
+111		T4	S_WORD	temperature	°C	measurement	0.1	T4 temperature	diagnostic	FALSE
+112		T5	S_WORD	temperature	°C	measurement	0.1	T5 temperature	diagnostic	FALSE
+113	0x0003	MasterOrSlave	U_WORD					Parallel master or slave	diagnostic	FALSE
+113	0x000C	SingleOrThreePhase	U_WORD					Parallel phase	diagnostic	FALSE
+113	0xFF00	ParallelNum	U_WORD			measurement		Number of parallel inverters	diagnostic	FALSE
+114		Unknown114	U_WORD					Unknown register 114	diagnostic	FALSE
+115		Unknown115	U_WORD					Unknown register 115	diagnostic	FALSE
+116		Unknown116	U_WORD					Unknown register 116	diagnostic	FALSE
+117		Unknown117	U_WORD					Unknown register 117	diagnostic	FALSE
+118		Unknown118	U_WORD					Unknown register 118	diagnostic	FALSE
+119		Unknown119	U_WORD					Unknown register 119	diagnostic	FALSE
+120		VBusP	U_WORD	voltage	V	measurement	0.1	Half bus voltage	diagnostic	TRUE
+121		GenVolt	U_WORD	voltage	V	measurement	0.1	Generator voltage	diagnostic	FALSE
+122		GenFreq	U_WORD	frequency	Hz	measurement	0.01	Generator frequency	diagnostic	FALSE
+123		GenPower	U_WORD	power	W	measurement	1	Generator power		FALSE
+124		Egen_day	U_WORD	energy	kWh	total_increasing	0.1	Generator energy today		FALSE
+125		Egen_all	U_DWORD_R	energy	kWh	total_increasing	0.1	Generator energy lifetime	diagnostic	FALSE
+127		EPSVoltL1N	U_WORD	voltage	V	measurement	0.1	EPS L1N voltage	diagnostic	TRUE
+128		EPSVoltL2N	U_WORD	voltage	V	measurement	0.1	EPS L2N voltage	diagnostic	TRUE
+129		Peps_L1N	U_WORD	power	W	measurement	1	EPS L1N power	diagnostic	TRUE
+130		Peps_L2N	U_WORD	power	W	measurement	1	EPS L2N power	diagnostic	TRUE
+131		Seps_L1N	U_WORD	apparent_power	VA	measurement	1	EPS L1N apparent power	diagnostic	TRUE
+132		Seps_L2N	U_WORD	apparent_power	VA	measurement	1	EPS L2N apparent power	diagnostic	TRUE
+133		EepsL1N_day	U_WORD	energy	kWh	total_increasing	0.1	EPS L1N energy today	diagnostic	TRUE
+134		EepsL2N_day	U_WORD	energy	kWh	total_increasing	0.1	EPS L2N energy today	diagnostic	TRUE
+135		EepsL1N_all	U_DWORD_R	energy	kWh	total_increasing	0.1	EPS L1N energy lifetime	diagnostic	TRUE
+137		EepsL2N_all	U_DWORD_R	energy	kWh	total_increasing	0.1	EPS L2N energy lifetime	diagnostic	TRUE

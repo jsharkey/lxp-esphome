@@ -59,6 +59,28 @@ sensor:
       - multiply: 0.1
   - platform: modbus_controller
     modbus_controller_id: inverter_1
+    id: SOC
+    name: 'Battery SOC'
+    register_type: read
+    address: 5
+    bitmask: 0x00FF
+    value_type: U_WORD
+    state_class: 'measurement'
+    device_class: battery
+    unit_of_measurement: '%'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: SOH
+    name: 'Battery SOH'
+    register_type: read
+    address: 5
+    bitmask: 0xFF00
+    value_type: U_WORD
+    state_class: 'measurement'
+    unit_of_measurement: '%'
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
     id: Ppv1
     name: 'PV1 power'
     register_type: read
@@ -695,17 +717,38 @@ sensor:
     entity_category: 'diagnostic'
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    id: Unknown71
-    name: 'Unknown register 71'
+    id: AutoTestStart_input
+    name: 'Auto test started'
     internal: true
     register_type: read
     address: 71
+    bitmask: 0x000F
     value_type: U_WORD
     entity_category: 'diagnostic'
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    id: Unknown72
-    name: 'Unknown register 72'
+    id: ubAutoTestStatus
+    name: 'Auto test status'
+    internal: true
+    register_type: read
+    address: 71
+    bitmask: 0x00F0
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: ubAutoTestStep
+    name: 'Auto test step'
+    internal: true
+    register_type: read
+    address: 71
+    bitmask: 0x0F00
+    value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: wAutoTestLimit
+    name: 'Auto test limit (raw)'
     internal: true
     register_type: read
     address: 72
@@ -713,17 +756,20 @@ sensor:
     entity_category: 'diagnostic'
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    id: Unknown73
-    name: 'Unknown register 73'
+    id: uwAutoTestDefaultTime
+    name: 'Auto test default time'
     internal: true
     register_type: read
     address: 73
     value_type: U_WORD
+    state_class: 'measurement'
+    device_class: duration
+    unit_of_measurement: 'ms'
     entity_category: 'diagnostic'
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    id: Unknown74
-    name: 'Unknown register 74'
+    id: uwAutoTestTripValue
+    name: 'Auto test trip value (raw)'
     internal: true
     register_type: read
     address: 74
@@ -731,12 +777,15 @@ sensor:
     entity_category: 'diagnostic'
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    id: Unknown75
-    name: 'Unknown register 75'
+    id: uwAutoTestTripTime
+    name: 'Auto test trip time'
     internal: true
     register_type: read
     address: 75
     value_type: U_WORD
+    state_class: 'measurement'
+    device_class: duration
+    unit_of_measurement: 'ms'
     entity_category: 'diagnostic'
   - platform: modbus_controller
     modbus_controller_id: inverter_1
@@ -964,48 +1013,94 @@ sensor:
       - multiply: 0.1
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    id: Unknown109
-    name: 'Unknown register 109'
+    id: T2
+    name: 'T2 temperature'
     internal: true
     register_type: read
     address: 109
-    value_type: U_WORD
+    value_type: S_WORD
+    state_class: 'measurement'
+    device_class: temperature
+    unit_of_measurement: '°C'
     entity_category: 'diagnostic'
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    id: Unknown110
-    name: 'Unknown register 110'
+    id: T3
+    name: 'T3 temperature'
     internal: true
     register_type: read
     address: 110
-    value_type: U_WORD
+    value_type: S_WORD
+    state_class: 'measurement'
+    device_class: temperature
+    unit_of_measurement: '°C'
     entity_category: 'diagnostic'
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    id: Unknown111
-    name: 'Unknown register 111'
+    id: T4
+    name: 'T4 temperature'
     internal: true
     register_type: read
     address: 111
-    value_type: U_WORD
+    value_type: S_WORD
+    state_class: 'measurement'
+    device_class: temperature
+    unit_of_measurement: '°C'
     entity_category: 'diagnostic'
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    id: Unknown112
-    name: 'Unknown register 112'
+    id: T5
+    name: 'T5 temperature'
     internal: true
     register_type: read
     address: 112
+    value_type: S_WORD
+    state_class: 'measurement'
+    device_class: temperature
+    unit_of_measurement: '°C'
+    entity_category: 'diagnostic'
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: MasterOrSlave
+    name: 'Parallel master or slave'
+    internal: true
+    register_type: read
+    address: 113
+    bitmask: 0x0003
     value_type: U_WORD
     entity_category: 'diagnostic'
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    id: Unknown113
-    name: 'Unknown register 113'
+    id: SingleOrThreePhase
+    name: 'Parallel phase'
     internal: true
     register_type: read
     address: 113
+    bitmask: 0x000C
     value_type: U_WORD
+    entity_category: 'diagnostic'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    id: ParallelNum
+    name: 'Number of parallel inverters'
+    internal: true
+    register_type: read
+    address: 113
+    bitmask: 0xFF00
+    value_type: U_WORD
+    state_class: 'measurement'
     entity_category: 'diagnostic'
   - platform: modbus_controller
     modbus_controller_id: inverter_1

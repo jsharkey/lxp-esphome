@@ -58,6 +58,8 @@ def write_input(rows, sensors, text_sensors):
       buf.write("\n    internal: true")
     buf.write("\n    register_type: read")
     buf.write("\n    address: %s" % (row["address"]))
+    if row.get("bitmask"):
+      buf.write("\n    bitmask: %s" % (row["bitmask"]))
     if row["value_type"].startswith("RAW"):
       count = 2 if "DWORD" in row["value_type"] else 1
       buf.write("\n    response_size: %d" % (count * 2))

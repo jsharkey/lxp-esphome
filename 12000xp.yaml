@@ -178,27 +178,3 @@ sensor:
       // EPS is off (0 VA): publish unknown rather than a stale value.
       if (!(id(Seps).state > 0)) return NAN;
       return (id(Peps).state / id(Seps).state);
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    id: SOC
-    name: "Battery SOC"
-    state_class: measurement
-    device_class: battery
-    unit_of_measurement: "%"
-    address: 5
-    register_type: read
-    value_type: U_WORD
-    lambda: |-
-        return (int(x) & 0xFF);
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    id: SOH
-    name: "Battery SOH"
-    state_class: measurement
-    unit_of_measurement: "%"
-    entity_category: "diagnostic"
-    address: 5
-    register_type: read
-    value_type: U_WORD
-    lambda: |-
-        return ((int(x) >> 8) & 0xFF);
