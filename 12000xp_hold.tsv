@@ -1,0 +1,341 @@
+address	bitmask	id	platform	value_type	register_count	device_class	unit_of_measurement	multiply	min_value	max_value	step	name	entity_category	verified
+2		SerialNumber	text_sensor	ASCII_LE	5							Serial number	diagnostic	TRUE
+7		FirmwareCode	text_sensor	ASCII_LE	2							Firmware code	diagnostic	FALSE
+9	0x00FF	SlaveVer	sensor	U_WORD								Redundant CPU firmware version	diagnostic	TRUE
+9	0xFF00	ComVer	sensor	U_WORD								Communication CPU firmware version	diagnostic	TRUE
+10	0x00FF	CntlVer	sensor	U_WORD								Control CPU firmware version	diagnostic	TRUE
+10	0xFF00	FWVer	sensor	U_WORD								Firmware version code	diagnostic	TRUE
+11	0x0001	ResetSetting_EnergyRecordClr	switch	U_WORD								Reset energy and running time records	config	FALSE
+11	0x0002	ResetSetting_AlltoDefault	switch	U_WORD								Restore all settings to defaults	config	FALSE
+11	0x0004	ResetSetting_AdjRatioClr	switch	U_WORD								Reset correction coefficients	config	FALSE
+11	0x0008	ResetSetting_FaultRecordClr	switch	U_WORD								Clear fault records	config	FALSE
+11	0x0010	ResetSetting_MonitorData	switch	U_WORD								Clear offline monitoring data	config	FALSE
+11	0x0020	ResetSetting_BMSChgSWOn	switch	U_WORD								Turn on BMS charge switch	config	FALSE
+11	0x0040	ResetSetting_BMSDischgSWOn	switch	U_WORD								Turn on BMS discharge switch	config	FALSE
+11	0x0080	ResetSetting_InvReboot	switch	U_WORD								Restart inverter	config	FALSE
+15		ComAddr	sensor	U_WORD								Modbus address	diagnostic	TRUE
+16		Language	select	U_WORD								Language	config	FALSE
+20		PVInputModel	select	U_WORD								PV input mode	config	TRUE
+21	0x0001	FuncEn_EPSEn	switch	U_WORD								Off-grid (EPS) mode	config	TRUE
+21	0x0002	FuncEn_OVFLoadDerateEn	switch	U_WORD								Over-frequency load derating	config	FALSE
+21	0x0004	FuncEn_DRMSEn	switch	U_WORD								DRMS	config	FALSE
+21	0x0008	FuncEn_LVRTEn	switch	U_WORD								Low voltage ride through	config	FALSE
+21	0x0010	FuncEn_AntiIslandEn	switch	U_WORD								Anti-islanding	config	FALSE
+21	0x0020	FuncEn_NeutralDetectEn	switch	U_WORD								Neutral (zero ground) detection	config	FALSE
+21	0x0040	FuncEn_GridOnPowerSSEn	switch	U_WORD								Grid-connected power soft start	config	FALSE
+21	0x0080	FuncEn_ACChargeEn	switch	U_WORD								AC charge	config	TRUE
+21	0x0100	FuncEn_SWSeamlesslyEn	switch	U_WORD								Seamless off-grid switching	config	TRUE
+21	0x0200	FuncEn_SetToStandby	switch	U_WORD								Inverter power on (off = standby)	config	TRUE
+21	0x0400	FuncEn_ForcedDischgEn	switch	U_WORD								Forced discharge	config	TRUE
+21	0x0800	FuncEn_ForcedChgEn	switch	U_WORD								Charge priority	config	TRUE
+21	0x1000	FuncEn_ISOEn	switch	U_WORD								ISO detection	config	FALSE
+21	0x2000	FuncEn_GFCIEn	switch	U_WORD								GFCI	config	FALSE
+21	0x4000	FuncEn_DCIEn	switch	U_WORD								DCI	config	FALSE
+21	0x8000	FuncEn_FeedInGridEn	switch	U_WORD								Feed-in to grid	config	TRUE
+22		StartPVVolt	number	U_WORD		voltage	V	0.1	90	500		PV start voltage	config	FALSE
+23		ConnectTime	number	U_WORD		duration	s		30	600		Grid connection wait time	config	FALSE
+24		ReconnectTime	number	U_WORD		duration	s		0	900		Grid reconnection wait time	config	FALSE
+25		GridVoltConnLow	number	U_WORD		voltage	V	0.1	0	6553.5		Grid connect voltage low limit	config	FALSE
+26		GridVoltConnHigh	number	U_WORD		voltage	V	0.1	0	6553.5		Grid connect voltage high limit	config	FALSE
+27		GridFreqConnLow	number	U_WORD		frequency	Hz	0.01	0	655.35		Grid connect frequency low limit	config	FALSE
+28		GridFreqConnHigh	number	U_WORD		frequency	Hz	0.01	0	655.35		Grid connect frequency high limit	config	FALSE
+29		GridVoltLimit1Low	number	U_WORD		voltage	V	0.1	0	6553.5		Grid undervoltage L1 point	config	FALSE
+30		GridVoltLimit1High	number	U_WORD		voltage	V	0.1	0	6553.5		Grid overvoltage L1 point	config	FALSE
+31		GridVoltLimit1LowTime	number	U_WORD					0	65535		Grid undervoltage L1 time	config	FALSE
+32		GridVoltLimit1HighTime	number	U_WORD					0	65535		Grid overvoltage L1 time	config	FALSE
+33		GridVoltLimit2Low	number	U_WORD		voltage	V	0.1	0	6553.5		Grid undervoltage L2 point	config	FALSE
+34		GridVoltLimit2High	number	U_WORD		voltage	V	0.1	0	6553.5		Grid overvoltage L2 point	config	FALSE
+35		GridVoltLimit2LowTime	number	U_WORD					0	65535		Grid undervoltage L2 time	config	FALSE
+36		GridVoltLimit2HighTime	number	U_WORD					0	65535		Grid overvoltage L2 time	config	FALSE
+37		GridVoltLimit3Low	number	U_WORD		voltage	V	0.1	0	6553.5		Grid undervoltage L3 point	config	FALSE
+38		GridVoltLimit3High	number	U_WORD		voltage	V	0.1	0	6553.5		Grid overvoltage L3 point	config	FALSE
+39		GridVoltLimit3LowTime	number	U_WORD					0	65535		Grid undervoltage L3 time	config	FALSE
+40		GridVoltLimit3HighTime	number	U_WORD					0	65535		Grid overvoltage L3 time	config	FALSE
+41		GridVoltMovAvgHigh	number	U_WORD		voltage	V	0.1	0	6553.5		Grid sliding average overvoltage point	config	FALSE
+42		GridFreqLimit1Low	number	U_WORD		frequency	Hz	0.01	0	655.35		Grid underfrequency L1 point	config	FALSE
+43		GridFreqLimit1High	number	U_WORD		frequency	Hz	0.01	0	655.35		Grid overfrequency L1 point	config	FALSE
+44		GridFreqLimit1LowTime	number	U_WORD					0	65535		Grid underfrequency L1 time	config	FALSE
+45		GridFreqLimit1HighTime	number	U_WORD					0	65535		Grid overfrequency L1 time	config	FALSE
+46		GridFreqLimit2Low	number	U_WORD		frequency	Hz	0.01	0	655.35		Grid underfrequency L2 point	config	FALSE
+47		GridFreqLimit2High	number	U_WORD		frequency	Hz	0.01	0	655.35		Grid overfrequency L2 point	config	FALSE
+48		GridFreqLimit2LowTime	number	U_WORD					0	65535		Grid underfrequency L2 time	config	FALSE
+49		GridFreqLimit2HighTime	number	U_WORD					0	65535		Grid overfrequency L2 time	config	FALSE
+50		GridFreqLimit3Low	number	U_WORD		frequency	Hz	0.01	0	655.35		Grid underfrequency L3 point	config	FALSE
+51		GridFreqLimit3High	number	U_WORD		frequency	Hz	0.01	0	655.35		Grid overfrequency L3 point	config	FALSE
+52		GridFreqLimit3LowTime	number	U_WORD					0	65535		Grid underfrequency L3 time	config	FALSE
+53		GridFreqLimit3HighTime	number	U_WORD					0	65535		Grid overfrequency L3 time	config	FALSE
+54		MaxQPercentForQV	number	U_WORD			%		0	100		Q(V) maximum reactive power	config	FALSE
+55		V1L	number	U_WORD		voltage	V	0.1	0	6553.5		Q(V) undervoltage 1	config	FALSE
+56		V2L	number	U_WORD		voltage	V	0.1	0	6553.5		Q(V) undervoltage 2	config	FALSE
+57		V1H	number	U_WORD		voltage	V	0.1	0	6553.5		Q(V) overvoltage 1	config	FALSE
+58		V2H	number	U_WORD		voltage	V	0.1	0	6553.5		Q(V) overvoltage 2	config	FALSE
+59		ReactivePowerCMDType	select	U_WORD								Reactive power command type	config	FALSE
+60		ActivePowerPercentCMD_coarse	number	U_WORD			%		0	100		Active power percentage (coarse)	config	TRUE
+61		ReactivePowerPercentCMD	number	U_WORD			%		0	60		Reactive power percentage	config	FALSE
+62		PFCMD	number	U_WORD				0.001	0	2		Power factor command	config	FALSE
+63		PowerSoftStartSlope	number	U_WORD			‰/min		1	4000		Power soft start slope	config	FALSE
+64		ChargePowerPercentCMD_coarse	number	U_WORD			%		0	100		Charge power percentage (coarse)	config	TRUE
+65		DischgPowerPercentCMD_coarse	number	U_WORD			%		0	100		Discharge power percentage (coarse)	config	TRUE
+66		ACChgPowerCMD_coarse	number	U_WORD			%		0	100		AC charge power percentage (coarse)	config	TRUE
+67		ACChgSOCLimit	number	U_WORD		battery	%		0	100		AC charge SOC limit	config	FALSE
+68	0x00FF	ACChgStartHour	number	U_WORD			h		0	23		AC charge period 1 start hour	config	TRUE
+68	0xFF00	ACChgStartMinute	number	U_WORD			min		0	59		AC charge period 1 start minute	config	TRUE
+69	0x00FF	ACChgEndHour	number	U_WORD			h		0	23		AC charge period 1 end hour	config	TRUE
+69	0xFF00	ACChgEndMinute	number	U_WORD			min		0	59		AC charge period 1 end minute	config	TRUE
+70	0x00FF	ACChgStartHour1	number	U_WORD			h		0	23		AC charge period 2 start hour	config	TRUE
+70	0xFF00	ACChgStartMinute1	number	U_WORD			min		0	59		AC charge period 2 start minute	config	TRUE
+71	0x00FF	ACChgEndHour1	number	U_WORD			h		0	23		AC charge period 2 end hour	config	TRUE
+71	0xFF00	ACChgEndMinute1	number	U_WORD			min		0	59		AC charge period 2 end minute	config	TRUE
+72	0x00FF	ACChgStartHour2	number	U_WORD			h		0	23		AC charge period 3 start hour	config	TRUE
+72	0xFF00	ACChgStartMinute2	number	U_WORD			min		0	59		AC charge period 3 start minute	config	TRUE
+73	0x00FF	ACChgEndHour2	number	U_WORD			h		0	23		AC charge period 3 end hour	config	TRUE
+73	0xFF00	ACChgEndMinute2	number	U_WORD			min		0	59		AC charge period 3 end minute	config	TRUE
+74		ChgFirstPowerCMD_coarse	number	U_WORD			%		0	100		Charge priority power percentage (coarse)	config	FALSE
+75		ChgFirstSOCLimit	number	U_WORD		battery	%		0	100		Charge priority SOC limit	config	FALSE
+76	0x00FF	ChgFirstStartHour	number	U_WORD			h		0	23		Charge priority period 1 start hour	config	TRUE
+76	0xFF00	ChgFirstStartMinute	number	U_WORD			min		0	59		Charge priority period 1 start minute	config	TRUE
+77	0x00FF	ChgFirstEndHour	number	U_WORD			h		0	23		Charge priority period 1 end hour	config	TRUE
+77	0xFF00	ChgFirstEndMinute	number	U_WORD			min		0	59		Charge priority period 1 end minute	config	TRUE
+78	0x00FF	ChgFirstStartHour1	number	U_WORD			h		0	23		Charge priority period 2 start hour	config	TRUE
+78	0xFF00	ChgFirstStartMinute1	number	U_WORD			min		0	59		Charge priority period 2 start minute	config	TRUE
+79	0x00FF	ChgFirstEndHour1	number	U_WORD			h		0	23		Charge priority period 2 end hour	config	TRUE
+79	0xFF00	ChgFirstEndMinute1	number	U_WORD			min		0	59		Charge priority period 2 end minute	config	TRUE
+80	0x00FF	ChgFirstStartHour2	number	U_WORD			h		0	23		Charge priority period 3 start hour	config	TRUE
+80	0xFF00	ChgFirstStartMinute2	number	U_WORD			min		0	59		Charge priority period 3 start minute	config	TRUE
+81	0x00FF	ChgFirstEndHour2	number	U_WORD			h		0	23		Charge priority period 3 end hour	config	TRUE
+81	0xFF00	ChgFirstEndMinute2	number	U_WORD			min		0	59		Charge priority period 3 end minute	config	TRUE
+82		ForcedDischgPowerCMD_coarse	number	U_WORD			%		0	100		Forced discharge power percentage (coarse)	config	FALSE
+83		ForcedDischgSOCLimit	number	U_WORD		battery	%		0	100		Forced discharge SOC limit	config	FALSE
+84	0x00FF	ForcedDischgStartHour	number	U_WORD			h		0	23		Forced discharge period 1 start hour	config	TRUE
+84	0xFF00	ForcedDischgStartMinute	number	U_WORD			min		0	59		Forced discharge period 1 start minute	config	TRUE
+85	0x00FF	ForcedDischgEndHour	number	U_WORD			h		0	23		Forced discharge period 1 end hour	config	TRUE
+85	0xFF00	ForcedDischgEndMinute	number	U_WORD			min		0	59		Forced discharge period 1 end minute	config	TRUE
+86	0x00FF	ForcedDischgStartHour1	number	U_WORD			h		0	23		Forced discharge period 2 start hour	config	TRUE
+86	0xFF00	ForcedDischgStartMinute1	number	U_WORD			min		0	59		Forced discharge period 2 start minute	config	TRUE
+87	0x00FF	ForcedDischgEndHour1	number	U_WORD			h		0	23		Forced discharge period 2 end hour	config	TRUE
+87	0xFF00	ForcedDischgEndMinute1	number	U_WORD			min		0	59		Forced discharge period 2 end minute	config	TRUE
+88	0x00FF	ForcedDischgStartHour2	number	U_WORD			h		0	23		Forced discharge period 3 start hour	config	TRUE
+88	0xFF00	ForcedDischgStartMinute2	number	U_WORD			min		0	59		Forced discharge period 3 start minute	config	TRUE
+89	0x00FF	ForcedDischgEndHour2	number	U_WORD			h		0	23		Forced discharge period 3 end hour	config	TRUE
+89	0xFF00	ForcedDischgEndMinute2	number	U_WORD			min		0	59		Forced discharge period 3 end minute	config	TRUE
+90		EPSVoltageSet	select	U_WORD								Off-grid output voltage	config	TRUE
+91		EPSFreqSet	select	U_WORD								Off-grid output frequency	config	TRUE
+92		LockInGridVForPFCurve	number	U_WORD		voltage	V	0.1	230	300		cosphi(P) lock-in voltage	config	FALSE
+93		LockOutGridVForPFCurve	number	U_WORD		voltage	V	0.1	150	300		cosphi(P) lock-out voltage	config	FALSE
+94		LockInPowerForQVCurve	number	U_WORD			%		0	100		Q(V) lock-in power	config	FALSE
+95		LockOutPowerForQVCurve	number	U_WORD			%		0	100		Q(V) lock-out power	config	FALSE
+96		DelayTimeForQVCurve	number	U_WORD					0	2000		Q(V) time delay	config	FALSE
+97		DelayTimeForOverFDerate	number	U_WORD					0	1000		Over-frequency derating delay	config	FALSE
+98	0x0001	AutoTestStart_holding	switch	U_WORD								Auto test	config	FALSE
+99		ChargeVoltRef_holding	number	U_WORD		voltage	V	0.1	50	59		Battery charge voltage	config	TRUE
+100		CutVoltForDischg	number	U_WORD		voltage	V	0.1	40	50		Battery discharge cut-off voltage	config	TRUE
+101		ChargeCurr	number	U_WORD		current	A		0	140		Battery charge current	config	TRUE
+102		DischgCurr	number	U_WORD		current	A		0	140		Battery discharge current	config	TRUE
+103		MaxBackFlow	number	U_WORD			%		0	100		Feed-in grid power	config	TRUE
+104		DischgChgSWCMD	select	U_WORD								Discharge-charge switch command	config	FALSE
+105		EOD	number	U_WORD		battery	%		10	90		Discharge cut-off SOC	config	TRUE
+106		TemprLowerLimitDischg	number	S_WORD		temperature	°C	0.1	-50	100		Lead-acid discharge temperature low limit	config	TRUE
+107		TemprUpperLimitDischg	number	S_WORD		temperature	°C	0.1	-50	100		Lead-acid discharge temperature high limit	config	TRUE
+108		TemprLowerLimitChg	number	S_WORD		temperature	°C	0.1	-50	100		Lead-acid charge temperature low limit	config	TRUE
+109		TemprUpperLimitChg	number	S_WORD		temperature	°C	0.1	-50	100		Lead-acid charge temperature high limit	config	TRUE
+110	0x0001	FunctionEn1_PVGridOffEn	switch	U_WORD								PV grid off	config	FALSE
+110	0x0002	FunctionEn1_FastZeroExport	switch	U_WORD								Fast zero export	config	FALSE
+110	0x0004	FunctionEn1_MicroGridEn	switch	U_WORD								Micro-grid	config	FALSE
+110	0x0008	FunctionEn1_BatShared	switch	U_WORD								Shared battery	config	TRUE
+110	0x0010	FunctionEn1_ChgLastEn	switch	U_WORD								Charge last	config	FALSE
+110	0x0060	FunctionEn1_CTSampleRatio	select	U_WORD								CT sample ratio	config	FALSE
+110	0x3000	FunctionEn1_PVCTSampleRatio	select	U_WORD								PV CT sample ratio	config	FALSE
+112		SetSystemType	select	U_WORD								Parallel system type	config	TRUE
+113		SetComposedPhase	select	U_WORD								Parallel system phase	config	FALSE
+114	0x0001	ClearFunction	switch	U_WORD								Clear parallel fault code	config	FALSE
+115		OVFDerateStartPoint	number	U_WORD		frequency	Hz	0.01	50	52		Over-frequency derating start point	config	FALSE
+116		PtoUserStartdischg	number	U_WORD		power	W		50	65535		Grid import threshold to use battery	config	FALSE
+118		VbatStartDerating	number	U_WORD		voltage	V	0.1	0	6553.5		Lead-acid discharge derating voltage	config	FALSE
+119		wCT_PowerOffset	number	S_WORD		power	W		-1000	1000		CT power offset	config	TRUE
+120	0x0001	HalfHourACChrStartEn	switch	U_WORD								Half-hour AC charge start	config	FALSE
+120	0x000E	ACChargeType	select	U_WORD								AC charge type	config	TRUE
+120	0x0030	DischgCtrlType	select	U_WORD								Discharge control type	config	TRUE
+120	0x0040	OnGridEODType	select	U_WORD								On-grid discharge cut-off type	config	FALSE
+120	0x0080	GenChargeType	select	U_WORD								Generator charge type	config	FALSE
+121		Q2_QV	number	U_WORD			%		0	100		Q(V) Q2	config	FALSE
+124		OVFDerateEndPoint	number	U_WORD		frequency	Hz	0.01	50	52		Over-frequency derating end point	config	FALSE
+125		SOCLowLimitForEPSDischg	number	U_WORD		battery	%		0	90		Off-grid discharge cut-off SOC	config	TRUE
+126	0x0003	OptimalChg_DisChg_Time0	select	U_WORD								Time-of-use 0:00-0:30	config	FALSE
+126	0x000C	OptimalChg_DisChg_Time1	select	U_WORD								Time-of-use 0:30-1:00	config	FALSE
+126	0x0030	OptimalChg_DisChg_Time2	select	U_WORD								Time-of-use 1:00-1:30	config	FALSE
+126	0x00C0	OptimalChg_DisChg_Time3	select	U_WORD								Time-of-use 1:30-2:00	config	FALSE
+126	0x0300	OptimalChg_DisChg_Time4	select	U_WORD								Time-of-use 2:00-2:30	config	FALSE
+126	0x0C00	OptimalChg_DisChg_Time5	select	U_WORD								Time-of-use 2:30-3:00	config	FALSE
+126	0x3000	OptimalChg_DisChg_Time6	select	U_WORD								Time-of-use 3:00-3:30	config	FALSE
+126	0xC000	OptimalChg_DisChg_Time7	select	U_WORD								Time-of-use 3:30-4:00	config	FALSE
+127	0x0003	OptimalChg_DisChg_Time8	select	U_WORD								Time-of-use 4:00-4:30	config	FALSE
+127	0x000C	OptimalChg_DisChg_Time9	select	U_WORD								Time-of-use 4:30-5:00	config	FALSE
+127	0x0030	OptimalChg_DisChg_Time10	select	U_WORD								Time-of-use 5:00-5:30	config	FALSE
+127	0x00C0	OptimalChg_DisChg_Time11	select	U_WORD								Time-of-use 5:30-6:00	config	FALSE
+127	0x0300	OptimalChg_DisChg_Time12	select	U_WORD								Time-of-use 6:00-6:30	config	FALSE
+127	0x0C00	OptimalChg_DisChg_Time13	select	U_WORD								Time-of-use 6:30-7:00	config	FALSE
+127	0x3000	OptimalChg_DisChg_Time14	select	U_WORD								Time-of-use 7:00-7:30	config	FALSE
+127	0xC000	OptimalChg_DisChg_Time15	select	U_WORD								Time-of-use 7:30-8:00	config	FALSE
+128	0x0003	OptimalChg_DisChg_Time16	select	U_WORD								Time-of-use 8:00-8:30	config	FALSE
+128	0x000C	OptimalChg_DisChg_Time17	select	U_WORD								Time-of-use 8:30-9:00	config	FALSE
+128	0x0030	OptimalChg_DisChg_Time18	select	U_WORD								Time-of-use 9:00-9:30	config	FALSE
+128	0x00C0	OptimalChg_DisChg_Time19	select	U_WORD								Time-of-use 9:30-10:00	config	FALSE
+128	0x0300	OptimalChg_DisChg_Time20	select	U_WORD								Time-of-use 10:00-10:30	config	FALSE
+128	0x0C00	OptimalChg_DisChg_Time21	select	U_WORD								Time-of-use 10:30-11:00	config	FALSE
+128	0x3000	OptimalChg_DisChg_Time22	select	U_WORD								Time-of-use 11:00-11:30	config	FALSE
+128	0xC000	OptimalChg_DisChg_Time23	select	U_WORD								Time-of-use 11:30-12:00	config	FALSE
+129	0x0003	OptimalChg_DisChg_Time24	select	U_WORD								Time-of-use 12:00-12:30	config	FALSE
+129	0x000C	OptimalChg_DisChg_Time25	select	U_WORD								Time-of-use 12:30-13:00	config	FALSE
+129	0x0030	OptimalChg_DisChg_Time26	select	U_WORD								Time-of-use 13:00-13:30	config	FALSE
+129	0x00C0	OptimalChg_DisChg_Time27	select	U_WORD								Time-of-use 13:30-14:00	config	FALSE
+129	0x0300	OptimalChg_DisChg_Time28	select	U_WORD								Time-of-use 14:00-14:30	config	FALSE
+129	0x0C00	OptimalChg_DisChg_Time29	select	U_WORD								Time-of-use 14:30-15:00	config	FALSE
+129	0x3000	OptimalChg_DisChg_Time30	select	U_WORD								Time-of-use 15:00-15:30	config	FALSE
+129	0xC000	OptimalChg_DisChg_Time31	select	U_WORD								Time-of-use 15:30-16:00	config	FALSE
+130	0x0003	OptimalChg_DisChg_Time32	select	U_WORD								Time-of-use 16:00-16:30	config	FALSE
+130	0x000C	OptimalChg_DisChg_Time33	select	U_WORD								Time-of-use 16:30-17:00	config	FALSE
+130	0x0030	OptimalChg_DisChg_Time34	select	U_WORD								Time-of-use 17:00-17:30	config	FALSE
+130	0x00C0	OptimalChg_DisChg_Time35	select	U_WORD								Time-of-use 17:30-18:00	config	FALSE
+130	0x0300	OptimalChg_DisChg_Time36	select	U_WORD								Time-of-use 18:00-18:30	config	FALSE
+130	0x0C00	OptimalChg_DisChg_Time37	select	U_WORD								Time-of-use 18:30-19:00	config	FALSE
+130	0x3000	OptimalChg_DisChg_Time38	select	U_WORD								Time-of-use 19:00-19:30	config	FALSE
+130	0xC000	OptimalChg_DisChg_Time39	select	U_WORD								Time-of-use 19:30-20:00	config	FALSE
+131	0x0003	OptimalChg_DisChg_Time40	select	U_WORD								Time-of-use 20:00-20:30	config	FALSE
+131	0x000C	OptimalChg_DisChg_Time41	select	U_WORD								Time-of-use 20:30-21:00	config	FALSE
+131	0x0030	OptimalChg_DisChg_Time42	select	U_WORD								Time-of-use 21:00-21:30	config	FALSE
+131	0x00C0	OptimalChg_DisChg_Time43	select	U_WORD								Time-of-use 21:30-22:00	config	FALSE
+131	0x0300	OptimalChg_DisChg_Time44	select	U_WORD								Time-of-use 22:00-22:30	config	FALSE
+131	0x0C00	OptimalChg_DisChg_Time45	select	U_WORD								Time-of-use 22:30-23:00	config	FALSE
+131	0x3000	OptimalChg_DisChg_Time46	select	U_WORD								Time-of-use 23:00-23:30	config	FALSE
+131	0xC000	OptimalChg_DisChg_Time47	select	U_WORD								Time-of-use 23:30-0:00	config	FALSE
+132	0x00FF	BatCellVoltLow	number	U_WORD		voltage	V	0.1	0	20		Battery cell voltage low limit	config	FALSE
+132	0xFF00	BatCellVoltHigh	number	U_WORD		voltage	V	0.1	0	20		Battery cell voltage high limit	config	FALSE
+133	0x00FF	BatCellSerialNum	number	U_WORD					0	200		Battery cells in series	config	FALSE
+133	0xFF00	BatCellParaNum	number	U_WORD					0	200		Battery cells in parallel	config	FALSE
+134		UVFDerateStartPoint	number	U_WORD		frequency	Hz	0.01	45	50		Under-frequency derating start point	config	FALSE
+135		UVFDerateEndPoint	number	U_WORD		frequency	Hz	0.01	45	50		Under-frequency derating end point	config	FALSE
+136		OVFDerateRatio	number	U_WORD			%Pm/Hz		1	100		Over-frequency derating slope	config	FALSE
+137		SpecLoadCompensate	number	U_WORD		power	W		0	65535		Specific load compensation maximum	config	FALSE
+138		ChargePowerPercentCMD	number	U_WORD			%	0.1	0	100		Charge power percentage	config	FALSE
+139		DischgPowerPercentCMD	number	U_WORD			%	0.1	0	100		Discharge power percentage	config	FALSE
+140		ACChgPowerCMD	number	U_WORD			%	0.1	0	100		AC charge power percentage	config	FALSE
+141		ChgFirstPowerCMD	number	U_WORD			%	0.1	0	100		Charge priority power percentage	config	FALSE
+142		ForcedDischgPowerCMD	number	U_WORD			%	0.1	0	100		Forced discharge power percentage	config	FALSE
+143		ActivePowerPercentCMD	number	U_WORD			%	0.1	0	100		Inverter active power percentage	config	FALSE
+144		FloatChargeVolt	number	U_WORD		voltage	V	0.1	50	56		Float charge voltage	config	TRUE
+145		OutputPrioConfig	select	U_WORD								Output priority	config	TRUE
+146		LineMode	select	U_WORD								Line mode	config	TRUE
+147		BatCapacity_holding	number	U_WORD			Ah		0	10000		Battery capacity	config	FALSE
+148		BatNominalVoltage	number	U_WORD		voltage	V	0.1	40	59		Battery nominal voltage	config	TRUE
+149		EqualizationVolt	number	U_WORD		voltage	V	0.1	50	59		Battery equalization voltage	config	TRUE
+150		EqualizationInterval	number	U_WORD			d		0	365		Battery equalization interval	config	TRUE
+151		EqualizationTime	number	U_WORD			h		0	24		Battery equalization duration	config	TRUE
+152	0x00FF	ACFirstStartHour	number	U_WORD			h		0	23		AC first period 1 start hour	config	TRUE
+152	0xFF00	ACFirstStartMinute	number	U_WORD			min		0	59		AC first period 1 start minute	config	TRUE
+153	0x00FF	ACFirstEndHour	number	U_WORD			h		0	23		AC first period 1 end hour	config	TRUE
+153	0xFF00	ACFirstEndMinute	number	U_WORD			min		0	59		AC first period 1 end minute	config	TRUE
+154	0x00FF	ACFirstStartHour1	number	U_WORD			h		0	23		AC first period 2 start hour	config	TRUE
+154	0xFF00	ACFirstStartMinute1	number	U_WORD			min		0	59		AC first period 2 start minute	config	TRUE
+155	0x00FF	ACFirstEndHour1	number	U_WORD			h		0	23		AC first period 2 end hour	config	TRUE
+155	0xFF00	ACFirstEndMinute1	number	U_WORD			min		0	59		AC first period 2 end minute	config	TRUE
+156	0x00FF	ACFirstStartHour2	number	U_WORD			h		0	23		AC first period 3 start hour	config	TRUE
+156	0xFF00	ACFirstStartMinute2	number	U_WORD			min		0	59		AC first period 3 start minute	config	TRUE
+157	0x00FF	ACFirstEndHour2	number	U_WORD			h		0	23		AC first period 3 end hour	config	TRUE
+157	0xFF00	ACFirstEndMinute2	number	U_WORD			min		0	59		AC first period 3 end minute	config	TRUE
+158		ACChgStartVolt	number	U_WORD		voltage	V	0.1	38.4	52		AC charge start voltage	config	TRUE
+159		ACChgEndVolt	number	U_WORD		voltage	V	0.1	48	59		AC charge end voltage	config	TRUE
+160		ACChgStartSOC	number	U_WORD		battery	%		0	90		AC charge start SOC	config	TRUE
+161		ACChgEndSOC	number	U_WORD		battery	%		20	100		AC charge end SOC	config	TRUE
+162		BatLowVoltage	number	U_WORD		voltage	V	0.1	40	50		Battery low voltage alarm	config	TRUE
+163		BatLowBackVoltage	number	U_WORD		voltage	V	0.1	42	52		Battery low voltage alarm recovery	config	FALSE
+164		BatLowSOC	number	U_WORD		battery	%		0	90		Battery low SOC alarm	config	TRUE
+165		BatLowBackSOC	number	U_WORD		battery	%		20	100		Battery low SOC alarm recovery	config	FALSE
+166		BatLowtoUtilityVoltage	number	U_WORD		voltage	V	0.1	44.4	51.4		Battery low to grid voltage	config	FALSE
+167		BatLowtoUtilitySOC	number	U_WORD		battery	%		0	100		Battery low to grid SOC	config	FALSE
+168		ACChgBatCurrent	number	U_WORD		current	A		0	140		AC charge battery current	config	TRUE
+169		OngridEOD_Voltage	number	U_WORD		voltage	V	0.1	40	56		On-grid discharge cut-off voltage	config	TRUE
+171		SOCCurve_BatVolt1	number	U_WORD		voltage	V	0.1	40	60		SOC curve voltage 1	config	FALSE
+172		SOCCurve_BatVolt2	number	U_WORD		voltage	V	0.1	40	60		SOC curve voltage 2	config	FALSE
+173		SOCCurve_SOC1	number	U_WORD			%		0	100		SOC curve SOC 1	config	FALSE
+174		SOCCurve_SOC2	number	U_WORD			%		0	100		SOC curve SOC 2	config	FALSE
+175		SOCCurve_InnerResistance	number	U_WORD			mΩ		0	100		SOC curve inner resistance	config	FALSE
+176		MaxGridInputPower	number	U_WORD		power	W		0	65535		Maximum grid input power	config	TRUE
+177		GenRatePower	number	U_WORD		power	W		0	65535		Generator rated power	config	TRUE
+179	0x0001	FunctionEn2_ACCTDirection	switch	U_WORD								AC CT direction reversed	config	TRUE
+179	0x0002	FunctionEn2_PVCTDirection	switch	U_WORD								PV CT direction reversed	config	FALSE
+179	0x0004	FunctionEn2_AFCIAlarmClr	switch	U_WORD								Clear AFCI alarm	config	FALSE
+179	0x0008	FunctionEn2_BatWakeupEn	switch	U_WORD								Battery wakeup	config	FALSE
+179	0x0010	FunctionEn2_VoltWattEn	switch	U_WORD								Volt-watt	config	FALSE
+179	0x0020	FunctionEn2_TriptimeUnit	switch	U_WORD								Trip time unit	config	FALSE
+179	0x0040	FunctionEn2_ActPowerCMDEn	switch	U_WORD								Active power command	config	FALSE
+179	0x0080	FunctionEn2_GridPeakShaving	switch	U_WORD								Grid peak shaving	config	FALSE
+179	0x0100	FunctionEn2_GenPeakShaving	switch	U_WORD								Generator peak shaving	config	FALSE
+179	0x0200	FunctionEn2_BatChgControl	switch	U_WORD								Battery charge control by voltage	config	FALSE
+179	0x0400	FunctionEn2_BatDischgControl	switch	U_WORD								Battery discharge control by voltage	config	FALSE
+179	0x0800	FunctionEn2_ACCoupling	switch	U_WORD								AC coupling	config	FALSE
+179	0x1000	FunctionEn2_PVArcEn	switch	U_WORD								PV arc detection	config	FALSE
+179	0x2000	FunctionEn2_SmartLoadEn	switch	U_WORD								Aux port as smart load	config	FALSE
+179	0x4000	FunctionEn2_RSDDisable	switch	U_WORD								Rapid shutdown disabled	config	FALSE
+179	0x8000	FunctionEn2_OnGridAlwaysOn	switch	U_WORD								Smart load on-grid always on	config	FALSE
+180		AFCIArcThreshold	number	U_WORD					0	65535		AFCI arc threshold	config	FALSE
+181		VoltWatt_V1	number	U_WORD		voltage	V	0.1	0	6553.5		Volt-watt V1	config	FALSE
+182		VoltWatt_V2	number	U_WORD		voltage	V	0.1	0	6553.5		Volt-watt V2	config	FALSE
+183		VoltWatt_DelayTime	number	U_WORD					500	60000		Volt-watt delay time	config	FALSE
+184		VoltWatt_P2	number	U_WORD			%		0	200		Volt-watt P2	config	FALSE
+185		Vref_QV	number	U_WORD		voltage	V	0.1	0	6553.5		Q(V) reference voltage	config	FALSE
+186		Vref_filtertime	number	U_WORD		duration	s		300	5000		Q(V) reference filter time	config	FALSE
+187		Q3_QV	number	U_WORD			%		0	100		Q(V) Q3	config	FALSE
+188		Q4_QV	number	U_WORD			%		0	100		Q(V) Q4	config	FALSE
+189		P1_QP	number	U_WORD			%		0	100		Q(P) P1	config	FALSE
+190		P2_QP	number	U_WORD			%		0	100		Q(P) P2	config	FALSE
+191		P3_QP	number	U_WORD			%		0	100		Q(P) P3	config	FALSE
+192		P4_QP	number	U_WORD			%		0	100		Q(P) P4	config	FALSE
+193		UVFIncreaseRatio	number	U_WORD			%Pm/Hz		1	100		Under-frequency loading slope	config	FALSE
+194		GenChgStartVolt	number	U_WORD		voltage	V	0.1	38.4	52		Generator charge start voltage	config	TRUE
+195		GenChgEndVolt	number	U_WORD		voltage	V	0.1	48	59		Generator charge end voltage	config	TRUE
+196		GenChgStartSOC	number	U_WORD		battery	%		0	90		Generator charge start SOC	config	TRUE
+197		GenChgEndSOC	number	U_WORD		battery	%		20	100		Generator charge end SOC	config	TRUE
+198		MaxGenChgBatCurr	number	U_WORD		current	A		0	60		Generator charge battery current	config	TRUE
+199		OverTempDeratePoint	number	S_WORD		temperature	°C	0.1	0	90		Over-temperature derate point	config	FALSE
+200		Unknown200_holding	number	U_WORD								Unknown holding register 200	config	FALSE
+201		ChgFirstEndVolt	number	U_WORD		voltage	V	0.1	48	59		Charge priority end voltage	config	FALSE
+202		ForceDischgEndVolt	number	U_WORD		voltage	V	0.1	40	56		Forced discharge end voltage	config	FALSE
+203		GridRegulation	number	U_WORD								Grid regulation	config	FALSE
+204		LeadCapacity	number	U_WORD			Ah		0	850		Lead-acid capacity	config	FALSE
+205		GridType	select	U_WORD								Grid type	config	FALSE
+206		PeakShavingPower	number	U_WORD		power	kW	0.1	0	25.5		Peak shaving power	config	FALSE
+207		PeakShavingSOC1	number	U_WORD		battery	%		0	100		Peak shaving SOC 1	config	FALSE
+208		PeakShavingVolt1	number	U_WORD		voltage	V	0.1	40	59		Peak shaving voltage 1	config	FALSE
+209	0x00FF	PeakShavingStartHour1	number	U_WORD					0	23		Peak shaving period 1 start hour	config	FALSE
+209	0xFF00	PeakShavingStartMinute1	number	U_WORD					0	59		Peak shaving period 1 start minute	config	FALSE
+210	0x00FF	PeakShavingEndHour1	number	U_WORD					0	23		Peak shaving period 1 end hour	config	FALSE
+210	0xFF00	PeakShavingEndMinute1	number	U_WORD					0	59		Peak shaving period 1 end minute	config	FALSE
+211	0x00FF	PeakShavingStartHour2	number	U_WORD					0	23		Peak shaving period 2 start hour	config	FALSE
+211	0xFF00	PeakShavingStartMinute2	number	U_WORD					0	59		Peak shaving period 2 start minute	config	FALSE
+212	0x00FF	PeakShavingEndHour2	number	U_WORD					0	23		Peak shaving period 2 end hour	config	FALSE
+212	0xFF00	PeakShavingEndMinute2	number	U_WORD					0	59		Peak shaving period 2 end minute	config	FALSE
+213		SmartLoadOnVolt	number	U_WORD		voltage	V	0.1	40	59		Smart load on voltage	config	FALSE
+214		SmartLoadOffVolt	number	U_WORD		voltage	V	0.1	40	59		Smart load off voltage	config	FALSE
+215		SmartLoadOnSOC	number	U_WORD		battery	%		0	100		Smart load on SOC	config	FALSE
+216		SmartLoadOffSOC	number	U_WORD		battery	%		0	100		Smart load off SOC	config	FALSE
+217		StartPVPower	number	U_WORD		power	kW	0.1	0	12		Smart load start PV power	config	FALSE
+218		PeakShavingSOC2	number	U_WORD		battery	%		0	100		Peak shaving SOC 2	config	FALSE
+219		PeakShavingVolt2	number	U_WORD		voltage	V	0.1	40	59		Peak shaving voltage 2	config	FALSE
+220		ACCoupleStartSOC	number	U_WORD		battery	%		0	100		AC couple start SOC	config	FALSE
+221		ACCoupleEndSOC	number	U_WORD		battery	%		0	100		AC couple end SOC	config	FALSE
+222		ACCoupleStartVolt	number	U_WORD		voltage	V	0.1	40	59		AC couple start voltage	config	FALSE
+223		ACCoupleEndVolt	number	U_WORD		voltage	V	0.1	40	59		AC couple end voltage	config	FALSE
+224	0x00FF	LCDVersion	sensor	U_WORD								LCD firmware version	config	FALSE
+224	0x0300	LCDScreenType	sensor	U_WORD								LCD screen type	config	FALSE
+224	0xFC00	LCDModelCode	sensor	U_WORD								LCD model code	config	FALSE
+225		Unknown225_holding	number	U_WORD								Unknown holding register 225	config	FALSE
+226	0x0004	FunctionEn3_ExCTEn	switch	U_WORD								External CT	config	FALSE
+226	0x0008	FunctionEn3_RunWithoutGrid	switch	U_WORD								Run without grid	config	FALSE
+226	0x0010	FunctionEn3_NPeRlyEn	switch	U_WORD								Neutral-ground relay	config	FALSE
+227		BatStopChgSOC	number	U_WORD		battery	%		10	101		Battery stop charge SOC	config	FALSE
+228		BatStopChgVolt	number	U_WORD		voltage	V	0.1	40	59.5		Battery stop charge voltage	config	FALSE
+229		Unknown229_holding	number	U_WORD								Unknown holding register 229	config	FALSE
+230		Unknown230_holding	number	U_WORD								Unknown holding register 230	config	FALSE
+231		Unknown231_holding	number	U_WORD								Unknown holding register 231	config	FALSE
+232		Unknown232_holding	number	U_WORD								Unknown holding register 232	config	FALSE
+233	0x0001	ACChgSporadicCharge	switch	U_WORD								AC charge sporadic charge	config	FALSE

@@ -1,6 +1,12 @@
 esphome:
   name: 12000xp
   friendly_name: 12000XP
+  on_boot:
+    priority: -100
+    then:
+      # Holding registers are config: read them once at boot (and on reconnect).
+      - delay: 15s
+      - script.execute: hold_refresh
 
 esp32:
   board: m5stack-atom
@@ -33,6 +39,14 @@ modbus_controller:
     modbus_id: modbus_inverter_1
     address: 1
     update_interval: 60s
+    on_online:
+      # Re-read config if the inverter comes back (for example after a reboot).
+      - script.execute: hold_refresh
+  # Same device, holding registers only. Never polled on a timer: see hold_refresh.
+  - id: inverter_1_hold
+    modbus_id: modbus_inverter_1
+    address: 1
+    update_interval: never
 
 time:
   - platform: sntp
@@ -49,6 +63,13 @@ time:
         - script.execute: sync_time
 
 script:
+  # Read all holding registers (read-only for now: nothing here writes them).
+  # mode: restart collapses back-to-back requests into one read.
+  - id: hold_refresh
+    mode: restart
+    then:
+      - delay: 5s
+      - component.update: inverter_1_hold
   - id: sync_time
     mode: queued
     then:
@@ -77,6 +98,19 @@ button:
         - script.execute: sync_time
 
 text_sensor:
+  - platform: template
+    id: FirmwareVersion
+    name: "Firmware version"
+    entity_category: "diagnostic"
+    update_interval: 60s
+    lambda: |-
+      // Matches the inverter display, e.g. "ceaa-0202": firmware code (hold 7-8),
+      // then Com CPU and Control CPU versions (hold 9 high byte, 10 low byte) as hex.
+      if (id(FirmwareCode).state.empty() || std::isnan(id(ComVer).state) || std::isnan(id(CntlVer).state))
+        return {};
+      char ver[5];
+      snprintf(ver, sizeof(ver), "%02X%02X", (int) id(ComVer).state & 0xFF, (int) id(CntlVer).state & 0xFF);
+      return id(FirmwareCode).state + "-" + ver;
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     name: "Operating mode"
@@ -154,16 +188,6 @@ sensor:
     state_class: measurement
     entity_category: "diagnostic"
     lambda: |-
+      // EPS is off (0 VA): publish unknown rather than a stale value.
+      if (!(id(Seps).state > 0)) return NAN;
       return (id(Peps).state / id(Seps).state);
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    id: SOC
-    name: "Battery SOC"
-    state_class: measurement
-    device_class: battery
-    unit_of_measurement: "%"
-    address: 5
-    register_type: read
-    value_type: U_WORD
-    lambda: |-
-        return (int(x) & 0xFF);
