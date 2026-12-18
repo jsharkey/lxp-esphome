@@ -189,7 +189,8 @@ text_sensor:
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR002_006-SN.md
     # Confidence: very high
     modbus_controller_id: inverter_1_hold
-    id: SerialNumber
+    # Other ESPHome projects may have labeled this SerialNumber
+    id: SN
     name: "Serial number"
     entity_category: diagnostic
     register_type: holding
@@ -201,8 +202,17 @@ text_sensor:
       std::string s = x;
       for (size_t i = 0; i + 1 < s.size(); i += 2) std::swap(s[i], s[i + 1]);
       return s;
-  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high (enum text: very high for the 15 PDF codes; 0x11/0x19 high)) -- decoded by State_human below
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: State, name: 'Operating mode (raw)', internal: true, register_type: read, address: 0, response_size: 2, raw_encode: HEXBYTES}
+  - platform: modbus_controller
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high (enum text: very high for the 15 PDF codes; 0x11/0x19 high)) -- raw hex for debugging; decoded by State_human and the State bit binary sensors
+    modbus_controller_id: inverter_1
+    id: State
+    name: 'Operating mode raw'
+    entity_category: diagnostic
+    register_type: read
+    address: 0
+    response_size: 2
+    raw_encode: HEXBYTES
+    disabled_by_default: true
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR006-InternalFault.md (confidence: medium (source traced; no HMI or manual counterpart; meaning of the code values unknown))
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: InternalFault, name: 'Internal fault code (raw)', internal: true, register_type: read, address: 6, response_size: 2, raw_encode: HEXBYTES}
   - platform: modbus_controller
@@ -270,6 +280,102 @@ text_sensor:
     raw_encode: HEXBYTES
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/registers.md (confidence: none) -- HR 7-8 are not covered by the provenance pass
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FirmwareCode, name: 'Firmware code', internal: true, register_type: holding, address: 7, response_size: 4, raw_encode: NONE}
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md -- raw word for debugging the decoded entities
+    id: hr021_hex
+    name: "HR 21 FuncEn raw"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr021_raw).state)) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) id(hr021_raw).state);
+      return std::string(buf);
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md -- raw word for debugging the decoded entities
+    id: hr110_hex
+    name: "HR 110 FunctionEn1 raw"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr110_raw).state)) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) id(hr110_raw).state);
+      return std::string(buf);
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md -- raw word for debugging the decoded entities
+    id: hr120_hex
+    name: "HR 120 stSysEnable raw"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr120_raw).state)) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) id(hr120_raw).state);
+      return std::string(buf);
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md -- raw word for debugging the decoded entities
+    id: hr178_hex
+    name: "HR 178 fan word 1 raw"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr178_raw).state)) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) id(hr178_raw).state);
+      return std::string(buf);
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md -- raw word for debugging the decoded entities
+    id: hr179_hex
+    name: "HR 179 FunctionEn2 raw"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr179_raw).state)) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) id(hr179_raw).state);
+      return std::string(buf);
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md -- raw word for debugging the decoded entities
+    id: hr226_hex
+    name: "HR 226 FunctionEn3 raw"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr226_raw).state)) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) id(hr226_raw).state);
+      return std::string(buf);
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md -- raw word for debugging the decoded entities
+    id: hr246_hex
+    name: "HR 246 fan word 2 raw"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr246_raw).state)) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) id(hr246_raw).state);
+      return std::string(buf);
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md -- raw word for debugging the decoded entities
+    id: hr247_hex
+    name: "HR 247 fan word 3 raw"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr247_raw).state)) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) id(hr247_raw).state);
+      return std::string(buf);
 
 sensor:
   - platform: wifi_signal
@@ -327,6 +433,8 @@ sensor:
       // EPS is off (0 VA): publish unknown rather than a stale value.
       if (!(id(Seps).state > 0)) return NAN;
       return (id(Peps).state / id(Seps).state);
+  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high) -- numeric copy of IR 0 for the State bit binary sensors
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: State_code, name: 'Operating mode code', internal: true, register_type: read, address: 0, value_type: U_WORD, bitmask: 0x00FF, accuracy_decimals: 0}
 
   # ---------------------------------------------------------------- input registers
   - platform: modbus_controller
@@ -1370,7 +1478,8 @@ sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md (confidence: low)
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Pac_couple, name: 'Power slot IR 153', internal: true, register_type: read, address: 153, value_type: U_WORD, unit_of_measurement: 'W', device_class: power, state_class: measurement, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md (confidence: medium)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: PloadReg, name: 'Load power (LOAD tab)', internal: true, register_type: read, address: 170, reuse_previous_range: true, value_type: U_WORD, unit_of_measurement: 'W', device_class: power, state_class: measurement, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this PloadReg
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Pload_LOAD, name: 'Load power (LOAD tab)', internal: true, register_type: read, address: 170, reuse_previous_range: true, value_type: U_WORD, unit_of_measurement: 'W', device_class: power, state_class: measurement, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md (confidence: low (reads constant 0 on ceaa-07xx))
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: EloadReg_day, name: 'Load energy today (register)', internal: true, register_type: read, address: 171, value_type: U_WORD, unit_of_measurement: 'kWh', device_class: energy, state_class: total_increasing, accuracy_decimals: 1, filters: [{multiply: 0.1}]}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md (confidence: low (reads constant 0 on ceaa-07xx))
@@ -1406,7 +1515,8 @@ sensor:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md (confidence: high)
     modbus_controller_id: inverter_1
-    id: PF_T
+    # Other ESPHome projects may have labeled this PF_T
+    id: VgridL1N
     name: 'Grid L1-N voltage'
     entity_category: diagnostic
     register_type: read
@@ -1652,22 +1762,16 @@ sensor:
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: ACChgSOCLimit, name: 'AC charge SOC limit', internal: true, register_type: holding, address: 67, value_type: U_WORD, unit_of_measurement: '%', accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: n/a) -- whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr068_raw, name: 'HR 68 raw', internal: true, register_type: holding, address: 68, value_type: U_WORD, accuracy_decimals: 0}
-  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: medium)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: ACChgEndHour, name: 'AC charge period 1 end hour', internal: true, register_type: holding, address: 69, bitmask: 0x00FF, value_type: U_WORD, unit_of_measurement: 'h', accuracy_decimals: 0}
-  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: medium)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: ACChgEndMinute, name: 'AC charge period 1 end minute', internal: true, register_type: holding, address: 69, bitmask: 0xFF00, value_type: U_WORD, unit_of_measurement: 'min', accuracy_decimals: 0}
+  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: n/a) -- whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr069_raw, name: 'HR 69 raw', internal: true, register_type: holding, address: 69, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: n/a) -- whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr070_raw, name: 'HR 70 raw', internal: true, register_type: holding, address: 70, value_type: U_WORD, accuracy_decimals: 0}
-  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: medium)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: ACChgEndHour1, name: 'AC charge period 2 end hour', internal: true, register_type: holding, address: 71, bitmask: 0x00FF, value_type: U_WORD, unit_of_measurement: 'h', accuracy_decimals: 0}
-  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: medium)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: ACChgEndMinute1, name: 'AC charge period 2 end minute', internal: true, register_type: holding, address: 71, bitmask: 0xFF00, value_type: U_WORD, unit_of_measurement: 'min', accuracy_decimals: 0}
+  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: n/a) -- whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr071_raw, name: 'HR 71 raw', internal: true, register_type: holding, address: 71, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: n/a) -- whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr072_raw, name: 'HR 72 raw', internal: true, register_type: holding, address: 72, value_type: U_WORD, accuracy_decimals: 0}
-  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: medium)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: ACChgEndHour2, name: 'AC charge period 3 end hour', internal: true, register_type: holding, address: 73, bitmask: 0x00FF, value_type: U_WORD, unit_of_measurement: 'h', accuracy_decimals: 0}
-  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: medium)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: ACChgEndMinute2, name: 'AC charge period 3 end minute', internal: true, register_type: holding, address: 73, bitmask: 0xFF00, value_type: U_WORD, unit_of_measurement: 'min', accuracy_decimals: 0}
+  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: n/a) -- whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr073_raw, name: 'HR 73 raw', internal: true, register_type: holding, address: 73, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: low)
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: ChgFirstPowerCMD_coarse, name: 'Charge priority power percentage (coarse)', internal: true, register_type: holding, address: 74, value_type: U_WORD, unit_of_measurement: '%', accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: medium (HMI render + PDF name; manual silent))
@@ -1753,11 +1857,14 @@ sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md (confidence: n/a) -- whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr110_raw, name: 'HR 110 raw', internal: true, register_type: holding, address: 110, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md (confidence: low)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn1_FastZeroExport, name: 'Fast zero export', internal: true, register_type: holding, address: 110, bitmask: 0x0002, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this FunctionEn1_FastZeroExport
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn1_ubFastZeroExport, name: 'Fast zero export', internal: true, register_type: holding, address: 110, bitmask: 0x0002, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md (confidence: low)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn1_MicroGridEn, name: 'Micro-grid', internal: true, register_type: holding, address: 110, bitmask: 0x0004, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this FunctionEn1_MicroGridEn
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn1_ubMicroGridEn, name: 'Micro-grid', internal: true, register_type: holding, address: 110, bitmask: 0x0004, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md (confidence: low)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn1_ChgLastEn, name: 'Charge last', internal: true, register_type: holding, address: 110, bitmask: 0x0010, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this FunctionEn1_ChgLastEn
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn1_ubChgLastEn, name: 'Charge last', internal: true, register_type: holding, address: 110, bitmask: 0x0010, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md (confidence: low)
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn1_CTSampleRatio, name: 'CT sample ratio', internal: true, register_type: holding, address: 110, bitmask: 0x0060, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md (confidence: low)
@@ -1773,9 +1880,11 @@ sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md (confidence: n/a) -- whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr120_raw, name: 'HR 120 raw', internal: true, register_type: holding, address: 120, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md (confidence: low (no ARM reader; masked out of the DSP push))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: HalfHourACChrStartEn, name: 'Half-hour AC charge start', internal: true, register_type: holding, address: 120, bitmask: 0x0001, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this HalfHourACChrStartEn
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: stSysEnable_HalfHourACChrStartEn, name: 'Half-hour AC charge start', internal: true, register_type: holding, address: 120, bitmask: 0x0001, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md (confidence: low)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: OnGridEODType, name: 'On-grid discharge cut-off type', internal: true, register_type: holding, address: 120, bitmask: 0x0040, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this OnGridEODType
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: stSysEnable_OnGridEODType, name: 'On-grid discharge cut-off type', internal: true, register_type: holding, address: 120, bitmask: 0x0040, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR121_125-reactive-derate-eps.md (confidence: low (not served: reads constant 0 on ceaa-07xx; PDF unit ambiguous))
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: Q2_QV, name: 'Q(V) Q2', internal: true, register_type: holding, address: 121, value_type: U_WORD, unit_of_measurement: 'V', accuracy_decimals: 1, filters: [{multiply: 0.1}]}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR121_125-reactive-derate-eps.md (confidence: low (not served: reads constant 0 on ceaa-07xx))
@@ -1907,9 +2016,11 @@ sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR145-OutputPrioConfig.md (confidence: low (not served on 12000XP: reads constant 0 on ceaa-07xx))
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: OutputPrioConfig, name: 'Output priority (not served on 12000XP)', internal: true, register_type: holding, address: 145, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md (confidence: medium)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: BatCapacity_holding, name: 'Battery capacity', internal: true, register_type: holding, address: 147, value_type: U_WORD, unit_of_measurement: 'Ah', accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this BatCapacity_holding
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: BatteryCapacity, name: 'Battery capacity', internal: true, register_type: holding, address: 147, value_type: U_WORD, unit_of_measurement: 'Ah', accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md (confidence: low)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: BatNominalVoltage, name: 'Battery nominal voltage', internal: true, register_type: holding, address: 148, value_type: U_WORD, unit_of_measurement: 'V', accuracy_decimals: 1, filters: [{multiply: 0.1}]}
+  # Other ESPHome projects may have labeled this BatNominalVoltage
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: BatteryNominalVoltage, name: 'Battery nominal voltage', internal: true, register_type: holding, address: 148, value_type: U_WORD, unit_of_measurement: 'V', accuracy_decimals: 1, filters: [{multiply: 0.1}]}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md (confidence: medium)
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: EqualizationVolt, name: 'Battery equalization voltage', internal: true, register_type: holding, address: 149, value_type: U_WORD, unit_of_measurement: 'V', accuracy_decimals: 1, filters: [{multiply: 0.1}]}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md (confidence: medium)
@@ -1955,19 +2066,26 @@ sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: n/a) -- whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr179_raw, name: 'HR 179 raw', internal: true, register_type: holding, address: 179, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: medium (PDF + drawer trace; field not on a 12000XP page))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn2_ACCTDirection, name: 'AC CT direction reversed', internal: true, register_type: holding, address: 179, bitmask: 0x0001, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this FunctionEn2_ACCTDirection
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: ACCTDirection, name: 'AC CT direction reversed', internal: true, register_type: holding, address: 179, bitmask: 0x0001, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: low)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn2_PVCTDirection, name: 'PV CT direction reversed', internal: true, register_type: holding, address: 179, bitmask: 0x0002, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this FunctionEn2_PVCTDirection
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: PVCTDirection, name: 'PV CT direction reversed', internal: true, register_type: holding, address: 179, bitmask: 0x0002, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: medium (PDF + drawer trace; HMI shows the action text `Clear`, value not rendered))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn2_AFCIAlarmClr, name: 'Clear AFCI alarm', internal: true, register_type: holding, address: 179, bitmask: 0x0004, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this FunctionEn2_AFCIAlarmClr
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: AFCIAlarmClr, name: 'Clear AFCI alarm', internal: true, register_type: holding, address: 179, bitmask: 0x0004, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: low)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn2_BatWakeupEn, name: 'Battery wakeup', internal: true, register_type: holding, address: 179, bitmask: 0x0008, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this FunctionEn2_BatWakeupEn
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: BatWakeupEn, name: 'Battery wakeup', internal: true, register_type: holding, address: 179, bitmask: 0x0008, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: low)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn2_VoltWattEn, name: 'Volt-watt', internal: true, register_type: holding, address: 179, bitmask: 0x0010, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this FunctionEn2_VoltWattEn
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: VoltWattEn, name: 'Volt-watt', internal: true, register_type: holding, address: 179, bitmask: 0x0010, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: low)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn2_TriptimeUnit, name: 'Trip time unit', internal: true, register_type: holding, address: 179, bitmask: 0x0020, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this FunctionEn2_TriptimeUnit
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: TriptimeUnit, name: 'Trip time unit', internal: true, register_type: holding, address: 179, bitmask: 0x0020, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: low)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn2_ActPowerCMDEn, name: 'Active power command', internal: true, register_type: holding, address: 179, bitmask: 0x0040, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this FunctionEn2_ActPowerCMDEn
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: ActPowerCMDEn, name: 'Active power command', internal: true, register_type: holding, address: 179, bitmask: 0x0040, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/registers.md (confidence: none (no analysis row))
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn2_GridPeakShaving, name: 'Grid peak shaving', internal: true, register_type: holding, address: 179, bitmask: 0x0080, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/registers.md (confidence: none (no analysis row))
@@ -1975,7 +2093,8 @@ sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/registers.md (confidence: none (no analysis row))
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn2_BatDischgControl, name: 'Battery discharge control by voltage', internal: true, register_type: holding, address: 179, bitmask: 0x0400, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: medium (drawer trace; only the clear state rendered))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn2_ACCoupling, name: 'AC couple', internal: true, register_type: holding, address: 179, bitmask: 0x0800, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this FunctionEn2_ACCoupling
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: ACCoupleEn, name: 'AC couple', internal: true, register_type: holding, address: 179, bitmask: 0x0800, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: low (PDF name only; served raw, no HMI/manual))
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: AFCIArcThreshold, name: 'AFCI arc threshold', internal: true, register_type: holding, address: 180, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR181_193-VoltWatt-QV-QP-unserved.md (confidence: low (reads constant 0 on ceaa-07xx))
@@ -2009,13 +2128,15 @@ sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: low (reads constant 0 on ceaa-07xx))
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: Unknown200_holding, name: 'Unknown holding register 200', internal: true, register_type: holding, address: 200, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: medium (HMI render; manual + PDF silent))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: ChgFirstEndVolt, name: 'PV charge first stop voltage', internal: true, register_type: holding, address: 201, value_type: U_WORD, unit_of_measurement: 'V', accuracy_decimals: 1, filters: [{multiply: 0.1}]}
+  # Other ESPHome projects may have labeled this ChgFirstEndVolt
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: PVChgFirstStopVolt, name: 'PV charge first stop voltage', internal: true, register_type: holding, address: 201, value_type: U_WORD, unit_of_measurement: 'V', accuracy_decimals: 1, filters: [{multiply: 0.1}]}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: low (reads constant 0 on ceaa-07xx))
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: ForceDischgEndVolt, name: 'Forced discharge end voltage', internal: true, register_type: holding, address: 202, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: low (reads constant 0 on ceaa-07xx))
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: GridRegulation, name: 'Grid regulation', internal: true, register_type: holding, address: 203, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: medium (firmware trace: same RAM as HR 147))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: LeadCapacity, name: 'Battery capacity (HR 204 mirror)', internal: true, register_type: holding, address: 204, value_type: U_WORD, unit_of_measurement: 'Ah', accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this LeadCapacity
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: BatCapacityMirror, name: 'Battery capacity (HR 204 mirror)', internal: true, register_type: holding, address: 204, value_type: U_WORD, unit_of_measurement: 'Ah', accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: low (reads constant 0 on ceaa-07xx))
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: GridType, name: 'Grid type', internal: true, register_type: holding, address: 205, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: low (reads constant 0 on ceaa-07xx))
@@ -2055,15 +2176,19 @@ sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: n/a) -- whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr226_raw, name: 'HR 226 raw', internal: true, register_type: holding, address: 226, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: medium (HMI render; manual + PDF silent))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn3_ExCTEn, name: 'Grid CT connection', internal: true, register_type: holding, address: 226, bitmask: 0x0004, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this FunctionEn3_ExCTEn
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: GridCTConnection, name: 'Grid CT connection', internal: true, register_type: holding, address: 226, bitmask: 0x0004, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: low (reads constant 0 on ceaa-07xx))
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn3_RunWithoutGrid, name: 'Run without grid', internal: true, register_type: holding, address: 226, bitmask: 0x0008, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: medium (HMI render; manual silent))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn3_GenQuickChargeStart, name: 'FunctionEn3_GenQuickChargeStart', internal: true, register_type: holding, address: 226, bitmask: 0x8000, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this FunctionEn3_GenQuickChargeStart
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: GenQuickChargeStart, name: 'FunctionEn3_GenQuickChargeStart', internal: true, register_type: holding, address: 226, bitmask: 0x8000, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: medium (HMI render; manual + PDF silent))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: BatStopChgSOC, name: 'System charge SOC limit', internal: true, register_type: holding, address: 227, value_type: U_WORD, unit_of_measurement: '%', accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this BatStopChgSOC
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: SystemChargeSOCLimit, name: 'System charge SOC limit', internal: true, register_type: holding, address: 227, value_type: U_WORD, unit_of_measurement: '%', accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: medium (HMI render; manual + PDF silent))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: BatStopChgVolt, name: 'System charge voltage limit', internal: true, register_type: holding, address: 228, value_type: U_WORD, unit_of_measurement: 'V', accuracy_decimals: 1, filters: [{multiply: 0.1}]}
+  # Other ESPHome projects may have labeled this BatStopChgVolt
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: SystemChargeVoltLimit, name: 'System charge voltage limit', internal: true, register_type: holding, address: 228, value_type: U_WORD, unit_of_measurement: 'V', accuracy_decimals: 1, filters: [{multiply: 0.1}]}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: low (firmware trace only; boot 360))
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: Unknown229_holding, name: 'Unknown holding register 229', internal: true, register_type: holding, address: 229, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: low (reads constant 0 on ceaa-07xx))
@@ -2133,6 +2258,50 @@ number:
       id(hr068_raw).publish_state(word);
       return {};
   - platform: modbus_controller
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: medium; published with the matching start time)
+    modbus_controller_id: inverter_1_hold
+    id: ACChgEndHour
+    name: 'AC charge P1 end hour'
+    entity_category: config
+    register_type: holding
+    address: 69
+    bitmask: 0x00FF
+    value_type: U_WORD
+    unit_of_measurement: 'h'
+    mode: box
+    min_value: 0
+    max_value: 23
+    step: 1
+    write_lambda: |-
+      // HR 69 packs other settings: read-modify-write via hr069_raw.
+      if (std::isnan(id(hr069_raw).state)) { ESP_LOGW("lxp", "HR 69 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr069_raw).state & ~0x00FF) | ((((uint16_t) (x)) << 0) & 0x00FF);
+      item->write_single_register(item->write_address(), word);
+      id(hr069_raw).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: medium; published with the matching start time)
+    modbus_controller_id: inverter_1_hold
+    id: ACChgEndMinute
+    name: 'AC charge P1 end minute'
+    entity_category: config
+    register_type: holding
+    address: 69
+    bitmask: 0xFF00
+    value_type: U_WORD
+    unit_of_measurement: 'min'
+    mode: box
+    min_value: 0
+    max_value: 59
+    step: 1
+    write_lambda: |-
+      // HR 69 packs other settings: read-modify-write via hr069_raw.
+      if (std::isnan(id(hr069_raw).state)) { ESP_LOGW("lxp", "HR 69 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr069_raw).state & ~0xFF00) | ((((uint16_t) (x)) << 8) & 0xFF00);
+      item->write_single_register(item->write_address(), word);
+      id(hr069_raw).publish_state(word);
+      return {};
+  - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: very high)
     modbus_controller_id: inverter_1_hold
     id: ACChgStartHour1
@@ -2177,6 +2346,50 @@ number:
       id(hr070_raw).publish_state(word);
       return {};
   - platform: modbus_controller
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: medium; published with the matching start time)
+    modbus_controller_id: inverter_1_hold
+    id: ACChgEndHour1
+    name: 'AC charge P2 end hour'
+    entity_category: config
+    register_type: holding
+    address: 71
+    bitmask: 0x00FF
+    value_type: U_WORD
+    unit_of_measurement: 'h'
+    mode: box
+    min_value: 0
+    max_value: 23
+    step: 1
+    write_lambda: |-
+      // HR 71 packs other settings: read-modify-write via hr071_raw.
+      if (std::isnan(id(hr071_raw).state)) { ESP_LOGW("lxp", "HR 71 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr071_raw).state & ~0x00FF) | ((((uint16_t) (x)) << 0) & 0x00FF);
+      item->write_single_register(item->write_address(), word);
+      id(hr071_raw).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: medium; published with the matching start time)
+    modbus_controller_id: inverter_1_hold
+    id: ACChgEndMinute1
+    name: 'AC charge P2 end minute'
+    entity_category: config
+    register_type: holding
+    address: 71
+    bitmask: 0xFF00
+    value_type: U_WORD
+    unit_of_measurement: 'min'
+    mode: box
+    min_value: 0
+    max_value: 59
+    step: 1
+    write_lambda: |-
+      // HR 71 packs other settings: read-modify-write via hr071_raw.
+      if (std::isnan(id(hr071_raw).state)) { ESP_LOGW("lxp", "HR 71 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr071_raw).state & ~0xFF00) | ((((uint16_t) (x)) << 8) & 0xFF00);
+      item->write_single_register(item->write_address(), word);
+      id(hr071_raw).publish_state(word);
+      return {};
+  - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: very high)
     modbus_controller_id: inverter_1_hold
     id: ACChgStartHour2
@@ -2219,6 +2432,50 @@ number:
       uint16_t word = ((uint16_t) id(hr072_raw).state & ~0xFF00) | ((((uint16_t) (x)) << 8) & 0xFF00);
       item->write_single_register(item->write_address(), word);
       id(hr072_raw).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: medium; published with the matching start time)
+    modbus_controller_id: inverter_1_hold
+    id: ACChgEndHour2
+    name: 'AC charge P3 end hour'
+    entity_category: config
+    register_type: holding
+    address: 73
+    bitmask: 0x00FF
+    value_type: U_WORD
+    unit_of_measurement: 'h'
+    mode: box
+    min_value: 0
+    max_value: 23
+    step: 1
+    write_lambda: |-
+      // HR 73 packs other settings: read-modify-write via hr073_raw.
+      if (std::isnan(id(hr073_raw).state)) { ESP_LOGW("lxp", "HR 73 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr073_raw).state & ~0x00FF) | ((((uint16_t) (x)) << 0) & 0x00FF);
+      item->write_single_register(item->write_address(), word);
+      id(hr073_raw).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md (confidence: medium; published with the matching start time)
+    modbus_controller_id: inverter_1_hold
+    id: ACChgEndMinute2
+    name: 'AC charge P3 end minute'
+    entity_category: config
+    register_type: holding
+    address: 73
+    bitmask: 0xFF00
+    value_type: U_WORD
+    unit_of_measurement: 'min'
+    mode: box
+    min_value: 0
+    max_value: 59
+    step: 1
+    write_lambda: |-
+      // HR 73 packs other settings: read-modify-write via hr073_raw.
+      if (std::isnan(id(hr073_raw).state)) { ESP_LOGW("lxp", "HR 73 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr073_raw).state & ~0xFF00) | ((((uint16_t) (x)) << 8) & 0xFF00);
+      item->write_single_register(item->write_address(), word);
+      id(hr073_raw).publish_state(word);
       return {};
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md (confidence: very high)
@@ -2877,7 +3134,8 @@ number:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: high)
     modbus_controller_id: inverter_1_hold
-    id: SmartLoadOnVolt
+    # Other ESPHome projects may have labeled this SmartLoadOnVolt
+    id: SmartLoadStartVolt
     name: 'Smart load start voltage'
     entity_category: config
     # Note: HMI min = Smart Load End Volt + 2.0 V.
@@ -2894,7 +3152,8 @@ number:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: high)
     modbus_controller_id: inverter_1_hold
-    id: SmartLoadOffVolt
+    # Other ESPHome projects may have labeled this SmartLoadOffVolt
+    id: SmartLoadEndVolt
     name: 'Smart load end voltage'
     entity_category: config
     register_type: holding
@@ -2910,7 +3169,8 @@ number:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded))
     modbus_controller_id: inverter_1_hold
-    id: SmartLoadOnSOC
+    # Other ESPHome projects may have labeled this SmartLoadOnSOC
+    id: SmartLoadStartSOC
     name: 'Smart load start SOC'
     entity_category: config
     # Note: HMI min = Smart Load End SOC + 5.
@@ -2925,7 +3185,8 @@ number:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded))
     modbus_controller_id: inverter_1_hold
-    id: SmartLoadOffSOC
+    # Other ESPHome projects may have labeled this SmartLoadOffSOC
+    id: SmartLoadEndSOC
     name: 'Smart load end SOC'
     entity_category: config
     register_type: holding
@@ -2939,7 +3200,8 @@ number:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: high)
     modbus_controller_id: inverter_1_hold
-    id: StartPVPower
+    # Other ESPHome projects may have labeled this StartPVPower
+    id: SmartLoadStartPVPower
     name: 'Smart load start PV power'
     entity_category: config
     register_type: holding
@@ -3155,7 +3417,8 @@ select:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md (confidence: high)
     modbus_controller_id: inverter_1_hold
-    id: ACChargeType
+    # Other ESPHome projects may have labeled this ACChargeType
+    id: stSysEnable_ACChargeType
     name: 'AC charge based on'
     entity_category: config
     address: 120
@@ -3188,7 +3451,8 @@ select:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md (confidence: very high (0, 1); conflict (2))
     modbus_controller_id: inverter_1_hold
-    id: DischgCtrlType
+    # Other ESPHome projects may have labeled this DischgCtrlType
+    id: stSysEnable_DischgCtrlType
     name: 'Discharge control'
     entity_category: config
     address: 120
@@ -3213,7 +3477,8 @@ select:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md (confidence: very high)
     modbus_controller_id: inverter_1_hold
-    id: GenChargeType
+    # Other ESPHome projects may have labeled this GenChargeType
+    id: stSysEnable_GenChargeType
     name: 'Generator charge type'
     entity_category: config
     address: 120
@@ -3267,7 +3532,8 @@ switch:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md (confidence: very high)
     modbus_controller_id: inverter_1_hold
-    id: FunctionEn1_PVGridOffEn
+    # Other ESPHome projects may have labeled this FunctionEn1_PVGridOffEn
+    id: FunctionEn1_ubPVGridOffEn
     name: 'PV grid off'
     entity_category: config
     register_type: holding
@@ -3283,7 +3549,8 @@ switch:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md (confidence: very high)
     modbus_controller_id: inverter_1_hold
-    id: FunctionEn1_BatShared
+    # Other ESPHome projects may have labeled this FunctionEn1_BatShared
+    id: FunctionEn1_ubBatShared
     name: 'Battery shared'
     entity_category: config
     register_type: holding
@@ -3331,7 +3598,8 @@ switch:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: high)
     modbus_controller_id: inverter_1_hold
-    id: FunctionEn2_GenPeakShaving
+    # Other ESPHome projects may have labeled this FunctionEn2_GenPeakShaving
+    id: GenBoostEn
     name: 'Generator boost enable'
     entity_category: config
     register_type: holding
@@ -3347,7 +3615,8 @@ switch:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: high)
     modbus_controller_id: inverter_1_hold
-    id: FunctionEn2_PVArcEn
+    # Other ESPHome projects may have labeled this FunctionEn2_PVArcEn
+    id: PVArcEn
     name: 'PV arc'
     entity_category: config
     register_type: holding
@@ -3363,7 +3632,8 @@ switch:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: high)
     modbus_controller_id: inverter_1_hold
-    id: FunctionEn2_SmartLoadEn
+    # Other ESPHome projects may have labeled this FunctionEn2_SmartLoadEn
+    id: SmartLoadEn
     name: 'Smart load enable'
     entity_category: config
     register_type: holding
@@ -3379,7 +3649,8 @@ switch:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: high)
     modbus_controller_id: inverter_1_hold
-    id: FunctionEn2_RSDDisable
+    # Other ESPHome projects may have labeled this FunctionEn2_RSDDisable
+    id: RSDDisable
     name: 'RSD enable'
     entity_category: config
     # Note: register bit 14 is RSDDisable; this switch shows it inverted, as the HMI does.
@@ -3399,7 +3670,8 @@ switch:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: high)
     modbus_controller_id: inverter_1_hold
-    id: FunctionEn2_OnGridAlwaysOn
+    # Other ESPHome projects may have labeled this FunctionEn2_OnGridAlwaysOn
+    id: GridAlwaysOn
     name: 'Grid always on'
     entity_category: config
     register_type: holding
@@ -3415,7 +3687,8 @@ switch:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: high)
     modbus_controller_id: inverter_1_hold
-    id: FunctionEn3_NPeRlyEn
+    # Other ESPHome projects may have labeled this FunctionEn3_NPeRlyEn
+    id: NPEConnectInner
     name: 'N-PE connect (inner)'
     entity_category: config
     # Note: HR 226 bit 15 is a runtime quick-charge flag; this write preserves it as last read.
@@ -3461,3 +3734,100 @@ switch:
       item->write_single_register(item->write_address(), word);
       id(hr247_raw).publish_state(word);
       return {};
+
+binary_sensor:
+  # IR 0 decoded into its parts.  The operating-mode codes compose from single bits
+  # (0x04 PV on-grid, 0x08 PV charge, 0x10 battery on-grid, 0x20 AC charge, 0x40 battery
+  # off-grid, 0x80 PV off-grid; 0x01 on top of 0x10 is bypass), e.g. 0x14 = PV + battery
+  # on-grid, 0x28 = PV + AC charge, 0x19 = PV charge + bypass.  0x00/0x01/0x02 are whole
+  # values (standby / fault / firmware update).  The codes and texts are traced (IR000-State.md,
+  # confidence high / very high); reading them as bits is our inference from the code list,
+  # neither the PDF nor the manual calls it a bitmask.
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high; bit split inferred from the code table)
+    id: State_PVOnGrid
+    name: "Mode: PV on-grid"
+    lambda: |-
+      if (std::isnan(id(State_code).state)) return {};
+      uint8_t c = (uint8_t) id(State_code).state;
+      return (c & 0x04) != 0;
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high; bit split inferred from the code table)
+    id: State_PVCharge
+    name: "Mode: PV charging"
+    lambda: |-
+      if (std::isnan(id(State_code).state)) return {};
+      uint8_t c = (uint8_t) id(State_code).state;
+      return (c & 0x08) != 0;
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high; bit split inferred from the code table)
+    id: State_BatOnGrid
+    name: "Mode: battery on-grid"
+    lambda: |-
+      if (std::isnan(id(State_code).state)) return {};
+      uint8_t c = (uint8_t) id(State_code).state;
+      return (c & 0x10) != 0 && (c & 0x01) == 0;
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high; bit split inferred from the code table)
+    id: State_Bypass
+    name: "Mode: bypass"
+    lambda: |-
+      if (std::isnan(id(State_code).state)) return {};
+      uint8_t c = (uint8_t) id(State_code).state;
+      return (c & 0x11) == 0x11;
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high; bit split inferred from the code table)
+    id: State_ACCharge
+    name: "Mode: AC charging"
+    lambda: |-
+      if (std::isnan(id(State_code).state)) return {};
+      uint8_t c = (uint8_t) id(State_code).state;
+      return (c & 0x20) != 0;
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high; bit split inferred from the code table)
+    id: State_BatOffGrid
+    name: "Mode: battery off-grid"
+    lambda: |-
+      if (std::isnan(id(State_code).state)) return {};
+      uint8_t c = (uint8_t) id(State_code).state;
+      return (c & 0x40) != 0;
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high; bit split inferred from the code table)
+    id: State_PVOffGrid
+    name: "Mode: PV off-grid"
+    lambda: |-
+      if (std::isnan(id(State_code).state)) return {};
+      uint8_t c = (uint8_t) id(State_code).state;
+      return (c & 0x80) != 0;
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high; bit split inferred from the code table)
+    id: State_OffGrid
+    name: "Mode: off-grid"
+    lambda: |-
+      if (std::isnan(id(State_code).state)) return {};
+      uint8_t c = (uint8_t) id(State_code).state;
+      return (c & 0xC0) != 0;
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high; bit split inferred from the code table)
+    id: State_Standby
+    name: "Mode: standby"
+    lambda: |-
+      if (std::isnan(id(State_code).state)) return {};
+      uint8_t c = (uint8_t) id(State_code).state;
+      return c == 0x00;
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high; bit split inferred from the code table)
+    id: State_Fault
+    name: "Mode: fault"
+    lambda: |-
+      if (std::isnan(id(State_code).state)) return {};
+      uint8_t c = (uint8_t) id(State_code).state;
+      return c == 0x01;
+  - platform: template
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR000-State.md (confidence: high; bit split inferred from the code table)
+    id: State_Programming
+    name: "Mode: firmware update"
+    lambda: |-
+      if (std::isnan(id(State_code).state)) return {};
+      uint8_t c = (uint8_t) id(State_code).state;
+      return c == 0x02;
