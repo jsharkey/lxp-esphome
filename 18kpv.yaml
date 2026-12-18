@@ -219,9 +219,11 @@ text_sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR006-InternalFault.md (confidence: low (served from bytes 0x20009b2a/0x20009628; no LCD field))
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: InternalFault, name: 'Internal fault code (raw)', internal: true, register_type: read, address: 6, response_size: 2, raw_encode: HEXBYTES}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md (confidence: conflict (LCD: ExitReason1; PDF: EPS voltage S))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: VepsS, name: 'Exit reason 1 (raw)', internal: true, register_type: read, address: 21, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this VepsS
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: ExitReason1, name: 'Exit reason 1 (raw)', internal: true, register_type: read, address: 21, response_size: 2, raw_encode: HEXBYTES}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md (confidence: conflict (LCD: ExitReason2; PDF: EPS voltage T))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: VepsT, name: 'Exit reason 2 (raw)', internal: true, register_type: read, address: 22, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this VepsT
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: ExitReason2, name: 'Exit reason 2 (raw)', internal: true, register_type: read, address: 22, response_size: 2, raw_encode: HEXBYTES}
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md (confidence: high (word: PDF + LCD FaultCode hex + Fault status bits; per-bit ratings in 18kPV))
     modbus_controller_id: inverter_1
@@ -243,27 +245,38 @@ text_sensor:
     response_size: 4
     raw_encode: HEXBYTES
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: low (not served: reads 0))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: BatStatus0_BMS, name: 'BMS #0 status (raw)', internal: true, register_type: read, address: 85, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this BatStatus0_BMS
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unused85, name: 'BMS #0 status (raw)', internal: true, register_type: read, address: 85, response_size: 2, raw_encode: HEXBYTES}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: low (not served: reads 0))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: BatStatus1_BMS, name: 'BMS #1 status (raw)', internal: true, register_type: read, address: 86, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this BatStatus1_BMS
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unused86, name: 'BMS #1 status (raw)', internal: true, register_type: read, address: 86, response_size: 2, raw_encode: HEXBYTES}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: low (not served: reads 0))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: BatStatus2_BMS, name: 'BMS #2 status (raw)', internal: true, register_type: read, address: 87, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this BatStatus2_BMS
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unused87, name: 'BMS #2 status (raw)', internal: true, register_type: read, address: 87, response_size: 2, raw_encode: HEXBYTES}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: low (not served: reads 0))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: BatStatus3_BMS, name: 'BMS #3 status (raw)', internal: true, register_type: read, address: 88, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this BatStatus3_BMS
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unused88, name: 'BMS #3 status (raw)', internal: true, register_type: read, address: 88, response_size: 2, raw_encode: HEXBYTES}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: low (not served: reads 0))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: BatStatus4_BMS, name: 'BMS #4 status (raw)', internal: true, register_type: read, address: 89, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this BatStatus4_BMS
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unused89, name: 'BMS #4 status (raw)', internal: true, register_type: read, address: 89, response_size: 2, raw_encode: HEXBYTES}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: low (not served: reads 0))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: BatStatus5_BMS, name: 'BMS #5 status (raw)', internal: true, register_type: read, address: 90, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this BatStatus5_BMS
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unused90, name: 'BMS #5 status (raw)', internal: true, register_type: read, address: 90, response_size: 2, raw_encode: HEXBYTES}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: low (not served: reads 0))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: BatStatus6_BMS, name: 'BMS #6 status (raw)', internal: true, register_type: read, address: 91, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this BatStatus6_BMS
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unused91, name: 'BMS #6 status (raw)', internal: true, register_type: read, address: 91, response_size: 2, raw_encode: HEXBYTES}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: low (not served: reads 0))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: BatStatus7_BMS, name: 'BMS #7 status (raw)', internal: true, register_type: read, address: 92, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this BatStatus7_BMS
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unused92, name: 'BMS #7 status (raw)', internal: true, register_type: read, address: 92, response_size: 2, raw_encode: HEXBYTES}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: low (not served: reads 0))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: BatStatus8_BMS, name: 'BMS #8 status (raw)', internal: true, register_type: read, address: 93, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this BatStatus8_BMS
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unused93, name: 'BMS #8 status (raw)', internal: true, register_type: read, address: 93, response_size: 2, raw_encode: HEXBYTES}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: low (not served: reads 0))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: BatStatus9_BMS, name: 'BMS #9 status (raw)', internal: true, register_type: read, address: 94, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this BatStatus9_BMS
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unused94, name: 'BMS #9 status (raw)', internal: true, register_type: read, address: 94, response_size: 2, raw_encode: HEXBYTES}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: low (not served: reads 0))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: BatStatus_INV, name: 'BMS summary status (raw)', internal: true, register_type: read, address: 95, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this BatStatus_INV
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unused95, name: 'BMS summary status (raw)', internal: true, register_type: read, address: 95, response_size: 2, raw_encode: HEXBYTES}
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: high (LCD BMSEvent1 = PDF FaultCode_BMS; raw word))
     modbus_controller_id: inverter_1
@@ -289,9 +302,11 @@ text_sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR068_139-reserved-gaps.md (confidence: high (SN ASCII: LCD SN: status bar and Settings Serial number text, 10 chars, from the same RAM as HR 2-6)) -- duplicate of the HR 2-6 serial number, kept internal
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: SN_IR, name: 'Serial number (input-register copy)', internal: true, register_type: read, address: 115, response_size: 10, raw_encode: NONE}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md (confidence: low (served from u16 0x200084ee, inside the grid-import energy block; VP 5057 not displayed; meaning open))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Egen_day, name: 'Status word IR 124', internal: true, register_type: read, address: 124, response_size: 2, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this Egen_day
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unknown124, name: 'Status word IR 124', internal: true, register_type: read, address: 124, response_size: 2, raw_encode: HEXBYTES}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md (confidence: low (u32 0x20008598, inside the grid-import energy block; VPs 5058/5059 not displayed; meaning open))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Egen_all, name: 'Status words IR 125-126', internal: true, register_type: read, address: 125, response_size: 4, raw_encode: HEXBYTES}
+  # Other ESPHome projects may have labeled this Egen_all
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unknown125, name: 'Status words IR 125-126', internal: true, register_type: read, address: 125, response_size: 4, raw_encode: HEXBYTES}
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR002_006-SN.md (confidence: high (PDF + LCD SN: status bar and Advanced › Serial number, 10 ASCII chars))
     modbus_controller_id: inverter_1_hold
@@ -416,8 +431,8 @@ sensor:
       return (id(Epv1_all).state + id(Epv2_all).state + id(Epv3_all).state);
   - platform: template
     # Derived from IR 16, 17, 24, 26, 27.  IR 24 (EPS power) is rated medium on the 18kPV; the
-    # rest are high.  The 18kPV's own load register (IR 170, Pload_device) is rated low.
-    id: Pload
+    # rest are high.  The 18kPV's own load register (IR 170, Pload) is rated low.
+    id: Pload_calc
     name: "Load power"
     state_class: measurement
     device_class: power
@@ -602,7 +617,8 @@ sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md (confidence: low (served from bytes 0x20009b27/28; no LCD field))
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: VacS, name: 'Grid L2 voltage', internal: true, register_type: read, address: 13, value_type: U_WORD, unit_of_measurement: 'V', accuracy_decimals: 1, filters: [{multiply: 0.1}]}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md (confidence: conflict (LCD: Grid OnOff Cnt, a counter; PDF: VacT))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: VacT, name: 'Grid on-off count', internal: true, register_type: read, address: 14, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this VacT
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: GridOnOffCnt, name: 'Grid on-off count', internal: true, register_type: read, address: 14, value_type: U_WORD, accuracy_decimals: 0}
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR015-Fac.md (confidence: high (PDF + LCD Fgrid, 0.01 Hz))
     modbus_controller_id: inverter_1
@@ -1021,7 +1037,8 @@ sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md (confidence: medium (as IR 64: LCD T2))
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Tradiator2, name: 'Radiator temperature 2', internal: true, register_type: read, address: 66, value_type: S_WORD, unit_of_measurement: '°C', accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md (confidence: conflict (LCD: OCP count, from 0x20009a32; PDF: battery temperature))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Tbat, name: 'OCP count', internal: true, register_type: read, address: 67, value_type: U_WORD, accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this Tbat
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: OCPCnt, name: 'OCP count', internal: true, register_type: read, address: 67, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR068_139-reserved-gaps.md (confidence: low (served from 0x20009824; no LCD field))
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unknown68, name: 'UART4 status bits IR 68', internal: true, register_type: read, address: 68, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR069_070-RunningTime.md (confidence: low (served from u32 0x20007f9c; no LCD field))
@@ -1055,7 +1072,8 @@ sensor:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: high (PDF + LCD Imaxchg, 0.1 A))
     modbus_controller_id: inverter_1
-    id: MaxChgCurr
+    # Other ESPHome projects may have labeled this MaxChgCurr
+    id: MaxChgCurr_BMS
     name: 'BMS limited maximum charge current'
     entity_category: diagnostic
     register_type: read
@@ -1069,7 +1087,8 @@ sensor:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: high (PDF + LCD Imaxdischg, 0.1 A))
     modbus_controller_id: inverter_1
-    id: MaxDischgCurr
+    # Other ESPHome projects may have labeled this MaxDischgCurr
+    id: MaxDischgCurr_BMS
     name: 'BMS limited maximum discharge current'
     entity_category: diagnostic
     register_type: read
@@ -1083,7 +1102,8 @@ sensor:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: high (PDF + LCD Vchgref/Vcut first value, 0.1 V))
     modbus_controller_id: inverter_1
-    id: ChargeVoltRef
+    # Other ESPHome projects may have labeled this ChargeVoltRef
+    id: ChargeVoltRef_BMS
     name: 'BMS recommended charging voltage'
     entity_category: diagnostic
     register_type: read
@@ -1097,7 +1117,8 @@ sensor:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md (confidence: high (PDF + LCD Vchgref/Vcut second value, 0.1 V))
     modbus_controller_id: inverter_1
-    id: DischgCutVolt
+    # Other ESPHome projects may have labeled this DischgCutVolt
+    id: DischgCutVolt_BMS
     name: 'BMS recommended discharge cut-off voltage'
     entity_category: diagnostic
     register_type: read
@@ -1256,7 +1277,8 @@ sensor:
     accuracy_decimals: 2
     filters: [{multiply: 0.01}]
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md (confidence: medium (served as u32 0x20009858 ÷ 10, a power-style value; not the RAM the LCD's Pgen shows))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: GenPower, name: 'Generator power', internal: true, register_type: read, address: 123, value_type: U_WORD, unit_of_measurement: 'W', accuracy_decimals: 0}
+  # Other ESPHome projects may have labeled this GenPower
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unknown123, name: 'Unknown IR 123', internal: true, register_type: read, address: 123, value_type: U_WORD, unit_of_measurement: 'W', accuracy_decimals: 0}
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md (confidence: high (PDF + LCD VupsL1N, 0.1 V))
     modbus_controller_id: inverter_1
@@ -1426,7 +1448,7 @@ sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md (confidence: medium (served as u32 0x200098b8 ÷ 10, the RAM the LCD's Pgen field reads; that field stays 0 in emulation, so the link isn't proven))
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: ACCouplePower, name: 'AC couple power', internal: true, register_type: read, address: 153, value_type: U_WORD, unit_of_measurement: 'W', accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md (confidence: low (served as u32 0x2000985c ÷ 10; no LCD field))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Pload_device, name: 'Load power (register)', internal: true, register_type: read, address: 170, reuse_previous_range: true, value_type: U_WORD, unit_of_measurement: 'W', accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Pload, name: 'Load power (register)', internal: true, register_type: read, address: 170, reuse_previous_range: true, value_type: U_WORD, unit_of_measurement: 'W', accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md (confidence: low (served from 0x200095b4 (flag 0x20009b2c); no LCD field))
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unknown174, name: 'Status bits IR 174', internal: true, register_type: read, address: 174, reuse_previous_range: true, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: none (not in the provenance pass; bit 3 is the factory flag that gates HR 203/205 writes, docs/31 Q19)) -- whole register; bit 3 gates HR 203/205 writes
@@ -1806,7 +1828,7 @@ sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: low (stored in 0x200089e2; no LCD field))
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: GridCTConnection, name: 'Grid CT connection', internal: true, register_type: holding, address: 226, bitmask: 0x0004, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: medium (LCD Basic › Run without grid checkbox, bit traced to 5110 bit 12; not in the PDF or the manual))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: FunctionEn3_RunWithoutGrid, name: 'Run without grid', internal: true, register_type: holding, address: 226, bitmask: 0x0008, value_type: U_WORD, accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: RunWithoutGrid, name: 'Run without grid', internal: true, register_type: holding, address: 226, bitmask: 0x0008, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: low (stored in 0x200089e2; no LCD field))
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: NPEConnectInner, name: 'N-PE connect (inner)', internal: true, register_type: holding, address: 226, bitmask: 0x0010, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: low (stored in 0x200089e2; no LCD field))
@@ -2961,7 +2983,7 @@ number:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md (confidence: high (PDF ChargeVoltRef = LCD Absorb voltage(V), 0.1 V; writes 540-590))
     modbus_controller_id: inverter_1_hold
-    id: ChargeVoltRef_holding
+    id: ChargeVoltRef
     name: 'Absorb voltage'
     entity_category: config
     register_type: holding
@@ -3678,7 +3700,7 @@ select:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: high (LCD AC-charge page Operating Mode: Use SOC % when 0, Use Bat V when 1; 18kPV manual p.47))
     modbus_controller_id: inverter_1_hold
-    id: FunctionEn2_BatChgControl
+    id: ACChgOperatingMode
     name: 'AC charge operating mode'
     entity_category: config
     address: 179
@@ -3704,7 +3726,7 @@ select:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: high (LCD discharge page Operating Mode: Use SOC % / Use Bat V; 18kPV manual p.48))
     modbus_controller_id: inverter_1_hold
-    id: FunctionEn2_BatDischgControl
+    id: DischgOperatingMode
     name: 'Discharge operating mode'
     entity_category: config
     address: 179
@@ -4000,7 +4022,7 @@ switch:
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md (confidence: high (LCD Grid peak-shaving checkbox + 18kPV manual p.49, p.55; also gates writes to HR 206/232))
     modbus_controller_id: inverter_1_hold
-    id: FunctionEn2_GridPeakShaving
+    id: GridPeakShavingEn
     name: 'Grid peak-shaving'
     entity_category: config
     # Note: Turn this on before writing the peak-shaving powers (HR 206/232): the factory refuses them otherwise.
