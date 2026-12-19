@@ -34,39 +34,47 @@ Then to connect to the inverter:
 `12000xp.yaml` is written by hand, directly from the
 [lxp-firmware](https://github.com/jsharkey/lxp-firmware) analysis, which traced every
 register through the factory firmware (ceaa-07xx) and its HMI and cross-checked it against the
-manual and the protocol PDF.  Each register entity carries a comment linking to its doc in
-[`docs/wiring/ARM-UART5-dongle/`](https://github.com/jsharkey/lxp-firmware/tree/main/docs/wiring/ARM-UART5-dongle)
-and that doc's confidence rating.
+manual and the protocol PDF.  [MAPPING.md](MAPPING.md) has the rules; in short:
 
-* Only fields rated **high** or **very high** are published to Home Assistant.  Everything else
-  is still read, as `internal: true`, so a poll stays a few large reads.  To publish one, remove
-  its `internal: true` (and give it a proper block if you want units in HA).
+* Each register entity carries a comment with a `via:` link to its doc in
+  [`docs/wiring/ARM-UART5-dongle/`](https://github.com/jsharkey/lxp-firmware/tree/main/docs/wiring/ARM-UART5-dongle),
+  the 12000XP `confidence:` and why, and any `note:` on how it's mapped.
+* Only fields rated **high** or **very high** on the 12000XP are in the file at all.  Lower-rated
+  registers aren't read, so ESPHome splits its reads around the gaps.  The only internal entities
+  are the `hrNNN_raw` copies of packed settings registers.
 * Holding registers (settings) are read by a second `modbus_controller` (`inverter_1_hold`)
-  every 5 minutes, at boot, and when the inverter comes back online.  Published settings are
-  writable `number`, `select` and `switch` entities in the `config` category.
-* Settings packed into a shared register (bit flags, 2-bit enums, hour/minute bytes, fan bytes)
-  are written read-modify-write from an internal copy of the whole register (`hrNNN_raw`), so a
-  write never clobbers the neighbouring settings.
-* The factory firmware serves up to 127 registers per read, so reads are only limited by
-  ESPHome's own 125-register cap.  `reuse_previous_range: true` lets one read span registers
-  nothing reads.
+  every 5 minutes, at boot, when the inverter comes back online, and after every write, so
+  Home Assistant shows what the inverter actually kept.  Settings are writable `number`,
+  `select`, `switch` and `datetime` entities in the `config` category.  Charge and discharge
+  periods are `datetime` times (for example *AC charge P1 start*).
+* Settings packed into a shared register (bit flags, 2-bit enums, fan bytes) are written
+  read-modify-write from its `hrNNN_raw` copy, so a write never clobbers the neighbouring settings.
+* The operating mode is `State` (the code), `State_human` (its text) and one binary sensor per
+  part of the code.  Faults and warnings are `FaultCode` / `WarningCode` (the 32-bit word),
+  `FaultCode_human` / `WarningCode_human` (a list such as `E016 Relay fault, W003 Meter
+  communication failure`) and `Fault` / `Warning` problem sensors.
+* Values ESPHome calculates end in `_calc`.  Load power and energy are built from the inverter's
+  own terms and counters (`Pload_calc`, `Eload_day_calc`, `Eload_all_calc`).
+* Lead-acid-only settings end in *(lead-acid)* and use the `mdi:car-battery` icon.
 
 ### EG4 18kPV
 
 `18kpv.yaml` is built the same way, from the lxp-firmware 18kPV pass: the factory firmware
 FAAB-1Bxx (display FAAB-1B1C) traced through its DWIN LCD and cross-checked against the
-protocol PDF and the 18kPV manual.  Each register entity links to its doc (the doc's
-`### 18kPV` section) and carries the 18kPV confidence.  The rules above apply, plus:
+protocol PDF and the 18kPV manual.  Each register entity links to its doc's `### 18kPV`
+section and carries the 18kPV confidence.  The rules above apply, plus:
 
-* Telemetry is two reads (IR 0-124, 125-174) and settings two more (HR 1-125, 126-237).  The
-  18kPV answers IR 186-499 with zeros and IR 500+ with an exception, so nothing reads there.
-* After every settings write the holding registers are re-read.  The factory refuses some
-  writes (out of range, or gated): e.g. the peak-shaving powers (HR 206/232) need *Grid
-  peak-shaving* on first, and *Grid regulation*/*Grid type* (HR 203/205) accept only the values
-  that match the factory flag HR 1 bit 3 (US split-phase units: the US standards and
-  240V/120V or 208V/120V).  The re-read shows the value the inverter actually kept.
-* The power settings (AC charge, charge first, forced discharge, peak-shaving) are in 0.1 kW on
-  the 18kPV, not the PDF's percent.
+* The 18kPV answers IR 186-499 with zeros and IR 500+ with an exception, so nothing reads there.
+* Load power and energy are the inverter's own: `Pload` (IR 170) and `Eload_day` / `Eload_all`
+  (IR 171-173).  `Pload_home` (IR 114) is the LCD home page's load figure.
+* Only *Standby* of the IR 0 codes is rated above medium on the 18kPV, so `State_human` names
+  only that and shows other codes as hex.
+* The factory refuses some writes (out of range, or gated): e.g. the peak-shaving powers
+  (HR 206/232) need *Grid peak-shaving* on first, and *Grid regulation*/*Grid type* (HR 203/205)
+  accept only the values that match the factory flag HR 1 bit 3 (US split-phase units: the US
+  standards and 240V/120V or 208V/120V).  The re-read after the write shows what it kept.
+* The power settings (AC charge, charge first, forced discharge, peak-shaving, max export) are
+  in 0.1 kW on the 18kPV, not the PDF's percent.
 
 ### Other models
 

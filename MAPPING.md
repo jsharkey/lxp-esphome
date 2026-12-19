@@ -29,8 +29,7 @@ Each rule is marked:
    other, and neither is its manual
    ([provenance.md](https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/provenance.md)).
 
-3. **Only high and very high make it in** (current for publishing; adopted for
-   reading, see rule 18). A field enters the YAML only if its rating on that
+3. **Only high and very high make it in** (current). A field enters the YAML only if its rating on that
    model is **high** or **very high**. Medium, low, conflict and unrated
    fields stay out.
    - A **user override** in the analysis counts at its leading rating, e.g.
@@ -43,7 +42,7 @@ Each rule is marked:
    - If some enum values are proven and others aren't, map only the proven ones.
      Anything else shows the raw value (see rule 9).
 
-4. **Every entity cites its doc and rating** (adopted format). Put a comment
+4. **Every entity cites its doc and rating** (current). Put a comment
    block **directly above the entity's `id:`** line. Values line up after the
    colons and may wrap onto more lines:
 
@@ -98,7 +97,7 @@ Each rule is marked:
    the label a user sees on the inverter's own screen or in its manual, written
    in sentence case (`'AC charge P1 start'`), not the PDF's label.
 
-7. **Today and lifetime pairs are named alike** (adopted). A `Foo_day` entity
+7. **Today and lifetime pairs are named alike** (current). A `Foo_day` entity
    is named `"<full name> today"` and its `Foo_all` partner `"<full name>
    lifetime"`, with the same full name in both, e.g. `Einv_day` *Inverter
    energy today* and `Einv_all` *Inverter energy lifetime*. ESP-side totals
@@ -106,7 +105,7 @@ Each rule is marked:
    the same rule.
    Don't use "total", "all" or "cumulative".
 
-8. **Lead-acid-only fields are marked** (adopted). A field whose HMI/LCD label
+8. **Lead-acid-only fields are marked** (current). A field whose HMI/LCD label
    or manual entry says it applies to lead-acid batteries gets:
    - the name suffix ` (lead-acid)`, e.g. *Float charge voltage (lead-acid)*;
    - `icon: mdi:car-battery`. No other entity uses this icon.
@@ -119,7 +118,7 @@ Each rule is marked:
 
 ## Entity shape
 
-9. **Status and enum registers come as a set** (adopted). A coded register is
+9. **Status and enum registers come as a set** (current). A coded register is
    published three ways:
    - **the register itself** under its analysis ID, as a numeric sensor (IR 0
      is `State`, `U_WORD`, `diagnostic`);
@@ -152,7 +151,8 @@ Each rule is marked:
     passes rule 3 becomes a `number`, `select`, `switch` or `datetime` with
     `entity_category: config`, using the min, max and step the analysis proves.
     A holding field with no meaningful write (serial number, firmware version,
-    clock read-back) stays a read-only `diagnostic` sensor. Writes go through
+    clock read-back, a mirror of another register), or whose write range the
+    analysis doesn't prove on that model, stays a read-only `diagnostic` sensor. Writes go through
     the edit queue (rule 15).
 
 13. **Bitfields are split into single entities** (current). A register that
@@ -164,7 +164,7 @@ Each rule is marked:
       refuse the edit with a log warning rather than guess.
     - Registers we split may also get a `hrNNN_hex` debug sensor (rule 5).
 
-14. **HH:MM settings use ESPHome `datetime` time entities** (adopted). A time
+14. **HH:MM settings use ESPHome `datetime` time entities** (current). A time
     of day stored as an hour byte and a minute byte (the AC charge, AC-first,
     charge-first, forced-discharge and peak-shaving periods) becomes one
     `datetime` entity with `platform: template` and `type: time`. It replaces
@@ -227,7 +227,7 @@ Each rule is marked:
 17. **A read is at most 125 registers** (current). That's ESPHome's limit. The
     factory serves up to 127.
 
-18. **Only read what passes rule 3; gaps in reads are fine** (adopted). This
+18. **Only read what passes rule 3; gaps in reads are fine** (current). This
     replaces "read everything as `internal: true` to keep the reads few and
     large". A register that isn't high or very high on that model isn't in the
     YAML at all, not even as internal, so ESPHome splits its reads around the
@@ -240,14 +240,14 @@ Each rule is marked:
 
 ## Derived values
 
-19. **Calculations follow the firmware** (adopted). When the YAML calculates
+19. **Calculations follow the firmware** (current). When the YAML calculates
     something the inverter doesn't serve (or that the analysis retired), use the
     equation the analysis found in that model's factory firmware, not a
     community formula. Cite it with `via:` and write the equation in the
     comment.
 
 20. **Calculations use inputs that pass rule 3, or terms of a traced equation**
-    (adopted). Normally a calculation uses only inputs rated high or very high
+    (current). Normally a calculation uses only inputs rated high or very high
     on that model. The exception is a register that is a term of an equation
     the analysis traced in that model's firmware (rule 19). It may be read
     even if its own rating is below the bar, because the trace shows how the
@@ -261,7 +261,7 @@ Each rule is marked:
       equation the analysis traced does.
 
 21. **Load power and energy: calculated on the 12000XP, read on the 18kPV**
-    (adopted). IR 170 is low by user override on the 12000XP and high by user
+    (current). IR 170 is low by user override on the 12000XP and high by user
     override on the 18kPV.
     - **12000XP:** the calculation takes the ID `Pload_calc`.
       `Pload_calc = Peps + max(0, Pinv − Prec + Ptouser − Ptogrid −
@@ -288,7 +288,7 @@ Each rule is marked:
 
 ## Icons
 
-22. **Pick icons that fit** (adopted). Each entity gets an `mdi:` icon chosen
+22. **Pick icons that fit** (current). Each entity gets an `mdi:` icon chosen
     for what it means, where the default for its `device_class` isn't clear
     enough. Icons already in the YAMLs needn't be kept. Use the same icon for
     the same field in both YAMLs. `mdi:car-battery` is only for lead-acid
@@ -296,10 +296,12 @@ Each rule is marked:
 
 ## Faults and warnings
 
-23. **Fault and warning words are shown as a list of active codes** (adopted).
+23. **Fault and warning words are shown as a list of active codes** (current).
     This covers IR 60-61 `FaultCode` and IR 62-63 `WarningCode`. Each word is
     published as three entities:
-    - **the raw word** (rule 9);
+    - **the raw word** under its analysis ID, as a `diagnostic` text sensor showing
+      `0xHHHHLLLL`. A 32-bit word doesn't fit a float sensor exactly (above 2^24 it
+      rounds), so this is text rather than rule 9's numeric sensor;
     - **`<ID>_human`**: a text sensor listing every set bit as its code, in bit
       order, separated by `, `, or `None` when no bit is set. Each code is the
       manual's: `E` plus three digits for faults, `W` for warnings, where the
@@ -336,7 +338,21 @@ Each rule is marked:
   `0x60`, `0x11` and `0x19` stay low. That's still below the bar for every
   code but standby, so under rules 2, 3 and 9 `State_human` would decode only
   *Standby*, and none of the bit binary sensors would qualify. Publish only
-  `State` plus that, or have the owner override the medium codes?
+  `State` plus that, or have the owner override the medium codes? Until this
+  is settled, `18kpv.yaml` takes the strict reading: `State`, and a
+  `State_human` that names only *Standby*.
+- **12000XP SOH (IR 5 high byte):** rated very high with a lithium battery and
+  medium otherwise. That's a rating per battery type, not per attribute, so
+  rule 3 doesn't say which counts. `12000xp.yaml` keeps it, with a `note:`.
+  Should a battery-type rating count at its lithium value, or should the field
+  go (or get a lead-acid-style marking)?
+- **18kPV fields with a medium unit:** many 18kPV fields have a very high
+  name but a medium unit (the LCD shows the unit, but no manual figure shows a
+  value), e.g. IR 16/17 `Pinv`/`Prec`, IR 30/44-45 `Epv3`, IR 38/39 `Vbus`,
+  IR 81-84 and 101/102/106 BMS values, IR 99/100 BMS fault words, IR 120-122,
+  IR 127-138 EPS split-phase, HR 20. Rule 3 keeps them out, so `18kpv.yaml`
+  no longer publishes them (and without `Epv3` there's no `Epv_day_calc` /
+  `Epv_all_calc`). Override any of them in the analysis?
 
 ### Settled since the first draft
 
