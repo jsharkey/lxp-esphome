@@ -3,6 +3,7 @@
 # Built by hand from the lxp-firmware register analysis, following MAPPING.md.
 # Every register entity carries a via/confidence comment that links its doc in
 # lxp-firmware/docs/wiring/ARM-UART5-dongle/ and gives its 12000XP rating.
+# The lxp-firmware commit it matches is MAPPING.md's analysis-base.
 #
 # Only fields rated high or very high on the 12000XP are in this file at all
 # (rule 3).  Registers below that bar aren't read, so ESPHome splits its reads
@@ -164,7 +165,6 @@ text_sensor:
     id: ACInputType_human
     name: "AC input source"
     icon: mdi:transmission-tower
-    entity_category: diagnostic
     update_interval: 60s
     lambda: |-
       if (std::isnan(id(ACInputType).state)) return {};
@@ -577,6 +577,7 @@ sensor:
     #       note: Other ESPHome projects may have labeled this Epv_day
     id: Epv_day_calc
     name: "PV energy today"
+    entity_category: diagnostic
     icon: mdi:solar-power
     state_class: total_increasing
     device_class: energy
@@ -632,6 +633,7 @@ sensor:
     #       note: Other ESPHome projects may have labeled this Eload_day
     id: Eload_day_calc
     name: "Load energy today"
+    entity_category: diagnostic
     icon: mdi:home-lightning-bolt
     state_class: total_increasing
     device_class: energy
@@ -662,6 +664,7 @@ sensor:
     #       note: Other ESPHome projects may have labeled this Eload_all
     id: Eload_all_calc
     name: "Load energy lifetime"
+    entity_category: diagnostic
     icon: mdi:home-lightning-bolt
     state_class: total_increasing
     device_class: energy
@@ -729,7 +732,6 @@ sensor:
     #             battery type: medium, firmware trace only)
     id: Vbat
     name: 'Battery voltage'
-    entity_category: diagnostic
     register_type: read
     address: 4
     value_type: U_WORD
@@ -828,7 +830,6 @@ sensor:
     # confidence: very high (HMI `Vgrid` 0.1 V + 12000XP manual p.50 + Modbus PDF p.8)
     id: VacR
     name: 'Grid voltage'
-    entity_category: diagnostic
     register_type: read
     address: 12
     value_type: U_WORD
@@ -845,7 +846,6 @@ sensor:
     #             0.1 V + 12000XP manual + Modbus PDF)
     id: VacS
     name: 'Generator voltage (IR 13 copy)'
-    entity_category: diagnostic
     register_type: read
     address: 13
     value_type: U_WORD
@@ -861,7 +861,6 @@ sensor:
     #             HMI shows 0.1 Hz)
     id: Fac
     name: 'Grid frequency'
-    entity_category: diagnostic
     register_type: read
     address: 15
     value_type: U_WORD
@@ -904,7 +903,6 @@ sensor:
     # confidence: very high (HMI `Veps` 0.1 V + 12000XP manual p.50 + Modbus PDF p.8)
     id: VepsR
     name: 'EPS voltage'
-    entity_category: diagnostic
     register_type: read
     address: 20
     value_type: U_WORD
@@ -934,7 +932,6 @@ sensor:
     #             HMI shows 0.1 Hz)
     id: Feps
     name: 'EPS frequency'
-    entity_category: diagnostic
     register_type: read
     address: 23
     value_type: U_WORD
@@ -1002,6 +999,7 @@ sensor:
     # confidence: very high (HMI `Epv1_day` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.8)
     id: Epv1_day
     name: 'PV1 energy today'
+    entity_category: diagnostic
     register_type: read
     address: 28
     value_type: U_WORD
@@ -1016,6 +1014,7 @@ sensor:
     # confidence: very high (HMI `Epv2_day` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.8)
     id: Epv2_day
     name: 'PV2 energy today'
+    entity_category: diagnostic
     register_type: read
     address: 29
     value_type: U_WORD
@@ -1060,6 +1059,7 @@ sensor:
     # confidence: very high (HMI `Echg_day` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.8)
     id: Echg_day
     name: 'Battery charged energy today'
+    entity_category: diagnostic
     register_type: read
     address: 33
     value_type: U_WORD
@@ -1074,6 +1074,7 @@ sensor:
     # confidence: very high (HMI `Edischg_day` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.8)
     id: Edischg_day
     name: 'Battery discharged energy today'
+    entity_category: diagnostic
     register_type: read
     address: 34
     value_type: U_WORD
@@ -1088,6 +1089,7 @@ sensor:
     # confidence: very high (HMI `Eeps_day` 0.1 kWh + 12000XP manual p.51 + Modbus PDF p.8)
     id: Eeps_day
     name: 'EPS energy today'
+    entity_category: diagnostic
     register_type: read
     address: 35
     value_type: U_WORD
@@ -1102,6 +1104,7 @@ sensor:
     # confidence: very high (HMI `Eexport_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8)
     id: Etogrid_day
     name: 'Export energy today'
+    entity_category: diagnostic
     register_type: read
     address: 36
     value_type: U_WORD
@@ -1116,6 +1119,7 @@ sensor:
     # confidence: very high (HMI `Eimport_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8)
     id: Etouser_day
     name: 'Import energy today'
+    entity_category: diagnostic
     register_type: read
     address: 37
     value_type: U_WORD
@@ -1406,6 +1410,7 @@ sensor:
     # confidence: very high (HMI `BatCapacity:` rendered Ah + 12000XP manual p.49 + Modbus PDF)
     id: BatCapacity
     name: 'Battery capacity'
+    entity_category: diagnostic
     icon: mdi:battery-high
     register_type: read
     address: 97
@@ -1479,6 +1484,7 @@ sensor:
     # confidence: very high (HMI `CycleCnt:` rendered + 12000XP manual p.49 + Modbus PDF)
     id: CycleCnt_BMS
     name: 'Battery cycle count'
+    entity_category: diagnostic
     icon: mdi:battery-sync
     register_type: read
     address: 106
@@ -1547,7 +1553,6 @@ sensor:
     # confidence: very high (HMI `Vgen` 0.1 V + 12000XP manual p.50 + Modbus PDF p.11)
     id: GenVolt
     name: 'Generator voltage'
-    entity_category: diagnostic
     register_type: read
     address: 121
     value_type: U_WORD
@@ -1563,7 +1568,6 @@ sensor:
     #             through the HMI's ÷10)
     id: GenFreq
     name: 'Generator frequency'
-    entity_category: diagnostic
     register_type: read
     address: 122
     value_type: U_WORD
@@ -1776,6 +1780,7 @@ sensor:
     #       note: Provisional user override in the analysis
     id: Eaccouple_day
     name: 'AC couple energy today'
+    entity_category: diagnostic
     register_type: read
     address: 233
     value_type: U_WORD
@@ -1792,6 +1797,7 @@ sensor:
     #       note: Provisional user override in the analysis
     id: Eaccouple_all
     name: 'AC couple energy lifetime'
+    entity_category: diagnostic
     register_type: read
     address: 234
     value_type: U_DWORD_R
@@ -3217,7 +3223,6 @@ binary_sensor:
     id: State_PVOnGrid
     name: "Mode: PV on-grid"
     icon: mdi:state-machine
-    entity_category: diagnostic
     lambda: |-
       if (std::isnan(id(State).state)) return {};
       uint16_t c = (uint16_t) id(State).state;
@@ -3234,7 +3239,6 @@ binary_sensor:
     id: State_PVCharge
     name: "Mode: PV charging"
     icon: mdi:state-machine
-    entity_category: diagnostic
     lambda: |-
       if (std::isnan(id(State).state)) return {};
       uint16_t c = (uint16_t) id(State).state;
@@ -3251,7 +3255,6 @@ binary_sensor:
     id: State_BatOnGrid
     name: "Mode: battery on-grid"
     icon: mdi:state-machine
-    entity_category: diagnostic
     lambda: |-
       if (std::isnan(id(State).state)) return {};
       uint16_t c = (uint16_t) id(State).state;
@@ -3268,7 +3271,6 @@ binary_sensor:
     id: State_Bypass
     name: "Mode: bypass"
     icon: mdi:state-machine
-    entity_category: diagnostic
     lambda: |-
       if (std::isnan(id(State).state)) return {};
       uint16_t c = (uint16_t) id(State).state;
@@ -3285,7 +3287,6 @@ binary_sensor:
     id: State_ACCharge
     name: "Mode: AC charging"
     icon: mdi:state-machine
-    entity_category: diagnostic
     lambda: |-
       if (std::isnan(id(State).state)) return {};
       uint16_t c = (uint16_t) id(State).state;
@@ -3302,7 +3303,6 @@ binary_sensor:
     id: State_BatOffGrid
     name: "Mode: battery off-grid"
     icon: mdi:state-machine
-    entity_category: diagnostic
     lambda: |-
       if (std::isnan(id(State).state)) return {};
       uint16_t c = (uint16_t) id(State).state;
@@ -3319,7 +3319,6 @@ binary_sensor:
     id: State_PVOffGrid
     name: "Mode: PV off-grid"
     icon: mdi:state-machine
-    entity_category: diagnostic
     lambda: |-
       if (std::isnan(id(State).state)) return {};
       uint16_t c = (uint16_t) id(State).state;
@@ -3336,7 +3335,6 @@ binary_sensor:
     id: State_OffGrid
     name: "Mode: off-grid"
     icon: mdi:state-machine
-    entity_category: diagnostic
     lambda: |-
       if (std::isnan(id(State).state)) return {};
       uint16_t c = (uint16_t) id(State).state;
@@ -3353,7 +3351,6 @@ binary_sensor:
     id: State_Standby
     name: "Mode: standby"
     icon: mdi:state-machine
-    entity_category: diagnostic
     lambda: |-
       if (std::isnan(id(State).state)) return {};
       uint16_t c = (uint16_t) id(State).state;
@@ -3370,7 +3367,6 @@ binary_sensor:
     id: State_Fault
     name: "Mode: fault"
     icon: mdi:state-machine
-    entity_category: diagnostic
     lambda: |-
       if (std::isnan(id(State).state)) return {};
       uint16_t c = (uint16_t) id(State).state;
@@ -3387,7 +3383,6 @@ binary_sensor:
     id: State_Programming
     name: "Mode: firmware update"
     icon: mdi:state-machine
-    entity_category: diagnostic
     lambda: |-
       if (std::isnan(id(State).state)) return {};
       uint16_t c = (uint16_t) id(State).state;
@@ -3419,6 +3414,7 @@ binary_sensor:
     #       note: On when any bit of FaultCode_BMS is set
     id: Fault_BMS
     name: "BMS fault"
+    entity_category: diagnostic
     device_class: problem
     lambda: |-
       if (std::isnan(id(FaultCode_BMS).state)) return {};
@@ -3428,6 +3424,7 @@ binary_sensor:
     #       note: On when any bit of WarningCode_BMS is set
     id: Warning_BMS
     name: "BMS warning"
+    entity_category: diagnostic
     device_class: problem
     lambda: |-
       if (std::isnan(id(WarningCode_BMS).state)) return {};
@@ -3442,7 +3439,6 @@ binary_sensor:
     id: ACInputType_b2
     name: "AC couple active"
     icon: mdi:solar-power-variant
-    entity_category: diagnostic
     register_type: read
     address: 77
     bitmask: 0x0004

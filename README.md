@@ -56,6 +56,9 @@ manual and the protocol PDF.  [MAPPING.md](MAPPING.md) has the rules; in short:
 * Values ESPHome calculates end in `_calc`.  Load power and energy are built from the inverter's
   own terms and counters (`Pload_calc`, `Eload_day_calc`, `Eload_all_calc`).
 * Lead-acid-only settings end in *(lead-acid)* and use the `mdi:car-battery` icon.
+* Telemetry the inverter's own home screen shows is a normal sensor; everything else is in the
+  `diagnostic` category.  So on the 12000XP the energy counters are diagnostic (its home screen
+  shows none), while on the 18kPV the PV, charge, export and consumption energies are normal.
 
 ### EG4 18kPV
 
@@ -67,6 +70,8 @@ section and carries the 18kPV confidence.  The rules above apply, plus:
 * The 18kPV answers IR 186-499 with zeros and IR 500+ with an exception, so nothing reads there.
 * Load power and energy are the inverter's own: `Pload` (IR 170) and `Eload_day` / `Eload_all`
   (IR 171-173).  `Pload_home` (IR 114) is the LCD home page's load figure.
+* `GenPower` (IR 123) and `Paccouple` (IR 153) are the generator and AC-couple powers the LCD
+  home page shows.  `Paccouple` is provisional, pending a test on a real AC-coupled unit.
 * Only *Standby* of the IR 0 codes is rated above medium on the 18kPV, so `State_human` names
   only that and shows other codes as hex.
 * The factory refuses some writes (out of range, or gated): e.g. the peak-shaving powers

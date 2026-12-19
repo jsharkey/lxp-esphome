@@ -5,6 +5,7 @@
 # Every register entity carries a via/confidence comment that links its doc in
 # lxp-firmware/docs/wiring/ARM-UART5-dongle/ (the doc's "### 18kPV" section) and gives
 # its 18kPV rating.
+# The lxp-firmware commit it matches is MAPPING.md's analysis-base.
 #
 # Only fields rated high or very high on the 18kPV are in this file at all (rule 3).
 # Registers below that bar aren't read, so ESPHome splits its reads around the gaps
@@ -429,7 +430,6 @@ text_sensor:
     id: MasterOrSlave_human
     name: "Parallel role"
     icon: mdi:account-supervisor
-    entity_category: diagnostic
     update_interval: 60s
     lambda: |-
       if (std::isnan(id(MasterOrSlave).state)) return {};
@@ -445,7 +445,6 @@ text_sensor:
     id: SingleOrThreePhase_human
     name: "Parallel phase"
     icon: mdi:sine-wave
-    entity_category: diagnostic
     update_interval: 60s
     lambda: |-
       if (std::isnan(id(SingleOrThreePhase).state)) return {};
@@ -567,7 +566,6 @@ sensor:
     #             `51.9V` + Modbus PDF)
     id: Vbat
     name: 'Battery voltage'
-    entity_category: diagnostic
     register_type: read
     address: 4
     value_type: U_WORD
@@ -684,7 +682,6 @@ sensor:
     #             18kPV manual p.30 home figure grid voltage `237.6V` + Modbus PDF p.8)
     id: VacR
     name: 'Grid voltage'
-    entity_category: diagnostic
     register_type: read
     address: 12
     value_type: U_WORD
@@ -715,7 +712,6 @@ sensor:
     #             18kPV manual p.30 home figure grid `49.99Hz` + Modbus PDF p.8)
     id: Fac
     name: 'Grid frequency'
-    entity_category: diagnostic
     register_type: read
     address: 15
     value_type: U_WORD
@@ -731,7 +727,6 @@ sensor:
     #             UPS voltage `237.4V` + Modbus PDF p.8)
     id: VepsR
     name: 'EPS voltage'
-    entity_category: diagnostic
     register_type: read
     address: 20
     value_type: U_WORD
@@ -747,7 +742,6 @@ sensor:
     #             UPS frequency `49.99Hz` + Modbus PDF p.8)
     id: Feps
     name: 'EPS frequency'
-    entity_category: diagnostic
     register_type: read
     address: 23
     value_type: U_WORD
@@ -912,6 +906,7 @@ sensor:
     #             v2.4.2 p.60 Energy glossary `E_discharge(kWh)` + Modbus PDF)
     id: Edischg_day
     name: 'Battery discharged energy today'
+    entity_category: diagnostic
     register_type: read
     address: 34
     value_type: U_WORD
@@ -928,6 +923,7 @@ sensor:
     #             output energy + Modbus PDF)
     id: Eeps_day
     name: 'EPS energy today'
+    entity_category: diagnostic
     register_type: read
     address: 35
     value_type: U_WORD
@@ -960,6 +956,7 @@ sensor:
     #             v2.4.2 p.60 Energy glossary `EnergyToUser(kWh)` + Modbus PDF)
     id: Etouser_day
     name: 'Import from grid energy today'
+    entity_category: diagnostic
     register_type: read
     address: 37
     value_type: U_WORD
@@ -976,7 +973,6 @@ sensor:
     #             PDF)
     id: Epv1_all
     name: 'PV1 energy lifetime'
-    entity_category: diagnostic
     register_type: read
     address: 40
     value_type: U_DWORD_R
@@ -993,7 +989,6 @@ sensor:
     #             PDF)
     id: Epv2_all
     name: 'PV2 energy lifetime'
-    entity_category: diagnostic
     register_type: read
     address: 42
     value_type: U_DWORD_R
@@ -1044,7 +1039,6 @@ sensor:
     #             manual v2.4.2 p.60 Energy glossary `E_charge(kWh)` + Modbus PDF)
     id: Echg_all
     name: 'Battery charged energy lifetime'
-    entity_category: diagnostic
     register_type: read
     address: 50
     value_type: U_DWORD_R
@@ -1095,7 +1089,6 @@ sensor:
     #             p.60 Energy glossary `EnergyToGrid(kWh)` + Modbus PDF)
     id: Etogrid_all
     name: 'Export to grid energy lifetime'
-    entity_category: diagnostic
     register_type: read
     address: 56
     value_type: U_DWORD_R
@@ -1207,7 +1200,6 @@ sensor:
     id: ParallelNum
     name: "Parallel inverter count"
     icon: mdi:counter
-    entity_category: diagnostic
     register_type: read
     address: 113
     bitmask: 0xFF00
@@ -1227,6 +1219,25 @@ sensor:
     icon: mdi:home-lightning-bolt
     register_type: read
     address: 114
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
+    # confidence: high (user override: publish IR 123 on the 18kPV, owner decision 2026-12; evidence
+    #             alone: medium (name: LCD `Pgen` + Modbus PDF; unit: 1 W, the LCD home grid-block
+    #             power carries IR 123 while the AC input is a generator and renders whole `W` on the
+    #             panel photo; the AC-couple block shows the same number. The 18kPV manual is
+    #             silent on a generator reading))
+    #       note: On the 12000XP this slot is an uptime counter, so it's 18kPV only
+    id: GenPower
+    name: "Generator power"
+    icon: mdi:engine
+    register_type: read
+    address: 123
     value_type: U_WORD
     unit_of_measurement: 'W'
     device_class: power
@@ -1307,6 +1318,27 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#18kpv
+    # confidence: high (user override, provisional: publish IR 153 on the 18kPV pending a real-unit
+    #             test against the dongle; evidence alone: medium (name: LCD home AC-couple block
+    #             and Data › Grid `Pgen`, same RAM, shown only while AC couple is enabled; 18kPV
+    #             manual p.28 describes AC coupling but no value. Unit: 1 W, whole `W` on the second
+    #             panel photo))
+    #       note: Unsigned by construction (inbound magnitude only). Same value as IR 123 while AC
+    #             couple is enabled
+    #       note: Other ESPHome projects may have labeled this Pac_couple
+    #       note: Provisional user override in the analysis
+    id: Paccouple
+    name: 'AC couple power'
+    register_type: read
+    address: 153
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#18kpv
     # confidence: high (user override: publish IR 170 directly; the 18kPV integrates it into IR
     #             171-173, so power and energy agree. It differs from the LCD's IR 114 + IR 24
     #             except while AC couple is enabled. Evidence alone: low (served as u32 `0x2000985c`
@@ -1317,6 +1349,7 @@ sensor:
     #             24) except while AC couple is enabled
     id: Pload
     name: 'Load power'
+    entity_category: diagnostic
     register_type: read
     address: 170
     value_type: U_WORD

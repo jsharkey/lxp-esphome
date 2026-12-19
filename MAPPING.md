@@ -139,13 +139,24 @@ Each rule is marked:
     and after every applied batch of edits (rule 15). The re-read shows what the
     inverter actually kept, because the factory refuses some writes.
 
-11. **Entity category follows the HMI/LCD overview page** (adopted). Published
+11. **Entity category follows the HMI/LCD overview page** (current). Published
     telemetry that the inverter's main overview (home) page shows gets no
     `entity_category`, so it's a normal sensor. All other published telemetry is
-    `diagnostic`. Settings are `config` (rule 12). A calculated entity takes the
-    category of the value it stands for (e.g. `Pload_calc` is on the overview, as
-    home-screen areas 5 + 7). Which registers the overview page shows will come
-    from an analysis update. Until then, keep the current categories.
+    `diagnostic`. Settings are `config` (rule 12). The source is each model's own
+    home column in `fields.md` (`12000XP home` / `18kPV home`): its leading `yes`
+    or `no`, user overrides included.
+    - A field split by bits or bytes is judged per part (SOC is on the 12000XP
+      home page, SOH, the other byte of IR 5, isn't).
+    - A calculated entity takes the category of the value it stands for: normal
+      when every register it's built from is on the home page (`Ppv_calc`), else
+      `diagnostic` (`PFeps_calc`: Seps isn't shown). `Pload_calc` is normal: it
+      stands for the 12000XP's area 7 house figure, which no register serves.
+    - For a coded register, the readable entities follow the home column
+      (`State_human` and the `State_<Part>` binary sensors, `Fault` and
+      `FaultCode_human`). The raw register stays `diagnostic`, as rules 9 and 23
+      say.
+    - Holding registers have no home column (`—`), so a read-only holding
+      value stays `diagnostic` (rule 12).
 
 12. **Settings are writable, in `config`** (current). A holding field that
     passes rule 3 becomes a `number`, `select`, `switch` or `datetime` with
@@ -330,6 +341,28 @@ Each rule is marked:
       analysis ID (`FaultCode_BMS`, `WarningCode_BMS`). Each also gets a
       `problem` binary sensor, `Fault_BMS` or `Warning_BMS`, which is on when
       any bit is set.
+
+## Keeping up with the analysis
+
+The YAMLs were last brought in line with lxp-firmware `main` at:
+
+    analysis-base: 86c4ce4f
+
+That is the commit whose `fields.md` and per-register docs the YAMLs match.
+Update the line in the same commit as the YAML change. For the next pass, start
+from the delta rather than the whole map:
+
+    git -C lxp-firmware fetch origin main
+    git -C lxp-firmware log --oneline <base>..origin/main -- docs/wiring/ARM-UART5-dongle
+    git -C lxp-firmware diff <base>..origin/main -- docs/wiring/ARM-UART5-dongle/fields.md
+
+Check `fields.md` is current first (`python3 tools/dongle_fields.py --check` in
+lxp-firmware). Then, per changed `fields.md` row: a rating crossing high (rule 3)
+adds or removes an entity, a changed name, unit, scale or sign changes it, and a
+changed home column changes its category (rule 11). Edits to a doc's prose with
+no change to its Summary row normally need nothing, but read the commit
+messages: an owner decision can land in prose first (`provenance.md`, User
+overrides).
 
 ## Open questions
 
