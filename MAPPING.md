@@ -296,6 +296,35 @@ Each rule is marked:
     the same field in both YAMLs. `mdi:car-battery` is only for lead-acid
     fields (rule 8).
 
+## Faults and warnings
+
+23. **Fault and warning words are shown as a list of active codes** (adopted).
+    A fault or warning bitfield (IR 60-61 `FaultCode`, IR 62-63 `WarningCode`)
+    gets a text sensor `<ID>_human` that lists every set bit as its code, in
+    bit order, separated by `, `. It shows `None` when no bit is set. Each code
+    is the manual's code: `E` plus three digits for faults, `W` for warnings,
+    where the number is the bit (`W007` is bit 7). Each bit is shown according
+    to its own rating on that model, from the doc's per-bit table:
+
+    | bit's rating | shown as | example |
+    |---|---|---|
+    | high or very high | code and name (the HMI/LCD label, or the manual's wording when it's clearer) | `W003 Meter comm failure` |
+    | conflict | code and the two competing names, the HMI/LCD's first, separated by `/` | `W007 EepromReadFail/LCD comm failure` |
+    | medium, low, unnamed or reserved | the code alone | `W010` |
+
+    - Only the names with the conflict are listed. If the HMI shows a
+      placeholder (`Rsvd11`) and the manual and the PDF disagree, list those
+      two, e.g. `W011 Stack overflow/Parallel number out of range`.
+    - The register itself stays published as the raw word (rule 9), and bits
+      rated high or very high also get a binary sensor. Conflict and unnamed
+      bits show only in the list.
+    - A Home Assistant state holds at most 255 characters. If the list is
+      longer, cut it at the last whole code and end it with `…`.
+    - Words without manual codes (the BMS words IR 99/100) use `bit N` in place
+      of the code, with the same naming rules.
+    - The `note:` says the names come from the doc's per-bit table, and on
+      the 18kPV from its `### 18kPV` table.
+
 ## Open questions
 
 - **18kPV IR 0 codes:** only `0x00` (standby) rates above low on the 18kPV.
