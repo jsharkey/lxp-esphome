@@ -260,12 +260,22 @@ Each rule is marked:
       Eaccouple`, summed from the inverter's own counters. The `_day` set is
       IR 31, 32, 37, 36, 35 and 233, and the `_all` set is IR 46/47, 48/49,
       58/59, 56/57, 54/55 and 234/235. This replaces the ESP-side integration,
-      so power and energy agree term for term. The comment notes that the
+      so power and energy agree term for term. Because the sum subtracts
+      counters, a 0.1 kWh step in one of them can lower it, and Home Assistant
+      reads that as a meter reset. So the total keeps its last value unless the
+      added counters fell too (the midnight roll or an energy clear). The comment notes that the
       counters accumulate only in some modes, so the sum can drift from the
       live load (e.g. in mode `0x19`).
-    - **18kPV:** load power and energy are being worked out in a separate
-      analysis pass (the generator and AC-couple cases, and whether to sum the
-      counters). Wait for it before publishing an 18kPV `Pload_calc`.
+    - **18kPV:** `Pload_calc` follows the firmware's IR 170 branches, clamped
+      at 0:
+      - on generator input (IR 77 bit 0): `Pgen − Prec + Peps`;
+      - with AC couple enabled (HR 179 b11): `IR 114 + Peps`;
+      - otherwise: `Pinv − Prec + Ptouser − Ptogrid + Peps`.
+
+      Load energy is the same counter sum as on the 12000XP, without
+      `Eaccouple`, held through dips the same way. There's no GEN-port energy
+      counter, so it reads low while the GEN port feeds the loads. See the open
+      question on rule 20.
 
 ## Icons
 
@@ -283,6 +293,13 @@ Each rule is marked:
   of the bit binary sensors would qualify. Publish only `State` plus that, or
   wait for an analysis pass on the 18kPV status codes?
 
+- **18kPV load inputs vs rule 20:** the 18kPV generator and AC-couple cases
+  read IR 123 (`GenPower`, conflict) and IR 114 (`Pload_ongrid`, low) as
+  internal inputs. Rule 20 doesn't allow that. Either make an exception for
+  firmware-equation terms, so a calculation may use an input below the bar
+  when the equation is traced, or drop those two cases until the inputs are
+  rated higher.
+
 ### Settled since the first draft
 
 - **12000XP AC charge P1-P3 end times** (HR 69/71/73) are now very high on both
@@ -293,6 +310,7 @@ Each rule is marked:
   changed again moves to the end (rule 15).
 - **Refused edits:** reported as `7 of 8 edits applied at …; HR123, HR456
   rejected` (rule 15).
-- **18kPV load power and energy:** handed to a separate analysis pass
-  (rule 21).
+- **18kPV load power and energy:** built from the firmware's IR 170 branches
+  (rule 21), pending the rule 20 question above.
+- **Lead-acid marking:** the name suffix is ` (lead-acid)` (rule 8).
 - **IR 0 helpers:** `State_code` becomes `State` (rule 9).
