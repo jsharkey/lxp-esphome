@@ -430,72 +430,6 @@ sensor:
     lambda: |-
       return (id(Epv1_all).state + id(Epv2_all).state + id(Epv3_all).state);
   - platform: template
-    # The inverter's own IR 170 equation (static trace of the 18kPV firmware):
-    #   generator input (IR 77 bit 0):  Pgen - Prec + Peps
-    #   else AC couple enabled (HR 179 b11):  IR 114 + Peps
-    #   else:  Pinv - Prec + Ptouser - Ptogrid + Peps
-    # clamped at 0.  The firmware uses the raw safety-CPU words for Pinv/Prec/Peps, which
-    # IR 16/17/24 serve in the common states.  IR 24 (EPS power) is rated medium on the 18kPV;
-    # IR 16/17/26/27 are high; IR 77, 114 and 123 are not high.  IR 170 itself is rated low.
-    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-power-on-the-18kpv-ir-170-ir-114--static-trace
-    id: Pload_calc
-    name: "Load power"
-    state_class: measurement
-    device_class: power
-    unit_of_measurement: "W"
-    accuracy_decimals: 0
-    lambda: |-
-      float p;
-      if (id(ACInputType).state == 1) {
-        p = id(GenPower).state - id(Prec).state + id(Peps).state;
-      } else if (id(ACCoupleEn).state) {
-        p = id(Pload_ongrid).state + id(Peps).state;
-      } else {
-        p = id(Pinv).state - id(Prec).state + id(Ptouser).state - id(Ptogrid).state + id(Peps).state;
-      }
-      if (std::isnan(p)) return NAN;
-      return p > 0 ? p : 0;
-  # Load energy from the inverter's own counters, the same terms as Pload_calc's normal branch:
-  # Einv - Erec + Etouser - Etogrid + Eeps.  The 18kPV has no GEN-port energy counter, so
-  # while a generator or an AC-coupled inverter feeds the GEN port these read low.  When a subtracted counter steps, the
-  # sum drops 0.1 kWh, and Home Assistant reads any drop of a total_increasing
-  # sensor as a meter reset, so each holds its last value unless the added
-  # counters fell too (the inverter's midnight roll, or an HR 11 energy clear).
-  - platform: template
-    id: Eload_day
-    name: "Load energy today"
-    state_class: total_increasing
-    device_class: energy
-    unit_of_measurement: "kWh"
-    accuracy_decimals: 1
-    lambda: |-
-      float pos = id(Einv_day).state + id(Etouser_day).state + id(Eeps_day).state;
-      float neg = id(Erec_day).state + id(Etogrid_day).state;
-      if (std::isnan(pos) || std::isnan(neg)) return NAN;
-      float e = pos > neg ? pos - neg : 0;
-      static float last = NAN, last_pos = NAN;
-      if (!std::isnan(last) && e < last && pos >= last_pos) e = last;
-      last = e;
-      last_pos = pos;
-      return e;
-  - platform: template
-    id: Eload_all
-    name: "Load energy lifetime"
-    state_class: total_increasing
-    device_class: energy
-    unit_of_measurement: "kWh"
-    accuracy_decimals: 1
-    lambda: |-
-      float pos = id(Einv_all).state + id(Etouser_all).state + id(Eeps_all).state;
-      float neg = id(Erec_all).state + id(Etogrid_all).state;
-      if (std::isnan(pos) || std::isnan(neg)) return NAN;
-      float e = pos > neg ? pos - neg : 0;
-      static float last = NAN, last_pos = NAN;
-      if (!std::isnan(last) && e < last && pos >= last_pos) e = last;
-      last = e;
-      last_pos = pos;
-      return e;
-  - platform: template
     id: PFeps
     name: "EPS power factor"
     state_class: measurement
@@ -1280,9 +1214,9 @@ sensor:
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: SingleOrThreePhase, name: 'Parallel phase', internal: true, register_type: read, address: 113, bitmask: 0x000C, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md (confidence: low (served from 0x200089e0, 0x20009af5, 0x20009af8; no LCD field))
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: ParallelNum, name: 'Parallel inverter count', internal: true, register_type: read, address: 113, bitmask: 0xFF00, value_type: U_WORD, accuracy_decimals: 0}
-  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR068_139-reserved-gaps.md (confidence: low (served from 0x200098c0; no LCD field))
-  # Load power without the EPS term (0x200098c0 ÷ 10, clamped at 0); IR 170 uses it while AC couple
-  # is enabled. Static trace only:
+  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR068_139-reserved-gaps.md (confidence: high (LCD home house-icon power VP 504D, whole W + 18kPV manual p.47))
+  # The LCD home page's load power, without the EPS term (0x200098c0 ÷ 10, clamped at 0); IR 170
+  # uses it while AC couple is enabled. Kept internal: Pload is the published load power.
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-power-on-the-18kpv-ir-170-ir-114--static-trace
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Pload_ongrid, name: 'Load power without EPS (IR 114)', internal: true, register_type: read, address: 114, value_type: U_WORD, unit_of_measurement: 'W', accuracy_decimals: 0}
   - platform: modbus_controller
@@ -1330,7 +1264,7 @@ sensor:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md (confidence: medium (served as u32 0x20009858 ÷ 10, a power-style value; not the RAM the LCD's Pgen shows))
   # GEN-port power (0x20009858 ÷ 10, signed low word), a term of the inverter's load equations:
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-power-on-the-18kpv-ir-170-ir-114--static-trace
-  # Read for Pload_calc; kept internal while its rating is not high.
+  # Kept internal while its rating is not high.
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: GenPower, name: 'GEN port power', internal: true, register_type: read, address: 123, value_type: S_WORD, unit_of_measurement: 'W', accuracy_decimals: 0}
   - platform: modbus_controller
     # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md (confidence: high (PDF + LCD VupsL1N, 0.1 V))
@@ -1500,8 +1434,53 @@ sensor:
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: AFCI_MaxArcCH4, name: 'AFCI max arc CH4', internal: true, register_type: read, address: 152, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md (confidence: medium (served as u32 0x200098b8 ÷ 10, the RAM the LCD's Pgen field reads; that field stays 0 in emulation, so the link isn't proven))
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: ACCouplePower, name: 'AC couple power', internal: true, register_type: read, address: 153, value_type: U_WORD, unit_of_measurement: 'W', accuracy_decimals: 0}
-  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md (confidence: low (served as u32 0x2000985c ÷ 10; no LCD field))
-  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Pload, name: 'Load power (register)', internal: true, register_type: read, address: 170, reuse_previous_range: true, value_type: U_WORD, unit_of_measurement: 'W', accuracy_decimals: 0}
+  - platform: modbus_controller
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-power-on-the-18kpv-ir-170-ir-114--static-trace (confidence: high (user override: the 18kPV integrates IR 170 into its own Consumption energy IR 171-173, so power and energy agree; evidence alone: low, no LCD field))
+    # The inverter's own load power, clamped at 0:
+    #   generator input:  Pgen - Prec + Peps
+    #   AC couple enabled:  IR 114 + Peps
+    #   otherwise:  Pinv - Prec + Ptouser - Ptogrid + Peps   (raw inverter/rectifier words)
+    # It differs from the LCD's home figures (IR 114 + IR 24) except while AC couple is enabled.
+    modbus_controller_id: inverter_1
+    id: Pload
+    name: 'Load power'
+    register_type: read
+    address: 170
+    reuse_previous_range: true
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-energy-on-the-18kpv-ir-171-173 (confidence: high (LCD home Consumption Today, 0.1 kWh + 18kPV manual p.47))
+    # The inverter's own integral of IR 170 (ticks at or below 100 W aren't counted, docs/31 Q21).
+    modbus_controller_id: inverter_1
+    id: Eload_day
+    name: 'Load energy today'
+    register_type: read
+    address: 171
+    reuse_previous_range: true
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-energy-on-the-18kpv-ir-171-173 (confidence: high (LCD home Consumption Total, 0.1 kWh + 18kPV manual p.47))
+    modbus_controller_id: inverter_1
+    id: Eload_all
+    name: 'Load energy lifetime'
+    register_type: read
+    address: 172
+    reuse_previous_range: true
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md (confidence: low (served from 0x200095b4 (flag 0x20009b2c); no LCD field))
   - {platform: modbus_controller, modbus_controller_id: inverter_1, id: Unknown174, name: 'Status bits IR 174', internal: true, register_type: read, address: 174, reuse_previous_range: true, value_type: U_WORD, accuracy_decimals: 0}
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md (confidence: none (not in the provenance pass; bit 3 is the factory flag that gates HR 203/205 writes, docs/31 Q19)) -- whole register; bit 3 gates HR 203/205 writes

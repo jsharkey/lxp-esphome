@@ -256,14 +256,15 @@ Each rule is marked:
       name (that still needs rule 3).
     - Its `confidence:` line gives its own rating. A `note:` says which
       calculation needs it and links the equation's trace, e.g. *term of
-      Pload_calc's AC-couple case (IR153_235-beyond-spec.md#18kpv)*.
+      Pload_calc (IR153_235-beyond-spec.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived)*.
     - A community formula or a guessed equation doesn't qualify. Only an
       equation the analysis traced does.
 
-21. **Load power and energy are calculated, not read from IR 170** (adopted).
-    IR 170 is low by user override on the 12000XP, and low on the 18kPV.
-    The calculation takes the ID `Pload_calc`.
-    - **12000XP:** `Pload_calc = Peps + max(0, Pinv − Prec + Ptouser − Ptogrid −
+21. **Load power and energy: calculated on the 12000XP, read on the 18kPV**
+    (adopted). IR 170 is low by user override on the 12000XP and high by user
+    override on the 18kPV.
+    - **12000XP:** the calculation takes the ID `Pload_calc`.
+      `Pload_calc = Peps + max(0, Pinv − Prec + Ptouser − Ptogrid −
       Paccouple)`, from IR 24, 16, 17, 27, 26 and 153. All of these are very
       high, except IR 153, which is high (provisional).
     - **12000XP load energy:** `Eload = Einv − Erec + Etouser − Etogrid + Eeps −
@@ -276,17 +277,14 @@ Each rule is marked:
       added counters fell too (the midnight roll or an energy clear). The comment notes that the
       counters accumulate only in some modes, so the sum can drift from the
       live load (e.g. in mode `0x19`).
-    - **18kPV:** `Pload_calc` follows the firmware's IR 170 branches, clamped
-      at 0:
-      - on generator input (IR 77 bit 0): `Pgen − Prec + Peps`;
-      - with AC couple enabled (HR 179 b11): `IR 114 + Peps`;
-      - otherwise: `Pinv − Prec + Ptouser − Ptogrid + Peps`.
-
-      Load energy is the same counter sum as on the 12000XP, without
-      `Eaccouple`, held through dips the same way. There's no GEN-port energy
-      counter, so it reads low while the GEN port feeds the loads. IR 123
-      (`GenPower`, conflict) and IR 114 (`Pload_ongrid`, low) are read only as
-      terms of the traced equation (rule 20).
+    - **18kPV:** `Pload` reads IR 170 directly. The user override (2026-12)
+      rates it high because the inverter integrates IR 170 into its own
+      Consumption energy, so power and energy agree. It isn't the LCD's figure:
+      the home page draws IR 114 + IR 24, which matches IR 170 only while AC
+      couple is enabled. `Eload_day` / `Eload_all` read IR 171 and IR 172-173
+      (high on their own: the LCD home page's Consumption Today / Total). That
+      counter runs in every state, but skips half-second ticks at or below
+      100 W, so it reads a little low for small loads.
 
 ## Icons
 
@@ -333,18 +331,20 @@ Each rule is marked:
 
 ## Open questions
 
-- **18kPV IR 0 codes:** only `0x00` (standby) rates above low on the 18kPV.
-  Every other code is low (Modbus PDF only, and the LCD shows just the number).
-  Under rules 2, 3 and 9, `State_human` would decode only *Standby*, and none
-  of the bit binary sensors would qualify. Publish only `State` plus that, or
-  wait for an analysis pass on the 18kPV status codes?
+- **18kPV IR 0 codes:** a firmware trace (2026-12) raised `0x00` (standby)
+  to very high, and `0x01`, `0x02` and the eleven running codes to medium.
+  `0x60`, `0x11` and `0x19` stay low. That's still below the bar for every
+  code but standby, so under rules 2, 3 and 9 `State_human` would decode only
+  *Standby*, and none of the bit binary sensors would qualify. Publish only
+  `State` plus that, or have the owner override the medium codes?
 
 ### Settled since the first draft
 
 - **12000XP AC charge P1-P3 end times** (HR 69/71/73) are now very high on both
   models, so they pass rule 3 as `datetime` ends.
-- **IR 170 `Pload`:** retired by user override in favour of the firmware
-  equation, published as `Pload_calc` (rule 21).
+- **IR 170 `Pload`:** on the 12000XP, retired by user override in favour of
+  the firmware equation, published as `Pload_calc`. On the 18kPV, published
+  directly by user override, with `Eload` from IR 171-173 (rule 21).
 - **Apply order:** the order the user changed things in the UI. A register
   changed again moves to the end (rule 15).
 - **Refused edits:** reported as `7 of 8 edits applied at …; HR123, HR456
