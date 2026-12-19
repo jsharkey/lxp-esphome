@@ -323,6 +323,13 @@ Each rule is marked:
     - A Home Assistant state holds at most 255 characters. If the list is
       longer, cut it at the last whole code and end it with `…`.
     - The `note:` says the names come from the doc's per-bit table.
+    - **BMS words** (IR 99 `FaultCode_BMS`, IR 100 `WarningCode_BMS`): the
+      analysis rates these only as whole words. Their bits are the battery's
+      own CAN `0x359` protection and alarm flags, which depend on the battery,
+      so there's no `_human` list. Each is published as its raw word under its
+      analysis ID (`FaultCode_BMS`, `WarningCode_BMS`). Each also gets a
+      `problem` binary sensor, `Fault_BMS` or `Warning_BMS`, which is on when
+      any bit is set.
 
 ## Open questions
 
@@ -331,13 +338,6 @@ Each rule is marked:
   Under rules 2, 3 and 9, `State_human` would decode only *Standby*, and none
   of the bit binary sensors would qualify. Publish only `State` plus that, or
   wait for an analysis pass on the 18kPV status codes?
-- **BMS fault and warning words (IR 99/100):** rule 23 doesn't cover them yet.
-  The analysis rates each as a whole word (12000XP high, 18kPV very high: the
-  HMI/LCD shows `BMSEvent1`/`BMSEvent2` as a decimal number). It has no
-  per-bit table, since the bits are the battery's own CAN `0x359`
-  protection/alarm flags, which depend on the battery. Publish them as the raw
-  word only, or also give each a `problem` binary sensor (`Fault_BMS`,
-  `Warning_BMS`)?
 
 ### Settled since the first draft
 
@@ -353,4 +353,6 @@ Each rule is marked:
   (rule 21). IR 123 and IR 114 are allowed in as terms of the traced equation
   (rule 20).
 - **Lead-acid marking:** the name suffix is ` (lead-acid)` (rule 8).
+- **BMS fault and warning words:** raw words `FaultCode_BMS` /
+  `WarningCode_BMS`, plus `Fault_BMS` / `Warning_BMS` problem sensors (rule 23).
 - **IR 0 helpers:** `State_code` becomes `State` (rule 9).
