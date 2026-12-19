@@ -56,10 +56,6 @@ manual and the protocol PDF.  [MAPPING.md](MAPPING.md) has the rules; in short:
 * Values ESPHome calculates end in `_calc`.  Load power and energy are built from the inverter's
   own terms and counters (`Pload_calc`, `Eload_day_calc`, `Eload_all_calc`).
 * Lead-acid-only settings end in *(lead-acid)* and use the `mdi:car-battery` icon.
-* The clock comes from Home Assistant over the API.  SNTP is only a fallback: it starts after
-  30 minutes without an API connection (2 minutes if the clock was never set) and stops when
-  the API is back.  The inverter's own clock (HR 12-14) is set from it daily at 03:05:07 and by
-  the *Force sync time* button.
 * Telemetry the inverter's own home screen shows is a normal sensor; everything else is in the
   `diagnostic` category.  So on the 12000XP the energy counters are diagnostic (its home screen
   shows none), while on the 18kPV the PV, charge, export and consumption energies are normal.

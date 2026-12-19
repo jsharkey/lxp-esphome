@@ -22,14 +22,9 @@
 esphome:
   name: 18kpv
   friendly_name: 18kPV
-  # Home Assistant is the clock source; SNTP is only the fallback (see interval:).
-  includes:
-    - <esp_sntp.h>
   on_boot:
     priority: -100
     then:
-      # The sntp component starts polling in its setup; hold it until it's needed.
-      - lambda: 'esp_sntp_stop();'
       # Read the settings once soon after boot instead of waiting a full interval.
       - delay: 15s
       - script.execute: hold_refresh
@@ -84,10 +79,9 @@ modbus_controller:
             - script.execute: hold_refresh
 
 time:
-  # Primary: the time Home Assistant sends over the API (on connect, then every
-  # 15 minutes).  Both clocks set the same system clock, so either id reads it.
-  - platform: homeassistant
-    id: ha_time
+  # No servers: listed, so ESPHome's default pool is used (0/1/2.pool.ntp.org).
+  - platform: sntp
+    id: sntp_time
     timezone: "${timezone}"
     on_time:
       hours: 3
@@ -95,36 +89,6 @@ time:
       seconds: 7
       then:
         - script.execute: sync_time
-  # Fallback: stopped at boot, started by the interval below only while the
-  # API has been down for a while, stopped again when it comes back.
-  - platform: sntp
-    id: sntp_time
-    servers:
-      - 0.north-america.pool.ntp.org
-      - 1.north-america.pool.ntp.org
-    timezone: "${timezone}"
-
-interval:
-  # Start SNTP after 30 minutes without a Home Assistant API connection, or after
-  # 2 minutes if the clock has never been set (e.g. booted while HA is down).
-  - interval: 60s
-    then:
-      - lambda: |-
-          static uint16_t api_lost_min = 0;
-          if (api::global_api_server->is_connected()) {
-            api_lost_min = 0;
-            if (esp_sntp_enabled()) {
-              esp_sntp_stop();
-              ESP_LOGI("time_source", "Home Assistant API is back; SNTP stopped");
-            }
-            return;
-          }
-          if (api_lost_min < UINT16_MAX) api_lost_min++;
-          uint16_t limit = id(ha_time).now().is_valid() ? 30 : 2;
-          if (api_lost_min >= limit && !esp_sntp_enabled()) {
-            esp_sntp_init();
-            ESP_LOGW("time_source", "No Home Assistant API for %u min; SNTP started", api_lost_min);
-          }
 
 script:
   # mode: restart collapses back-to-back requests into one read.
@@ -133,7 +97,7 @@ script:
     then:
       - delay: 5s
       - component.update: inverter_1_hold
-  # Set the inverter clock (HR 12-14) from the system clock (HA time, SNTP fallback).  On the 18kPV the clock bytes are
+  # Set the inverter clock (HR 12-14) from SNTP.  On the 18kPV the clock bytes are
   # rated medium (firmware write limits traced; the LCD clock wasn't compared).
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md
   - id: sync_time
@@ -141,28 +105,28 @@ script:
     then:
       - if:
           condition:
-            lambda: 'return id(ha_time).now().is_valid();'
+            lambda: 'return id(sntp_time).now().is_valid();'
           then:
             - modbus_client.write_single_register:
                 modbus_id: modbus_inverter_1
                 address: 1
                 start_address: 12
                 value: !lambda |-
-                  auto t = id(ha_time).now();
+                  auto t = id(sntp_time).now();
                   return (uint16_t) ((t.month << 8) | (uint8_t) (t.year % 100));
             - modbus_client.write_single_register:
                 modbus_id: modbus_inverter_1
                 address: 1
                 start_address: 13
                 value: !lambda |-
-                  auto t = id(ha_time).now();
+                  auto t = id(sntp_time).now();
                   return (uint16_t) ((t.hour << 8) | t.day_of_month);
             - modbus_client.write_single_register:
                 modbus_id: modbus_inverter_1
                 address: 1
                 start_address: 14
                 value: !lambda |-
-                  auto t = id(ha_time).now();
+                  auto t = id(sntp_time).now();
                   return (uint16_t) ((t.second << 8) | t.minute);
             - script.execute: hold_refresh
           else:
