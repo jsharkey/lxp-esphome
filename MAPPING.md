@@ -299,31 +299,30 @@ Each rule is marked:
 ## Faults and warnings
 
 23. **Fault and warning words are shown as a list of active codes** (adopted).
-    A fault or warning bitfield (IR 60-61 `FaultCode`, IR 62-63 `WarningCode`)
-    gets a text sensor `<ID>_human` that lists every set bit as its code, in
-    bit order, separated by `, `. It shows `None` when no bit is set. Each code
-    is the manual's code: `E` plus three digits for faults, `W` for warnings,
-    where the number is the bit (`W007` is bit 7). Each bit is shown according
-    to its own rating on that model, from the doc's per-bit table:
+    This covers IR 60-61 `FaultCode` and IR 62-63 `WarningCode`. Each word is
+    published as three entities:
+    - **the raw word** (rule 9);
+    - **`<ID>_human`**: a text sensor listing every set bit as its code, in bit
+      order, separated by `, `, or `None` when no bit is set. Each code is the
+      manual's: `E` plus three digits for faults, `W` for warnings, where the
+      number is the bit (`W007` is bit 7). Each bit is shown according to its
+      own rating on that model, from the doc's per-bit table (on the 18kPV, its
+      `### 18kPV` table):
 
-    | bit's rating | shown as | example |
-    |---|---|---|
-    | high or very high | code and name (the HMI/LCD label, or the manual's wording when it's clearer) | `W003 Meter comm failure` |
-    | conflict | code and the two competing names, the HMI/LCD's first, separated by `/` | `W007 EepromReadFail/LCD comm failure` |
-    | medium, low, unnamed or reserved | the code alone | `W010` |
+      | bit | shown as | example |
+      |---|---|---|
+      | rated high or very high | code and name (the HMI/LCD label, or the manual's wording when it's clearer) | `W003 Meter comm failure` |
+      | anything else: medium, low, conflict, unnamed, or "reserved"/"rsvd" in any source we'd name it from | the code alone | `W007`, `W010` |
 
-    - Only the names with the conflict are listed. If the HMI shows a
-      placeholder (`Rsvd11`) and the manual and the PDF disagree, list those
-      two, e.g. `W011 Stack overflow/Parallel number out of range`.
-    - The register itself stays published as the raw word (rule 9), and bits
-      rated high or very high also get a binary sensor. Conflict and unnamed
-      bits show only in the list.
+    - **one `binary_sensor`**, `Fault` or `Warning`, with `device_class:
+      problem`. It's on when any bit of the 32-bit word is set, whether or not
+      we know that bit's name.
+
+    There are no per-bit binary sensors for these words: this overrides
+    rule 9's per-part binary sensors.
     - A Home Assistant state holds at most 255 characters. If the list is
       longer, cut it at the last whole code and end it with `…`.
-    - Words without manual codes (the BMS words IR 99/100) use `bit N` in place
-      of the code, with the same naming rules.
-    - The `note:` says the names come from the doc's per-bit table, and on
-      the 18kPV from its `### 18kPV` table.
+    - The `note:` says the names come from the doc's per-bit table.
 
 ## Open questions
 
@@ -332,6 +331,13 @@ Each rule is marked:
   Under rules 2, 3 and 9, `State_human` would decode only *Standby*, and none
   of the bit binary sensors would qualify. Publish only `State` plus that, or
   wait for an analysis pass on the 18kPV status codes?
+- **BMS fault and warning words (IR 99/100):** rule 23 doesn't cover them yet.
+  The analysis rates each as a whole word (12000XP high, 18kPV very high: the
+  HMI/LCD shows `BMSEvent1`/`BMSEvent2` as a decimal number). It has no
+  per-bit table, since the bits are the battery's own CAN `0x359`
+  protection/alarm flags, which depend on the battery. Publish them as the raw
+  word only, or also give each a `problem` binary sensor (`Fault_BMS`,
+  `Warning_BMS`)?
 
 ### Settled since the first draft
 
