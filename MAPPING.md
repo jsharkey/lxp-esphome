@@ -84,14 +84,15 @@ Each rule is marked:
    | `_human` | a text template that shows another entity of ours the way the HMI/LCD or manual writes it (an enum code as its text, a version byte as hex). It's read-only and always sits next to the entity it decodes | `State_human`, `CntlVer_human`, `ACInputType_human` |
    | `_hex` | a `disabled_by_default` diagnostic text sensor showing a whole register as `0xNNNN`, for debugging a bit split. It's named by register, because it covers every field in it, and is only for registers we split | `hr021_hex`, `hr110_hex` |
    | `_summary` | a `problem` binary sensor that is on when any bit of a fault or warning word is set (rule 23) | `FaultCode_summary`, `FaultCode_BMS_summary` |
-   | `_raw` | an internal numeric copy of a whole register, used for read-modify-write (rule 13) or as the source of a template. Named by register, never published | `hr068_raw`, `ir077_raw` |
+   | `_internal` | an internal numeric copy of a whole register, used for read-modify-write edits (rule 13) or as the source of a template (the clock words HR 12-14). Named by register, never published (adopted: today's copies end in `_raw`) | `hr068_internal`, `hr179_internal` |
    | `_calc` | any value the ESP calculates (a template, `integration` or `total_daily_energy` sensor that combines or derives readings), whether or not the device serves a value of the same name. It goes last, after any `_day` / `_all` | `Pload_calc`, `Ppv_calc`, `Epv_day_calc`, `Eload_all_calc`, `PFeps_calc` |
 
-   - `_human`, `_hex`, `_raw` and `_summary` are views of one register, not
+   - `_human`, `_hex`, `_internal` and `_summary` are views of one register, not
      calculations, so they don't take `_calc`.
-   - Don't confuse the `_raw` ID suffix (an internal register copy) with the
-     ` (raw)` name tag of rule 6 (a published entity that shows a code
-     undecoded). Neither do `datetime` entities (rule 14).
+   - `_raw` is retired as an ID suffix, so it can't be mistaken for the
+     ` (raw)` name tag of rule 6, which marks a published entity that shows a
+     value undecoded.
+Neither do `datetime` entities (rule 14).
    - `_code` is retired: the numeric copy of IR 0 becomes `State` itself
      (rule 9).
    - `UnknownNNN` / `UnusedNNN` (registers the analysis couldn't name, or that
@@ -103,8 +104,9 @@ Each rule is marked:
 
    **Undecoded values are tagged ` (raw)`** (adopted). A published entity
    that shows a code, flag word or whole register undecoded ends its name in
-   ` (raw)` and stays `diagnostic`. Its decoded views keep the plain name,
-   with no tag:
+   ` (raw)` and stays `diagnostic`. Its decoded text keeps the plain name,
+   with no tag, and its `_summary` problem sensor adds ` summary` to that
+   plain name:
 
    | entity | ID | name |
    |---|---|---|
@@ -112,14 +114,14 @@ Each rule is marked:
    | its text (rule 9) | `State_human` | *Operating mode* |
    | raw fault word (rule 23) | `FaultCode` | *Fault codes (raw)* |
    | its list (rule 23) | `FaultCode_human` | *Fault codes* |
-   | its problem sensor (rule 23) | `FaultCode_summary` | *Fault status* |
+   | its problem sensor (rule 23) | `FaultCode_summary` | *Fault codes summary* |
    | raw BMS word (rule 23) | `FaultCode_BMS` | *Battery fault codes (raw)* |
-   | its problem sensor (rule 23) | `FaultCode_BMS_summary` | *Battery fault status* |
+   | its problem sensor (rule 23) | `FaultCode_BMS_summary` | *Battery fault codes summary* |
 
    - The same goes for every rule 9 pair (`ACInputType` *AC input source
      (raw)*, `MasterOrSlave`, `SingleOrThreePhase`, `CntlVer`) and for the
-     warning words (*Warning codes (raw)*, *Warning codes*, *Warning
-     status*, and the `Battery warning …` BMS ones).
+     warning words (*Warning codes (raw)*, *Warning codes*, *Warning codes
+     summary*, and the *Battery warning codes …* BMS ones).
    - The `_hex` debug sensors take the tag too (*HR 21 FuncEn raw* becomes
      *HR 21 FuncEn (raw)*), and so does a raw word with no decoded view
      (`BatStatus_INV` *Battery status (inverter summary, raw)* becomes
@@ -208,7 +210,7 @@ Each rule is marked:
     packs several fields (flag words, 2-bit enums, hour/minute bytes, fan bytes)
     gets one entity per field: `switch` for a writable bit, `binary_sensor` for
     a read-only bit, `select` for a multi-bit enum, `number` for a byte value.
-    - Writes are read-modify-write from the register's `hrNNN_raw` copy, so a
+    - Writes are read-modify-write from the register's `hrNNN_internal` copy, so a
       write never clobbers its neighbours. If the copy hasn't been read yet,
       refuse the edit with a log warning rather than guess.
     - Registers we split may also get a `hrNNN_hex` debug sensor (rule 5).
@@ -218,7 +220,7 @@ Each rule is marked:
     charge-first, forced-discharge and peak-shaving periods) becomes one
     `datetime` entity with `platform: template` and `type: time`. It replaces
     the separate hour and minute `number`s.
-    - Its state comes from the register's `hrNNN_raw` copy. Its `set_action`
+    - Its state comes from the register's `hrNNN_internal` copy. Its `set_action`
       queues an edit of both bytes (rules 13, 15).
     - A start/end pair is two `datetime` entities, e.g. *AC charge P1 start* and
       *AC charge P1 end*. Each must pass rule 3 on its own.
@@ -231,7 +233,7 @@ Each rule is marked:
     inverter. It queues an edit inside ESPHome, and nothing is written until
     the user applies the batch.
     - **Queue:** edits are kept per register, as a mask and bits on top of that
-      register's `hrNNN_raw`. Several fields in one packed register become one
+      register's `hrNNN_internal`. Several fields in one packed register become one
       write. One field counts as one edit, however often it's changed. Setting a
       field back to the value last read from the inverter removes its edit.
     - **Order:** the queue keeps registers in the order the user changed them
@@ -281,7 +283,7 @@ Each rule is marked:
     large". A register that isn't high or very high on that model isn't in the
     YAML at all, not even as internal, so ESPHome splits its reads around the
     gaps.
-    - The exceptions are an internal helper (`hrNNN_raw`, `irNNN_raw`) that a
+    - The exceptions are an internal helper (`hrNNN_internal`, `irNNN_internal`) that a
       published entity needs, for read-modify-write or as a template source,
       and a term of a traced firmware equation (rule 20). Each is read only
       for that.
@@ -364,7 +366,7 @@ Each rule is marked:
       | anything else: medium, low, conflict, unnamed, or "reserved"/"rsvd" in any source we'd name it from | the code alone | `W007`, `W010` |
 
     - **`<ID>_summary`**: one `binary_sensor`, `FaultCode_summary` or
-      `WarningCode_summary` (*Fault status* / *Warning status*, rule 6), with
+      `WarningCode_summary` (*Fault codes summary* / *Warning codes summary*, rule 6), with
       `device_class: problem`. It's on when any bit of the 32-bit word is set,
       whether or not we know that bit's name, and unknown while the raw word is
       (adopted: today's IDs are `Fault` and `Warning`).
@@ -381,8 +383,8 @@ Each rule is marked:
       text sensor showing `0xNNNN`, like the words above (adopted: today it's
       a numeric sensor, which shows `0x0102` as `258`). Each also gets a
       `problem` binary sensor, `FaultCode_BMS_summary` or
-      `WarningCode_BMS_summary` (*Battery fault status* / *Battery warning
-      status*), on when any bit is set (adopted: today's IDs are `Fault_BMS`
+      `WarningCode_BMS_summary` (*Battery fault codes summary* / *Battery
+      warning codes summary*), on when any bit is set (adopted: today's IDs are `Fault_BMS`
       and `Warning_BMS`).
     - Not every `problem` sensor is a `_summary`. One for a single flag bit
       (12000XP `AFCIFlag_ArcAlarm` *AFCI arc alarm*) is a rule 13 bit
@@ -449,7 +451,10 @@ overrides).
   `WarningCode_BMS_summary` problem sensors (rule 23).
 - **Raw and decoded names:** undecoded views are tagged ` (raw)`, decoded
   views keep the plain name, and the problem sensors are `<ID>_summary`,
-  named *… status* (rule 6, owner decision 2026-12).
+  named *<raw name without the tag> summary* (rule 6, owner decision
+  2026-12).
+- **Internal register copies:** `hrNNN_internal`, not `_raw` (rule 5, owner
+  decision 2026-12).
 - **IR 0 helpers:** `State_code` becomes `State` (rule 9).
 - **IR 0 mode parts:** not published. Status codes stay `State` plus
   `State_human`, with no bit decoding (rule 9, owner decision 2026-12).
