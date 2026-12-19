@@ -5,7 +5,7 @@ This is a collection of ESPHome examples that connect to the RS485 Modbus connec
 * EG4 12000XP
 * LuxPower LXP-LB-EU 12K
 
-The EG4 12000XP and 18kPV configs are written by hand from the lxp-firmware analysis (see below).  `lxp_auto.py` can still generate sensor code for other models from a per-model TSV file.
+The EG4 12000XP and 18kPV configs are written by hand from the lxp-firmware analysis (see below).  The rules for how registers become entities are in [MAPPING.md](MAPPING.md).  `lxp_auto.py` can still generate sensor code for other models from a per-model TSV file.
 
 ## Usage
 
