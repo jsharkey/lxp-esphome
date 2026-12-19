@@ -84,7 +84,7 @@ Each rule is marked:
    | `_human` | a text template that shows another entity of ours the way the HMI/LCD or manual writes it (an enum code as its text, a version byte as hex). It's read-only and always sits next to the entity it decodes | `State_human`, `CntlVer_human`, `ACInputType_human` |
    | `_hex` | a `disabled_by_default` diagnostic text sensor showing a whole register as `0xNNNN`, for debugging a bit split. It's named by register, because it covers every field in it, and is only for registers we split | `hr021_hex`, `hr110_hex` |
    | `_summary` | a `problem` binary sensor that is on when any bit of a fault or warning word is set (rule 23) | `FaultCode_summary`, `FaultCode_BMS_summary` |
-   | `_internal` | an internal numeric copy of a whole register, used for read-modify-write edits (rule 13) or as the source of a template (the clock words HR 12-14). Named by register, never published (adopted: today's copies end in `_raw`) | `hr068_internal`, `hr179_internal` |
+   | `_internal` | an internal numeric copy of a whole register, used for read-modify-write edits (rule 13) or as the source of a template (the clock words HR 12-14). Named by register, never published | `hr068_internal`, `hr179_internal` |
    | `_calc` | any value the ESP calculates (a template, `integration` or `total_daily_energy` sensor that combines or derives readings), whether or not the device serves a value of the same name. It goes last, after any `_day` / `_all` | `Pload_calc`, `Ppv_calc`, `Epv_day_calc`, `Eload_all_calc`, `PFeps_calc` |
 
    - `_human`, `_hex`, `_internal` and `_summary` are views of one register, not
@@ -102,7 +102,7 @@ Neither do `datetime` entities (rule 14).
    the label a user sees on the inverter's own screen or in its manual, written
    in sentence case (`'AC charge P1 start'`), not the PDF's label.
 
-   **Undecoded values are tagged ` (raw)`** (adopted). A published entity
+   **Undecoded values are tagged ` (raw)`** (current). A published entity
    that shows a code, flag word or whole register undecoded ends its name in
    ` (raw)` and stays `diagnostic`. Its decoded text keeps the plain name,
    with no tag, and its `_summary` problem sensor adds ` summary` to that
@@ -368,8 +368,7 @@ Neither do `datetime` entities (rule 14).
     - **`<ID>_summary`**: one `binary_sensor`, `FaultCode_summary` or
       `WarningCode_summary` (*Fault codes summary* / *Warning codes summary*, rule 6), with
       `device_class: problem`. It's on when any bit of the 32-bit word is set,
-      whether or not we know that bit's name, and unknown while the raw word is
-      (adopted: today's IDs are `Fault` and `Warning`).
+      whether or not we know that bit's name, and unknown while the raw word is.
 
     There are no per-bit binary sensors for these words either (as rule 9).
     - A Home Assistant state holds at most 255 characters. If the list is
@@ -380,12 +379,10 @@ Neither do `datetime` entities (rule 14).
       own CAN `0x359` protection and alarm flags, which depend on the battery,
       so there's no `_human` list. Each is published as its raw word under its
       analysis ID (`FaultCode_BMS`, `WarningCode_BMS`), as a `diagnostic`
-      text sensor showing `0xNNNN`, like the words above (adopted: today it's
-      a numeric sensor, which shows `0x0102` as `258`). Each also gets a
+      text sensor showing `0xNNNN`, like the words above. Each also gets a
       `problem` binary sensor, `FaultCode_BMS_summary` or
       `WarningCode_BMS_summary` (*Battery fault codes summary* / *Battery
-      warning codes summary*), on when any bit is set (adopted: today's IDs are `Fault_BMS`
-      and `Warning_BMS`).
+      warning codes summary*), on when any bit is set.
     - Not every `problem` sensor is a `_summary`. One for a single flag bit
       (12000XP `AFCIFlag_ArcAlarm` *AFCI arc alarm*) is a rule 13 bit
       entity, named for what it flags.

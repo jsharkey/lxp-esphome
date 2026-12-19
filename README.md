@@ -41,18 +41,22 @@ manual and the protocol PDF.  [MAPPING.md](MAPPING.md) has the rules; in short:
   the 12000XP `confidence:` and why, and any `note:` on how it's mapped.
 * Only fields rated **high** or **very high** on the 12000XP are in the file at all.  Lower-rated
   registers aren't read, so ESPHome splits its reads around the gaps.  The only internal entities
-  are the `hrNNN_raw` copies of packed settings registers.
+  are the `hrNNN_internal` copies of packed settings registers (and of the clock words).
 * Holding registers (settings) are read by a second `modbus_controller` (`inverter_1_hold`)
   every 5 minutes, at boot, when the inverter comes back online, and after every write, so
   Home Assistant shows what the inverter actually kept.  Settings are writable `number`,
   `select`, `switch` and `datetime` entities in the `config` category.  Charge and discharge
   periods are `datetime` times (for example *AC charge P1 start*).
 * Settings packed into a shared register (bit flags, 2-bit enums, fan bytes) are written
-  read-modify-write from its `hrNNN_raw` copy, so a write never clobbers the neighbouring settings.
-* The operating mode is `State` (the code) and `State_human` (its text).  Faults and warnings
-  are `FaultCode` / `WarningCode` (the 32-bit word),
-  `FaultCode_human` / `WarningCode_human` (a list such as `E016 Relay fault, W003 Meter
-  communication failure`) and `Fault` / `Warning` problem sensors.
+  read-modify-write from its `hrNNN_internal` copy, so a write never clobbers the neighbouring settings.
+* A value shown undecoded is named *… (raw)*; its decoded text keeps the plain name.  The
+  operating mode is `State` (*Operating mode (raw)*) and `State_human` (*Operating mode*).
+  Faults and warnings are `FaultCode` / `WarningCode` (*Fault codes (raw)*, the 32-bit word),
+  `FaultCode_human` / `WarningCode_human` (*Fault codes*, a list such as `E016 Relay fault,
+  W003 Meter communication failure`) and the `FaultCode_summary` / `WarningCode_summary`
+  problem sensors (*Fault codes summary*).  On the 12000XP the battery's own words are
+  `FaultCode_BMS` / `WarningCode_BMS` (*Battery fault codes (raw)*, `0xNNNN`) with
+  `FaultCode_BMS_summary` / `WarningCode_BMS_summary`.
 * Values ESPHome calculates end in `_calc`.  Load power and energy are built from the inverter's
   own terms and counters (`Pload_calc`, `Eload_day_calc`, `Eload_all_calc`).
 * Lead-acid-only settings end in *(lead-acid)* and use the `mdi:car-battery` icon.
