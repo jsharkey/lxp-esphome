@@ -49,8 +49,8 @@ manual and the protocol PDF.  [MAPPING.md](MAPPING.md) has the rules; in short:
   periods are `datetime` times (for example *AC charge P1 start*).
 * Settings packed into a shared register (bit flags, 2-bit enums, fan bytes) are written
   read-modify-write from its `hrNNN_raw` copy, so a write never clobbers the neighbouring settings.
-* The operating mode is `State` (the code), `State_human` (its text) and one binary sensor per
-  part of the code.  Faults and warnings are `FaultCode` / `WarningCode` (the 32-bit word),
+* The operating mode is `State` (the code) and `State_human` (its text).  Faults and warnings
+  are `FaultCode` / `WarningCode` (the 32-bit word),
   `FaultCode_human` / `WarningCode_human` (a list such as `E016 Relay fault, W003 Meter
   communication failure`) and `Fault` / `Warning` problem sensors.
 * Values ESPHome calculates end in `_calc`.  Load power and energy are built from the inverter's
@@ -73,9 +73,7 @@ section and carries the 18kPV confidence.  The rules above apply, plus:
 * `GenPower` (IR 123) and `Paccouple` (IR 153) are the generator and AC-couple powers the LCD
   home page shows.  `Paccouple` is provisional, pending a test on a real AC-coupled unit.
 * Only *Standby* of the IR 0 codes is rated above medium on the 18kPV, so `State_human` names
-  only that and shows other codes as hex.  The mode parts (*Mode: PV on-grid* and so on) are
-  still decoded from the code's bits.  There is no bypass part, and no fault or firmware-update
-  part.
+  only that and shows other codes as hex.
 * The factory refuses some writes (out of range, or gated): e.g. the peak-shaving powers
   (HR 206/232) need *Grid peak-shaving* on first, and *Grid regulation*/*Grid type* (HR 203/205)
   accept only the values that match the factory flag HR 1 bit 3 (US split-phase units: the US

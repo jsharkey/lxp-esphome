@@ -118,26 +118,23 @@ Each rule is marked:
 
 ## Entity shape
 
-9. **Status and enum registers come as a set** (current). A coded register is
-   published three ways:
+9. **Status and enum registers come as a pair** (current). A coded register is
+   published two ways, and only these two:
    - **the register itself** under its analysis ID, as a numeric sensor (IR 0
      is `State`, `U_WORD`, `diagnostic`);
-   - **`<ID>_human`**: a text sensor with the HMI/LCD or manual text for each
-     code proven at high or very high (rule 3). Any other code shows as raw hex
-     (`0x0019`), so nothing is hidden;
-   - **one binary sensor for each bit or part** that the codes are built from
-     (IR 0's PV on-grid, PV charging, battery on-grid, bypass, AC charging,
-     off-grid, standby, fault, firmware update), named `<ID>_<Part>`
-     (`State_PVOnGrid`).
+   - **`<ID>_human`**: a text sensor that maps each code proven at high or very
+     high (rule 3) to its HMI/LCD or manual text, as a fixed lookup of whole
+     codes. Any other code shows as raw hex (`0x19`), so nothing is hidden.
 
-   Each part passes rule 3 on its own rating, not on the codes': a bit is
-   rated in its own Summary row (IR 0's `IR 0 bit N` rows in
-   `IR000-State.md › Mode bits`). Decode a rated bit with a bit test, for
-   every code, so a code missing from the `_human` list still lights its
-   parts. A part that is a whole value rather than a bit (IR 0's standby,
-   fault, firmware update) matches its code and needs that code's rating.
-   Return unknown only for a code the bits can't read (IR 0: bit 0 or 1 set
-   outside the whole values and bypass).
+   **Don't decode a status code into its bits** (owner decision, 2026-12). Even
+   where the codes look built from bits (IR 0's `0x0C` = PV charge + PV
+   on-grid), publish no per-bit or per-part binary sensors (`State_<Part>`).
+   That holds even if the analysis rates the bits, because the bit ratings and
+   the code ratings drift apart and the split confuses more than it helps.
+   Automations that need a part match on `State` or `State_human`. This rule is
+   for status/enum codes only. Packed settings and flag words are still split
+   (rule 13), and fault and warning words keep their lists and problem sensors
+   (rule 23).
 
 10. **Telemetry and settings use separate controllers** (current). Input
     registers go on `inverter_1` (60 s). Holding registers go on `inverter_1_hold`
@@ -158,8 +155,7 @@ Each rule is marked:
       `diagnostic` (`PFeps_calc`: Seps isn't shown). `Pload_calc` is normal: it
       stands for the 12000XP's area 7 house figure, which no register serves.
     - For a coded register, the readable entities follow the home column
-      (`State_human` and the `State_<Part>` binary sensors, `Fault` and
-      `FaultCode_human`). The raw register stays `diagnostic`, as rules 9 and 23
+      (`State_human`, `Fault` and `FaultCode_human`). The raw register stays `diagnostic`, as rules 9 and 23
       say.
     - Holding registers have no home column (`—`), so a read-only holding
       value stays `diagnostic` (rule 12).
@@ -335,8 +331,7 @@ Each rule is marked:
       problem`. It's on when any bit of the 32-bit word is set, whether or not
       we know that bit's name.
 
-    There are no per-bit binary sensors for these words: this overrides
-    rule 9's per-part binary sensors.
+    There are no per-bit binary sensors for these words either (as rule 9).
     - A Home Assistant state holds at most 255 characters. If the list is
       longer, cut it at the last whole code and end it with `…`.
     - The `note:` says the names come from the doc's per-bit table.
@@ -355,9 +350,6 @@ The YAMLs were last brought in line with lxp-firmware `main` at:
     analysis-base: 86c4ce4f
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
-One exception is ahead of it: the IR 0 mode-bit rows (`IR 0 bit N`,
-`IR 0 bits 0+4`) follow lxp-firmware `aec55ad`. The delta in between hasn't
-had its pass yet.
 Update the line in the same commit as the YAML change. For the next pass, start
 from the delta rather than the whole map:
 
@@ -378,8 +370,7 @@ overrides).
 - **18kPV IR 0 code texts:** a firmware trace (2026-12) raised `0x00`
   (standby) to very high, and `0x01`, `0x02` and the eleven running codes to
   medium. `0x60`, `0x11` and `0x19` stay low. So `State_human` names only
-  *Standby*. Override the medium texts too? (The mode parts are settled,
-  below.)
+  *Standby*. Override the medium texts too?
 - **12000XP SOH (IR 5 high byte):** rated very high with a lithium battery and
   medium otherwise. That's a rating per battery type, not per attribute, so
   rule 3 doesn't say which counts. `12000xp.yaml` keeps it, with a `note:`.
@@ -411,8 +402,5 @@ overrides).
 - **BMS fault and warning words:** raw words `FaultCode_BMS` /
   `WarningCode_BMS`, plus `Fault_BMS` / `Warning_BMS` problem sensors (rule 23).
 - **IR 0 helpers:** `State_code` becomes `State` (rule 9).
-- **IR 0 mode parts:** decoded by bits on both models (owner override in the
-  analysis, 2026-12, `IR000-State.md › Mode bits`). The 12000XP no longer
-  limits them to the 16 rated codes, and the 18kPV publishes them again
-  (without bypass, whose bits are rated low there). Rule 9 now rates each part
-  on its own row.
+- **IR 0 mode parts:** not published. Status codes stay `State` plus
+  `State_human`, with no bit decoding (rule 9, owner decision 2026-12).
