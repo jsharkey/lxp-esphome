@@ -232,9 +232,10 @@ Each rule is marked:
     large". A register that isn't high or very high on that model isn't in the
     YAML at all, not even as internal, so ESPHome splits its reads around the
     gaps.
-    - The exception is an internal helper (`hrNNN_raw`, `irNNN_raw`) that a
-      published entity needs, for read-modify-write or as a template source.
-      It's read only for that.
+    - The exceptions are an internal helper (`hrNNN_raw`, `irNNN_raw`) that a
+      published entity needs, for read-modify-write or as a template source,
+      and a term of a traced firmware equation (rule 20). Each is read only
+      for that.
     - Don't add `reuse_previous_range` or filler entities to bridge a gap.
 
 ## Derived values
@@ -245,10 +246,19 @@ Each rule is marked:
     community formula. Cite it with `via:` and write the equation in the
     comment.
 
-20. **Calculations only use inputs that pass rule 3** (current). A term that
-    isn't high or very high on that model can't be used. If the firmware's
-    equation needs such a term, leave out that case and say so in the comment,
-    or add it to the open questions.
+20. **Calculations use inputs that pass rule 3, or terms of a traced equation**
+    (adopted). Normally a calculation uses only inputs rated high or very high
+    on that model. The exception is a register that is a term of an equation
+    the analysis traced in that model's firmware (rule 19). It may be read
+    even if its own rating is below the bar, because the trace shows how the
+    firmware uses it, whatever the register means on its own.
+    - Such a term is read `internal: true` and never published under its own
+      name (that still needs rule 3).
+    - Its `confidence:` line gives its own rating. A `note:` says which
+      calculation needs it and links the equation's trace, e.g. *term of
+      Pload_calc's AC-couple case (IR153_235-beyond-spec.md#18kpv)*.
+    - A community formula or a guessed equation doesn't qualify. Only an
+      equation the analysis traced does.
 
 21. **Load power and energy are calculated, not read from IR 170** (adopted).
     IR 170 is low by user override on the 12000XP, and low on the 18kPV.
@@ -274,8 +284,9 @@ Each rule is marked:
 
       Load energy is the same counter sum as on the 12000XP, without
       `Eaccouple`, held through dips the same way. There's no GEN-port energy
-      counter, so it reads low while the GEN port feeds the loads. See the open
-      question on rule 20.
+      counter, so it reads low while the GEN port feeds the loads. IR 123
+      (`GenPower`, conflict) and IR 114 (`Pload_ongrid`, low) are read only as
+      terms of the traced equation (rule 20).
 
 ## Icons
 
@@ -293,13 +304,6 @@ Each rule is marked:
   of the bit binary sensors would qualify. Publish only `State` plus that, or
   wait for an analysis pass on the 18kPV status codes?
 
-- **18kPV load inputs vs rule 20:** the 18kPV generator and AC-couple cases
-  read IR 123 (`GenPower`, conflict) and IR 114 (`Pload_ongrid`, low) as
-  internal inputs. Rule 20 doesn't allow that. Either make an exception for
-  firmware-equation terms, so a calculation may use an input below the bar
-  when the equation is traced, or drop those two cases until the inputs are
-  rated higher.
-
 ### Settled since the first draft
 
 - **12000XP AC charge P1-P3 end times** (HR 69/71/73) are now very high on both
@@ -311,6 +315,7 @@ Each rule is marked:
 - **Refused edits:** reported as `7 of 8 edits applied at …; HR123, HR456
   rejected` (rule 15).
 - **18kPV load power and energy:** built from the firmware's IR 170 branches
-  (rule 21), pending the rule 20 question above.
+  (rule 21). IR 123 and IR 114 are allowed in as terms of the traced equation
+  (rule 20).
 - **Lead-acid marking:** the name suffix is ` (lead-acid)` (rule 8).
 - **IR 0 helpers:** `State_code` becomes `State` (rule 9).
