@@ -463,7 +463,8 @@ sensor:
     #             with matching behaviour + Modbus PDF (were low); `0x60` low, an 18kPV-only code
     #             with no name in any document)
     #       note: Only code 0x00 (standby) is rated above medium on the 18kPV, so State_human names
-    #             only Standby and no per-part binary sensors qualify (MAPPING.md open question)
+    #             only Standby. The mode parts come from the bits instead (State_<Part>, high by
+    #             owner override; IR000-State.md#mode-bits)
     #       note: Other ESPHome projects may have labeled this State_code or the raw-hex State
     id: State
     name: "Operating mode code"
@@ -3563,6 +3564,143 @@ switch:
       return {};
 
 binary_sensor:
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#mode-bits
+    # confidence: high (user override, owner decision 2026-12: decode IR 0 by bits; evidence
+    #             alone: medium, firmware trace + Modbus PDF: sub_0800e0e4 gates the energy
+    #             counters on these bits)
+    #       note: Bits 0-1 aren't independent bits. A code with either set reads only as 0x01 or
+    #             0x02 (all parts off); any other such code is unknown, 0x11/0x19 included (the
+    #             18kPV never writes them, and its bypass part is rated low)
+    id: State_PVOnGrid
+    name: "Mode: PV on-grid"
+    icon: mdi:state-machine
+    lambda: |-
+      if (std::isnan(id(State).state)) return {};
+      uint16_t c = (uint16_t) id(State).state;
+      // Bits 0-1 only appear in whole values; any other code with them set is unknown.
+      if ((c & 0x03) != 0 && !(c == 0x01 || c == 0x02)) return {};
+      return (c & 0x04) != 0;
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#mode-bits
+    # confidence: high (user override, owner decision 2026-12: decode IR 0 by bits; evidence
+    #             alone: medium, firmware trace + Modbus PDF: sub_0800e0e4 gates the energy
+    #             counters on these bits)
+    #       note: Bits 0-1 aren't independent bits. A code with either set reads only as 0x01 or
+    #             0x02 (all parts off); any other such code is unknown, 0x11/0x19 included (the
+    #             18kPV never writes them, and its bypass part is rated low)
+    id: State_PVCharge
+    name: "Mode: PV charging"
+    icon: mdi:state-machine
+    lambda: |-
+      if (std::isnan(id(State).state)) return {};
+      uint16_t c = (uint16_t) id(State).state;
+      // Bits 0-1 only appear in whole values; any other code with them set is unknown.
+      if ((c & 0x03) != 0 && !(c == 0x01 || c == 0x02)) return {};
+      return (c & 0x08) != 0;
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#mode-bits
+    # confidence: high (user override, owner decision 2026-12: decode IR 0 by bits; evidence
+    #             alone: medium, firmware trace + Modbus PDF: sub_0800e0e4 gates the energy
+    #             counters on these bits)
+    #       note: Bits 0-1 aren't independent bits. A code with either set reads only as 0x01 or
+    #             0x02 (all parts off); any other such code is unknown, 0x11/0x19 included (the
+    #             18kPV never writes them, and its bypass part is rated low)
+    id: State_BatOnGrid
+    name: "Mode: battery on-grid"
+    icon: mdi:state-machine
+    lambda: |-
+      if (std::isnan(id(State).state)) return {};
+      uint16_t c = (uint16_t) id(State).state;
+      // Bits 0-1 only appear in whole values; any other code with them set is unknown.
+      if ((c & 0x03) != 0 && !(c == 0x01 || c == 0x02)) return {};
+      return (c & 0x10) != 0 && (c & 0x01) == 0;
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#mode-bits
+    # confidence: high (user override, owner decision 2026-12: decode IR 0 by bits; evidence
+    #             alone: medium, firmware trace + Modbus PDF: sub_0800e0e4 gates the energy
+    #             counters on these bits)
+    #       note: Bits 0-1 aren't independent bits. A code with either set reads only as 0x01 or
+    #             0x02 (all parts off); any other such code is unknown, 0x11/0x19 included (the
+    #             18kPV never writes them, and its bypass part is rated low)
+    #       note: Code 0x60 (bits 5 + 6) reads as AC charging + battery off-grid; the firmware
+    #             special-cases it (PV forced to 0, left out of Erec and Eeps)
+    id: State_ACCharge
+    name: "Mode: AC charging"
+    icon: mdi:state-machine
+    lambda: |-
+      if (std::isnan(id(State).state)) return {};
+      uint16_t c = (uint16_t) id(State).state;
+      // Bits 0-1 only appear in whole values; any other code with them set is unknown.
+      if ((c & 0x03) != 0 && !(c == 0x01 || c == 0x02)) return {};
+      return (c & 0x20) != 0;
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#mode-bits
+    # confidence: high (user override, owner decision 2026-12: decode IR 0 by bits; evidence
+    #             alone: medium, firmware trace + Modbus PDF: sub_0800e0e4 gates the energy
+    #             counters on these bits)
+    #       note: Bits 0-1 aren't independent bits. A code with either set reads only as 0x01 or
+    #             0x02 (all parts off); any other such code is unknown, 0x11/0x19 included (the
+    #             18kPV never writes them, and its bypass part is rated low)
+    #       note: Code 0x60 (bits 5 + 6) reads as AC charging + battery off-grid; the firmware
+    #             special-cases it (PV forced to 0, left out of Erec and Eeps)
+    id: State_BatOffGrid
+    name: "Mode: battery off-grid"
+    icon: mdi:state-machine
+    lambda: |-
+      if (std::isnan(id(State).state)) return {};
+      uint16_t c = (uint16_t) id(State).state;
+      // Bits 0-1 only appear in whole values; any other code with them set is unknown.
+      if ((c & 0x03) != 0 && !(c == 0x01 || c == 0x02)) return {};
+      return (c & 0x40) != 0;
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#mode-bits
+    # confidence: high (user override, owner decision 2026-12: decode IR 0 by bits; evidence
+    #             alone: medium, firmware trace + Modbus PDF: sub_0800e0e4 gates the energy
+    #             counters on these bits)
+    #       note: Bits 0-1 aren't independent bits. A code with either set reads only as 0x01 or
+    #             0x02 (all parts off); any other such code is unknown, 0x11/0x19 included (the
+    #             18kPV never writes them, and its bypass part is rated low)
+    id: State_PVOffGrid
+    name: "Mode: PV off-grid"
+    icon: mdi:state-machine
+    lambda: |-
+      if (std::isnan(id(State).state)) return {};
+      uint16_t c = (uint16_t) id(State).state;
+      // Bits 0-1 only appear in whole values; any other code with them set is unknown.
+      if ((c & 0x03) != 0 && !(c == 0x01 || c == 0x02)) return {};
+      return (c & 0x80) != 0;
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#mode-bits
+    # confidence: high (user override, owner decision 2026-12: decode IR 0 by bits; evidence
+    #             alone: medium, firmware trace + Modbus PDF: sub_0800e0e4 gates the energy
+    #             counters on these bits)
+    #       note: Bits 0-1 aren't independent bits. A code with either set reads only as 0x01 or
+    #             0x02 (all parts off); any other such code is unknown, 0x11/0x19 included (the
+    #             18kPV never writes them, and its bypass part is rated low)
+    #       note: Code 0x60 (bits 5 + 6) reads as AC charging + battery off-grid; the firmware
+    #             special-cases it (PV forced to 0, left out of Erec and Eeps)
+    id: State_OffGrid
+    name: "Mode: off-grid"
+    icon: mdi:state-machine
+    lambda: |-
+      if (std::isnan(id(State).state)) return {};
+      uint16_t c = (uint16_t) id(State).state;
+      // Bits 0-1 only appear in whole values; any other code with them set is unknown.
+      if ((c & 0x03) != 0 && !(c == 0x01 || c == 0x02)) return {};
+      return (c & 0xC0) != 0;
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#18kpv
+    # confidence: code 0x00 Standby: very high (18kPV manual p.31 + Modbus PDF)
+    #       note: A whole value, not a bit: matched as the whole code
+    #       note: No fault or firmware-update part: codes 0x01 and 0x02 are medium on the 18kPV
+    id: State_Standby
+    name: "Mode: standby"
+    icon: mdi:state-machine
+    lambda: |-
+      if (std::isnan(id(State).state)) return {};
+      uint16_t c = (uint16_t) id(State).state;
+      return c == 0x00;
   - platform: template
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#18kpv
     #       note: On when any bit of the 32-bit FaultCode word is set, named or not

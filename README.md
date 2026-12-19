@@ -73,7 +73,9 @@ section and carries the 18kPV confidence.  The rules above apply, plus:
 * `GenPower` (IR 123) and `Paccouple` (IR 153) are the generator and AC-couple powers the LCD
   home page shows.  `Paccouple` is provisional, pending a test on a real AC-coupled unit.
 * Only *Standby* of the IR 0 codes is rated above medium on the 18kPV, so `State_human` names
-  only that and shows other codes as hex.
+  only that and shows other codes as hex.  The mode parts (*Mode: PV on-grid* and so on) are
+  still decoded from the code's bits.  There is no bypass part, and no fault or firmware-update
+  part.
 * The factory refuses some writes (out of range, or gated): e.g. the peak-shaving powers
   (HR 206/232) need *Grid peak-shaving* on first, and *Grid regulation*/*Grid type* (HR 203/205)
   accept only the values that match the factory flag HR 1 bit 3 (US split-phase units: the US

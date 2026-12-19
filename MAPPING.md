@@ -128,10 +128,16 @@ Each rule is marked:
    - **one binary sensor for each bit or part** that the codes are built from
      (IR 0's PV on-grid, PV charging, battery on-grid, bypass, AC charging,
      off-grid, standby, fault, firmware update), named `<ID>_<Part>`
-     (`State_PVOnGrid`). If reading the codes as bits is our inference, say
-     so in a `note:`.
+     (`State_PVOnGrid`).
 
-   The binary sensors must be a split of codes that are proven, not of guesses.
+   Each part passes rule 3 on its own rating, not on the codes': a bit is
+   rated in its own Summary row (IR 0's `IR 0 bit N` rows in
+   `IR000-State.md › Mode bits`). Decode a rated bit with a bit test, for
+   every code, so a code missing from the `_human` list still lights its
+   parts. A part that is a whole value rather than a bit (IR 0's standby,
+   fault, firmware update) matches its code and needs that code's rating.
+   Return unknown only for a code the bits can't read (IR 0: bit 0 or 1 set
+   outside the whole values and bypass).
 
 10. **Telemetry and settings use separate controllers** (current). Input
     registers go on `inverter_1` (60 s). Holding registers go on `inverter_1_hold`
@@ -349,6 +355,9 @@ The YAMLs were last brought in line with lxp-firmware `main` at:
     analysis-base: 86c4ce4f
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
+One exception is ahead of it: the IR 0 mode-bit rows (`IR 0 bit N`,
+`IR 0 bits 0+4`) follow lxp-firmware `aec55ad`. The delta in between hasn't
+had its pass yet.
 Update the line in the same commit as the YAML change. For the next pass, start
 from the delta rather than the whole map:
 
@@ -366,14 +375,11 @@ overrides).
 
 ## Open questions
 
-- **18kPV IR 0 codes:** a firmware trace (2026-12) raised `0x00` (standby)
-  to very high, and `0x01`, `0x02` and the eleven running codes to medium.
-  `0x60`, `0x11` and `0x19` stay low. That's still below the bar for every
-  code but standby, so under rules 2, 3 and 9 `State_human` would decode only
-  *Standby*, and none of the bit binary sensors would qualify. Publish only
-  `State` plus that, or have the owner override the medium codes? Until this
-  is settled, `18kpv.yaml` takes the strict reading: `State`, and a
-  `State_human` that names only *Standby*.
+- **18kPV IR 0 code texts:** a firmware trace (2026-12) raised `0x00`
+  (standby) to very high, and `0x01`, `0x02` and the eleven running codes to
+  medium. `0x60`, `0x11` and `0x19` stay low. So `State_human` names only
+  *Standby*. Override the medium texts too? (The mode parts are settled,
+  below.)
 - **12000XP SOH (IR 5 high byte):** rated very high with a lithium battery and
   medium otherwise. That's a rating per battery type, not per attribute, so
   rule 3 doesn't say which counts. `12000xp.yaml` keeps it, with a `note:`.
@@ -405,3 +411,8 @@ overrides).
 - **BMS fault and warning words:** raw words `FaultCode_BMS` /
   `WarningCode_BMS`, plus `Fault_BMS` / `Warning_BMS` problem sensors (rule 23).
 - **IR 0 helpers:** `State_code` becomes `State` (rule 9).
+- **IR 0 mode parts:** decoded by bits on both models (owner override in the
+  analysis, 2026-12, `IR000-State.md › Mode bits`). The 12000XP no longer
+  limits them to the 16 rated codes, and the 18kPV publishes them again
+  (without bypass, whose bits are rated low there). Rule 9 now rates each part
+  on its own row.
