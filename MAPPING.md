@@ -85,8 +85,10 @@ Each rule is marked:
    | `_human` | a text template that shows another entity of ours the way the HMI/LCD or manual writes it (an enum code as its text, a version byte as hex). It's read-only and always sits next to the entity it decodes | `State_human`, `CntlVer_human`, `ACInputType_human` |
    | `_hex` | a `disabled_by_default` diagnostic text sensor showing a whole register as `0xNNNN`, for debugging a bit split. It's named by register, because it covers every field in it, and is only for registers we split | `hr021_hex`, `hr110_hex` |
    | `_raw` | an internal numeric copy of a whole register, used for read-modify-write (rule 13) or as the source of a template. Named by register, never published | `hr068_raw`, `ir077_raw` |
-   | `_calc` | an ESP-side calculation of a value the device also serves, when **both** are in the YAML. If the device's register isn't in the YAML, the calculation takes the plain ID | (none now: `Pload` is the calculation, rule 21) |
+   | `_calc` | any value the ESP calculates (a template, `integration` or `total_daily_energy` sensor that combines or derives readings), whether or not the device serves a value of the same name. It goes last, after any `_day` / `_all` | `Pload_calc`, `Ppv_calc`, `Epv_day_calc`, `Eload_all_calc`, `PFeps_calc` |
 
+   - `_human`, `_hex` and `_raw` are views of one register, not calculations,
+     so they don't take `_calc`. Neither do `datetime` entities (rule 14).
    - `_code` is retired: the numeric copy of IR 0 becomes `State` itself
      (rule 9).
    - `UnknownNNN` / `UnusedNNN` (registers the analysis couldn't name, or that
@@ -100,7 +102,8 @@ Each rule is marked:
    is named `"<full name> today"` and its `Foo_all` partner `"<full name>
    lifetime"`, with the same full name in both, e.g. `Einv_day` *Inverter
    energy today* and `Einv_all` *Inverter energy lifetime*. ESP-side totals
-   (`Epv_day` / `Epv_all`, `Eload_day` / `Eload_all`) follow the same rule.
+   (`Epv_day_calc` / `Epv_all_calc`, `Eload_day_calc` / `Eload_all_calc`) follow
+   the same rule.
    Don't use "total", "all" or "cumulative".
 
 8. **Lead-acid-only fields are marked** (adopted). A field whose HMI/LCD label
@@ -141,7 +144,7 @@ Each rule is marked:
     telemetry that the inverter's main overview (home) page shows gets no
     `entity_category`, so it's a normal sensor. All other published telemetry is
     `diagnostic`. Settings are `config` (rule 12). A calculated entity takes the
-    category of the value it stands for (e.g. `Pload` is on the overview, as
+    category of the value it stands for (e.g. `Pload_calc` is on the overview, as
     home-screen areas 5 + 7). Which registers the overview page shows will come
     from an analysis update. Until then, keep the current categories.
 
@@ -182,18 +185,34 @@ Each rule is marked:
       register's `hrNNN_raw`. Several fields in one packed register become one
       write. One field counts as one edit, however often it's changed. Setting a
       field back to the value last read from the inverter removes its edit.
+    - **Order:** the queue keeps registers in the order the user changed them
+      in the UI, and applies them in that order. This lets the user put a gate
+      first, e.g. turn on *Grid peak-shaving* before setting the 18kPV
+      peak-shaving powers (HR 206/232). When a register already in the queue
+      is changed again (the same field or another field in it), its earlier
+      place is dropped. The register moves to the end, carrying all its queued
+      bits.
     - **Showing edits:** an edited entity shows its queued value right away. A
       settings re-read while edits are queued updates the raw copies, but the
       queued bits stay on top, so the re-read doesn't undo an edit.
     - **`Apply edits`** (button, `config`): writes each edited register once,
-      read-modify-write against its latest raw copy, in register order. Then
-      it clears the queue and re-reads the settings (`hold_refresh`).
-    - **`Discard edits`** (button, `config`): clears the queue and shows every
-      entity's last-read value again.
-    - **`Pending edits`** (text sensor, `config`): `0 edits pending`,
-      `1 edit pending`, `8 edits pending`, or after an apply,
-      `8 edits applied at 2026-12-19 14:05:33` (local time from `sntp_time`).
-      The applied message stays until the next edit is queued.
+      in queue order, read-modify-write against its latest raw copy. Then it
+      clears the queue and re-reads the settings (`hold_refresh`).
+    - **Rejected edits:** a register is rejected if its write fails (a Modbus
+      exception or timeout), or if the re-read after the apply doesn't show the
+      queued bits. Every field edit in a rejected register counts as not
+      applied.
+    - **`Discard edits`** (button, `config`): clears the queue, shows every
+      entity's last-read value again, and sets the status to `0 edits pending`.
+    - **`Pending edits`** (text sensor, `config`) shows one of:
+      - `0 edits pending`, `1 edit pending`, `8 edits pending`;
+      - after an apply where all were kept: `8 edits applied at 2026-12-19
+        14:05:33` (local time from `sntp_time`);
+      - after an apply with rejections: `7 of 8 edits applied at 2026-12-19
+        14:05:33; HR123, HR456 rejected`.
+
+      An applied message stays until the next edit is queued or the queue is
+      discarded.
     - The queue lives in RAM. A reboot drops it, and the status is then
       `0 edits pending`.
     - Commands aren't edits and still act at once: the clock sync (HR 12-14),
@@ -233,8 +252,8 @@ Each rule is marked:
 
 21. **Load power and energy are calculated, not read from IR 170** (adopted).
     IR 170 is low by user override on the 12000XP, and low on the 18kPV.
-    The calculation takes the ID `Pload`.
-    - **12000XP:** `Pload = Peps + max(0, Pinv − Prec + Ptouser − Ptogrid −
+    The calculation takes the ID `Pload_calc`.
+    - **12000XP:** `Pload_calc = Peps + max(0, Pinv − Prec + Ptouser − Ptogrid −
       Paccouple)`, from IR 24, 16, 17, 27, 26 and 153. All of these are very
       high, except IR 153, which is high (provisional).
     - **12000XP load energy:** `Eload = Einv − Erec + Etouser − Etogrid + Eeps −
@@ -244,11 +263,9 @@ Each rule is marked:
       so power and energy agree term for term. The comment notes that the
       counters accumulate only in some modes, so the sum can drift from the
       live load (e.g. in mode `0x19`).
-    - **18kPV, grid input without AC couple:** `Pload = max(0, Pinv − Prec +
-      Ptouser − Ptogrid + Peps)`. The firmware clamps the whole sum, not just
-      the grid part.
-    - **Template IDs:** `Ppv`, `Epv_day` and `Epv_all` (the sum of each PV
-      string) follow the same naming as device IDs.
+    - **18kPV:** load power and energy are being worked out in a separate
+      analysis pass (the generator and AC-couple cases, and whether to sum the
+      counters). Wait for it before publishing an 18kPV `Pload_calc`.
 
 ## Icons
 
@@ -265,25 +282,17 @@ Each rule is marked:
   Under rules 2, 3 and 9, `State_human` would decode only *Standby*, and none
   of the bit binary sensors would qualify. Publish only `State` plus that, or
   wait for an analysis pass on the 18kPV status codes?
-- **18kPV load: generator and AC-couple cases.** The firmware uses
-  `Pgen − Prec + Peps` on generator input and `IR 114 + Peps` with AC couple.
-  IR 123 (`Pgen`) is conflict and IR 114 is low on the 18kPV, so neither case
-  can be built yet. Until they can, `Pload` is only right on grid input
-  without AC couple. Publish it with that caveat, or hold it back?
-- **18kPV load energy:** the 18kPV's energy counters are very high, but the
-  analysis hasn't traced their routine or mode gates, and there's no GEN-port
-  counter. Sum the counters as on the 12000XP, or integrate `Pload` on the ESP?
-- **Apply order for gated settings:** some writes are refused unless another
-  setting is on first (e.g. the 18kPV peak-shaving powers HR 206/232 need
-  *Grid peak-shaving*). Is register order (rule 15) always enough? If not, the
-  apply step needs to know the dependencies, or retry once after the re-read.
-- **Refused edits:** after an apply and its re-read, should `Pending edits`
-  report edits the inverter didn't keep, e.g. `7 of 8 edits applied at …`?
 
 ### Settled since the first draft
 
 - **12000XP AC charge P1-P3 end times** (HR 69/71/73) are now very high on both
   models, so they pass rule 3 as `datetime` ends.
 - **IR 170 `Pload`:** retired by user override in favour of the firmware
-  equation (rule 21).
+  equation, published as `Pload_calc` (rule 21).
+- **Apply order:** the order the user changed things in the UI. A register
+  changed again moves to the end (rule 15).
+- **Refused edits:** reported as `7 of 8 edits applied at …; HR123, HR456
+  rejected` (rule 15).
+- **18kPV load power and energy:** handed to a separate analysis pass
+  (rule 21).
 - **IR 0 helpers:** `State_code` becomes `State` (rule 9).
