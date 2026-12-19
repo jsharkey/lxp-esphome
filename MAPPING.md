@@ -83,11 +83,15 @@ Each rule is marked:
    | `_hi`, `_lo`, `_bN` | one byte or bit of a register when the analysis names the register but not that part | `Foo_hi`, `Foo_b3` |
    | `_human` | a text template that shows another entity of ours the way the HMI/LCD or manual writes it (an enum code as its text, a version byte as hex). It's read-only and always sits next to the entity it decodes | `State_human`, `CntlVer_human`, `ACInputType_human` |
    | `_hex` | a `disabled_by_default` diagnostic text sensor showing a whole register as `0xNNNN`, for debugging a bit split. It's named by register, because it covers every field in it, and is only for registers we split | `hr021_hex`, `hr110_hex` |
+   | `_summary` | a `problem` binary sensor that is on when any bit of a fault or warning word is set (rule 23) | `FaultCode_summary`, `FaultCode_BMS_summary` |
    | `_raw` | an internal numeric copy of a whole register, used for read-modify-write (rule 13) or as the source of a template. Named by register, never published | `hr068_raw`, `ir077_raw` |
    | `_calc` | any value the ESP calculates (a template, `integration` or `total_daily_energy` sensor that combines or derives readings), whether or not the device serves a value of the same name. It goes last, after any `_day` / `_all` | `Pload_calc`, `Ppv_calc`, `Epv_day_calc`, `Eload_all_calc`, `PFeps_calc` |
 
-   - `_human`, `_hex` and `_raw` are views of one register, not calculations,
-     so they don't take `_calc`. Neither do `datetime` entities (rule 14).
+   - `_human`, `_hex`, `_raw` and `_summary` are views of one register, not
+     calculations, so they don't take `_calc`.
+   - Don't confuse the `_raw` ID suffix (an internal register copy) with the
+     ` (raw)` name tag of rule 6 (a published entity that shows a code
+     undecoded). Neither do `datetime` entities (rule 14).
    - `_code` is retired: the numeric copy of IR 0 becomes `State` itself
      (rule 9).
    - `UnknownNNN` / `UnusedNNN` (registers the analysis couldn't name, or that
@@ -96,6 +100,38 @@ Each rule is marked:
 6. **Names are what the HMI/LCD and manual show** (current). The `name:` is
    the label a user sees on the inverter's own screen or in its manual, written
    in sentence case (`'AC charge P1 start'`), not the PDF's label.
+
+   **Undecoded values are tagged ` (raw)`** (adopted). A published entity
+   that shows a code, flag word or whole register undecoded ends its name in
+   ` (raw)` and stays `diagnostic`. Its decoded views keep the plain name,
+   with no tag:
+
+   | entity | ID | name |
+   |---|---|---|
+   | raw code (rule 9) | `State` | *Operating mode (raw)* |
+   | its text (rule 9) | `State_human` | *Operating mode* |
+   | raw fault word (rule 23) | `FaultCode` | *Fault codes (raw)* |
+   | its list (rule 23) | `FaultCode_human` | *Fault codes* |
+   | its problem sensor (rule 23) | `FaultCode_summary` | *Fault status* |
+   | raw BMS word (rule 23) | `FaultCode_BMS` | *Battery fault codes (raw)* |
+   | its problem sensor (rule 23) | `FaultCode_BMS_summary` | *Battery fault status* |
+
+   - The same goes for every rule 9 pair (`ACInputType` *AC input source
+     (raw)*, `MasterOrSlave`, `SingleOrThreePhase`, `CntlVer`) and for the
+     warning words (*Warning codes (raw)*, *Warning codes*, *Warning
+     status*, and the `Battery warning …` BMS ones).
+   - The `_hex` debug sensors take the tag too (*HR 21 FuncEn raw* becomes
+     *HR 21 FuncEn (raw)*), and so does a raw word with no decoded view
+     (`BatStatus_INV` *Battery status (inverter summary, raw)* becomes
+     *Battery status (inverter summary) (raw)*). A measured value (a voltage,
+     a power) is never tagged.
+   - *Battery* is used in place of the HMI's `BMSEvent1` / `BMSEvent2`
+     labels, an exception to the HMI/LCD label above (owner decision,
+     2026-12). Those labels
+     don't say what the words hold to a Home Assistant user.
+   - Renaming an entity changes its Home Assistant unique ID, so HA starts it
+     as a new entity and the old one's history stays behind. List the renames
+     in the commit that applies this rule.
 
 7. **Today and lifetime pairs are named alike** (current). A `Foo_day` entity
    is named `"<full name> today"` and its `Foo_all` partner `"<full name>
@@ -121,7 +157,7 @@ Each rule is marked:
 9. **Status and enum registers come as a pair** (current). A coded register is
    published two ways, and only these two:
    - **the register itself** under its analysis ID, as a numeric sensor (IR 0
-     is `State`, `U_WORD`, `diagnostic`);
+     is `State`, `U_WORD`, `diagnostic`), named ` (raw)` (rule 6);
    - **`<ID>_human`**: a text sensor that maps each code proven at high or very
      high (rule 3) to its HMI/LCD or manual text, as a fixed lookup of whole
      codes. Any other code shows as raw hex (`0x19`), so nothing is hidden.
@@ -155,7 +191,7 @@ Each rule is marked:
       `diagnostic` (`PFeps_calc`: Seps isn't shown). `Pload_calc` is normal: it
       stands for the 12000XP's area 7 house figure, which no register serves.
     - For a coded register, the readable entities follow the home column
-      (`State_human`, `Fault` and `FaultCode_human`). The raw register stays `diagnostic`, as rules 9 and 23
+      (`State_human`, `FaultCode_human` and `FaultCode_summary`). The raw register stays `diagnostic`, as rules 9 and 23
       say.
     - Holding registers have no home column (`—`), so a read-only holding
       value stays `diagnostic` (rule 12).
@@ -327,9 +363,11 @@ Each rule is marked:
       | rated high or very high | code and name (the HMI/LCD label, or the manual's wording when it's clearer) | `W003 Meter comm failure` |
       | anything else: medium, low, conflict, unnamed, or "reserved"/"rsvd" in any source we'd name it from | the code alone | `W007`, `W010` |
 
-    - **one `binary_sensor`**, `Fault` or `Warning`, with `device_class:
-      problem`. It's on when any bit of the 32-bit word is set, whether or not
-      we know that bit's name.
+    - **`<ID>_summary`**: one `binary_sensor`, `FaultCode_summary` or
+      `WarningCode_summary` (*Fault status* / *Warning status*, rule 6), with
+      `device_class: problem`. It's on when any bit of the 32-bit word is set,
+      whether or not we know that bit's name, and unknown while the raw word is
+      (adopted: today's IDs are `Fault` and `Warning`).
 
     There are no per-bit binary sensors for these words either (as rule 9).
     - A Home Assistant state holds at most 255 characters. If the list is
@@ -339,9 +377,16 @@ Each rule is marked:
       analysis rates these only as whole words. Their bits are the battery's
       own CAN `0x359` protection and alarm flags, which depend on the battery,
       so there's no `_human` list. Each is published as its raw word under its
-      analysis ID (`FaultCode_BMS`, `WarningCode_BMS`). Each also gets a
-      `problem` binary sensor, `Fault_BMS` or `Warning_BMS`, which is on when
-      any bit is set.
+      analysis ID (`FaultCode_BMS`, `WarningCode_BMS`), as a `diagnostic`
+      text sensor showing `0xNNNN`, like the words above (adopted: today it's
+      a numeric sensor, which shows `0x0102` as `258`). Each also gets a
+      `problem` binary sensor, `FaultCode_BMS_summary` or
+      `WarningCode_BMS_summary` (*Battery fault status* / *Battery warning
+      status*), on when any bit is set (adopted: today's IDs are `Fault_BMS`
+      and `Warning_BMS`).
+    - Not every `problem` sensor is a `_summary`. One for a single flag bit
+      (12000XP `AFCIFlag_ArcAlarm` *AFCI arc alarm*) is a rule 13 bit
+      entity, named for what it flags.
 
 ## Keeping up with the analysis
 
@@ -400,7 +445,11 @@ overrides).
   (rule 20).
 - **Lead-acid marking:** the name suffix is ` (lead-acid)` (rule 8).
 - **BMS fault and warning words:** raw words `FaultCode_BMS` /
-  `WarningCode_BMS`, plus `Fault_BMS` / `Warning_BMS` problem sensors (rule 23).
+  `WarningCode_BMS` as `0xNNNN` text, plus `FaultCode_BMS_summary` /
+  `WarningCode_BMS_summary` problem sensors (rule 23).
+- **Raw and decoded names:** undecoded views are tagged ` (raw)`, decoded
+  views keep the plain name, and the problem sensors are `<ID>_summary`,
+  named *… status* (rule 6, owner decision 2026-12).
 - **IR 0 helpers:** `State_code` becomes `State` (rule 9).
 - **IR 0 mode parts:** not published. Status codes stay `State` plus
   `State_human`, with no bit decoding (rule 9, owner decision 2026-12).
