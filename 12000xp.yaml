@@ -84,7 +84,7 @@ time:
   # 15 minutes).  Both clocks set the same system clock, so either id reads it.
   - platform: homeassistant
     id: ha_time
-    timezone: "America/Denver"
+    timezone: "${timezone}"
     on_time:
       hours: 3
       minutes: 5
@@ -98,7 +98,7 @@ time:
     servers:
       - 0.north-america.pool.ntp.org
       - 1.north-america.pool.ntp.org
-    timezone: "America/Denver"
+    timezone: "${timezone}"
 
 interval:
   # Start SNTP after 30 minutes without a Home Assistant API connection, or after

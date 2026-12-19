@@ -1,3 +1,6 @@
+substitutions:
+  # Override in the model YAML (or the one that includes it) to change it.
+  timezone: "America/Denver"
 
 api:
   encryption:
