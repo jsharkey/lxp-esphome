@@ -10,16 +10,18 @@ Each rule is marked:
 - **current**: the YAMLs already follow it.
 - **adopted**: agreed, but the YAMLs don't follow it yet. The next pass over each
   YAML brings it in line, and the README follows.
+- **goal**: a feature we've agreed to build. The design below is the target, not
+  yet code.
 
 ## Source and confidence
 
 1. **The analysis is the only source** (current). Every register entity comes
    from the per-register docs in lxp-firmware
-   [`docs/wiring/ARM-UART5-dongle/`](https://github.com/jsharkey/lxp-firmware/tree/main/docs/wiring/ARM-UART5-dongle).
-   The Modbus protocol PDF, other ESPHome projects and older TSVs are not sources.
-   Name, unit, scale, sign, range and enum values all come from the analysis, even
-   where the PDF says otherwise (e.g. the 18kPV power settings are 0.1 kW, not the
-   PDF's percent).
+   [`docs/wiring/ARM-UART5-dongle/`](https://github.com/jsharkey/lxp-firmware/tree/main/docs/wiring/ARM-UART5-dongle)
+   (summary table: `fields.md`). The Modbus protocol PDF, other ESPHome projects
+   and older TSVs are not sources. Name, unit, scale, sign, range and enum values
+   all come from the analysis, even where the PDF says otherwise (e.g. the 18kPV
+   power settings are 0.1 kW, not the PDF's percent).
 
 2. **Each model is rated on its own** (current). `12000xp.yaml` uses the
    *12000XP confidence* column and `18kpv.yaml` the *18kPV confidence* column
@@ -28,122 +30,260 @@ Each rule is marked:
    ([provenance.md](https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/provenance.md)).
 
 3. **Only high and very high make it in** (current for publishing; adopted for
-   reading, see rule 10). A field enters the YAML only if its rating on that
+   reading, see rule 18). A field enters the YAML only if its rating on that
    model is **high** or **very high**. Medium, low, conflict and unrated
    fields stay out.
+   - A **user override** in the analysis counts at its leading rating, e.g.
+     IR 153 *high (user override, provisional …)* is in, and IR 170 *low (user
+     override …)* is out. Say "provisional" in the entity's comment.
    - When a field's attributes are rated separately, use the provenance rule for
      *traced*: every name, unit/scale and value/enum attribute must be high or
      very high. A **range or default** conflict doesn't disqualify it. Leave out
      the range in question, or use only the part of it that is proven.
    - If some enum values are proven and others aren't, map only the proven ones.
-     Anything else falls through to the raw value (see the IR 0 lambda).
+     Anything else shows the raw value (see rule 9).
 
-4. **Every entity cites its doc and rating** (current). Put a comment on each
-   entity with the full GitHub link to its register doc and the rating, in the
-   form `(confidence: <rating>[; note])`. Add the note when it changes how the
-   field is mapped: a partial enum, an inferred bit split, or an attribute rated
-   differently from the rest.
+4. **Every entity cites its doc and rating** (adopted format). Put a comment
+   block **directly above the entity's `id:`** line. Values line up after the
+   colons and may wrap onto more lines:
+
+   ```yaml
+     - platform: modbus_controller
+       modbus_controller_id: inverter_1
+       #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md
+       # confidence: conflict (firmware uses it as a flags word; Modbus PDF says
+       #             T-phase voltage; no HMI row, 12000XP manual silent)
+       #       note: Other ESPHome projects may have labeled this VacT
+       id: VacT
+   ```
+
+   - `via:` is the doc's path in lxp-firmware. In `18kpv.yaml`, add `#18kpv` to
+     point at the doc's 18kPV section. If a field draws on several docs, give
+     one `via:` line for each.
+   - `confidence:` gives the model's rating and the analysis's reason for it, in
+     words. Don't just copy the rating.
+   - `note:` is optional and can repeat. Use it for anything that changes how
+     the field is mapped: a partial enum, an inferred bit split, a provisional
+     override, a gated write. Also use it for the ID another ESPHome config used
+     (`Other ESPHome projects may have labeled this <OldId>`), so people can find
+     the field when they migrate.
+   - For a one-line `{...}` entity, put the block directly above its line.
+   - For a template entity, `via:` names the doc of the register(s) it's built
+     from.
 
 ## Naming
 
 5. **IDs are the analysis field names** (current). Use the field name the
-   analysis gives, e.g. `FunctionEn1_ubPVGridOffEn`, `stSysEnable_*`, `Pload`,
-   `VgridL1N`.
-   - Suffixes: `_BMS` for BMS-reported limits (IR 81-106), `_holding` for a
-     holding register whose name is also used by an input register
-     (`FWVer_holding`, `BatCellVolt_holding`), `_hi` / `_lo` / `_bN` for one
-     byte or bit of a register, `_human` for a decoded text copy of a numeric
-     entity, `_calc` for an ESP-side calculation that shadows a device value,
-     and `hrNNN_raw` for whole-register copies.
-   - If another ESPHome config used a different ID, keep a comment
-     `# Other ESPHome projects may have labeled this <OldId>` above the entity,
-     so people can find it when they migrate.
-   - `UnknownNNN` / `UnusedNNN` are for registers the analysis couldn't name
-     and for those it shows the factory hard-codes to 0. Under rule 3 these
-     no longer appear in the YAML.
+   analysis gives, e.g. `FunctionEn1_ubPVGridOffEn`, `VgridL1N`, `Einv_day`,
+   `Einv_all`. Analysis names that already end in `_day`, `_all`, `_BMS`, `_L1N`
+   and so on keep those endings. Add our own suffix only in these cases:
+
+   | suffix | when to use it | example |
+   |---|---|---|
+   | `_holding` | a holding register whose analysis name is also an input register's ID | `FWVer_holding`, `BatCellVolt_holding` |
+   | `_hi`, `_lo`, `_bN` | one byte or bit of a register when the analysis names the register but not that part | `Foo_hi`, `Foo_b3` |
+   | `_human` | a text template that shows another entity of ours the way the HMI/LCD or manual writes it (an enum code as its text, a version byte as hex). It's read-only and always sits next to the entity it decodes | `State_human`, `CntlVer_human`, `ACInputType_human` |
+   | `_hex` | a `disabled_by_default` diagnostic text sensor showing a whole register as `0xNNNN`, for debugging a bit split. It's named by register, because it covers every field in it, and is only for registers we split | `hr021_hex`, `hr110_hex` |
+   | `_raw` | an internal numeric copy of a whole register, used for read-modify-write (rule 13) or as the source of a template. Named by register, never published | `hr068_raw`, `ir077_raw` |
+   | `_calc` | an ESP-side calculation of a value the device also serves, when **both** are in the YAML. If the device's register isn't in the YAML, the calculation takes the plain ID | (none now: `Pload` is the calculation, rule 21) |
+
+   - `_code` is retired: the numeric copy of IR 0 becomes `State` itself
+     (rule 9).
+   - `UnknownNNN` / `UnusedNNN` (registers the analysis couldn't name, or that
+     the factory hard-codes to 0) can't pass rule 3, so they no longer appear.
 
 6. **Names are what the HMI/LCD and manual show** (current). The `name:` is
    the label a user sees on the inverter's own screen or in its manual, written
-   in sentence case (`'AC charge P1 start hour'`), not the PDF's label.
+   in sentence case (`'AC charge P1 start'`), not the PDF's label.
+
+7. **Today and lifetime pairs are named alike** (adopted). A `Foo_day` entity
+   is named `"<full name> today"` and its `Foo_all` partner `"<full name>
+   lifetime"`, with the same full name in both, e.g. `Einv_day` *Inverter
+   energy today* and `Einv_all` *Inverter energy lifetime*. ESP-side totals
+   (`Epv_day` / `Epv_all`, `Eload_day` / `Eload_all`) follow the same rule.
+   Don't use "total", "all" or "cumulative".
+
+8. **Lead-acid-only fields are marked** (adopted). A field whose HMI/LCD label
+   or manual entry says it applies to lead-acid batteries gets:
+   - the name suffix ` (lead-acid)`, e.g. *Float charge voltage (lead-acid)*;
+   - `icon: mdi:car-battery`. No other entity uses this icon.
+
+   Examples are HR 99 *Lead-Acid Charge Voltage*, HR 144 *Lead-Acid Floating
+   Voltage*, HR 147 *Lead-acid Capacity*, and the 18kPV *Charge › Lead-acid*
+   page (HR 118 and others). A field the HMI shows for every battery type (such
+   as HR 100's cut-off voltage) isn't marked, even if it matters most without
+   a BMS.
 
 ## Entity shape
 
-7. **Telemetry and settings use separate controllers** (current). Input
-   registers go on `inverter_1` (60 s). Holding registers go on `inverter_1_hold`
-   (300 s), which is also re-read at boot, when the inverter comes back online,
-   and after every settings write (`hold_refresh`). The re-read shows what the
-   inverter actually kept, because the factory refuses some writes.
+9. **Status and enum registers come as a set** (adopted). A coded register is
+   published three ways:
+   - **the register itself** under its analysis ID, as a numeric sensor (IR 0
+     is `State`, `U_WORD`, `diagnostic`);
+   - **`<ID>_human`**: a text sensor with the HMI/LCD or manual text for each
+     code proven at high or very high (rule 3). Any other code shows as raw hex
+     (`0x0019`), so nothing is hidden;
+   - **one binary sensor for each bit or part** that the codes are built from
+     (IR 0's PV on-grid, PV charging, battery on-grid, bypass, AC charging,
+     off-grid, standby, fault, firmware update), named `<ID>_<Part>`
+     (`State_PVOnGrid`). If reading the codes as bits is our inference, say
+     so in a `note:`.
 
-8. **Settings are writable, in `config`** (current). A holding field that
-   passes rule 3 becomes a `number`, `select` or `switch` with
-   `entity_category: config`, using the min, max and step the analysis proves.
-   A holding field with no meaningful write (serial number, firmware version)
-   stays a read-only sensor in `diagnostic`. Fields that belong to the inverter
-   rather than to live energy flow (versions, clocks, counters, raw words) go in
-   `diagnostic`.
+   The binary sensors must be a split of codes that are proven, not of guesses.
 
-9. **Bitfields are split into single entities** (current). A register that
-   packs several fields (flag words, 2-bit enums, hour/minute bytes, fan bytes)
-   gets one entity per field: `switch` for a writable bit, `binary_sensor` for a
-   read-only bit, `select` for a multi-bit enum, `number` for a byte value.
-   - Writes are read-modify-write from an internal whole-register copy
-     (`hrNNN_raw`), so a write never clobbers its neighbours. If the copy hasn't
-     been read yet, refuse the write with a log warning rather than guess.
-   - A read-only status code whose values combine from bits (IR 0) keeps its
-     decoded text entity too, and its bits become binary sensors. Note in the
-     comment when reading it as bits is our inference.
-   - The raw word may also be published as a `disabled_by_default` diagnostic
-     hex text sensor, for debugging the split.
+10. **Telemetry and settings use separate controllers** (current). Input
+    registers go on `inverter_1` (60 s). Holding registers go on `inverter_1_hold`
+    (300 s), which is also re-read at boot, when the inverter comes back online,
+    and after every applied batch of edits (rule 15). The re-read shows what the
+    inverter actually kept, because the factory refuses some writes.
 
-10. **HH:MM settings use ESPHome `datetime` time entities** (adopted). A time
+11. **Entity category follows the HMI/LCD overview page** (adopted). Published
+    telemetry that the inverter's main overview (home) page shows gets no
+    `entity_category`, so it's a normal sensor. All other published telemetry is
+    `diagnostic`. Settings are `config` (rule 12). A calculated entity takes the
+    category of the value it stands for (e.g. `Pload` is on the overview, as
+    home-screen areas 5 + 7). Which registers the overview page shows will come
+    from an analysis update. Until then, keep the current categories.
+
+12. **Settings are writable, in `config`** (current). A holding field that
+    passes rule 3 becomes a `number`, `select`, `switch` or `datetime` with
+    `entity_category: config`, using the min, max and step the analysis proves.
+    A holding field with no meaningful write (serial number, firmware version,
+    clock read-back) stays a read-only `diagnostic` sensor. Writes go through
+    the edit queue (rule 15).
+
+13. **Bitfields are split into single entities** (current). A register that
+    packs several fields (flag words, 2-bit enums, hour/minute bytes, fan bytes)
+    gets one entity per field: `switch` for a writable bit, `binary_sensor` for
+    a read-only bit, `select` for a multi-bit enum, `number` for a byte value.
+    - Writes are read-modify-write from the register's `hrNNN_raw` copy, so a
+      write never clobbers its neighbours. If the copy hasn't been read yet,
+      refuse the edit with a log warning rather than guess.
+    - Registers we split may also get a `hrNNN_hex` debug sensor (rule 5).
+
+14. **HH:MM settings use ESPHome `datetime` time entities** (adopted). A time
     of day stored as an hour byte and a minute byte (the AC charge, AC-first,
-    charge-first, forced-discharge and peak-shaving periods) becomes one `datetime` entity with `platform: template` and
-    `type: time`. It replaces the separate hour and minute `number`s.
+    charge-first, forced-discharge and peak-shaving periods) becomes one
+    `datetime` entity with `platform: template` and `type: time`. It replaces
+    the separate hour and minute `number`s.
     - Its state comes from the register's `hrNNN_raw` copy. Its `set_action`
-      writes the hour and minute bytes read-modify-write (rule 9), then
-      re-reads the settings.
-    - A start/end pair is two `datetime` entities, e.g. `AC charge P1 start`
-      and `AC charge P1 end`. Each must pass rule 3 on its own.
+      queues an edit of both bytes (rules 13, 15).
+    - A start/end pair is two `datetime` entities, e.g. *AC charge P1 start* and
+      *AC charge P1 end*. Each must pass rule 3 on its own.
     - The ID drops the `Hour` / `Minute` part of the analysis name, e.g.
-      `ACChgStart` (from `ACChgStartHour` / `ACChgStartMinute`). Keep an
-      `Other ESPHome projects may have labeled this` comment that names both
-      old IDs.
+      `ACChgStart` from `ACChgStartHour` / `ACChgStartMinute`. The `note:` names
+      both analysis fields and any older IDs.
+
+15. **Setting edits are queued and applied as a batch** (goal). Changing a
+    `number`, `select`, `switch` or `datetime` does **not** write to the
+    inverter. It queues an edit inside ESPHome, and nothing is written until
+    the user applies the batch.
+    - **Queue:** edits are kept per register, as a mask and bits on top of that
+      register's `hrNNN_raw`. Several fields in one packed register become one
+      write. One field counts as one edit, however often it's changed. Setting a
+      field back to the value last read from the inverter removes its edit.
+    - **Showing edits:** an edited entity shows its queued value right away. A
+      settings re-read while edits are queued updates the raw copies, but the
+      queued bits stay on top, so the re-read doesn't undo an edit.
+    - **`Apply edits`** (button, `config`): writes each edited register once,
+      read-modify-write against its latest raw copy, in register order. Then
+      it clears the queue and re-reads the settings (`hold_refresh`).
+    - **`Discard edits`** (button, `config`): clears the queue and shows every
+      entity's last-read value again.
+    - **`Pending edits`** (text sensor, `config`): `0 edits pending`,
+      `1 edit pending`, `8 edits pending`, or after an apply,
+      `8 edits applied at 2026-12-19 14:05:33` (local time from `sntp_time`).
+      The applied message stays until the next edit is queued.
+    - The queue lives in RAM. A reboot drops it, and the status is then
+      `0 edits pending`.
+    - Commands aren't edits and still act at once: the clock sync (HR 12-14),
+      and any button-style command register.
 
 ## Reads
 
-11. **Only read what passes rule 3; gaps in reads are fine** (adopted). This
+16. **Read the 18kPV only where it serves data** (current). The 18kPV answers
+    IR 186-499 with zeros and IR 500-4999 with an exception, so nothing reads
+    there. The per-pack BMS bank at IR 5000+ isn't read.
+
+17. **A read is at most 125 registers** (current). That's ESPHome's limit. The
+    factory serves up to 127.
+
+18. **Only read what passes rule 3; gaps in reads are fine** (adopted). This
     replaces "read everything as `internal: true` to keep the reads few and
     large". A register that isn't high or very high on that model isn't in the
     YAML at all, not even as internal, so ESPHome splits its reads around the
     gaps.
-    - The exception is a whole-register `hrNNN_raw` copy, which stays when a
-      field that passes rule 3 needs it for read-modify-write (rule 9) or for
-      a `datetime` (rule 10). It's read only for that.
+    - The exception is an internal helper (`hrNNN_raw`, `irNNN_raw`) that a
+      published entity needs, for read-modify-write or as a template source.
+      It's read only for that.
     - Don't add `reuse_previous_range` or filler entities to bridge a gap.
-    - A read can be at most 125 registers (ESPHome's limit; the factory serves
-      127). Never read where the model answers with an exception (18kPV IR
-      500-4999).
 
 ## Derived values
 
-12. **Calculated entities sit next to the device's own** (current). Template,
-    `integration` and `total_daily_energy` sensors are fine for values the
-    inverter doesn't provide (PV total power, load energy integrated from
-    Pload). They must only use published inputs, and the comment must say why
-    the device's own value can't be used (e.g. IR 171/172 always read 0 on the
-    12000XP). If the device provides the value at high or very high, publish
-    that instead of a calculation.
+19. **Calculations follow the firmware** (adopted). When the YAML calculates
+    something the inverter doesn't serve (or that the analysis retired), use the
+    equation the analysis found in that model's factory firmware, not a
+    community formula. Cite it with `via:` and write the equation in the
+    comment.
+
+20. **Calculations only use inputs that pass rule 3** (current). A term that
+    isn't high or very high on that model can't be used. If the firmware's
+    equation needs such a term, leave out that case and say so in the comment,
+    or add it to the open questions.
+
+21. **Load power and energy are calculated, not read from IR 170** (adopted).
+    IR 170 is low by user override on the 12000XP, and low on the 18kPV.
+    The calculation takes the ID `Pload`.
+    - **12000XP:** `Pload = Peps + max(0, Pinv − Prec + Ptouser − Ptogrid −
+      Paccouple)`, from IR 24, 16, 17, 27, 26 and 153. All of these are very
+      high, except IR 153, which is high (provisional).
+    - **12000XP load energy:** `Eload = Einv − Erec + Etouser − Etogrid + Eeps −
+      Eaccouple`, summed from the inverter's own counters. The `_day` set is
+      IR 31, 32, 37, 36, 35 and 233, and the `_all` set is IR 46/47, 48/49,
+      58/59, 56/57, 54/55 and 234/235. This replaces the ESP-side integration,
+      so power and energy agree term for term. The comment notes that the
+      counters accumulate only in some modes, so the sum can drift from the
+      live load (e.g. in mode `0x19`).
+    - **18kPV, grid input without AC couple:** `Pload = max(0, Pinv − Prec +
+      Ptouser − Ptogrid + Peps)`. The firmware clamps the whole sum, not just
+      the grid part.
+    - **Template IDs:** `Ppv`, `Epv_day` and `Epv_all` (the sum of each PV
+      string) follow the same naming as device IDs.
+
+## Icons
+
+22. **Pick icons that fit** (adopted). Each entity gets an `mdi:` icon chosen
+    for what it means, where the default for its `device_class` isn't clear
+    enough. Icons already in the YAMLs needn't be kept. Use the same icon for
+    the same field in both YAMLs. `mdi:car-battery` is only for lead-acid
+    fields (rule 8).
 
 ## Open questions
 
-The current YAMLs have exceptions that rules 3 and 11 would remove. They need a
-decision before the next pass:
+- **18kPV IR 0 codes:** only `0x00` (standby) rates above low on the 18kPV.
+  Every other code is low (Modbus PDF only, and the LCD shows just the number).
+  Under rules 2, 3 and 9, `State_human` would decode only *Standby*, and none
+  of the bit binary sensors would qualify. Publish only `State` plus that, or
+  wait for an analysis pass on the 18kPV status codes?
+- **18kPV load: generator and AC-couple cases.** The firmware uses
+  `Pgen − Prec + Peps` on generator input and `IR 114 + Peps` with AC couple.
+  IR 123 (`Pgen`) is conflict and IR 114 is low on the 18kPV, so neither case
+  can be built yet. Until they can, `Pload` is only right on grid input
+  without AC couple. Publish it with that caveat, or hold it back?
+- **18kPV load energy:** the 18kPV's energy counters are very high, but the
+  analysis hasn't traced their routine or mode gates, and there's no GEN-port
+  counter. Sum the counters as on the 12000XP, or integrate `Pload` on the ESP?
+- **Apply order for gated settings:** some writes are refused unless another
+  setting is on first (e.g. the 18kPV peak-shaving powers HR 206/232 need
+  *Grid peak-shaving*). Is register order (rule 15) always enough? If not, the
+  apply step needs to know the dependencies, or retry once after the re-read.
+- **Refused edits:** after an apply and its re-read, should `Pending edits`
+  report edits the inverter didn't keep, e.g. `7 of 8 edits applied at …`?
 
-- **12000XP AC charge P1-P3 end times** (HR 69/71/73) are rated medium but
-  published "with the matching start time". Under rule 10 they'd become `datetime`
-  ends, but rule 3 would drop them.
-- **12000XP IR 170 `Pload`** is rated medium but published, because it's the
-  inverter's own load value and the source of `Eload_day` / `Eload_all`.
-- **Unrated helpers** such as `State_code` (the numeric copy of IR 0 that the
-  bit binary sensors use) aren't covered by rule 11's `hrNNN_raw` exception.
-  The proposal is to allow any internal copy that a published entity needs.
+### Settled since the first draft
+
+- **12000XP AC charge P1-P3 end times** (HR 69/71/73) are now very high on both
+  models, so they pass rule 3 as `datetime` ends.
+- **IR 170 `Pload`:** retired by user override in favour of the firmware
+  equation (rule 21).
+- **IR 0 helpers:** `State_code` becomes `State` (rule 9).
