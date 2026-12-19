@@ -439,14 +439,45 @@ sensor:
     unit_of_measurement: "W"
     lambda: |-
       return (id(Ptouser).state - id(Ptogrid).state + id(Pinv).state - id(Prec).state + id(Peps).state);
+  # Load energy from the inverter's own counters, the same terms as Pload_calc:
+  # Einv - Erec + Etouser - Etogrid + Eeps.  When a subtracted counter steps, the
+  # sum drops 0.1 kWh, and Home Assistant reads any drop of a total_increasing
+  # sensor as a meter reset, so each holds its last value unless the added
+  # counters fell too (the inverter's midnight roll, or an HR 11 energy clear).
   - platform: template
     id: Eload_day
     name: "Load energy today"
     state_class: total_increasing
     device_class: energy
     unit_of_measurement: "kWh"
+    accuracy_decimals: 1
     lambda: |-
-      return (id(Etouser_day).state - id(Etogrid_day).state + id(Einv_day).state - id(Erec_day).state + id(Eeps_day).state);
+      float pos = id(Einv_day).state + id(Etouser_day).state + id(Eeps_day).state;
+      float neg = id(Erec_day).state + id(Etogrid_day).state;
+      if (std::isnan(pos) || std::isnan(neg)) return NAN;
+      float e = pos > neg ? pos - neg : 0;
+      static float last = NAN, last_pos = NAN;
+      if (!std::isnan(last) && e < last && pos >= last_pos) e = last;
+      last = e;
+      last_pos = pos;
+      return e;
+  - platform: template
+    id: Eload_all
+    name: "Load energy lifetime"
+    state_class: total_increasing
+    device_class: energy
+    unit_of_measurement: "kWh"
+    accuracy_decimals: 1
+    lambda: |-
+      float pos = id(Einv_all).state + id(Etouser_all).state + id(Eeps_all).state;
+      float neg = id(Erec_all).state + id(Etogrid_all).state;
+      if (std::isnan(pos) || std::isnan(neg)) return NAN;
+      float e = pos > neg ? pos - neg : 0;
+      static float last = NAN, last_pos = NAN;
+      if (!std::isnan(last) && e < last && pos >= last_pos) e = last;
+      last = e;
+      last_pos = pos;
+      return e;
   - platform: template
     id: PFeps
     name: "EPS power factor"
