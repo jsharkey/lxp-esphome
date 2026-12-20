@@ -154,14 +154,26 @@ Neither do `datetime` entities (rule 14).
    | `rec` | *Rectifier* | `Prec` *Rectifier power*, `Erec_day` *Rectifier energy today*, `Erec_all` *Rectifier energy lifetime* |
    | `touser` | *Import from grid* | `Ptouser` *Import from grid power*, `Etouser_day` *Import from grid energy today*, `Etouser_all` *Import from grid energy lifetime* |
    | `togrid` | *Export to grid* | `Ptogrid` *Export to grid power*, `Etogrid_day` *Export to grid energy today*, `Etogrid_all` *Export to grid energy lifetime* |
+| `charge` | *Battery charge* | `Pcharge` *Battery charge power* |
+| `chg` | *Battery charged* | `Echg_day` *Battery charged energy today*, `Echg_all` *Battery charged energy lifetime* |
+| `dischg` | *Battery discharged* | `Edischg_day` *Battery discharged energy today*, `Edischg_all` *Battery discharged energy lifetime* |
+| `eps` | *EPS* | `Peps` *EPS power*, `Eeps_day` *EPS energy today*, `Eeps_all` *EPS energy lifetime* |
+| `gen` | *Generator* | `GenPower` *Generator power*, `Egen_day` *Generator energy today*, `Egen_all` *Generator energy lifetime* |
 
-   - Those four are owner decisions. They take the place of the HMI/LCD label
+   - These are owner decisions. They take the place of the HMI/LCD label
      of rule 6 for these fields, because the screens word them differently per
      model and per page.
+   - The friendly name goes with the analysis ID's stem, not with the
+     quantity. The analysis names battery charge power `Pcharge` but its
+     energy `Echg`, so the power is *Battery charge* and the energy *Battery
+     charged*. An ID that doesn't follow the `Pfoo` shape still takes its
+     family's name (rule 5 keeps the ID): IR 123 `GenPower` is *Generator
+     power*.
    - Stems already named alike in both YAMLs follow the same pattern: `pv`
-     *PV* (`Ppv1` *PV1 power*, `Epv1_day` *PV1 energy today*), `eps` *EPS*,
-     `accouple` *AC couple*, `load` *Load*. A stem not in either list keeps
-     its rule 6 name until one is agreed here (see Open questions).
+     *PV* (`Ppv1` *PV1 power*, `Epv1_day` *PV1 energy today*), `discharge`
+     *Battery discharge* (`Pdischarge`), `accouple` *AC couple*, `load`
+     *Load*. A stem not in either list keeps its rule 6 name until one is
+     agreed here.
    - A `_calc` entity (rule 21) takes the name of the value it stands for, with
      no tag: `Ppv_calc` *PV power*, `Epv_day_calc` *PV energy today*,
      `Eload_all_calc` *Load energy lifetime*.
@@ -344,10 +356,6 @@ Neither do `datetime` entities (rule 14).
       Pload_calc (IR153_235-beyond-spec.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived)*.
     - A community formula or a guessed equation doesn't qualify. Only an
       equation the analysis traced does.
-    - The PV sums of rule 21 are an owner-decided equation and count as one:
-      a PV string register below the bar (18kPV IR 30 / 44-45 `Epv3`, medium
-      unit) may be read as a term of `Epv_day_calc` / `Epv_all_calc`, with
-      the same `internal: true` and `note:`.
 
 21. **PV and load totals are always published** (adopted, owner decision
     2026-12). Every model's YAML has a PV trio and a load trio, read or
@@ -365,10 +373,10 @@ Neither do `datetime` entities (rule 14).
     - If a load register doesn't pass and the analysis has traced no equation
       for it, don't guess one (rule 19). Leave the entity out and raise it under
       Open questions.
-    - A PV string term below the bar is read as rule 20 allows. Names follow
-      rule 7.
+    - Names follow rule 7.
     - `12000xp.yaml` has all six. `18kpv.yaml` lacks `Epv_day_calc` and
-      `Epv_all_calc` until it reads `Epv3` (rule 20).
+      `Epv_all_calc` until it publishes `Epv3_day` / `Epv3_all` (IR 30,
+      44-45), now high on the 18kPV by user override (2026-12).
 
     **Load on the two models.** IR 170 is low by user override on the 12000XP
     and high by user override on the 18kPV.
@@ -480,16 +488,11 @@ overrides).
   go (or get a lead-acid-style marking)?
 - **18kPV fields with a medium unit:** many 18kPV fields have a very high
   name but a medium unit (the LCD shows the unit, but no manual figure shows a
-  value), e.g. IR 16/17 `Pinv`/`Prec`, IR 30/44-45 `Epv3`, IR 38/39 `Vbus`,
+  value), e.g. IR 16/17 `Pinv`/`Prec`, IR 38/39 `Vbus`,
   IR 81-84 and 101/102/106 BMS values, IR 99/100 BMS fault words, IR 120-122,
   IR 127-138 EPS split-phase, HR 20. Rule 3 keeps them out, so `18kpv.yaml`
-  no longer publishes them. `Epv3` comes back only as an internal term of
-  `Epv_day_calc` / `Epv_all_calc` (rules 20, 21). Override any of them in the
-  analysis?
-- **Battery charge and discharge names:** `Pcharge` *Battery charge power*
-  sits beside `Echg_day` *Battery charged energy today*, and the IDs differ
-  in stem too (`charge` / `chg`). Rule 7 wants one friendly name per family.
-  *Battery charge* and *Battery discharge* for all three?
+  no longer publishes them. Override any of them in the analysis? (IR 30 /
+  44-45 `Epv3` has been, so the PV energy sums cover all three strings.)
 
 ### Settled since the first draft
 
@@ -518,7 +521,11 @@ overrides).
 - **IR 0 helpers:** `State_code` becomes `State` (rule 9).
 - **Power and energy names:** one friendly name per family, `inv`
   *Inverter*, `rec` *Rectifier*, `touser` *Import from grid*, `togrid`
-  *Export to grid* (rule 7, owner decision 2026-12).
+  *Export to grid*, `charge` *Battery charge*, `chg` *Battery charged*,
+  `dischg` *Battery discharged*, `eps` *EPS*, `gen` *Generator* (rule 7,
+  owner decision 2026-12).
+- **18kPV PV3 energy:** IR 30 / 44-45 `Epv3` raised to high by user override
+  (2026-12), so `Epv_day_calc` / `Epv_all_calc` sum all three strings.
 - **PV and load totals:** every model has `Ppv_calc` / `Epv_day_calc` /
   `Epv_all_calc`, and the load trio read or as `_calc` from the traced
   equation (rule 21, owner decision 2026-12).
