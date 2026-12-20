@@ -215,6 +215,23 @@ text_sensor:
       std::string s = x;
       for (size_t i = 0; i + 1 < s.size(); i += 2) std::swap(s[i], s[i + 1]);
       return s;
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+    # confidence: high (HMI Basic › `Model:` prints HR 1 and HR 0 as `HHHH-LLLL` hex + 12000XP
+    #             manual p.59 Fig 14.29 `Model:`; the Modbus PDF has no row for either)
+    #       note: Read-only: a write to HR 0 reloads the grid-protection, rating and battery
+    #             defaults (rule 12). Battery type and lead-acid capacity, its writable parts, are
+    #             the BatteryType and LeadAcidCapacity selects
+    id: Model
+    name: "Model"
+    icon: mdi:identifier
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr000_internal).state) || std::isnan(id(hr001_internal).state)) return {};
+      char buf[10];
+      snprintf(buf, sizeof(buf), "%04X-%04X", (unsigned) id(hr001_internal).state, (unsigned) id(hr000_internal).state);
+      return std::string(buf);
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md
@@ -1852,6 +1869,16 @@ sensor:
     bitmask: 0x00FF
     value_type: U_WORD
     accuracy_decimals: 0
+  #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+  # confidence: high (internal copy of the whole register, for read-modify-write and the Model
+  #             view; its fields: Model low word high, BatteryType high, LeadAcidCapacity high)
+  #       note: Whole-register copy for read-modify-write and the Model text
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr000_internal, name: 'HR 0 internal', internal: true, register_type: holding, address: 0, value_type: U_WORD, accuracy_decimals: 0}
+  #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+  # confidence: high (internal copy of the whole register, for the Model view; Model high word
+  #             high)
+  #       note: Whole-register copy, source of the Model text
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr001_internal, name: 'HR 1 internal', internal: true, register_type: holding, address: 1, value_type: U_WORD, accuracy_decimals: 0}
   #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md
   # confidence: very high (internal copy of the whole register for read-modify-write; its fields:
   #             Time_Month very high, Time_Year very high)
@@ -2712,6 +2739,137 @@ number:
 select:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+    # confidence: high (HMI Common p1 `Battery Type:` 0 / 1 / 2, seeded + 12000XP manual p.37 and
+    #             p.53 Fig 14.17, the same three choices)
+    #       note: HR 0 bits 8-9. The factory refuses 3 (exception 3)
+    #       note: A change runs the battery defaults loader, which resets the battery settings
+    #             (12000XP manual p.66), HR 147 included
+    id: BatteryType
+    name: 'Battery type'
+    icon: mdi:battery-unknown
+    entity_category: config
+    address: 0
+    value_type: U_WORD
+    optionsmap:
+      'Run with No Battery': 0
+      'Lead-Acid battery': 1
+      'Lithium battery': 2
+    lambda: |-
+      // The field is bits 8-9 of HR 0: map it here (select has no bitmask).
+      switch ((x & 0x0300) >> 8) {
+        case 0: return std::string("Run with No Battery");
+        case 1: return std::string("Lead-Acid battery");
+        case 2: return std::string("Lithium battery");
+      }
+      return {};
+    write_lambda: |-
+      // HR 0 packs other settings: read-modify-write via hr000_internal.
+      if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x0300) | ((((uint16_t) (value)) << 8) & 0x0300);
+      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(hr000_internal).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md#how-the-battery-type-is-selected
+    # confidence: high (HMI Common p1 `Lead-acid Capacity:` seeded 3 → `200Ah`, 30 → `1550Ah`, 31 →
+    #             `Custom`; SET and the defaults loader turn n into HR 147 = 50 × (n + 1) Ah +
+    #             12000XP manual p.65)
+    #       note: HR 0 bits 10-14, which mean Lithium Type with a lithium battery (values medium,
+    #             not mapped). So the select shows a value only while Battery type is Lead-Acid,
+    #             and a write is refused otherwise (gated write)
+    #       note: A choice other than Custom sets HR 147, Battery capacity (lead-acid), to its Ah
+    #             value. With Custom, set HR 147 directly
+    #       note: Lead-acid only (rule 8): the HMI shows the row only with Battery Type Lead-acid
+    id: LeadAcidCapacity
+    name: 'Capacity (lead-acid)'
+    icon: mdi:car-battery
+    entity_category: config
+    address: 0
+    value_type: U_WORD
+    optionsmap:
+      '50Ah': 0
+      '100Ah': 1
+      '150Ah': 2
+      '200Ah': 3
+      '250Ah': 4
+      '300Ah': 5
+      '350Ah': 6
+      '400Ah': 7
+      '450Ah': 8
+      '500Ah': 9
+      '550Ah': 10
+      '600Ah': 11
+      '650Ah': 12
+      '700Ah': 13
+      '750Ah': 14
+      '800Ah': 15
+      '850Ah': 16
+      '900Ah': 17
+      '950Ah': 18
+      '1000Ah': 19
+      '1050Ah': 20
+      '1100Ah': 21
+      '1150Ah': 22
+      '1200Ah': 23
+      '1250Ah': 24
+      '1300Ah': 25
+      '1350Ah': 26
+      '1400Ah': 27
+      '1450Ah': 28
+      '1500Ah': 29
+      '1550Ah': 30
+      'Custom': 31
+    lambda: |-
+      // Bits 10-14 of HR 0, meaningful only while bits 8-9 (Battery Type) are 1 (lead-acid).
+      if (((x & 0x0300) >> 8) != 1) return {};
+      switch ((x & 0x7C00) >> 10) {
+        case 0: return std::string("50Ah");
+        case 1: return std::string("100Ah");
+        case 2: return std::string("150Ah");
+        case 3: return std::string("200Ah");
+        case 4: return std::string("250Ah");
+        case 5: return std::string("300Ah");
+        case 6: return std::string("350Ah");
+        case 7: return std::string("400Ah");
+        case 8: return std::string("450Ah");
+        case 9: return std::string("500Ah");
+        case 10: return std::string("550Ah");
+        case 11: return std::string("600Ah");
+        case 12: return std::string("650Ah");
+        case 13: return std::string("700Ah");
+        case 14: return std::string("750Ah");
+        case 15: return std::string("800Ah");
+        case 16: return std::string("850Ah");
+        case 17: return std::string("900Ah");
+        case 18: return std::string("950Ah");
+        case 19: return std::string("1000Ah");
+        case 20: return std::string("1050Ah");
+        case 21: return std::string("1100Ah");
+        case 22: return std::string("1150Ah");
+        case 23: return std::string("1200Ah");
+        case 24: return std::string("1250Ah");
+        case 25: return std::string("1300Ah");
+        case 26: return std::string("1350Ah");
+        case 27: return std::string("1400Ah");
+        case 28: return std::string("1450Ah");
+        case 29: return std::string("1500Ah");
+        case 30: return std::string("1550Ah");
+        case 31: return std::string("Custom");
+      }
+      return {};
+    write_lambda: |-
+      // HR 0 packs other settings: read-modify-write via hr000_internal.
+      if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
+      if ((((uint16_t) id(hr000_internal).state & 0x0300) >> 8) != 1) { ESP_LOGW("lxp", "Lead-acid capacity refused: Battery type is not Lead-Acid"); return {}; }
+      uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x7C00) | ((((uint16_t) (value)) << 10) & 0x7C00);
+      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(hr000_internal).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR020-PVInputModel.md
     # confidence: high (HMI `PV Input Mode:` 0/3/4 + 12000XP manual p.53 three options; name also
     #             Modbus PDF, but its value-0 meaning differs, so no boost)
@@ -2981,6 +3139,67 @@ switch:
       // HR 110 packs other settings: read-modify-write via hr110_internal.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0008) | ((((uint16_t) (x ? 1 : 0)) << 3) & 0x0008);
+      item->write_single_register(item->write_address(), word);
+      id(hr110_internal).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
+    # confidence: high (HMI `Buzzer Enable:` checkbox, Common p2, rendered both ways + 12000XP manual
+    #             p.53 Fig 14.18, alarm incl. key beeps; Modbus PDF silent on the bit)
+    #       note: The analysis names the register (FunctionEn1) but not this bit, hence _b7
+    id: FunctionEn1_b7
+    name: 'Buzzer enable'
+    icon: mdi:volume-high
+    entity_category: config
+    register_type: holding
+    address: 110
+    bitmask: 0x0080
+    write_lambda: |-
+      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0080) | ((((uint16_t) (x ? 1 : 0)) << 7) & 0x0080);
+      item->write_single_register(item->write_address(), word);
+      id(hr110_internal).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
+    # confidence: high (HMI `Green Function Enable:` checkbox, Common p1, rendered both ways +
+    #             12000XP manual p.53 Fig 14.17, EPS idle power saving; Modbus PDF silent on the bit)
+    #       note: The analysis names the register (FunctionEn1) but not this bit, hence _b14
+    id: FunctionEn1_b14
+    name: 'Green function enable'
+    icon: mdi:leaf
+    entity_category: config
+    register_type: holding
+    address: 110
+    bitmask: 0x4000
+    write_lambda: |-
+      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x4000) | ((((uint16_t) (x ? 1 : 0)) << 14) & 0x4000);
+      item->write_single_register(item->write_address(), word);
+      id(hr110_internal).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
+    # confidence: high (HMI `Battery ECO Enable:` checkbox, Common p1, rendered both ways +
+    #             12000XP manual p.53 Fig 14.17 and p.66, bypass once On-Grid EOD is reached with AC
+    #             charge off; Modbus PDF silent on the bit)
+    #       note: The analysis names the register (FunctionEn1) but not this bit, hence _b15
+    id: FunctionEn1_b15
+    name: 'Battery ECO enable'
+    icon: mdi:battery-heart-variant
+    entity_category: config
+    register_type: holding
+    address: 110
+    bitmask: 0x8000
+    write_lambda: |-
+      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x8000) | ((((uint16_t) (x ? 1 : 0)) << 15) & 0x8000);
       item->write_single_register(item->write_address(), word);
       id(hr110_internal).publish_state(word);
       return {};
