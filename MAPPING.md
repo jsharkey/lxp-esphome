@@ -135,7 +135,7 @@ Neither do `datetime` entities (rule 14).
      as a new entity and the old one's history stays behind. List the renames
      in the commit that applies this rule.
 
-7. **Power and energy fields are named as one family** (adopted, owner
+7. **Power and energy fields are named as one family** (current, owner
    decision 2026-12). A quantity the inverter serves as a power and a pair of
    energy counters takes one friendly name, *Fooish*, and all three use it,
    on every model:
@@ -183,11 +183,6 @@ Neither do `datetime` entities (rule 14).
    - The friendly name is the same whether a model reads the value or
      calculates it, so an automation or dashboard written against one model
      reads the same on the other.
-   - `18kpv.yaml` follows this already. `12000xp.yaml` renames on its next
-     pass: `Pinv` *Inverter output power*, `Prec` *AC charge (rectifier)
-     power*, `Ptogrid` *Export power* and `Ptouser` *Import power*, and their
-     `_day` / `_all` counters, become the names above (rule 6 says to list
-     the renames in that commit).
 
 8. **Lead-acid-only fields are marked** (current). A field whose HMI/LCD label
    or manual entry says it applies to lead-acid batteries gets:
@@ -357,7 +352,7 @@ Neither do `datetime` entities (rule 14).
     - A community formula or a guessed equation doesn't qualify. Only an
       equation the analysis traced does.
 
-21. **PV and load totals are always published** (adopted, owner decision
+21. **PV and load totals are always published** (current, owner decision
     2026-12). Every model's YAML has a PV trio and a load trio, read or
     calculated:
 
@@ -374,9 +369,9 @@ Neither do `datetime` entities (rule 14).
       for it, don't guess one (rule 19). Leave the entity out and raise it under
       Open questions.
     - Names follow rule 7.
-    - `12000xp.yaml` has all six. `18kpv.yaml` lacks `Epv_day_calc` and
-      `Epv_all_calc` until it publishes `Epv3_day` / `Epv3_all` (IR 30,
-      44-45), now high on the 18kPV by user override (2026-12).
+    - The 12000XP calculates all three load entities. The 18kPV reads them,
+      and sums `Epv3_day` / `Epv3_all` (IR 30, 44-45, high by user override
+      2026-12) into its PV energy.
 
     **Load on the two models.** IR 170 is low by user override on the 12000XP
     and high by user override on the 18kPV.
@@ -458,8 +453,11 @@ Neither do `datetime` entities (rule 14).
 The YAMLs were last brought in line with lxp-firmware `main` at:
 
     analysis-base: 86c4ce4f
+    ahead of base: e0b327a (18kPV Epv3 user override)
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
+An `ahead of base:` line lists later commits already applied out of turn, so
+the next pass skips them.
 Update the line in the same commit as the YAML change. For the next pass, start
 from the delta rather than the whole map:
 

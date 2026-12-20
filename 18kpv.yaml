@@ -497,6 +497,34 @@ sensor:
     lambda: |-
       return id(Ppv1).state + id(Ppv2).state + id(Ppv3).state;
   - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    #       note: Epv_day_calc = Epv1_day + Epv2_day + Epv3_day: the sum of the PV string counters
+    #             (rule 21)
+    #       note: Other ESPHome projects may have labeled this Epv_day
+    id: Epv_day_calc
+    name: "PV energy today"
+    icon: mdi:solar-power
+    state_class: total_increasing
+    device_class: energy
+    unit_of_measurement: "kWh"
+    accuracy_decimals: 1
+    lambda: |-
+      return id(Epv1_day).state + id(Epv2_day).state + id(Epv3_day).state;
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    #       note: Epv_all_calc = Epv1_all + Epv2_all + Epv3_all: the sum of the PV string counters
+    #             (rule 21)
+    #       note: Other ESPHome projects may have labeled this Epv_all
+    id: Epv_all_calc
+    name: "PV energy lifetime"
+    icon: mdi:solar-power
+    state_class: total_increasing
+    device_class: energy
+    unit_of_measurement: "kWh"
+    accuracy_decimals: 1
+    lambda: |-
+      return id(Epv1_all).state + id(Epv2_all).state + id(Epv3_all).state;
+  - platform: template
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
     #       note: PFeps_calc = Peps / Seps (IR 24 / IR 25). Unknown while the EPS output is off (0
     #             VA)
@@ -849,6 +877,23 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # confidence: high (user override, 2026-12: published so the PV energy sum covers all three
+    #             strings, as the LCD's `PV Energy` figure does; evidence alone: very high name, LCD
+    #             `Epv3_day` + v2.4.2 p.76 Data › Solar figure + Modbus PDF; medium unit, LCD 0.1 kWh
+    #             only)
+    id: Epv3_day
+    name: 'PV3 energy today'
+    register_type: read
+    address: 30
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
     # confidence: very high (LCD `Einv_day` 0.1 kWh + v2.4.2 p.76 Data › Grid figure `Einv_day` +
     #             18kPV manual v2.4.2 p.60 Energy glossary `E_inv(kWh)`, energy out of the AC output
     #             + Modbus PDF)
@@ -989,6 +1034,23 @@ sensor:
     name: 'PV2 energy lifetime'
     register_type: read
     address: 42
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # confidence: high (user override, 2026-12: published so the PV energy sum covers all three
+    #             strings, as the LCD's `PV Energy` figure does; evidence alone: very high name, LCD
+    #             `Epv3_all` + v2.4.2 p.76 Data › Solar figure + Modbus PDF; medium unit, LCD 0.1 kWh
+    #             only)
+    id: Epv3_all
+    name: 'PV3 energy lifetime'
+    register_type: read
+    address: 44
     value_type: U_DWORD_R
     unit_of_measurement: 'kWh'
     device_class: energy

@@ -888,7 +888,7 @@ sensor:
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md
     # confidence: very high (HMI `Pinv` 1 W + 12000XP manual p.50 + Modbus PDF p.8)
     id: Pinv
-    name: 'Inverter output power'
+    name: 'Inverter power'
     entity_category: diagnostic
     register_type: read
     address: 16
@@ -902,7 +902,7 @@ sensor:
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md
     # confidence: very high (HMI `Prec` 1 W + 12000XP manual p.50 + Modbus PDF p.8)
     id: Prec
-    name: 'AC charge (rectifier) power'
+    name: 'Rectifier power'
     entity_category: diagnostic
     register_type: read
     address: 17
@@ -986,7 +986,7 @@ sensor:
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md
     # confidence: very high (HMI `Pexport` 1 W + 12000XP manual p.50 + Modbus PDF p.8)
     id: Ptogrid
-    name: 'Export power'
+    name: 'Export to grid power'
     register_type: read
     address: 26
     value_type: U_WORD
@@ -999,7 +999,7 @@ sensor:
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md
     # confidence: very high (HMI `Pimport` 1 W + 12000XP manual p.50 + Modbus PDF p.8)
     id: Ptouser
-    name: 'Import power'
+    name: 'Import from grid power'
     register_type: read
     address: 27
     value_type: U_WORD
@@ -1042,7 +1042,7 @@ sensor:
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
     # confidence: very high (HMI `Einv_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8)
     id: Einv_day
-    name: 'Inverter output energy today'
+    name: 'Inverter energy today'
     entity_category: diagnostic
     register_type: read
     address: 31
@@ -1057,7 +1057,7 @@ sensor:
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
     # confidence: very high (HMI `Erec_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8)
     id: Erec_day
-    name: 'AC charge (rectifier) energy today'
+    name: 'Rectifier energy today'
     entity_category: diagnostic
     register_type: read
     address: 32
@@ -1117,7 +1117,7 @@ sensor:
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
     # confidence: very high (HMI `Eexport_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8)
     id: Etogrid_day
-    name: 'Export energy today'
+    name: 'Export to grid energy today'
     entity_category: diagnostic
     register_type: read
     address: 36
@@ -1132,7 +1132,7 @@ sensor:
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
     # confidence: very high (HMI `Eimport_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8)
     id: Etouser_day
-    name: 'Import energy today'
+    name: 'Import from grid energy today'
     entity_category: diagnostic
     register_type: read
     address: 37
@@ -1207,7 +1207,7 @@ sensor:
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
     # confidence: very high (HMI `Einv_all` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.9)
     id: Einv_all
-    name: 'Inverter output energy lifetime'
+    name: 'Inverter energy lifetime'
     entity_category: diagnostic
     register_type: read
     address: 46
@@ -1222,7 +1222,7 @@ sensor:
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
     # confidence: very high (HMI `Erec_all` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.9)
     id: Erec_all
-    name: 'AC charge (rectifier) energy lifetime'
+    name: 'Rectifier energy lifetime'
     entity_category: diagnostic
     register_type: read
     address: 48
@@ -1282,7 +1282,7 @@ sensor:
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
     # confidence: very high (HMI `Eexport_all` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.9)
     id: Etogrid_all
-    name: 'Export energy lifetime'
+    name: 'Export to grid energy lifetime'
     entity_category: diagnostic
     register_type: read
     address: 56
@@ -1297,7 +1297,7 @@ sensor:
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
     # confidence: very high (HMI `Eimport_all` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.9)
     id: Etouser_all
-    name: 'Import energy lifetime'
+    name: 'Import from grid energy lifetime'
     entity_category: diagnostic
     register_type: read
     address: 58
