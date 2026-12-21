@@ -40,16 +40,17 @@ captive_portal:
 time:
   # No servers: listed, so ESPHome's default pool is used (0/1/2.pool.ntp.org).
   # Once a day, set the inverter's clock from this one.
-  # 03:05:07 is deliberate: prime numbers in the middle of the night, so the
-  # write is unlikely to land right on a start/end boundary of a time window
-  # the user has configured (on-grid/off-grid charge, discharge, etc).  Moving
-  # the clock across such a boundary can make the inverter's state machine
-  # enter or leave that window in an unpredictable way.
+  # 13:05:07 is deliberate: prime numbers, so the write is unlikely to land
+  # right on a start/end boundary of a time window the user has configured
+  # (on-grid/off-grid charge, discharge, etc).  Moving the clock across such a
+  # boundary can make the inverter's state machine enter or leave that window
+  # in an unpredictable way.  Midday, because there's likely to be plenty of
+  # solar then and the internet connection is likely to be up.
   - platform: sntp
     id: sntp_time
     timezone: "${timezone}"
     on_time:
-      hours: 3
+      hours: 13
       minutes: 5
       seconds: 7
       then:
