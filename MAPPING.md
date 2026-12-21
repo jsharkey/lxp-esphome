@@ -569,6 +569,10 @@ Neither do `datetime` entities (rule 14).
       and a term of a traced firmware equation (rule 20). Each is read only
       for that.
     - Don't add `reuse_previous_range` or filler entities to bridge a gap.
+    - The extra commands are kept cheap with `turnaround_time: 150ms` on the
+      `modbus:` hub, the quiet time before each command (ESPHome's default is
+      600 ms). Not yet checked on an inverter: if reads time out or fail their
+      CRC, raise it.
 
 ## Derived values
 
