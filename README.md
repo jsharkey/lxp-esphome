@@ -89,6 +89,21 @@ section, where its 18kPV rating is.  The rules above apply, plus:
 * The power settings (AC charge, charge first, forced discharge, peak-shaving, max export) are
   in 0.1 kW on the 18kPV, not the PDF's percent.
 
+### File layout
+
+Each model's config is split in three, so no one file gets unwieldy.  `12000xp.yaml` is the
+one you build; its `packages:` block folds in the other two:
+
+* `12000xp_ir.yaml`: the input-register (telemetry) entities on `inverter_1`, and the
+  template entities built from them.
+* `12000xp_hr.yaml`: the holding-register (settings) entities on `inverter_1_hold`, the
+  template entities built from them, and the HR 11 command buttons.
+* `12000xp.yaml` itself: the board, UART, Modbus controllers, clock sync, scripts, and the few
+  entities that are neither (WiFi signal, *Force sync time*).
+
+`18kpv.yaml` is split the same way.  Ids are shared across the three files, so a template in
+one can read an entity in another.  Copy all three (and `common.yaml`) when you take a config.
+
 ### Other models
 
 There are no other model TSVs in this repo at the moment.  To generate sensor code for another

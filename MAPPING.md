@@ -1,6 +1,7 @@
 # Register mapping rules
 
-How the hand-written model configs (`12000xp.yaml`, `18kpv.yaml`) turn the
+How the hand-written model configs (`12000xp.yaml`, `18kpv.yaml`, each with its
+`_ir.yaml` and `_hr.yaml` package) turn the
 [lxp-firmware](https://github.com/jsharkey/lxp-firmware) register analysis into
 ESPHome entities. Follow these when you add, change or regenerate a register entity.
 If a rule doesn't fit, raise it and change this file before you break it in a YAML.
@@ -67,7 +68,7 @@ Each rule is marked:
      registers, the clock), `what:` says in our words what it shows, and for a
      `_calc` gives the equation. An `hrNNN_internal` copy or `hrNNN_hex` debug
      sensor says so and lists the register's fields.
-   - `via:` is the doc's path in lxp-firmware. In `18kpv.yaml`, add `#18kpv` to
+   - `via:` is the doc's path in lxp-firmware. In the 18kPV files, add `#18kpv` to
      point at the doc's 18kPV section. If a field draws on several docs, give
      one `via:` line for each.
    - The rating isn't repeated in the comment: rule 3 decides whether the
