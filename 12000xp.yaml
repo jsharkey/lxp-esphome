@@ -93,7 +93,7 @@ script:
 
 sensor:
   - platform: wifi_signal
-    name: "WiFi Signal dB"
+    name: "Wi-Fi signal"
     icon: mdi:wifi
     id: wifi_signal_db
     update_interval: 60s

@@ -2173,15 +2173,15 @@ select:
     value_type: U_WORD
     optimistic: true
     optionsmap:
-      '1/1000': 0
-      '1/3000': 1
-      '1:2000': 2
+      '1000:1': 0
+      '3000:1': 1
+      '2000:1': 2
     lambda: |-
       // The field is bits 5-6 of HR 110: map it here (select has no bitmask).
       switch ((x & 0x0060) >> 5) {
-        case 0: return std::string("1/1000");
-        case 1: return std::string("1/3000");
-        case 2: return std::string("1:2000");
+        case 0: return std::string("1000:1");
+        case 1: return std::string("3000:1");
+        case 2: return std::string("2000:1");
       }
       return {};
     write_lambda: |-

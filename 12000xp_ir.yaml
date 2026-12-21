@@ -328,7 +328,7 @@ text_sensor:
     # what: The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T).
     #       Despite the name it isn't single-vs-three-phase.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md
-    # note: Codes 1/2/3 as the HMI writes them (U/V/W); any other value shows as a number
+    # note: Codes 1/2/3 as the HMI writes them (U/V/W); any other value shows as raw hex
     id: SingleOrThreePhase_human
     name: "Parallel phase"
     icon: mdi:sine-wave
@@ -341,7 +341,9 @@ text_sensor:
         case 2: return {"V"};
         case 3: return {"W"};
       }
-      return {to_string((int) id(SingleOrThreePhase).state)};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%02X", (unsigned) id(SingleOrThreePhase).state);
+      return {std::string(buf)};
 
 sensor:
   - platform: modbus_controller
@@ -753,7 +755,7 @@ sensor:
     #       code. No source lists the values.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md
     id: VepsS
-    name: 'Run trace and next status'
+    name: 'Run trace and next status (raw)'
     icon: mdi:information-outline
     entity_category: diagnostic
     register_type: read

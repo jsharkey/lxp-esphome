@@ -478,7 +478,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp-serving-ccaa-xx12xx
     # note: Range 0-110 A, what the factory accepts (the 6000XP manual's 125 A is refused)
     id: ChargeCurr
-    name: 'Charge current limit'
+    name: 'Battery charge current limit'
     entity_category: config
     register_type: holding
     address: 101
@@ -1377,14 +1377,14 @@ select:
     value_type: U_WORD
     optionsmap:
       'No battery': 0
-      'Lead-Acid battery': 1
-      'Lithium battery': 2
+      'Lead-acid': 1
+      'Lithium': 2
     lambda: |-
       // The field is bits 8-9 of HR 0: map it here (select has no bitmask).
       switch ((x & 0x0300) >> 8) {
         case 0: return std::string("No battery");
-        case 1: return std::string("Lead-Acid battery");
-        case 2: return std::string("Lithium battery");
+        case 1: return std::string("Lead-acid");
+        case 2: return std::string("Lithium");
       }
       return {};
     write_lambda: |-
@@ -1577,8 +1577,8 @@ select:
     address: 91
     value_type: U_WORD
     optionsmap:
-      '50Hz': 50
-      '60Hz': 60
+      '50 Hz': 50
+      '60 Hz': 60
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Parallel role / system type, enum, with per-model value sets. 12000XP and 6000XP: 0 not

@@ -129,7 +129,9 @@ Neither do `datetime` entities (rule 14).
 6. **Names are what the HMI/LCD and manual show** (current). The `name:` is
    the label a user sees on the inverter's own screen or in its manual, written
    in sentence case (`'AC charge P1 begin'`), not the PDF's label. Rule 7b
-   then rewords it so related settings sort together.
+   then rewords it so related settings sort together. This is how a new
+   entity is named. An existing one keeps its name when a label changes in the
+   analysis (rule 7c).
 
    **Undecoded values are tagged ` (raw)`** (current). A published entity
    that shows a code, flag word or whole register undecoded ends its name in
@@ -154,8 +156,12 @@ Neither do `datetime` entities (rule 14).
    - The `_hex` debug sensors take the tag too (*HR 21 FuncEn raw* becomes
      *HR 21 FuncEn (raw)*), and so does a raw word with no decoded view
      (`BatStatus_INV` *Battery status (inverter summary, raw)* becomes
-     *Battery status (inverter summary) (raw)*). A measured value (a voltage,
-     a power) is never tagged.
+     *Battery status (inverter summary) (raw)*). So does a debug or reason
+     code nothing decodes, on every model that publishes it: IR 21 *Run trace
+     and next status (raw)* (12000XP, 6000XP) and *Exit reason 1 (raw)*
+     (18kPV), IR 22 *Exit reason 2 (raw)*, and the 18kPV IR 144/145 *Inverter
+     or rectifier limit reason (raw)*, *Status pre (raw)* and so on. A measured
+     value (a voltage, a power) is never tagged.
    - *Battery* is used in place of the HMI's `BMSEvent1` / `BMSEvent2`
      labels, an exception to the HMI/LCD label above (owner decision,
      2026-12). Those labels
@@ -179,7 +185,7 @@ Neither do `datetime` entities (rule 14).
    look-alike (U+2044), and from ESPHome 2027.7.0 a `/` in a `name:` fails the
    build. Where an HMI/LCD label has one, write it as words: `/` between two
    alternatives becomes ` or `, with the abbreviations it joins spelled out
-   (18kPV `Inv/Rec LimitReason` is *Inverter or rectifier limit reason*,
+   (18kPV `Inv/Rec LimitReason` is *Inverter or rectifier limit reason (raw)*,
    `SOC/Volt` is *SOC or voltage*). The LCD label stays findable in the
    entity's `what:` line. `esphome config` prints the warning, so check its
    output after adding a name.
@@ -295,11 +301,17 @@ Neither do `datetime` entities (rule 14).
      *Time*, *SOC and time*, *Voltage and time*, *Disable*. The `what:` line
      keeps the screen's wording. Renaming an option changes the state Home
      Assistant records, so list option renames in the commit too.
+   - **Options are written alike on every model.** The same register's
+     options use the same text on every model that serves them, in sentence
+     case: HR 0 battery type *No battery*, *Lead-acid*, *Lithium*. A value
+     with a unit has a space before the unit (*50 Hz*, *208 V*). A ratio is
+     written *N:1* (HR 110 CT ratio *1000:1*, *3000:1*, *2000:1*).
    - **Battery discharge settings start *Battery discharge*.** The inverter's
      own discharge settings are named *Battery discharge …*, so they sort
      with the BMS's *Battery …* values (rule 6): *Battery discharge current
-     limit* (HR 102), *Battery discharge control based on*, 18kPV *Battery
-     discharge or charge limit reason* (IR 144 high byte). The cut-offs say
+     limit* (HR 102, paired with HR 101 *Battery charge current limit*),
+     *Battery discharge control based on*, 18kPV *Battery discharge or charge
+     limit reason (raw)* (IR 144 high byte). The cut-offs say
      where they apply, then the quantity:
 
      | register | name |
@@ -327,7 +339,44 @@ Neither do `datetime` entities (rule 14).
    - **Phases are written *L1-N*, *L2-N*** in names, never *L1N* / *L2N*:
      *EPS L1-N voltage*, *EPS L2-N energy today*, *Grid L1-N voltage*. IDs keep
      the analysis spelling (`VepsL1N`, rule 5).
+   - **Plain words, not acronyms the user won't know**: HR 21 *PV isolation
+     protection* (not *ISO enable*), HR 226 *Neutral-ground bonding* (not
+     *N-PE connect (inner)*), *Wi-Fi signal*.
    - A new name follows these patterns. If one doesn't fit, add the case here.
+
+7c. **Our names are kept; the analysis doesn't rename them** (current, owner
+   decision 2026-12). The names, option texts and `_human` texts in these
+   YAMLs have been refined on purpose: by rules 6-8, by owner decisions, and
+   by passes that make the same register read the same on every model. They
+   take precedence over the labels the analysis uses. A label that changes in
+   lxp-firmware (in `fields.md`, a doc's `### Labels & descriptions` table, or
+   a newly cited HMI/LCD label) is not a reason to rename an entity.
+   - **What a pass does change:** the `what:` line (rule 4 copies the
+     analysis's description as written) and the ID if the analysis renames the
+     field (rule 5). Neither changes what Home Assistant shows. The name stays.
+   - **Same register, same name on every model.** When an entity is added to
+     one model, or a model is regenerated, a field that another model already
+     publishes takes that model's name and option texts, not a fresh one from
+     the analysis or the screen. Differences are only for a different
+     underlying concept (rule 7a's HR 91 *EPS nominal …* vs *Grid nominal …*,
+     the 18kPV's IR 65 *Transformer temperature (T1)*) or a different unit or
+     scale (HR 103 % vs kW).
+   - **Ask before renaming.** A pass proposes a rename, and doesn't commit
+     one, until the owner confirms it. That covers renaming an entity or an
+     option, changing a switch's polarity, and changing which concept an
+     existing name stands for. The proposal lists each entity's register,
+     model, current name and proposed name, and gives the reason. Reasons that
+     can justify a rename: the analysis now traces the field as something else
+     (a different quantity, scope or polarity), a unit or scale change that
+     would make the name wrong, or a rule here that the name breaks. A
+     reworded label, a new manual or screen source, or a different
+     capitalisation in the analysis isn't a reason on its own.
+   - **What needs no confirmation:** naming a new entity whose register no
+     model publishes yet, by rules 6-8; adding an option or a `_human` text
+     for a value newly proven (rule 3), written in the style of its
+     neighbours; and removing an entity that no longer passes rule 3.
+   - A confirmed rename is listed in its commit (rule 6), and an owner
+     decision that sets a pattern is added to rules 6-8.
 
 8. **Lead-acid-only fields are marked** (current). A field whose HMI/LCD label
    or manual entry says it applies to lead-acid batteries gets:
@@ -616,8 +665,12 @@ from the delta rather than the whole map:
 
 Check `fields.md` is current first (`python3 tools/dongle_fields.py --check` in
 lxp-firmware). Then, per changed `fields.md` row: a rating crossing high (rule 3)
-adds or removes an entity, a changed name, unit, scale or sign changes it, and a
-changed home column changes its category (rule 11). Edits to a doc's prose with
+adds or removes an entity, a changed unit, scale or sign changes it, a changed
+field name changes its ID (rule 5) and a changed description its `what:` line
+(rule 4), and a changed home column changes its category (rule 11). A changed
+label doesn't rename the entity: names are ours (rule 7c). If a change looks
+like it needs a rename (the field's concept, scope or polarity changed), list
+it and ask the owner before committing it. Edits to a doc's prose with
 no change to its Summary row normally need nothing, but read the commit
 messages: an owner decision can land in prose first (`provenance.md`, User
 overrides).
@@ -643,6 +696,15 @@ overrides).
   `FaultCode_human` / `WarningCode_human` list codes only.
 
 ### Settled since the first draft
+
+- **Cross-model naming pass** (2026-12, owner triage): the same register now
+  reads the same on every model where the concept is the same. Applied: HR 21
+  *PV isolation protection*, HR 101 *Battery charge current limit*, HR 144
+  *Battery float voltage (lead-acid)*, HR 226 *Neutral-ground bonding*,
+  *(raw)* on the IR 21/22 and 18kPV IR 144/145 debug codes, *Wi-Fi signal*,
+  HR 0 battery type and HR 91 frequency options, the 18kPV HR 110 CT ratio
+  options, and hex fallbacks in the IR 113 `_human` texts. HR 179 was left as
+  it is. Our names now take precedence over analysis labels (rule 7c).
 
 - **6000XP load trio** (2026-12): the 6000XP's IR 170 matches the 12000XP's
   in 70/70 ARM-parity runs once each image gets its own DSP's version byte, so

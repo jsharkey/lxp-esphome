@@ -247,7 +247,7 @@ text_sensor:
     #       2, so decode 2 as "not master". What a standalone unit's peer sends is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#18kpv
     # note: 1 = master (P), 2 = slave (S), as the LCD home page writes them; any other value shows
-    #       as a number
+    #       as raw hex
     id: MasterOrSlave_human
     name: "Parallel role"
     icon: mdi:account-supervisor
@@ -258,13 +258,15 @@ text_sensor:
         case 1: return {"Master"};
         case 2: return {"Slave"};
       }
-      return {to_string((int) id(MasterOrSlave).state)};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%02X", (unsigned) id(MasterOrSlave).state);
+      return {std::string(buf)};
   - platform: template
     # what: The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T).
     #       Despite the name it isn't single-vs-three-phase.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#18kpv
-    # note: 1/2/3 as the LCD and the 18kPV manual write them (U/V/W); any other value shows as a
-    #       number
+    # note: 1/2/3 as the LCD and the 18kPV manual write them (U/V/W); any other value shows as
+    #       raw hex
     id: SingleOrThreePhase_human
     name: "Parallel phase"
     icon: mdi:sine-wave
@@ -276,7 +278,9 @@ text_sensor:
         case 2: return {"V"};
         case 3: return {"W"};
       }
-      return {to_string((int) id(SingleOrThreePhase).state)};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%02X", (unsigned) id(SingleOrThreePhase).state);
+      return {std::string(buf)};
 
 sensor:
   - platform: modbus_controller
@@ -1754,7 +1758,7 @@ sensor:
     #       shows it as two decimal digits. Other configs of ours split it as AFCIFlag_Arc /
     #       AFCIFlag_SelfTest
     id: AFCIFlag_lo
-    name: "Inverter or rectifier limit reason"
+    name: "Inverter or rectifier limit reason (raw)"
     icon: mdi:information-outline
     entity_category: diagnostic
     register_type: read
@@ -1770,7 +1774,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#18kpv
     # note: High byte of IR 144; the LCD shows it as two decimal digits
     id: AFCIFlag_hi
-    name: "Battery discharge or charge limit reason"
+    name: "Battery discharge or charge limit reason (raw)"
     icon: mdi:information-outline
     entity_category: diagnostic
     register_type: read
@@ -1785,7 +1789,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#18kpv
     # note: Low byte of IR 145 (the analysis names the register AFCI_ArcCH1 but not its bytes)
     id: AFCI_ArcCH1_lo
-    name: "StatusPre"
+    name: "Status pre (raw)"
     icon: mdi:information-outline
     entity_category: diagnostic
     register_type: read
@@ -1800,7 +1804,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#18kpv
     # note: High byte of IR 145
     id: AFCI_ArcCH1_hi
-    name: "SubStatus"
+    name: "Sub status (raw)"
     icon: mdi:information-outline
     entity_category: diagnostic
     register_type: read
@@ -1890,7 +1894,7 @@ sensor:
     #       code. No source lists the values.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
     id: VepsS
-    name: "Exit reason 1"
+    name: "Exit reason 1 (raw)"
     icon: mdi:information-outline
     entity_category: diagnostic
     register_type: read
@@ -1905,7 +1909,7 @@ sensor:
     #       rest isn't traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
     id: VepsT
-    name: "Exit reason 2"
+    name: "Exit reason 2 (raw)"
     icon: mdi:information-outline
     entity_category: diagnostic
     register_type: read
