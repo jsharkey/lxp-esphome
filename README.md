@@ -111,10 +111,12 @@ serving (ccaa-xx12xx)` section, where its 6000XP rating is.  The rules above app
   priority stop SOC*, *Max AC input power*, *Parallel type* (`NoPL` / `1PH` / `3PH`), *Parallel
   phase setting* (`P1`-`P3`), *AFCI protection* and *RSD function*.  Select options are the
   values the LCD shows.
-* No load power or energy: the 6000XP rates IR 170 and the AC-couple and export counters below
-  high, and no load equation is traced for it, so there is no `Pload_calc` / `Eload_*_calc`
-  (MAPPING.md Open questions).  The PV totals (`Ppv_calc`, `Epv_day_calc`, `Epv_all_calc`) are
-  there, and the PV and grid-import energies are normal sensors, as on its home screen.
+* Load power and energy are calculated as on the 12000XP (`Pload_calc`, `Eload_day_calc`,
+  `Eload_all_calc`): the 6000XP's firmware computes IR 170 with the same equation (ARM parity).
+  The AC-couple terms (`Paccouple`, `Eaccouple_day`, `Eaccouple_all`) are in by provisional user
+  override, as on the 12000XP, pending a test on an AC-coupled unit.  The PV totals
+  (`Ppv_calc`, `Epv_day_calc`, `Epv_all_calc`) are there too, and the PV and grid-import energies
+  are normal sensors, as on its home screen.
 * The fault and warning lists show codes only (`E016, W003`): the per-bit names aren't rated on
   the 6000XP, whose LCD shows just the number.
 * *Generator L1-N voltage* / *Generator L2-N voltage* (IR 195/196) are the LCD's Gen1/Gen2 pages.

@@ -328,6 +328,92 @@ sensor:
     lambda: |-
       return id(Epv1_all).state + id(Epv2_all).state;
   - platform: template
+    # what: Pload_calc = Peps + max(0, Pinv - Prec + Ptouser - Ptogrid - Paccouple), from IR 24, 16,
+    #       17, 27, 26 and 153: the equation the 12000XP firmware uses for IR 170, and the 6000XP's
+    #       too (rules 19, 21): its IR 170 serves the same value in 70/70 parity runs. IR 170 itself
+    #       is low on both models (the 12000XP's by user override)
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
+    #  via: lxp-firmware/docs/56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12
+    # note: All terms are high or very high on the 6000XP; IR 153 Paccouple only by provisional user
+    #       override
+    # note: Not the LCD's house figure, which is the load without EPS (power-block +0x70, no
+    #       register)
+    # note: Other ESPHome projects may have labeled this Pload
+    id: Pload_calc
+    name: "Load power"
+    icon: mdi:home-lightning-bolt
+    state_class: measurement
+    device_class: power
+    unit_of_measurement: "W"
+    accuracy_decimals: 0
+    lambda: |-
+      float a = id(Pinv).state - id(Prec).state + id(Ptouser).state - id(Ptogrid).state - id(Paccouple).state;
+      float eps = id(Peps).state;
+      if (std::isnan(a) || std::isnan(eps)) return NAN;
+      return eps + (a > 0 ? a : 0);
+  - platform: template
+    # what: Eload_day_calc = Einv - Erec + Etouser - Etogrid + Eeps - Eaccouple, from IR 31, 32, 37,
+    #       36, 35 and 233: the inverter's own counters for the terms of Pload_calc, so power and
+    #       energy agree term for term (rule 21). The firmware keeps no load-energy counter (IR
+    #       171-173 read 0 on the 12000XP; not served on the 6000XP)
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#how-the-counters-accumulate
+    # note: The counters accumulate only in some modes, which differ per term, so the sum can drift
+    #       from the live load (e.g. in mode 0x19)
+    # note: A 0.1 kWh step in a subtracted counter would lower the sum, which Home Assistant reads
+    #       as a meter reset, so it holds its last value unless the added counters fell too (the
+    #       inverter's midnight roll)
+    # note: Other ESPHome projects may have labeled this Eload_day
+    id: Eload_day_calc
+    name: "Load energy today"
+    entity_category: diagnostic
+    icon: mdi:home-lightning-bolt
+    state_class: total_increasing
+    device_class: energy
+    unit_of_measurement: "kWh"
+    accuracy_decimals: 1
+    lambda: |-
+      float pos = id(Einv_day).state + id(Etouser_day).state + id(Eeps_day).state;
+      float neg = id(Erec_day).state + id(Etogrid_day).state + id(Eaccouple_day).state;
+      if (std::isnan(pos) || std::isnan(neg)) return NAN;
+      float e = pos > neg ? pos - neg : 0;
+      static float last = NAN, last_pos = NAN;
+      if (!std::isnan(last) && e < last && pos >= last_pos) e = last;
+      last = e;
+      last_pos = pos;
+      return e;
+  - platform: template
+    # what: Eload_all_calc = Einv - Erec + Etouser - Etogrid + Eeps - Eaccouple, from IR 46/47,
+    #       48/49, 58/59, 56/57, 54/55 and 234/235: the inverter's own counters for the terms of
+    #       Pload_calc, so power and energy agree term for term (rule 21). The firmware keeps no
+    #       load-energy counter (IR 171-173 read 0 on the 12000XP; not served on the 6000XP)
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#how-the-counters-accumulate
+    # note: The counters accumulate only in some modes, which differ per term, so the sum can drift
+    #       from the live load (e.g. in mode 0x19)
+    # note: A 0.1 kWh step in a subtracted counter would lower the sum, which Home Assistant reads
+    #       as a meter reset, so it holds its last value unless the added counters fell too (an energy
+    #       clear)
+    # note: Other ESPHome projects may have labeled this Eload_all
+    id: Eload_all_calc
+    name: "Load energy lifetime"
+    entity_category: diagnostic
+    icon: mdi:home-lightning-bolt
+    state_class: total_increasing
+    device_class: energy
+    unit_of_measurement: "kWh"
+    accuracy_decimals: 1
+    lambda: |-
+      float pos = id(Einv_all).state + id(Etouser_all).state + id(Eeps_all).state;
+      float neg = id(Erec_all).state + id(Etogrid_all).state + id(Eaccouple_all).state;
+      if (std::isnan(pos) || std::isnan(neg)) return NAN;
+      float e = pos > neg ? pos - neg : 0;
+      static float last = NAN, last_pos = NAN;
+      if (!std::isnan(last) && e < last && pos >= last_pos) e = last;
+      last = e;
+      last_pos = pos;
+      return e;
+  - platform: template
     # what: PFeps_calc = Peps / Seps (IR 24 / IR 25). Unknown while the EPS output is off (0 VA)
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp-serving-ccaa-xx12xx
     # note: Other ESPHome projects may have labeled this PFeps
@@ -648,9 +734,12 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Power exported to the grid, 1 W per count, 0 dp, unsigned (internal 0.1 W ÷ 10,
-    #       truncated). On the 12000XP it stayed 0 in every emulated case: export lowers the load
-    #       figure (IR 170) instead (not checked on hardware). Import and export never show
-    #       together.
+    #       truncated). It is written only by the power calculation's export branch (12000XP
+    #       `0x08019804`, 6000XP `0x08012798`): the surplus is served when HR 21 bit 15 FeedInGridEn
+    #       and HR 110 bit 10 (hybrid mode) are both set, HR 103 is non-zero and the surplus exceeds
+    #       100 W, or while AC couple is engaged (IR 77 bit 2), or with HR 17 bit 0 set. With none
+    #       of those it reads 0, as in every earlier emulated case (see Trace evidence). Import and
+    #       export never show together.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md#6000xp-serving-ccaa-xx12xx
     id: Ptogrid
     name: 'Export to grid power'
@@ -783,6 +872,23 @@ sensor:
     entity_category: diagnostic
     register_type: read
     address: 35
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Energy exported to the grid today, the integral of Ptogrid (IR 26), 0.1 kWh per count.
+    #       12000XP: counted in primary modes `0x04`, `0x10`, `0x11`, `0x19`; 18kPV: in any state
+    #       while the export power is over 100 W.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    id: Etogrid_day
+    name: 'Export to grid energy today'
+    entity_category: diagnostic
+    register_type: read
+    address: 36
     value_type: U_WORD
     unit_of_measurement: 'kWh'
     device_class: energy
@@ -941,6 +1047,22 @@ sensor:
     entity_category: diagnostic
     register_type: read
     address: 54
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Lifetime grid export energy, u32 in 0.1 kWh (IR 56 low, IR 57 high); same gating as IR
+    #       36.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    id: Etogrid_all
+    name: 'Export to grid energy lifetime'
+    entity_category: diagnostic
+    register_type: read
+    address: 56
     value_type: U_DWORD_R
     unit_of_measurement: 'kWh'
     device_class: energy
@@ -1359,6 +1481,25 @@ sensor:
     filters: [{multiply: 0.1}]
   - platform: modbus_controller
     modbus_controller_id: inverter_1
+    # what: Power coming in from an AC-coupled PV inverter, whole W, never negative. 12000XP: the
+    #       filtered inbound part of the Smart Load port's power, non-zero only while AC Couple is
+    #       enabled and engaged (IR 77 bit 2). 18kPV: the GEN-port power (IR 123's RAM) while the
+    #       `AC couple` setting is on, zeroed below 135 W. 6000XP: as the 12000XP; its ARM filters
+    #       the positive part of the same DSP field, which its DSP sends with the opposite sign.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp-serving-ccaa-xx12xx
+    # note: Other ESPHome projects may have labeled this Pac_couple
+    # note: Provisional user override in the analysis
+    id: Paccouple
+    name: 'AC couple power'
+    register_type: read
+    address: 153
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
     # what: Split-phase grid L1-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves
     #       this at IR 140 and reads 0 here.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp-serving-ccaa-xx12xx
@@ -1422,6 +1563,40 @@ sensor:
     unit_of_measurement: 'V'
     device_class: voltage
     state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: 12000XP: AC-couple energy today, 0.1 kWh, the inverter's own integral of IR 153; the
+    #       same on the 6000XP. Not on the 18kPV.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp-serving-ccaa-xx12xx
+    # note: Provisional user override in the analysis
+    id: Eaccouple_day
+    name: 'AC couple energy today'
+    entity_category: diagnostic
+    register_type: read
+    address: 233
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: 12000XP: lifetime AC-couple energy, 0.1 kWh, u32 (IR 234 low word, IR 235 high), same
+    #       integral as IR 233; the same on the 6000XP. Not on the 18kPV.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp-serving-ccaa-xx12xx
+    # note: Provisional user override in the analysis
+    id: Eaccouple_all
+    name: 'AC couple energy lifetime'
+    entity_category: diagnostic
+    register_type: read
+    address: 234
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
     accuracy_decimals: 1
     filters: [{multiply: 0.1}]
   - platform: modbus_controller

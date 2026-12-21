@@ -711,9 +711,12 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Power exported to the grid, 1 W per count, 0 dp, unsigned (internal 0.1 W ÷ 10,
-    #       truncated). On the 12000XP it stayed 0 in every emulated case: export lowers the load
-    #       figure (IR 170) instead (not checked on hardware). Import and export never show
-    #       together.
+    #       truncated). It is written only by the power calculation's export branch (12000XP
+    #       `0x08019804`, 6000XP `0x08012798`): the surplus is served when HR 21 bit 15 FeedInGridEn
+    #       and HR 110 bit 10 (hybrid mode) are both set, HR 103 is non-zero and the surplus exceeds
+    #       100 W, or while AC couple is engaged (IR 77 bit 2), or with HR 17 bit 0 set. With none
+    #       of those it reads 0, as in every earlier emulated case (see Trace evidence). Import and
+    #       export never show together.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md#18kpv
     id: Ptogrid
     name: 'Export to grid power'
@@ -1810,8 +1813,8 @@ sensor:
     # what: Power coming in from an AC-coupled PV inverter, whole W, never negative. 12000XP: the
     #       filtered inbound part of the Smart Load port's power, non-zero only while AC Couple is
     #       enabled and engaged (IR 77 bit 2). 18kPV: the GEN-port power (IR 123's RAM) while the
-    #       `AC couple` setting is on, zeroed below 135 W. 6000XP: served (u32 ÷10) but its meaning
-    #       there is not traced.
+    #       `AC couple` setting is on, zeroed below 135 W. 6000XP: as the 12000XP; its ARM filters
+    #       the positive part of the same DSP field, which its DSP sends with the opposite sign.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#18kpv
     # note: Unsigned by construction (inbound magnitude only). Same value as IR 123 while AC couple
     #       is enabled

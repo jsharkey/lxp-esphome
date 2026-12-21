@@ -532,11 +532,7 @@ Neither do `datetime` entities (rule 14).
 
 The YAMLs were last brought in line with lxp-firmware `main` at:
 
-    analysis-base: fa18528
-    6000XP analysis-base: 389cadf
-
-(`6000xp.yaml` was first written later, against `389cadf`, and follows its own
-base; the 12000XP and 18kPV files are still at `fa18528`.)
+    analysis-base: e80149a
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 An `ahead of base:` line lists later commits already applied out of turn, so
@@ -568,11 +564,6 @@ overrides).
   Should a battery-type rating count at its lithium value, or should the field
   go (or get a lead-acid-style marking)?
 
-- **6000XP load trio:** IR 170 is served on the 6000XP but its meaning isn't
-  traced, and the terms a calculation would use (Paccouple IR 153, Eaccouple
-  IR 233-235, Etogrid IR 36/56-57) are rated low. So by rule 21 `6000xp.yaml`
-  has no load power or energy. Which 6000XP registers, or which equation, give
-  the load?
 - **6000XP IR 195/196:** rated high as the generator leg voltages (the LCD's
   Gen1/Gen2 pages), but the analysis names no field, so `GenVoltL1N` /
   `GenVoltL2N` are our ids. Name them in `fields.md`?
@@ -583,6 +574,12 @@ overrides).
 
 ### Settled since the first draft
 
+- **6000XP load trio** (2026-12): the 6000XP's IR 170 matches the 12000XP's
+  in 70/70 ARM-parity runs once each image gets its own DSP's version byte, so
+  the 12000XP's equation is the 6000XP's too. Export energy (IR 36/56-57) is very
+  high by parity, and the AC-couple terms (IR 153, 233, 234-235) are high by
+  provisional user override. So `6000xp.yaml` has `Pload_calc`,
+  `Eload_day_calc` and `Eload_all_calc`, as the 12000XP does.
 - **12000XP AC charge P1-P3 end times** (HR 69/71/73) are now very high on both
   models, so they pass rule 3 as `datetime` ends.
 - **IR 170 `Pload`:** on the 12000XP, retired by user override in favour of

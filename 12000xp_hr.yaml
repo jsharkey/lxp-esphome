@@ -376,45 +376,6 @@ sensor:
 number:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: Grid connect delay, in whole seconds: how long the grid must sit inside the connect
-    #       window (HR 25-28) before the inverter first connects. The 12000XP and 6000XP store it in
-    #       one byte (1-255 s; 12000XP default 30, a stored 0 becomes 30 at load); the 18kPV takes
-    #       0-600 s.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md
-    # note: Range 1-255 s: the factory stores one byte and refuses 0 and anything above 255
-    id: ConnectTime
-    name: 'Grid connect delay'
-    entity_category: config
-    register_type: holding
-    address: 23
-    value_type: U_WORD
-    unit_of_measurement: 's'
-    device_class: duration
-    mode: box
-    min_value: 1
-    max_value: 255
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Reconnect delay, in whole seconds: how long the inverter waits after a grid trip before
-    #       reconnecting. 12000XP and 6000XP: one byte, 1-255 s (default 60); 18kPV: 0-3600 s (the
-    #       Lux manual's 1-600 is narrower than the firmware).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md
-    # note: Range 1-255 s: the factory stores one byte and refuses 0 and anything above 255
-    id: ReconnectTime
-    name: 'Grid reconnect delay'
-    entity_category: config
-    register_type: holding
-    address: 24
-    value_type: U_WORD
-    unit_of_measurement: 's'
-    device_class: duration
-    mode: box
-    min_value: 1
-    max_value: 255
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
     # what: SOC, whole %, at which PV charge-first ends. 12000XP: shown as `PVChg First Stop SOC`,
     #       accepts 1-101 (boot 101); its voltage partner is HR 201. 6000XP: accepts 1-101, no LCD
     #       field. 18kPV: accepts 0-100. What 101 means is not traced on the 12000XP (it renders as
