@@ -80,10 +80,11 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   registers aren't read, so ESPHome splits its reads around the gaps.  The only internal entities
   are the `hrNNN_internal` copies of packed settings registers (and of the clock words).
 * Holding registers (settings) are read by a second `modbus_controller` (`inverter_1_hold`)
-  every 5 minutes, at boot, when the inverter comes back online, and after every write, so
-  Home Assistant shows what the inverter actually kept.  Settings are writable `number`,
+  every 5 minutes, at boot and when the inverter comes back online.  After every write both
+  controllers (settings and telemetry) are read at once, without waiting for their next
+  interval, so Home Assistant shows what the inverter actually kept and what it did.  Settings are writable `number`,
   `select`, `switch` and `datetime` entities in the `config` category.  Charge and discharge
-  periods are `datetime` times (for example *AC charge P1 start*).
+  periods are `datetime` times (for example *AC charge P1 begin*).
 * Settings packed into a shared register (bit flags, 2-bit enums, fan bytes) are written
   read-modify-write from its `hrNNN_internal` copy, so a write never clobbers the neighbouring settings.
 * A value shown undecoded is named *… (raw)*; its decoded text keeps the plain name.  The
@@ -100,6 +101,10 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   *EPS nominal …*, *Grid connect …*, *Grid trip …* and *Inverter …* (MAPPING.md rule 7a), e.g.
   *Grid trip under-voltage 1 (LV1)* and *Inverter power factor setpoint*.
 * Lead-acid-only settings end in *(lead-acid)* and use the `mdi:car-battery` icon.
+* Names are worded so related settings sort together in Home Assistant (MAPPING.md rule 7b):
+  *begin* / *end* rather than start / end, a *… based on* select first in the group it
+  controls, *Battery discharge …*, *Battery … (lead-acid)*, *Parallel …*, and *L1-N* / *L2-N*.
+  Selects that pick SOC or voltage offer *SOC* and *Voltage*.
 * Telemetry the inverter's own home screen shows is a normal sensor; everything else is in the
   `diagnostic` category.  So on the 12000XP the energy counters are diagnostic (its home screen
   shows none), while on the 18kPV the PV, charge, export and consumption energies are normal.
@@ -133,8 +138,7 @@ ccaa-xx12xx traced through its segment LCD and cross-checked against the protoco
 serving (ccaa-xx12xx)` section, where its 6000XP rating is.  The rules above apply, plus:
 
 * Names follow the 6000XP manual and LCD where they differ from the 12000XP's, e.g. *PV charge
-  priority stop SOC*, *Max AC input power*, *Parallel type* (`NoPL` / `1PH` / `3PH`), *Parallel
-  phase setting* (`P1`-`P3`), *AFCI protection* and *RSD function*.  Select options are the
+  priority stop SOC*, *Max AC input power*, *AFCI protection* and *RSD function*.  Select options are the
   values the LCD shows.
 * Load power and energy are calculated as on the 12000XP (`Pload_calc`, `Eload_day_calc`,
   `Eload_all_calc`): the 6000XP's firmware computes IR 170 with the same equation (ARM parity).
@@ -145,7 +149,7 @@ serving (ccaa-xx12xx)` section, where its 6000XP rating is.  The rules above app
 * The fault and warning lists show codes only (`E016, W003`): the per-bit names aren't rated on
   the 6000XP, whose LCD shows just the number.
 * *Generator L1-N voltage* / *Generator L2-N voltage* (IR 195/196) are the LCD's Gen1/Gen2 pages.
-* *Lithium type (raw)* is a number: none of the brand values is proven on the 6000XP.
+* *Battery lithium type (raw)* is a number: none of the brand values is proven on the 6000XP.
 * Write ranges are what the 6000XP factory accepts (e.g. charge and discharge currents 0-110 A,
   *Max AC input power* to 8.0 kW, generator rated power to 7370 W), where its manual differs.
 * HR 11 (reset, reboot) isn't served on the 6000XP, so there are no command buttons.
