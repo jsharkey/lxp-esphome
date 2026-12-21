@@ -1243,6 +1243,7 @@ sensor:
     register_type: read
     address: 106
     value_type: U_WORD
+    state_class: measurement
     accuracy_decimals: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
@@ -1287,6 +1288,7 @@ sensor:
     address: 113
     bitmask: 0xFF00
     value_type: U_WORD
+    state_class: measurement
     accuracy_decimals: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
