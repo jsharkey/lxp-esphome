@@ -5,7 +5,7 @@ This is a collection of ESPHome examples that connect to the RS485 Modbus connec
 * EG4 12000XP
 * LuxPower LXP-LB-EU 12K
 
-The EG4 12000XP and 18kPV configs are written by hand from the lxp-firmware analysis (see below).  The rules for how registers become entities are in [MAPPING.md](MAPPING.md).  `lxp_auto.py` can still generate sensor code for other models from a per-model TSV file.
+The EG4 12000XP, 18kPV and 6000XP configs are written by hand from the lxp-firmware analysis (see below).  The rules for how registers become entities are in [MAPPING.md](MAPPING.md).  `lxp_auto.py` can still generate sensor code for other models from a per-model TSV file.
 
 ## Usage
 
@@ -89,6 +89,29 @@ section, where its 18kPV rating is.  The rules above apply, plus:
 * The power settings (AC charge, charge first, forced discharge, peak-shaving, max export) are
   in 0.1 kW on the 18kPV, not the PDF's percent.
 
+### EG4 6000XP
+
+`6000xp.yaml` is built the same way, from the lxp-firmware 6000XP pass: the factory firmware
+ccaa-xx12xx traced through its segment LCD and cross-checked against the protocol PDF, the
+6000XP manual and the Monitor Center.  Each register entity links to its doc's `### 6000XP
+serving (ccaa-xx12xx)` section, where its 6000XP rating is.  The rules above apply, plus:
+
+* Names follow the 6000XP manual and LCD where they differ from the 12000XP's, e.g. *PV charge
+  priority stop SOC*, *Max AC input power*, *Parallel type* (`NoPL` / `1PH` / `3PH`), *Parallel
+  phase setting* (`P1`-`P3`), *AFCI protection* and *RSD function*.  Select options are the
+  values the LCD shows.
+* No load power or energy: the 6000XP rates IR 170 and the AC-couple and export counters below
+  high, and no load equation is traced for it, so there is no `Pload_calc` / `Eload_*_calc`
+  (MAPPING.md Open questions).  The PV totals (`Ppv_calc`, `Epv_day_calc`, `Epv_all_calc`) are
+  there, and the PV and grid-import energies are normal sensors, as on its home screen.
+* The fault and warning lists show codes only (`E016, W003`): the per-bit names aren't rated on
+  the 6000XP, whose LCD shows just the number.
+* *Generator L1-N voltage* / *Generator L2-N voltage* (IR 195/196) are the LCD's Gen1/Gen2 pages.
+* *Lithium type (raw)* is a number: none of the brand values is proven on the 6000XP.
+* Write ranges are what the 6000XP factory accepts (e.g. charge and discharge currents 0-110 A,
+  *Max AC input power* to 8.0 kW, generator rated power to 7370 W), where its manual differs.
+* HR 11 (reset, reboot) isn't served on the 6000XP, so there are no command buttons.
+
 ### File layout
 
 Each model's config is split in three, so no one file gets unwieldy.  `12000xp.yaml` is the
@@ -101,7 +124,7 @@ one you build; its `packages:` block folds in the other two:
 * `12000xp.yaml` itself: the board, UART, Modbus controllers, clock sync, scripts, and the few
   entities that are neither (WiFi signal, *Force sync time*).
 
-`18kpv.yaml` is split the same way.  Ids are shared across the three files, so a template in
+`18kpv.yaml` and `6000xp.yaml` are split the same way.  Ids are shared across the three files, so a template in
 one can read an entity in another.  Copy all three (and `common.yaml`) when you take a config.
 
 ### Other models
