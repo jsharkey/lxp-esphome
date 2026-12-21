@@ -2073,8 +2073,7 @@ datetime:
       - lambda: |-
           // HR 68 holds only this time: low byte hour, high byte minute.
           uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1_hold, 68, w));
+          id(write_holding).execute(68, w);
           id(hr068_internal).publish_state(w);
   - platform: template
     # what: End hour of window P1, low byte of HR 69. Otherwise as HR 68 lo. End minute of window
@@ -2101,8 +2100,7 @@ datetime:
       - lambda: |-
           // HR 69 holds only this time: low byte hour, high byte minute.
           uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1_hold, 69, w));
+          id(write_holding).execute(69, w);
           id(hr069_internal).publish_state(w);
   - platform: template
     # what: Start hour of window P2 (T2), low byte of HR 70. Otherwise as HR 68 lo. Start minute of
@@ -2129,8 +2127,7 @@ datetime:
       - lambda: |-
           // HR 70 holds only this time: low byte hour, high byte minute.
           uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1_hold, 70, w));
+          id(write_holding).execute(70, w);
           id(hr070_internal).publish_state(w);
   - platform: template
     # what: End hour of window P2, low byte of HR 71. Otherwise as HR 68 lo. End minute of window
@@ -2157,8 +2154,7 @@ datetime:
       - lambda: |-
           // HR 71 holds only this time: low byte hour, high byte minute.
           uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1_hold, 71, w));
+          id(write_holding).execute(71, w);
           id(hr071_internal).publish_state(w);
   - platform: template
     # what: Start hour of window P3 (T3), low byte of HR 72. Otherwise as HR 68 lo. Start minute of
@@ -2185,8 +2181,7 @@ datetime:
       - lambda: |-
           // HR 72 holds only this time: low byte hour, high byte minute.
           uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1_hold, 72, w));
+          id(write_holding).execute(72, w);
           id(hr072_internal).publish_state(w);
   - platform: template
     # what: End hour of window P3, low byte of HR 73. Otherwise as HR 68 lo. End minute of window
@@ -2213,8 +2208,7 @@ datetime:
       - lambda: |-
           // HR 73 holds only this time: low byte hour, high byte minute.
           uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1_hold, 73, w));
+          id(write_holding).execute(73, w);
           id(hr073_internal).publish_state(w);
   - platform: template
     # what: Start hour (0-23) of AC-First window P1, the low byte of HR 152. Inside a window (start
@@ -2244,8 +2238,7 @@ datetime:
       - lambda: |-
           // HR 152 holds only this time: low byte hour, high byte minute.
           uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1_hold, 152, w));
+          id(write_holding).execute(152, w);
           id(hr152_internal).publish_state(w);
   - platform: template
     # what: End hour (0-23) of window P1, low byte of HR 153. Otherwise as HR 152 lo. End minute
@@ -2272,8 +2265,7 @@ datetime:
       - lambda: |-
           // HR 153 holds only this time: low byte hour, high byte minute.
           uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1_hold, 153, w));
+          id(write_holding).execute(153, w);
           id(hr153_internal).publish_state(w);
   - platform: template
     # what: Start hour of window P2, low byte of HR 154. Otherwise as HR 152 lo. Start minute of
@@ -2300,8 +2292,7 @@ datetime:
       - lambda: |-
           // HR 154 holds only this time: low byte hour, high byte minute.
           uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1_hold, 154, w));
+          id(write_holding).execute(154, w);
           id(hr154_internal).publish_state(w);
   - platform: template
     # what: End hour of window P2, low byte of HR 155. Otherwise as HR 152 lo. End minute of window
@@ -2328,8 +2319,7 @@ datetime:
       - lambda: |-
           // HR 155 holds only this time: low byte hour, high byte minute.
           uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1_hold, 155, w));
+          id(write_holding).execute(155, w);
           id(hr155_internal).publish_state(w);
   - platform: template
     # what: Start hour of window P3, low byte of HR 156. Otherwise as HR 152 lo. Start minute of
@@ -2356,8 +2346,7 @@ datetime:
       - lambda: |-
           // HR 156 holds only this time: low byte hour, high byte minute.
           uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1_hold, 156, w));
+          id(write_holding).execute(156, w);
           id(hr156_internal).publish_state(w);
   - platform: template
     # what: End hour of window P3, low byte of HR 157. Otherwise as HR 152 lo. End minute of window
@@ -2384,6 +2373,5 @@ datetime:
       - lambda: |-
           // HR 157 holds only this time: low byte hour, high byte minute.
           uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1_hold, 157, w));
+          id(write_holding).execute(157, w);
           id(hr157_internal).publish_state(w);

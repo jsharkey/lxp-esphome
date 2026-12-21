@@ -3,7 +3,7 @@
 #
 # The clock entities below use the same registers (HR 12-14) on every model, so
 # they live here.  They expect the model YAML to define the modbus_controller ids
-# inverter_1 and inverter_1_hold and the script hold_refresh.
+# inverter_1 and inverter_1_hold and the script full_refresh.
 
 esphome:
   # OTA encryption: {} taking the api key needs a recent ESPHome.
@@ -72,13 +72,50 @@ script:
           uint16_t monthYear = (time.month << 8) | ((uint8_t) (time.year % 100));
           uint16_t hourDay = (time.hour << 8) | time.day_of_month;
           uint16_t secondMinute = (time.second << 8) | time.minute;
-          inverter_1->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1, 12, monthYear));
-          inverter_1->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1, 13, hourDay));
-          inverter_1->queue_command(esphome::modbus_controller::ModbusCommandItem::
-              create_write_single_command(inverter_1, 14, secondMinute));
-      - script.execute: hold_refresh
+          id(write_holding).execute(12, monthYear);
+          id(write_holding).execute(13, hourDay);
+          id(write_holding).execute(14, secondMinute);
+  # Write one holding register (function 6).  Every write that isn't made by a
+  # modbus_controller entity goes through here.  modbus_client talks to the bus
+  # directly, so the controllers' on_command_sent, retries and logs don't cover it:
+  # the handlers below do the same job.
+  - id: write_holding
+    parameters:
+      reg: int
+      word: int
+    then:
+      - modbus_client.write_single_register:
+          modbus_id: modbus_inverter_1
+          address: 1
+          start_address: !lambda 'return reg;'
+          value: !lambda 'return word;'
+          on_sent:
+            # Re-read everything, as on_command_sent does for entity writes.
+            - script.execute: full_refresh
+          on_response:
+            - lambda: 'id(write_retries) = 0;'
+          on_error:
+            - lambda: |-
+                id(write_retries) = 0;
+                ESP_LOGW("lxp", "HR %d write refused by the inverter: exception %d",
+                         (request[1] << 8) | request[2], (int) exception_code);
+          on_no_response: !lambda |-
+            // Up to 4 retries, the modbus_controller default.
+            if (id(write_retries) < 4) {
+              id(write_retries)++;
+              return true;
+            }
+            id(write_retries) = 0;
+            ESP_LOGW("lxp", "HR %d write got no reply", (request[1] << 8) | request[2]);
+            return false;
+          on_not_sent:
+            - lambda: 'ESP_LOGW("lxp", "HR %d write not sent", (request[1] << 8) | request[2]);'
+
+globals:
+  # Retries used so far by write_holding.
+  - id: write_retries
+    type: int
+    initial_value: '0'
 
 button:
   - platform: template
