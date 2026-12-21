@@ -15,20 +15,21 @@ The most user-friendly way to get started is using M5Stack ATOM and TAIL485 modu
 * [M5Stack TAIL485](https://docs.m5stack.com/en/atom/tail485)
 
 First copy `secrets.yaml.example` to `secrets.yaml` (git ignores it) and fill it in: the
-API/OTA key (`openssl rand -base64 32`), your Wi-Fi, a password for the fallback hotspot, and
-your timezone.  Then build and flash in the normal way:
+API/OTA key (`openssl rand -base64 32`), your Wi-Fi and your timezone.  Then build and flash
+in the normal way:
 
 > ```
 > esphome run 12000xp.yaml
 > ```
 
 If the device can't join your Wi-Fi (for example after the password changes), it brings up a
-hotspot named after itself.  Join it with the fallback password and a captive portal lets you
+hotspot named after itself.  Join it with the old Wi-Fi password and a captive portal lets you
 enter new Wi-Fi details, so there's no need to take it off the inverter to reflash.
 
-The configs are split into packages: `common.yaml` (API, OTA, Wi-Fi, clock) and
-`m5stack-atom-tail485.yaml` (board, logger and RS485 UART pins).  For other hardware, replace
-the `hardware:` package with your own that provides the same `uart_modbus_inverter_1` id.
+The configs are split into packages: `common.yaml` (API, OTA, Wi-Fi, and the inverter clock,
+which is HR 12-14 on every model) and `m5stack-atom-tail485.yaml` (board, logger and RS485 UART
+pins).  For other hardware, replace the `hardware:` package with your own that provides the
+same `uart_modbus_inverter_1` id.
 
 Then to connect to the inverter:
 

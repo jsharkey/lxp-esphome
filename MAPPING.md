@@ -70,6 +70,10 @@ Each rule is marked:
    - `via:` is the doc's path in lxp-firmware. In `18kpv.yaml`, add `#18kpv` to
      point at the doc's 18kPV section. If a field draws on several docs, give
      one `via:` line for each.
+   - An entity every model shares lives in `common.yaml` (today only the
+     inverter clock, HR 12-14), and gives one `via:` line per model: the plain
+     path for the 12000XP and the `#18kpv` one. It has to pass rule 3 on
+     each model that includes it, or carry a comment saying where it doesn't.
    - The rating isn't repeated in the comment: rule 3 decides whether the
      entity is in the file at all, and `via:` leads to the doc's Summary, where
      the rating and its evidence are. A user override is the exception: say
@@ -163,6 +167,16 @@ Neither do `datetime` entities (rule 14).
    - Renaming an entity changes its Home Assistant unique ID, so HA starts it
      as a new entity and the old one's history stays behind. List the renames
      in the commit that applies this rule.
+
+   **No `/` in a name** (current, ESPHome rule). ESPHome reserves `/` as a URL
+   path separator: it warns (2026.12 does) and swaps the character for a
+   look-alike (U+2044), and from ESPHome 2027.7.0 a `/` in a `name:` fails the
+   build. Where an HMI/LCD label has one, write it as words: `/` between two
+   alternatives becomes ` or `, with the abbreviations it joins spelled out
+   (18kPV `Inv/Rec LimitReason` is *Inverter or rectifier limit reason*,
+   `SOC/Volt` is *SOC or voltage*). The LCD label stays findable in the
+   entity's `what:` line. `esphome config` prints the warning, so check its
+   output after adding a name.
 
 7. **Power and energy fields are named as one family** (current, owner
    decision 2026-12). A quantity the inverter serves as a power and a pair of

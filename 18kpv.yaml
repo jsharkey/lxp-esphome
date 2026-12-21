@@ -69,54 +69,8 @@ script:
     then:
       - delay: 5s
       - component.update: inverter_1_hold
-  # Set the inverter clock (HR 12-14) from SNTP; common.yaml runs it daily.  On the
-  # 18kPV the clock bytes are rated medium (firmware write limits traced; the LCD
-  # clock wasn't compared).
-  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md
-  - id: sync_time
-    mode: queued
-    then:
-      - if:
-          condition:
-            lambda: 'return id(sntp_time).now().is_valid();'
-          then:
-            - modbus_client.write_single_register:
-                modbus_id: modbus_inverter_1
-                address: 1
-                start_address: 12
-                value: !lambda |-
-                  auto t = id(sntp_time).now();
-                  return (uint16_t) ((t.month << 8) | (uint8_t) (t.year % 100));
-            - modbus_client.write_single_register:
-                modbus_id: modbus_inverter_1
-                address: 1
-                start_address: 13
-                value: !lambda |-
-                  auto t = id(sntp_time).now();
-                  return (uint16_t) ((t.hour << 8) | t.day_of_month);
-            - modbus_client.write_single_register:
-                modbus_id: modbus_inverter_1
-                address: 1
-                start_address: 14
-                value: !lambda |-
-                  auto t = id(sntp_time).now();
-                  return (uint16_t) ((t.second << 8) | t.minute);
-            - script.execute: hold_refresh
-          else:
-            - logger.log:
-                level: DEBUG
-                tag: sync_time
-                format: "Time not valid, ignoring sync request"
 
 button:
-  - platform: template
-    id: force_sync_time
-    name: "Force sync time"
-    icon: mdi:clock-check-outline
-    entity_category: config
-    on_press:
-      then:
-        - script.execute: sync_time
   - platform: template
     # what: Write 1 to reboot the inverter (12000XP: a Cortex-M system reset; 18kPV: the same reboot
     #       request the LCD's `Restart inverter` sets). 6000XP: not served.
@@ -172,23 +126,6 @@ text_sensor:
       char buf[8];
       snprintf(buf, sizeof(buf), "0x%02X", (unsigned) id(State).state);
       return {std::string(buf)};
-  - platform: template
-    # what: The inverter's own clock, from HR 12-14: year minus 2000 and month (HR 12), day and hour
-    #       (HR 13), minute and second (HR 14), one byte each, low byte first.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#18kpv
-    id: InverterTime
-    name: "Inverter clock"
-    icon: mdi:clock-outline
-    entity_category: diagnostic
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr012_internal).state) || std::isnan(id(hr013_internal).state) || std::isnan(id(hr014_internal).state))
-        return {};
-      uint16_t a = id(hr012_internal).state, b = id(hr013_internal).state, c = id(hr014_internal).state;
-      char buf[32];
-      snprintf(buf, sizeof(buf), "20%02u-%02u-%02u %02u:%02u:%02u", a & 0xFF, a >> 8, b & 0xFF, b >> 8,
-               c & 0xFF, c >> 8);
-      return std::string(buf);
   - platform: template
     # what: Control (DSP) CPU firmware version byte, read-only; on the 12000XP relayed from the DSP
     #       via the safety CPU. Panels print it as two hex digits at the end of the version string.
@@ -2049,7 +1986,7 @@ sensor:
     #       shows it as two decimal digits. Other configs of ours split it as AFCIFlag_Arc /
     #       AFCIFlag_SelfTest
     id: AFCIFlag_lo
-    name: "Inv/Rec limit reason"
+    name: "Inverter or rectifier limit reason"
     icon: mdi:information-outline
     entity_category: diagnostic
     register_type: read
@@ -2065,7 +2002,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#18kpv
     # note: High byte of IR 144; the LCD shows it as two decimal digits
     id: AFCIFlag_hi
-    name: "Dis/chg limit reason"
+    name: "Discharge or charge limit reason"
     icon: mdi:information-outline
     entity_category: diagnostic
     register_type: read
@@ -2203,21 +2140,6 @@ sensor:
     bitmask: 0x00FF
     value_type: U_WORD
     accuracy_decimals: 0
-  # what: Internal copy of the whole HR 12 word, for read-modify-write of its fields or as a
-  #       template source (Time_Year, Time_Month).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#18kpv
-  # note: Whole register, for the inverter clock
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr012_internal, name: 'HR 12 internal', internal: true, register_type: holding, address: 12, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 13 word, for read-modify-write of its fields or as a
-  #       template source (Time_Date, Time_Hour).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#18kpv
-  # note: Whole register, for the inverter clock
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr013_internal, name: 'HR 13 internal', internal: true, register_type: holding, address: 13, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 14 word, for read-modify-write of its fields or as a
-  #       template source (Time_Minute, Time_Second).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#18kpv
-  # note: Whole register, for the inverter clock
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr014_internal, name: 'HR 14 internal', internal: true, register_type: holding, address: 14, value_type: U_WORD, accuracy_decimals: 0}
   # what: Internal copy of the whole HR 21 word, for read-modify-write of its fields or as a
   #       template source (EPSEn, OVFLoadDerateEn, DRMSEn, LVRTEn, AntiIslandEn, NeutralDetectEn,
   #       GridOnPowerSSEn, ACChargeEn, SWSeamlesslyEn, SetToStandby, ForcedDischgEn, ForcedChgEn,
@@ -4822,7 +4744,7 @@ switch:
     # note: On is value 1 (charge by SOC/voltage, HR 160 / HR 158), off is value 0; the LCD offers
     #       only these two. Values 2-7 are rated low and read as off
     id: stSysEnable_ACChargeType
-    name: "AC charge according to SOC/Volt"
+    name: "AC charge according to SOC or voltage"
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
