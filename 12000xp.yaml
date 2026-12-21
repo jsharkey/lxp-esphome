@@ -2262,7 +2262,7 @@ number:
     #             whose 30-600 range doesn't hold)
     #       note: Range 1-255 s: the factory stores one byte and refuses 0 and anything above 255
     id: ConnectTime
-    name: 'Connect time'
+    name: 'Grid connection wait time'
     entity_category: config
     register_type: holding
     address: 23

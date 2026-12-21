@@ -452,7 +452,7 @@ Neither do `datetime` entities (rule 14).
 
 The YAMLs were last brought in line with lxp-firmware `main` at:
 
-    analysis-base: e0b327a
+    analysis-base: 18743d9
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 An `ahead of base:` line lists later commits already applied out of turn, so
@@ -483,13 +483,6 @@ overrides).
   rule 3 doesn't say which counts. `12000xp.yaml` keeps it, with a `note:`.
   Should a battery-type rating count at its lithium value, or should the field
   go (or get a lead-acid-style marking)?
-- **18kPV fields with a medium unit:** many 18kPV fields have a very high
-  name but a medium unit (the LCD shows the unit, but no manual figure shows a
-  value), e.g. IR 16/17 `Pinv`/`Prec`, IR 38/39 `Vbus`,
-  IR 81-84 and 101/102/106 BMS values, IR 99/100 BMS fault words, IR 120-122,
-  IR 127-138 EPS split-phase, HR 20. Rule 3 keeps them out, so `18kpv.yaml`
-  no longer publishes them. Override any of them in the analysis? (IR 30 /
-  44-45 `Epv3` has been, so the PV energy sums cover all three strings.)
 
 ### Settled since the first draft
 
@@ -528,3 +521,9 @@ overrides).
   equation (rule 21, owner decision 2026-12).
 - **IR 0 mode parts:** not published. Status codes stay `State` plus
   `State_human`, with no bit decoding (rule 9, owner decision 2026-12).
+- **18kPV fields with a medium unit:** settled in the analysis (lxp-firmware
+  `27c5494`, `e745dde`): the 18kPV LCD Menu Map glossary and the Monitor Center
+  rule (owner decision 2026-12) lift those units to high or very high, so IR
+  16/17, 38/39, 81-84, 97-102, 106/107, 120-122 and 127-138 are back in
+  `18kpv.yaml`. Fields whose unit or values the analysis still rates medium
+  (18kPV HR 20 values, HR 63 and HR 176 units; 12000XP HR 66 unit) stay out.

@@ -159,6 +159,22 @@ button:
       - lambda: |-
           inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
               create_write_single_command(inverter_1_hold, 11, 0x0080));
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md#18kpv
+    # confidence: high (Monitor Center rule: Monitor Center Overview p.26 "Reset", p.41 "All to
+    #             Default"; was medium: firmware trace + Modbus PDF, the write re-runs the settings
+    #             defaults (197 writes into the settings struct); no LCD key, 18kPV manual silent)
+    #       note: A command, not a setting: writes HR 11 = 0x0002 (bit 1 only, so no other reset bit
+    #             is set). It resets every setting to its factory default, HR 15 Modbus address
+    #             included (to 1, the address this config polls)
+    id: ResetSetting_AlltoDefault
+    name: "All to default"
+    icon: mdi:restore-alert
+    entity_category: config
+    on_press:
+      - lambda: |-
+          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
+              create_write_single_command(inverter_1_hold, 11, 0x0002));
 
 text_sensor:
   - platform: template
@@ -207,6 +223,25 @@ text_sensor:
       if (std::isnan(id(CntlVer).state)) return {};
       char buf[4];
       snprintf(buf, sizeof(buf), "%02X", (int) id(CntlVer).state & 0xFF);
+      return std::string(buf);
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#18kpv
+    # confidence: high (LCD Device info `Model`: one hex field, HR 1 then HR 0, 8 digits, no
+    #             separator; VPs `5144`/`5145` = the registers, same RAM proven + 18kPV manual p.52
+    #             Device Info figure `Model`, "inverter information", not editable; no Modbus PDF
+    #             row)
+    #       note: Read-only: the 18kPV manual lists it as not editable, and HR 0 also holds the
+    #             rating and grid-standard codes (a change of those reloads defaults). Its writable
+    #             parts are the BatteryType and AFCIPollEn selects
+    id: Model
+    name: "Model"
+    icon: mdi:identifier
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr000_internal).state) || std::isnan(id(hr001_internal).state)) return {};
+      char buf[10];
+      snprintf(buf, sizeof(buf), "%04X%04X", (unsigned) id(hr001_internal).state, (unsigned) id(hr000_internal).state);
       return std::string(buf);
   - platform: modbus_controller
     modbus_controller_id: inverter_1
@@ -342,6 +377,54 @@ text_sensor:
       return {out};
   - platform: modbus_controller
     modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # confidence: very high (name: LCD Data › Battery `BMSEvent1` + 18kPV manual v2.4.2 p.76 Data ›
+    #             Battery figure `BMSEvent1` + Modbus PDF; unit: LCD raw word + 18kPV LCD Menu Map
+    #             p.14 glossary `BMSEvent1`, a BMS-defined code + Modbus PDF; was medium)
+    #       note: The bits are the battery's own CAN 0x359 protection/alarm flags, which depend on
+    #             the battery, so there's no _human list (rule 23). Published as 0xNNNN text, like
+    #             FaultCode and WarningCode
+    #       note: Named “Battery …” rather than the LCD's BMSEvent1 (rule 6, owner decision)
+    id: FaultCode_BMS
+    name: "Battery fault codes (raw)"
+    icon: mdi:battery-alert
+    entity_category: diagnostic
+    register_type: read
+    address: 99
+    response_size: 2
+    raw_encode: HEXBYTES
+    lambda: |-
+      // HEXBYTES gives the register big-endian, as four hex digits.
+      if (x.size() < 4) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) strtoul(x.substr(0, 4).c_str(), nullptr, 16));
+      return {std::string(buf)};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # confidence: very high (name: LCD Data › Battery `BMSEvent2` + 18kPV manual v2.4.2 p.76 Data ›
+    #             Battery figure `BMSEvent2` + Modbus PDF; unit: LCD raw word + 18kPV LCD Menu Map
+    #             p.14 glossary `BMSEvent2`, a BMS-defined code + Modbus PDF; was medium)
+    #       note: The bits are the battery's own CAN 0x359 protection/alarm flags, which depend on
+    #             the battery, so there's no _human list (rule 23). Published as 0xNNNN text, like
+    #             FaultCode and WarningCode
+    #       note: Named “Battery …” rather than the LCD's BMSEvent2 (rule 6, owner decision)
+    id: WarningCode_BMS
+    name: "Battery warning codes (raw)"
+    icon: mdi:battery-alert-variant-outline
+    entity_category: diagnostic
+    register_type: read
+    address: 100
+    response_size: 2
+    raw_encode: HEXBYTES
+    lambda: |-
+      // HEXBYTES gives the register big-endian, as four hex digits.
+      if (x.size() < 4) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) strtoul(x.substr(0, 4).c_str(), nullptr, 16));
+      return {std::string(buf)};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR068_139-reserved-gaps.md#18kpv
     # confidence: high (LCD `SN:` status bar and Device Info `Serial number`, 10 chars, same RAM as HR
     #             2-6 + 18kPV manual p.52 figure; Modbus PDF blank)
@@ -452,6 +535,23 @@ text_sensor:
         case 3: return {"W"};
       }
       return {to_string((int) id(SingleOrThreePhase).state)};
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR113-SetComposedPhase.md#18kpv
+    #       note: 1/2/3 as the LCD parallel page writes them (U phase / V phase / W phase); any
+    #             other value shows as a number
+    id: SetComposedPhase_human
+    name: "Parallel phase setting"
+    icon: mdi:sine-wave
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(SetComposedPhase).state)) return {};
+      switch ((int) id(SetComposedPhase).state) {
+        case 1: return {"U phase"};
+        case 2: return {"V phase"};
+        case 3: return {"W phase"};
+      }
+      return {to_string((int) id(SetComposedPhase).state)};
 
 sensor:
   - platform: modbus_controller
@@ -617,6 +717,25 @@ sensor:
     accuracy_decimals: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md#18kpv
+    # confidence: very high (name: LCD Data › Battery `SOC/SOH` second value + 18kPV manual v2.4.2
+    #             p.76 Data › Battery figure `SOC/SOH` + Modbus PDF; unit: LCD `%` + 18kPV LCD Menu
+    #             Map p.14 glossary `SOC/SOH` in % + Modbus PDF; was medium)
+    #       note: High byte of IR 5 (SOC is the low byte). A BMS-side byte; its lead-acid behaviour
+    #             isn't traced on the 18kPV
+    id: SOH
+    name: 'Battery SOH'
+    icon: mdi:battery-heart-variant
+    entity_category: diagnostic
+    register_type: read
+    address: 5
+    bitmask: 0xFF00
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#18kpv
     # confidence: very high (name: LCD `Ppv1` + 18kPV manual p.30 home figure, PV line 1 power, and
     #             v2.4.2 p.76 Data › Solar figure `Ppv1` + Modbus PDF; unit: the panel photo shows
@@ -719,6 +838,29 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#18kpv
+    # confidence: high (low byte, name: LCD Data › Other `NoDis/chgReason`, from the same byte
+    #             `0x20009b27`, split into two decimal digits + 18kPV manual v2.4.2 p.76 Data ›
+    #             Other figure, same label and place; the Modbus PDF's VacS meaning doesn't apply on
+    #             this image; raw reason codes, not decoded). Was low
+    #       note: Low byte of IR 13 only (the analysis names the register VacS but not its bytes,
+    #             hence _lo); the high byte reaches no LCD field and is not published. The LCD shows
+    #             the units digit as the no-discharge reason and the tens digit as the no-charge
+    #             reason; the codes are undocumented
+    #       note: Not a voltage on the 18kPV: the Modbus PDF's VacS (S-phase grid voltage) meaning
+    #             doesn't apply
+    #       note: Other ESPHome projects may have labeled this VacS
+    id: VacS_lo
+    name: 'No discharge or charge reason (raw)'
+    icon: mdi:information-outline
+    entity_category: diagnostic
+    register_type: read
+    address: 13
+    bitmask: 0x00FF
+    value_type: U_WORD
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#18kpv
     # confidence: high (name: LCD `Grid OnOff Cnt`, a count + 18kPV manual v2.4.2 p.76 Data › Other
     #             figure, same label and place (also v2.1 p.81, v1.3.0 p.57); the Modbus PDF's VacT
     #             meaning doesn't apply on this image; raw count, no unit)
@@ -746,6 +888,42 @@ sensor:
     state_class: measurement
     accuracy_decimals: 2
     filters: [{multiply: 0.01}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#18kpv
+    # confidence: very high (name: LCD Data › Grid `Pinv` + 18kPV manual v2.4.2 p.76 Data › Grid
+    #             figure `Pinv` + Modbus PDF; unit: LCD `W` + 18kPV LCD Menu Map p.14 glossary
+    #             `Pinv` in W + Modbus PDF; was medium)
+    #       note: Diagnostic by user override (never on home); the LCD home page uses it only to
+    #             pick the inverter flow arrow
+    id: Pinv
+    name: 'Inverter power'
+    entity_category: diagnostic
+    register_type: read
+    address: 16
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#18kpv
+    # confidence: very high (name: LCD Data › Grid `Prec` + 18kPV manual v2.4.2 p.76 Data › Grid
+    #             figure `Prec` + Modbus PDF; unit: LCD `W` + 18kPV LCD Menu Map p.14 glossary
+    #             `Prec` in W + Modbus PDF; was medium)
+    #       note: Diagnostic by user override (never on home); the LCD home page uses it only to
+    #             pick the inverter flow arrow
+    id: Prec
+    name: 'Rectifier power'
+    entity_category: diagnostic
+    register_type: read
+    address: 17
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
@@ -877,10 +1055,10 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # confidence: high (user override, 2026-12: published so the PV energy sum covers all three
-    #             strings, as the LCD's `PV Energy` figure does; evidence alone: very high name, LCD
-    #             `Epv3_day` + v2.4.2 p.76 Data › Solar figure + Modbus PDF; medium unit, LCD 0.1 kWh
-    #             only)
+    # confidence: very high (name: LCD `Epv3_day` + 18kPV manual v2.4.2 p.76 Data › Solar figure
+    #             `Epv3_day` + 18kPV LCD Menu Map p.14 glossary + Modbus PDF; unit: LCD 0.1 kWh +
+    #             18kPV LCD Menu Map p.14 glossary `Epv3_day` in kWh + Modbus PDF). On evidence; the
+    #             owner's 2026-12 override (high) is no longer needed
     id: Epv3_day
     name: 'PV3 energy today'
     register_type: read
@@ -1010,6 +1188,40 @@ sensor:
     filters: [{multiply: 0.1}]
   - platform: modbus_controller
     modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#18kpv
+    # confidence: very high (name: LCD Data › Other `Vbus1/Vbus2` first value + 18kPV manual v2.4.2
+    #             p.76 Data › Other figure + Modbus PDF; unit: LCD 0.1 V + 18kPV LCD Menu Map p.15
+    #             glossary `Vbus1/Vbus2` in V + Modbus PDF; was medium)
+    id: Vbus1
+    name: 'Bus 1 voltage'
+    entity_category: diagnostic
+    register_type: read
+    address: 38
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#18kpv
+    # confidence: very high (name: LCD Data › Other `Vbus1/Vbus2` second value + 18kPV manual v2.4.2
+    #             p.76 Data › Other figure + Modbus PDF; unit: LCD 0.1 V + 18kPV LCD Menu Map p.15
+    #             glossary `Vbus1/Vbus2` in V + Modbus PDF; was medium)
+    id: Vbus2
+    name: 'Bus 2 voltage'
+    entity_category: diagnostic
+    register_type: read
+    address: 39
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
     # confidence: very high (LCD `Epv1_all` 0.1 kWh + v2.4.2 p.76 Data › Solar figure `Epv1_all` +
     #             18kPV manual v2.4.2 p.60 Energy glossary `E_pv1(kWh)`, PV string 1 energy + Modbus
@@ -1043,10 +1255,10 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # confidence: high (user override, 2026-12: published so the PV energy sum covers all three
-    #             strings, as the LCD's `PV Energy` figure does; evidence alone: very high name, LCD
-    #             `Epv3_all` + v2.4.2 p.76 Data › Solar figure + Modbus PDF; medium unit, LCD 0.1 kWh
-    #             only)
+    # confidence: very high (name: LCD `Epv3_all` + 18kPV manual v2.4.2 p.76 Data › Solar figure
+    #             `Epv3_all` + 18kPV LCD Menu Map p.14 glossary + Modbus PDF; unit: LCD 0.1 kWh +
+    #             18kPV LCD Menu Map p.14 glossary `Epv3_all` in kWh + Modbus PDF). On evidence; the
+    #             owner's 2026-12 override (high) is no longer needed
     id: Epv3_all
     name: 'PV3 energy lifetime'
     register_type: read
@@ -1177,6 +1389,69 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
+    # confidence: high (name: LCD Data › Other `T0` + 18kPV LCD Menu Map p.15 glossary `T0/T1(°C)`:
+    #             T0 is the low-voltage board test point BDC(L) + 18kPV manual v2.4.2 p.76 figure,
+    #             same label and place; the Modbus PDF's `Tinner` internal-ring name is set aside);
+    #             very high (unit: LCD 0.1 °C, served = that RAM ÷ 10, + the figure's `(°C)` + the
+    #             Menu Map's °C + Modbus PDF 1 °C). Was medium
+    #       note: Whole °C, signed: the register is the LCD's 0.1 °C reading ÷ 10
+    #       note: Named for the 18kPV test point; on the 12000XP the Modbus PDF calls this the
+    #             internal ring temperature
+    id: Tinner
+    name: 'Low-voltage board temperature (T0)'
+    entity_category: diagnostic
+    register_type: read
+    address: 64
+    value_type: S_WORD
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
+    # confidence: high (name: LCD Data › Other `T1` + 18kPV LCD Menu Map p.15 glossary `T0/T1(°C)`:
+    #             T1 is the transformer test point BDC(TF) + 18kPV manual v2.4.2 p.76 figure; the
+    #             Modbus PDF's `Tradiator1` is set aside); very high (unit: LCD 0.1 °C, served =
+    #             that RAM ÷ 10, + the figure's `(°C)` + the Menu Map's °C + Modbus PDF 1 °C). Was
+    #             medium
+    #       note: Whole °C, signed: the register is the LCD's 0.1 °C reading ÷ 10
+    #       note: The 12000XP name (Radiator temperature 1) doesn't fit: the 18kPV Menu Map names a
+    #             different test point
+    id: Tradiator1
+    name: 'Transformer temperature (T1)'
+    entity_category: diagnostic
+    register_type: read
+    address: 65
+    value_type: S_WORD
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
+    # confidence: high (name: LCD Data › Other `T2` + 18kPV LCD Menu Map p.15 glossary `T2/T3(°C)`:
+    #             T2 is the inverter-board test point INV + 18kPV manual v2.4.2 p.76 figure; the
+    #             Modbus PDF's `Tradiator2` is set aside); very high (unit: LCD 0.1 °C, served =
+    #             that RAM ÷ 10, + the figure's `(°C)` + the Menu Map's °C + Modbus PDF 1 °C). Was
+    #             medium
+    #       note: Whole °C, signed: the register is the LCD's 0.1 °C reading ÷ 10
+    #       note: The 12000XP name (Radiator temperature 2) doesn't fit: the 18kPV Menu Map names a
+    #             different test point
+    id: Tradiator2
+    name: 'Inverter board temperature (T2)'
+    entity_category: diagnostic
+    register_type: read
+    address: 66
+    value_type: S_WORD
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
     # confidence: high (name: LCD `OCP` count, from `0x20009a32` + 18kPV manual v2.4.2 p.76 Data ›
     #             Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57) (`OCP/Grid OnOff
     #             Cnt`); the Modbus PDF's battery-temperature meaning doesn't apply on this image; raw
@@ -1190,6 +1465,156 @@ sensor:
     address: 67
     value_type: U_WORD
     accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # confidence: very high (name: LCD Data › Battery `Imaxchg` + 18kPV manual v2.4.2 p.76 Data ›
+    #             Battery figure + Modbus PDF; unit: LCD 0.1 A + 18kPV LCD Menu Map p.14 glossary
+    #             `Imaxchg` in A + Modbus PDF; was medium)
+    #       note: Other ESPHome projects may have labeled this MaxChgCurr
+    id: MaxChgCurr_BMS
+    name: 'BMS max charge current'
+    entity_category: diagnostic
+    register_type: read
+    address: 81
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # confidence: very high (name: LCD Data › Battery `Imaxdischg` + 18kPV manual v2.4.2 p.76 Data ›
+    #             Battery figure + Modbus PDF; unit: LCD 0.1 A + 18kPV LCD Menu Map p.14 glossary
+    #             `Imaxdischg` in A + Modbus PDF; was medium)
+    #       note: Other ESPHome projects may have labeled this MaxDischgCurr
+    id: MaxDischgCurr_BMS
+    name: 'BMS max discharge current'
+    entity_category: diagnostic
+    register_type: read
+    address: 82
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # confidence: very high (name: LCD Data › Battery `Vchgref/Vcut` first value + 18kPV manual
+    #             v2.4.2 p.76 Data › Battery figure + Modbus PDF; unit: LCD 0.1 V + 18kPV LCD Menu
+    #             Map p.14 glossary `Vchgref/Vcut` in V, the charge / cut-off voltage limits +
+    #             Modbus PDF; was medium)
+    #       note: _BMS keeps it apart from HR 99 ChargeVoltRef (the lead-acid absorb voltage
+    #             setting)
+    #       note: Other ESPHome projects may have labeled this ChargeVoltRef
+    id: ChargeVoltRef_BMS
+    name: 'Charge voltage reference'
+    entity_category: diagnostic
+    register_type: read
+    address: 83
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # confidence: very high (name: LCD Data › Battery `Vchgref/Vcut` second value + 18kPV manual
+    #             v2.4.2 p.76 Data › Battery figure + Modbus PDF; unit: LCD 0.1 V + 18kPV LCD Menu
+    #             Map p.14 glossary `Vchgref/Vcut` in V + Modbus PDF; was medium)
+    #       note: Other ESPHome projects may have labeled this DischgCutVolt
+    id: DischgCutVolt_BMS
+    name: 'Discharge cut-off voltage'
+    entity_category: diagnostic
+    register_type: read
+    address: 84
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # confidence: very high (name: LCD Data › Battery `Bat capacity`, VP `5092` proven = IR 97 while
+    #             Battery type is lithium + 18kPV manual v2.4.2 p.76 Data › Battery figure + Modbus
+    #             PDF; unit: LCD `Ah` + 18kPV LCD Menu Map p.14 glossary `Bat capacity` in Ah +
+    #             Modbus PDF; was medium). Was low
+    #       note: The LCD shows this value only with a lithium battery; with lead-acid its Bat
+    #             capacity comes from elsewhere, and whether IR 97 then differs isn't checked
+    id: BatCapacity
+    name: 'Battery capacity'
+    icon: mdi:battery-high
+    entity_category: diagnostic
+    register_type: read
+    address: 97
+    value_type: U_WORD
+    unit_of_measurement: 'Ah'
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # confidence: very high (name: LCD Data › Battery `Ibat`, VP `5022` proven = IR 98 with a
+    #             lithium battery on brand 0-29 and flag `0x200096e4` bit 1 clear + 18kPV manual
+    #             v2.4.2 p.76 Data › Battery figure + Modbus PDF battery current from the BMS; unit:
+    #             LCD 0.1 A signed + 18kPV LCD Menu Map p.14 glossary `Ibat` in A + Modbus PDF; was
+    #             medium). Was low
+    #       note: Signed, 0.1 A on the 18kPV (LCD s16 4.1), not the Modbus PDF's 0.01 A
+    #       note: The LCD shows this register as Ibat only with a lithium battery on brand 0-29;
+    #             otherwise the LCD computes Ibat itself, while IR 98 still serves the BMS value
+    id: BatCurrent_BMS
+    name: 'BMS battery current'
+    entity_category: diagnostic
+    register_type: read
+    address: 98
+    value_type: S_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # confidence: very high (name: LCD Data › Battery `Vcellmax` + 18kPV manual v2.4.2 p.76 Data ›
+    #             Battery figure + Modbus PDF; unit: LCD 0.001 V + 18kPV LCD Menu Map p.14 glossary
+    #             `Vcellmax` in V + Modbus PDF; was medium)
+    id: MaxCellVolt_BMS
+    name: 'Battery cell voltage maximum'
+    entity_category: diagnostic
+    register_type: read
+    address: 101
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 3
+    filters: [{multiply: 0.001}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # confidence: very high (name: LCD Data › Battery `Vcellmin` + 18kPV manual v2.4.2 p.76 Data ›
+    #             Battery figure + Modbus PDF; unit: LCD 0.001 V + 18kPV LCD Menu Map p.14 glossary
+    #             `Vcellmin` in V + Modbus PDF; was medium)
+    id: MinCellVolt_BMS
+    name: 'Battery cell voltage minimum'
+    entity_category: diagnostic
+    register_type: read
+    address: 102
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 3
+    filters: [{multiply: 0.001}]
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
@@ -1216,6 +1641,57 @@ sensor:
     entity_category: diagnostic
     register_type: read
     address: 104
+    value_type: S_WORD
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # confidence: very high (name: LCD Data › Battery `CycleCnt` + 18kPV manual v2.4.2 p.76 Data ›
+    #             Battery figure + Modbus PDF; unit: LCD count + 18kPV LCD Menu Map p.14 glossary
+    #             `CycleCnt`, a count + Modbus PDF; was medium)
+    id: CycleCnt_BMS
+    name: 'Battery cycle count'
+    icon: mdi:battery-sync
+    entity_category: diagnostic
+    register_type: read
+    address: 106
+    value_type: U_WORD
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR107-BatVoltSample_INV.md#18kpv
+    # confidence: very high (name: LCD `Vbat_Inv` + 18kPV manual v2.4.2 p.76 Data › Battery figure
+    #             `Vbat_Inv` + Modbus PDF; unit: LCD 0.1 V + 18kPV LCD Menu Map p.14 glossary
+    #             `Vbat_Inv` in V + Modbus PDF; was medium)
+    id: BatVoltSample_INV
+    name: 'Battery voltage (inverter sample)'
+    entity_category: diagnostic
+    register_type: read
+    address: 107
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR108_112-aux-temps-dormant.md#18kpv
+    # confidence: high (name: LCD Data › Other `T3` + 18kPV LCD Menu Map p.15 glossary `T2/T3(°C)`:
+    #             T3 is the DC high-voltage board test point BDC(H); the Modbus PDF's `T1` "12K BT"
+    #             is set aside); very high (unit: LCD 0.1 °C, same RAM `0x20009a1a`, + the figure's
+    #             `(°C)` + the Menu Map's °C + Modbus PDF 0.1 °C). Was medium
+    #       note: 0.1 °C, signed, served raw (unlike IR 64-66, which are whole °C). The ID is the
+    #             Modbus PDF's T1 (rule 5); the LCD calls it T3
+    id: T1
+    name: 'DC high-voltage board temperature (T3)'
+    entity_category: diagnostic
+    register_type: read
+    address: 108
     value_type: S_WORD
     unit_of_measurement: '°C'
     device_class: temperature
@@ -1286,6 +1762,59 @@ sensor:
     accuracy_decimals: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR120-VBusP.md#18kpv
+    # confidence: very high (name: LCD Data › Other `VbusP/VbusN` first value + 18kPV manual v2.4.2
+    #             p.76 Data › Other figure + Modbus PDF; unit: LCD 0.1 V + 18kPV LCD Menu Map p.15
+    #             glossary `VbusP/VbusN` in V + Modbus PDF; was medium)
+    id: VBusP
+    name: 'Positive half-bus voltage'
+    entity_category: diagnostic
+    register_type: read
+    address: 120
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
+    # confidence: very high (name: LCD Data › Grid `Vgen` + 18kPV manual v2.4.2 p.76 Data › Grid
+    #             figure `Vgen` + Modbus PDF; unit: LCD 0.1 V + 18kPV LCD Menu Map p.14 glossary
+    #             `Vgen` in Vrms + Modbus PDF; was medium)
+    id: GenVolt
+    name: 'Generator voltage'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 121
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
+    # confidence: very high (name: LCD Data › Grid `Fgen` + 18kPV manual v2.4.2 p.76 Data › Grid
+    #             figure `Fgen` + Modbus PDF; unit: LCD 0.01 Hz + 18kPV LCD Menu Map p.14 glossary
+    #             `Fgen` in Hz + Modbus PDF; was medium)
+    id: GenFreq
+    name: 'Generator frequency'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 122
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    state_class: measurement
+    accuracy_decimals: 2
+    filters: [{multiply: 0.01}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
     # confidence: high (user override: publish IR 123 on the 18kPV, owner decision 2026-12; evidence
     #             alone: medium (name: LCD `Pgen` + Modbus PDF; unit: 1 W, the LCD home grid-block
@@ -1303,6 +1832,265 @@ sensor:
     device_class: power
     state_class: measurement
     accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
+    # confidence: high (Monitor Center rule: Monitor Center Overview p.10 Energy Overview "AC
+    #             couple/Generator" energy, Month view = per day; was medium: firmware trace,
+    #             emulated: u16 `0x200084ee` is the day word of the 18kPV's Pgen integrator
+    #             `sub_0800e0e4`, 0.1 kWh steps + Modbus PDF; no LCD build displays it, 18kPV manual
+    #             silent)
+    #       note: The 18kPV integrates Pgen (IR 123's RAM) into this counter while the AC input is a
+    #             generator or AC coupling is engaged, and only above 100 W, so Monitor Center
+    #             groups it as "AC couple/Generator" energy
+    #       note: On the 12000XP this slot holds status bytes, so it's 18kPV only
+    id: Egen_day
+    name: 'Generator energy today'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 124
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
+    # confidence: high (Monitor Center rule: Monitor Center Overview p.10 Energy Overview "AC
+    #             couple/Generator" energy, Total; was medium: u32 `0x20008598`, the lifetime word
+    #             of the same Pgen integrator, IR 125 low / IR 126 high + Modbus PDF; no LCD build
+    #             displays it)
+    #       note: The 18kPV integrates Pgen (IR 123's RAM) into this counter while the AC input is a
+    #             generator or AC coupling is engaged, and only above 100 W, so Monitor Center
+    #             groups it as "AC couple/Generator" energy
+    #       note: On the 12000XP IR 125-126 are firmware health words, so it's 18kPV only
+    id: Egen_all
+    name: 'Generator energy lifetime'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 125
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # confidence: very high (name: LCD Data › UPS `VupsL1N` + 18kPV manual v2.4.2 p.76 Data › UPS
+    #             figure + Modbus PDF; unit: LCD 0.1 V + 18kPV LCD Menu Map p.14 glossary `VupsL1N`
+    #             in Vrms + Modbus PDF; was medium)
+    id: EPSVoltL1N
+    name: 'EPS L1N voltage'
+    entity_category: diagnostic
+    register_type: read
+    address: 127
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # confidence: very high (name: LCD Data › UPS `VupsL2N` + 18kPV manual v2.4.2 p.76 Data › UPS
+    #             figure + Modbus PDF; unit: LCD 0.1 V + 18kPV LCD Menu Map p.14 glossary `VupsL2N`
+    #             in Vrms + Modbus PDF; was medium)
+    id: EPSVoltL2N
+    name: 'EPS L2N voltage'
+    entity_category: diagnostic
+    register_type: read
+    address: 128
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # confidence: very high (name: LCD Data › UPS `PupsL1N` + 18kPV manual v2.4.2 p.76 Data › UPS
+    #             figure + Modbus PDF; unit: LCD `W` + 18kPV LCD Menu Map p.14 glossary `PupsL1N` in
+    #             W + Modbus PDF; was medium)
+    id: Peps_L1N
+    name: 'EPS L1N power'
+    entity_category: diagnostic
+    register_type: read
+    address: 129
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # confidence: very high (name: LCD Data › UPS `PupsL2N` + 18kPV manual v2.4.2 p.76 Data › UPS
+    #             figure + Modbus PDF; unit: LCD `W` + 18kPV LCD Menu Map p.14 glossary `PupsL2N` in
+    #             W + Modbus PDF; was medium)
+    id: Peps_L2N
+    name: 'EPS L2N power'
+    entity_category: diagnostic
+    register_type: read
+    address: 130
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # confidence: very high (name: LCD Data › UPS `SupsL1N` + 18kPV manual v2.4.2 p.76 Data › UPS
+    #             figure + Modbus PDF; unit: LCD `VA` + 18kPV LCD Menu Map p.14 glossary `SupsL1N`
+    #             in VA + Modbus PDF; was medium)
+    id: Seps_L1N
+    name: 'EPS L1N apparent power'
+    entity_category: diagnostic
+    register_type: read
+    address: 131
+    value_type: U_WORD
+    unit_of_measurement: 'VA'
+    device_class: apparent_power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # confidence: very high (name: LCD Data › UPS `SupsL2N` + 18kPV manual v2.4.2 p.76 Data › UPS
+    #             figure + Modbus PDF; unit: LCD `VA` + 18kPV LCD Menu Map p.14 glossary `SupsL2N`
+    #             in VA + Modbus PDF; was medium)
+    id: Seps_L2N
+    name: 'EPS L2N apparent power'
+    entity_category: diagnostic
+    register_type: read
+    address: 132
+    value_type: U_WORD
+    unit_of_measurement: 'VA'
+    device_class: apparent_power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # confidence: very high (name: LCD Data › UPS `EupsL1N_day` + 18kPV manual v2.4.2 p.76 Data ›
+    #             UPS figure + Modbus PDF; unit: LCD 0.1 kWh + 18kPV LCD Menu Map p.14 glossary
+    #             `EupsL1N_day` in kWh + Modbus PDF; was medium)
+    id: EepsL1N_day
+    name: 'EPS L1N energy today'
+    entity_category: diagnostic
+    register_type: read
+    address: 133
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # confidence: very high (name: LCD Data › UPS `EupsL2N_day` + 18kPV manual v2.4.2 p.76 Data ›
+    #             UPS figure + Modbus PDF; unit: LCD 0.1 kWh + 18kPV LCD Menu Map p.14 glossary
+    #             `EupsL2N_day` in kWh + Modbus PDF; was medium)
+    id: EepsL2N_day
+    name: 'EPS L2N energy today'
+    entity_category: diagnostic
+    register_type: read
+    address: 134
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # confidence: very high (name: LCD Data › UPS `EupsL1N_all` + 18kPV manual v2.4.2 p.76 Data ›
+    #             UPS figure + Modbus PDF; unit: LCD 0.1 kWh + 18kPV LCD Menu Map p.14 glossary
+    #             `EupsL1N_all` in kWh + Modbus PDF; was medium)
+    #       note: u32, IR 135 low word, IR 136 high word
+    id: EepsL1N_all
+    name: 'EPS L1N energy lifetime'
+    entity_category: diagnostic
+    register_type: read
+    address: 135
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # confidence: very high (name: LCD Data › UPS `EupsL2N_all` + 18kPV manual v2.4.2 p.76 Data ›
+    #             UPS figure + Modbus PDF; unit: LCD 0.1 kWh + 18kPV LCD Menu Map p.14 glossary
+    #             `EupsL2N_all` in kWh + Modbus PDF; was medium)
+    #       note: u32, IR 137 low word, IR 138 high word
+    id: EepsL2N_all
+    name: 'EPS L2N energy lifetime'
+    entity_category: diagnostic
+    register_type: read
+    address: 137
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#18kpv
+    # confidence: high (name: LCD Data › Grid `VgridL1N` + 18kPV manual v2.4.2 p.76 Data › Grid
+    #             figure, same label and place (also v2.1 p.81, v1.3.0 p.57) + 18kPV LCD Menu Map
+    #             p.14 glossary `VgridL1N`, grid L1-N voltage; unit: 0.1 V on the LCD + the Menu
+    #             Map's Vrms; the Modbus PDF's AFCI meaning doesn't apply on this image, which caps
+    #             it at high; was medium)
+    #       note: On the 18kPV this is the grid L1-N voltage in 0.1 V, not the Modbus PDF's AFCI CH1
+    #             current in mA. The ID keeps the analysis field name (rule 5); the 12000XP serves
+    #             the same reading at IR 193 as VgridL1N
+    id: AFCI_CurrCH1
+    name: 'Grid L1-N voltage'
+    entity_category: diagnostic
+    register_type: read
+    address: 140
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#18kpv
+    # confidence: high (name: LCD Data › Grid `VgridL2N` + 18kPV manual v2.4.2 p.76 Data › Grid
+    #             figure, same label and place (also v2.1 p.81, v1.3.0 p.57) + 18kPV LCD Menu Map
+    #             p.14 glossary `VgridL2N`, grid L2-N voltage; unit: 0.1 V on the LCD + the Menu
+    #             Map's Vrms; the Modbus PDF's AFCI meaning doesn't apply on this image, which caps
+    #             it at high; was medium)
+    #       note: On the 18kPV this is the grid L2-N voltage in 0.1 V, not the Modbus PDF's AFCI CH2
+    #             current in mA. The ID keeps the analysis field name (rule 5); the 12000XP serves
+    #             the same reading at IR 194 as VgridL2N
+    id: AFCI_CurrCH2
+    name: 'Grid L2-N voltage'
+    entity_category: diagnostic
+    register_type: read
+    address: 141
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#18kpv
@@ -1451,6 +2239,18 @@ sensor:
     state_class: total_increasing
     accuracy_decimals: 1
     filters: [{multiply: 0.1}]
+  #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#18kpv
+  # confidence: high (internal copy of the whole register for read-modify-write; its fields on the
+  #             18kPV: Model (low word) high, BatteryType high, the rating/grid codes not assessed,
+  #             Lithium brand medium on the values)
+  #       note: Whole register, for the Model text and the Battery type read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr000_internal, name: 'HR 0 internal', internal: true, register_type: holding, address: 0, value_type: U_WORD, accuracy_decimals: 0}
+  #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#18kpv
+  # confidence: high (internal copy of the whole register for read-modify-write; its fields on the
+  #             18kPV: Model (high word) high, Meter or CT (bit 0) high, Meter brand (bits 1-2)
+  #             medium on the values)
+  #       note: Whole register, for the Model text and the Meter or CT read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr001_internal, name: 'HR 1 internal', internal: true, register_type: holding, address: 1, value_type: U_WORD, accuracy_decimals: 0}
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#18kpv
@@ -1592,6 +2392,22 @@ sensor:
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr110_internal, name: 'HR 110 internal', internal: true, register_type: holding, address: 110, value_type: U_WORD, accuracy_decimals: 0}
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR113-SetComposedPhase.md#18kpv
+    # confidence: very high (LCD parallel page `Phase` 1 `U phase`, 2 `V phase`, 3 `W phase`, VP
+    #             `511B` = bits 0-1 of the same byte + 18kPV manual p.30, p.51 + Modbus PDF 1-3)
+    #       note: Read-only here: on the 18kPV Modbus writes of 0-3 are acknowledged but the phase
+    #             bits are not stored, in any role (the manual says the phase is detected from the
+    #             grid). SetComposedPhase_human shows it as the LCD does
+    id: SetComposedPhase
+    name: 'Parallel phase setting (raw)'
+    icon: mdi:sine-wave
+    entity_category: diagnostic
+    register_type: holding
+    address: 113
+    value_type: U_WORD
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
     # confidence: very high (LCD `Gen rated power(kW)` 0.1 kW + 18kPV manual p.49 figure and text +
     #             Modbus PDF meaning; 18kPV unit is 0.1 kW, default 120 = 12.0 kW, not the Modbus
@@ -1718,6 +2534,26 @@ number:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md#18kpv
+    # confidence: high (Monitor Center rule: Monitor Center Overview p.22, p.40 "Connect Time(s)";
+    #             was medium: firmware trace + Modbus PDF, u16 `0x200088fe`, writes 0-600; no LCD
+    #             field, 18kPV manual silent; the Lux 12K manual's Rule 21 `Connection delay time`
+    #             agrees on name, unit and the 600 s ceiling)
+    #       note: The factory refuses anything above 600 s
+    id: ConnectTime
+    name: 'Grid connection wait time'
+    entity_category: config
+    register_type: holding
+    address: 23
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0
+    max_value: 600
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md#18kpv
     # confidence: very high (LCD Advanced › `Reconnect time(S)`, s16 3.0 + 18kPV manual p.50
     #             Advanced figure `Reconnect time(S)` + Modbus PDF `ReconnectTime` s; writes 0-3600)
     id: ReconnectTime
@@ -1732,6 +2568,98 @@ number:
     min_value: 0
     max_value: 3600
     step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    # confidence: high (Monitor Center rule: Monitor Center Overview p.22, p.40 "Grid Volt Connect
+    #             Low(V)"; was medium: firmware trace + Modbus PDF, `0x20008946`, writes 0-2299 with
+    #             the defaults loaded; no LCD field, 18kPV manual silent; the Lux 12K manual's Rule
+    #             21 `Applicable voltage low` is the same connect-window limit)
+    #       note: Write bounds proven with the factory defaults loaded; they depend on the
+    #             neighbouring grid-protection values and the grid regulation, so a provisioned unit
+    #             may refuse part of this range
+    id: GridVoltConnLow
+    name: 'Grid volt connect low'
+    entity_category: config
+    register_type: holding
+    address: 25
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 0
+    max_value: 229.9
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    # confidence: high (Monitor Center rule: Monitor Center Overview p.22, p.40 "Grid Volt Connect
+    #             High(V)"; was medium: firmware trace + Modbus PDF, `0x20008944`, writes 2301-3200
+    #             with the defaults loaded; no LCD field, 18kPV manual silent; the Lux 12K manual's
+    #             Rule 21 `Applicable voltage high` is the same connect-window limit)
+    #       note: Write bounds proven with the factory defaults loaded; they depend on the
+    #             neighbouring grid-protection values and the grid regulation, so a provisioned unit
+    #             may refuse part of this range
+    id: GridVoltConnHigh
+    name: 'Grid volt connect high'
+    entity_category: config
+    register_type: holding
+    address: 26
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 230.1
+    max_value: 320
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    # confidence: high (Monitor Center rule: Monitor Center Overview p.22, p.41 "Grid Freq Connect
+    #             Low(Hz)"; was medium: firmware trace + Modbus PDF, `0x2000894a`, writes 4500-5999
+    #             with the defaults loaded; no LCD field, 18kPV manual silent; the Lux 12K manual's
+    #             Rule 21 `Applicable frequency low` lies inside the range)
+    #       note: Write bounds proven with the factory defaults loaded; they depend on the
+    #             neighbouring grid-protection values and the grid regulation, so a provisioned unit
+    #             may refuse part of this range
+    id: GridFreqConnLow
+    name: 'Grid freq connect low'
+    entity_category: config
+    register_type: holding
+    address: 27
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    mode: box
+    min_value: 45
+    max_value: 59.99
+    step: 0.01
+    multiply: 100
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    # confidence: high (Monitor Center rule: Monitor Center Overview p.22, p.40 "Grid Freq Connect
+    #             High(Hz)"; was medium: firmware trace + Modbus PDF, `0x20008948`, writes 5001-6700
+    #             with the defaults loaded; no LCD field, 18kPV manual silent; the Lux 12K manual's
+    #             Rule 21 `Applicable frequency high` lies inside the range)
+    #       note: Write bounds proven with the factory defaults loaded; they depend on the
+    #             neighbouring grid-protection values and the grid regulation, so a provisioned unit
+    #             may refuse part of this range
+    id: GridFreqConnHigh
+    name: 'Grid freq connect high'
+    entity_category: config
+    register_type: holding
+    address: 28
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    mode: box
+    min_value: 50.01
+    max_value: 67
+    step: 0.01
+    multiply: 100
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
@@ -1844,6 +2772,32 @@ number:
     entity_category: config
     register_type: holding
     address: 38
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 230.1
+    max_value: 320
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    # confidence: high (Monitor Center rule: 18kPV manual v2.4.2 p.50 web setting `Grid Volt Mov Avg
+    #             High(V)`, Installer Settings, a Monitor Center chapter; was medium: firmware trace
+    #             + Modbus PDF, `0x20008942`, writes 2301-3200 with the defaults loaded; no LCD
+    #             field)
+    #       note: Over-voltage trip point on a sliding average of the grid voltage (Modbus PDF
+    #             meaning; the averaging isn't traced). The 12000XP serves this register as a
+    #             constant 0
+    #       note: Write bounds proven with the factory defaults loaded; they depend on the
+    #             neighbouring grid-protection values and the grid regulation, so a provisioned unit
+    #             may refuse part of this range
+    id: GridVoltMovAvgHigh
+    name: 'Grid volt mov avg high'
+    entity_category: config
+    register_type: holding
+    address: 41
     value_type: U_WORD
     unit_of_measurement: 'V'
     device_class: voltage
@@ -1972,6 +2926,100 @@ number:
     max_value: 67
     step: 0.01
     multiply: 100
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    # confidence: high (Monitor Center rule: 18kPV manual v2.4.2 p.49 web setting `Reactive Power
+    #             Type`, Installer Settings, a Monitor Center chapter; was medium: firmware trace +
+    #             Modbus PDF, `0x20008905`, writes 0-7 with the defaults loaded; no LCD field)
+    #       note: A number, not a select: no source rates the individual mode values on the 18kPV.
+    #             The Modbus PDF lists 0 unity PF, 1 fixed PF, 2 default PF curve, 3 custom PF
+    #             curve, 4 capacitive Q %, 5 inductive Q %, 6 Q(V) curve, 7 Q(V) dynamic; those
+    #             meanings are unverified here
+    #       note: Write bounds proven with the factory defaults loaded; they depend on the
+    #             neighbouring grid-protection values and the grid regulation, so a provisioned unit
+    #             may refuse part of this range
+    id: ReactivePowerCMDType
+    name: 'Reactive power type'
+    icon: mdi:sine-wave
+    entity_category: config
+    register_type: holding
+    address: 59
+    value_type: U_WORD
+    mode: box
+    min_value: 0
+    max_value: 7
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    # confidence: high (Monitor Center rule: Monitor Center Overview p.22, p.41 "Active Power
+    #             Percent(%)", with an 18kPV example, 100 % = 12 kW output; was medium: firmware
+    #             trace + Modbus PDF, `0x20008906`, writes 0-100 with the defaults loaded; no LCD
+    #             field; the Lux 12K manual's Rule 21 `Maximum Active Power(%)` agrees on name,
+    #             unit, range and default)
+    #       note: Cap on the active output power, in % of rated
+    id: ActivePowerPercentCMD
+    name: 'Active power percent'
+    icon: mdi:percent
+    entity_category: config
+    register_type: holding
+    address: 60
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0
+    max_value: 100
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    # confidence: high (Monitor Center rule: 18kPV manual v2.4.2 p.49 web setting `Reactive Power
+    #             Percent (%)`, Installer Settings, a Monitor Center chapter; was medium: firmware
+    #             trace + Modbus PDF, `0x20008907`, writes 0-80 with the defaults loaded; no LCD
+    #             field; the Lux 12K manual's Rule 21 constant reactive power, 0-60 % of nameplate
+    #             apparent power, agrees on meaning and unit)
+    #       note: Write bounds proven with the factory defaults loaded; they depend on the
+    #             neighbouring grid-protection values and the grid regulation, so a provisioned unit
+    #             may refuse part of this range
+    id: ReactivePowerPercentCMD
+    name: 'Reactive power percent'
+    icon: mdi:percent
+    entity_category: config
+    register_type: holding
+    address: 61
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0
+    max_value: 80
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    # confidence: high (Monitor Center rule: 18kPV manual v2.4.2 p.49 web setting `PF CMD`,
+    #             Installer Settings, a Monitor Center chapter; was medium: firmware trace + Modbus
+    #             PDF, `0x2000894e`, writes 750-1000 with the defaults loaded; no LCD field; the Lux
+    #             12K manual's Rule 21 `Constant Power Factor` agrees on meaning and the default
+    #             1.000, with a floor of 0.8)
+    #       note: Power-factor setpoint, 0.001 per count. Only 750-1000 is proven on the 18kPV; the
+    #             Modbus PDF's second band (1750-2000, the other excitation) isn't, so it's left out
+    #       note: Write bounds proven with the factory defaults loaded; they depend on the
+    #             neighbouring grid-protection values and the grid regulation, so a provisioned unit
+    #             may refuse part of this range
+    id: PFCMD
+    name: 'PF CMD'
+    icon: mdi:angle-acute
+    entity_category: config
+    register_type: holding
+    address: 62
+    value_type: U_WORD
+    device_class: power_factor
+    mode: box
+    min_value: 0.75
+    max_value: 1
+    step: 0.001
+    multiply: 1000
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
@@ -2601,6 +3649,28 @@ number:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    # confidence: high (Monitor Center rule: Monitor Center Overview p.21, p.37 "System Charge Volt
+    #             Limit(V)"; was medium: firmware bounds + Modbus PDF, u16 `0x20008a4c`, default
+    #             595, writes 400-595 = 40.0-59.5 V; no LCD field, 18kPV manual silent)
+    #       note: Whole-system cap on battery voltage while charging; how the firmware enforces it
+    #             isn't traced
+    id: SystemChargeVoltLimit
+    name: 'System charge voltage limit'
+    icon: mdi:battery-arrow-up
+    entity_category: config
+    register_type: holding
+    address: 228
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 40
+    max_value: 59.5
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     # confidence: high (LCD `Power2(kW)` + 18kPV manual p.55 "Grid Peak-Shaving Power2(kW)"; writes
     #             need HR 179 bit 7, then 0-255)
     #       note: Unit 0.1 kW. Writes are refused unless Grid peak-shaving (HR 179 bit 7) is on.
@@ -3012,6 +4082,73 @@ number:
 select:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#18kpv
+    # confidence: high (LCD Advanced `Battery type`: 0 `No battery`, 1 `Lead-acid`, 2 `Lithium`, VP
+    #             `510A` = bits 8-9 of the same byte `0x200088ed`, seeded + 18kPV manual p.50 text,
+    #             the same three choices, and p.50 Advanced figure; no Modbus PDF row)
+    #       note: HR 0 bits 8-9, written read-modify-write via hr000_internal. The factory refuses
+    #             3, and refuses any HR 0 write while the inverter is in its Programming state
+    #       note: On the 18kPV a change of battery type loads no other register (unlike the 6000XP);
+    #             the config is saved
+    id: BatteryType
+    name: 'Battery type'
+    icon: mdi:battery-unknown
+    entity_category: config
+    address: 0
+    value_type: U_WORD
+    optionsmap:
+      'No battery': 0
+      'Lead-acid': 1
+      'Lithium': 2
+    lambda: |-
+      // The field is bits 8-9 of HR 0: map it here (select has no bitmask).
+      switch ((x & 0x0300) >> 8) {
+        case 0: return std::string("No battery");
+        case 1: return std::string("Lead-acid");
+        case 2: return std::string("Lithium");
+      }
+      return {};
+    write_lambda: |-
+      // HR 0 packs other settings: read-modify-write via hr000_internal.
+      if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x0300) | ((((uint16_t) (value)) << 8) & 0x0300);
+      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(hr000_internal).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#18kpv
+    # confidence: high (on the 18kPV: LCD Advanced `Meter or CT`: 0 `Meter`, 1 `CT`, VP `5106` = bit
+    #             0 of `0x200088ee`, seeded + 18kPV manual p.50 Advanced figure `Meter or CT` and
+    #             v2.4.2 p.80 text; no Modbus PDF row)
+    #       note: HR 1 bit 0, written read-modify-write via hr001_internal; HR 1 accepts any word.
+    #             The ID is the 12000XP field name (an AFCI-board poll there); whether the bit also
+    #             gates an AFCI poll on the 18kPV isn't traced
+    id: AFCIPollEn
+    name: 'Meter or CT'
+    icon: mdi:meter-electric
+    entity_category: config
+    address: 1
+    value_type: U_WORD
+    optionsmap:
+      'Meter': 0
+      'CT': 1
+    lambda: |-
+      // The field is bit 0 of HR 1: map it here (select has no bitmask).
+      switch (x & 0x0001) {
+        case 0: return std::string("Meter");
+        case 1: return std::string("CT");
+      }
+      return {};
+    write_lambda: |-
+      // HR 1 packs other settings: read-modify-write via hr001_internal.
+      if (std::isnan(id(hr001_internal).state)) { ESP_LOGW("lxp", "HR 1 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr001_internal).state & ~0x0001) | (((uint16_t) (value)) & 0x0001);
+      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(hr001_internal).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
     # confidence: very high (LCD Basic › `Standby:` checkbox, ticked when the bit is 0 + 18kPV
     #             manual p.47 text and Basic figure `Standby` + Modbus PDF)
@@ -3070,6 +4207,30 @@ select:
       const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
       id(hr110_internal).publish_state(word);
       return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR112-SetSystemType.md#18kpv
+    # confidence: very high (values 1-3: LCD parallel page `Role` 1 `1 phase master`, 2 `Slave`, 3
+    #             `3 phase master` + 18kPV manual p.51, p.70, p.72 + Modbus PDF); value 0 high (LCD
+    #             and 18kPV manual `2 x 208 master`; the Modbus PDF's 0 = non-parallel doesn't
+    #             apply)
+    #       note: The factory refuses a write of 0, so 2 x 208 master is shown but not written from
+    #             here (4 would store 0, docs/31 Q18, but that relies on a factory quirk)
+    id: SetSystemType
+    name: 'Parallel role setting'
+    icon: mdi:account-supervisor
+    entity_category: config
+    address: 112
+    value_type: U_WORD
+    optionsmap:
+      '2 x 208 master': 0
+      '1 phase master': 1
+      'Slave': 2
+      '3 phase master': 3
+    write_lambda: |-
+      // The factory refuses a write of 0 (docs/31 Q18): don't send it.
+      if (value == 0) { ESP_LOGW("lxp", "HR 112: 2 x 208 master can't be set over Modbus"); return {}; }
+      return value;
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
@@ -3197,6 +4358,27 @@ select:
       '240V': 2
       '230V': 3
       '200V/100V': 4
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR090_091-EPS-output.md#18kpv
+    # confidence: high (Monitor Center rule: Monitor Center Overview p.20, p.28 "EPS Voltage
+    #             Set(V)", options 202, 208, 220, 230, 240, exactly the set the firmware accepts;
+    #             18kPV manual v2.4.2 p.47 web setting name; was medium: firmware, u16 `0x2000895a`,
+    #             default 230; no LCD field)
+    #       note: The factory refuses any other value. Writing Grid type 240V/120V (HR 205 = 0) also
+    #             sets this to 240
+    id: EPSVoltageSet
+    name: 'EPS voltage set'
+    icon: mdi:power-plug-battery
+    entity_category: config
+    address: 90
+    value_type: U_WORD
+    optionsmap:
+      '202 V': 202
+      '208 V': 208
+      '220 V': 220
+      '230 V': 230
+      '240 V': 240
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR090_091-EPS-output.md#18kpv
@@ -3645,6 +4827,45 @@ binary_sensor:
       const std::string &s = id(WarningCode).state;
       if (s.size() != 10) return {};
       return s != "0x00000000";
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    #       note: On when any bit of FaultCode_BMS is set
+    id: FaultCode_BMS_summary
+    name: "Battery fault codes summary"
+    entity_category: diagnostic
+    device_class: problem
+    lambda: |-
+      const std::string &s = id(FaultCode_BMS).state;
+      if (s.size() != 6) return {};
+      return s != "0x0000";
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    #       note: On when any bit of WarningCode_BMS is set
+    id: WarningCode_BMS_summary
+    name: "Battery warning codes summary"
+    entity_category: diagnostic
+    device_class: problem
+    lambda: |-
+      const std::string &s = id(WarningCode_BMS).state;
+      if (s.size() != 6) return {};
+      return s != "0x0000";
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#18kpv
+    # confidence: high (on the 18kPV bit 2 mirrors HR 179 b11 AC couple enable: the LCD home-page
+    #             AC-couple icon VP `505A` comes from the same bit, proven by seeding + 18kPV manual
+    #             p.50 figure `AC couple` checkbox and p.29 AC-coupling text, as for HR 179 b11;
+    #             Modbus PDF has no row). Was low
+    #       note: The analysis names the register (ACInputType) but not this bit, hence _b2. On the
+    #             18kPV it is the AC couple enable itself (HR 179 bit 11, the ACCoupleEn switch),
+    #             not the 12000XP's "enabled and engaged"; it gates the home screen's AC-couple
+    #             block. The rest of IR 77 is not published on the 18kPV
+    id: ACInputType_b2
+    name: "AC couple active"
+    icon: mdi:solar-power-variant
+    register_type: read
+    address: 77
+    bitmask: 0x0004
 
 datetime:
   - platform: template
