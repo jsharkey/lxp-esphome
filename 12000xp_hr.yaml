@@ -77,6 +77,7 @@ text_sensor:
     #       (12000XP `HHHH-LLLL`, 18kPV 8 digits, 6000XP `CLAL`). Writes are checked per field
     #       (12000XP: a bad field gets exception 3).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+    # note: Other ESPHome projects may have labeled this hold_model_high or hold_model_low
     # note: Read-only: a write to HR 0 reloads the grid-protection, rating and battery defaults
     #       (rule 12). Battery type, lead-acid capacity and lithium type, its writable parts, are
     #       the BatteryType, LeadAcidCapacity and LithiumType selects
@@ -381,6 +382,7 @@ number:
     #       field. 18kPV: accepts 0-100. What 101 means is not traced on the 12000XP (it renders as
     #       `101%`).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    # note: Other ESPHome projects may have labeled this priority_charge_soc
     # note: Range 1-101: the factory accepts 101 (its boot value, which the HMI renders as 101 %)
     #       and refuses 0. What 101 means isn't traced; for HR 227 it is "no limit"
     # note: Its voltage partner is HR 201, PVChgFirstStopVolt
@@ -403,6 +405,7 @@ number:
     #       Default 57.4 V (56.4 V after selecting lead-acid); write range is per model (12000XP up
     #       to 59.0 V with no floor at 50 V; 18kPV 54.0-59.0 V; 6000XP 48.0-59.0 V).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
+    # note: Other ESPHome projects may have labeled this charge_voltage
     # note: lead-acid setting; also caps the BMS charge voltage (IR 83 = min(pack, HR 99)).
     id: ChargeVoltRef_holding
     name: 'Battery absorb voltage (lead-acid)'
@@ -424,6 +427,8 @@ number:
     #       Default 42.0 V; the 12000XP accepts 40.0-49.9 V, the 18kPV only its default 40.0 V, the
     #       6000XP 40.0 V up to the lower of HR 169 / HR 162.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
+    # note: Other ESPHome projects may have labeled this discharge_cutoff_voltage; one project also
+    #       uses that ID for IR 84 (DischgCutVolt)
     # note: factory accepts 40.0-49.9 V over Modbus (the HMI allows up to 56 V).
     id: CutVoltForDischg
     name: 'Battery discharge cut-off off-grid voltage'
@@ -445,6 +450,7 @@ number:
     #       250), 6000XP 0-110 A (default 110). In a battery-shared parallel system the 12000XP
     #       master's value is a system total, capped at 3520 A.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
+    # note: Other ESPHome projects may have labeled this charge_current_limit
     # note: whole amps; the factory sets no upper bound, 250 A is the manual maximum.
     id: ChargeCurr
     name: 'Battery charge current limit'
@@ -463,6 +469,7 @@ number:
     # what: Battery discharge-current limit, whole amps. 12000XP and 18kPV accept up to 250 A
     #       (12000XP default 250), 6000XP 0-110 A (default 110). Parallel behaviour as HR 101.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
+    # note: Other ESPHome projects may have labeled this discharge_current_limit
     id: DischgCurr
     name: 'Battery discharge current limit'
     entity_category: config
@@ -482,6 +489,7 @@ number:
     #       the Modbus write accepts 0-255), 18kPV 0.1 kW (default 120 = 12.0 kW). 6000XP serves it
     #       (0-255 accepted) but no screen or manual shows it, so its unit isn't traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR103-MaxBackFlow.md
+    # note: Other ESPHome projects may have labeled this feed_in_grid_power_percent
     # note: Whole % on the 12000XP, not the 18kPV's 0.1 kW. Range 0-100: the HMI clamps to 100 while
     #       the Modbus write takes 0-255 (range conflict), so only the part both allow
     # note: Active only with Export to grid (HR 21 bit 15) on; turning that off sets this to 0
@@ -506,6 +514,8 @@ number:
     #       form is this register; the voltage form is HR 169, and which is used follows Discharge
     #       Control (HR 120 bits 4-5). The 6000XP manual's 10 % resume hysteresis is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR105-EOD.md
+    # note: Other ESPHome projects may have labeled this on_grid_eod_soc or discharge_cutoff_soc;
+    #       another project uses discharge_cutoff_soc for HR 125 (SOCLowLimitForEPSDischg)
     # note: factory rejects values below max(10, HR 125).
     id: EOD
     name: 'Battery discharge cut-off on-grid SOC'
@@ -525,6 +535,7 @@ number:
     #       HMI −200..+200 in 5 W steps, Modbus −199..+199; 6000XP: −199..+199, default 20; 18kPV:
     #       any word, default −400.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md
+    # note: Other ESPHome projects may have labeled this ct_clamp_offset
     # note: factory accepts -199..199 W over Modbus; positive = import.
     id: wCT_PowerOffset
     name: 'CT power offset'
@@ -544,6 +555,8 @@ number:
     #       Must not exceed the on-grid cut-off (HR 105); on the 12000XP and 6000XP also ≤ HR 164.
     #       Default 15 % (12000XP, 6000XP). The SOC-mode counterpart of HR 100.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR121_125-reactive-derate-eps.md
+    # note: Other ESPHome projects may have labeled this discharge_cutoff_soc or
+    #       offgrid_discharge_cutoff_soc; another project uses discharge_cutoff_soc for HR 105 (EOD)
     # note: factory max is min(HR 105, HR 164, 100).
     id: SOCLowLimitForEPSDischg
     name: 'Battery discharge cut-off off-grid SOC'
@@ -563,6 +576,7 @@ number:
     #       Writes are refused unless the battery type is lead-acid (12000XP, 6000XP); then 48.0 V
     #       up to HR 99 (12000XP also ≤ 58.0 V); the 18kPV accepts 50.0-55.0 V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
+    # note: Other ESPHome projects may have labeled this hold_floating_voltage
     # note: the factory refused every write in a bare-boot test (likely needs battery type
     #       lead-acid).
     id: FloatChargeVolt
@@ -586,6 +600,7 @@ number:
     #       57.0 V), default 46.4 V; 6000XP the same writes; 18kPV 40.0-54.0 V, boot 40.0 V, used
     #       when HR 120 bit 1 is set in voltage mode (HR 179 b9).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
+    # note: Other ESPHome projects may have labeled this ac_charge_start_voltage
     # note: Modbus bounds untested; the PDF caps this at 52.0 V.
     id: ACChgStartVolt
     name: 'AC charge battery voltage begin'
@@ -606,6 +621,7 @@ number:
     #       12000XP from HR 158 (at least 48.0 V) to 59.0 V, default 48.0 V; 6000XP 48.0-59.0 V;
     #       18kPV 42.0-59.0 V, boot 56.0 V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
+    # note: Other ESPHome projects may have labeled this ac_charge_end_voltage
     id: ACChgEndVolt
     name: 'AC charge battery voltage end'
     entity_category: config
@@ -625,6 +641,7 @@ number:
     #       3 or 5). Range: 12000XP 1 % up to HR 161 (at most 90 %), default 20 %; 6000XP 1 % up to
     #       HR 161; 18kPV 0-90 %, boot 5 %, used when HR 120 bit 1 is set in SOC mode.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
+    # note: Other ESPHome projects may have labeled this ac_charge_start_soc
     id: ACChgStartSOC
     name: 'AC charge battery SOC begin'
     icon: mdi:battery-charging-high
@@ -643,6 +660,7 @@ number:
     #       (at least 20 %) to 100 %, default 100 %; 6000XP 20-100 %. Not served on the 18kPV, whose
     #       stop SOC is HR 67.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
+    # note: Other ESPHome projects may have labeled this ac_charge_end_soc
     id: ACChgEndSOC
     name: 'AC charge battery SOC end'
     icon: mdi:battery-charging-high
@@ -662,6 +680,7 @@ number:
     #       HR 100)` to 56.0 V on the 12000XP and 6000XP (default 44.0 V); not served on the 18kPV.
     #       The alarm path that consumes it is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR162_165-BatLow-discharge-cutoff.md
+    # note: Other ESPHome projects may have labeled this battery_warning_voltage
     # note: factory min is max(40.0 V, HR 100).
     id: BatLowVoltage
     name: 'Battery warning voltage'
@@ -683,6 +702,7 @@ number:
     #       (default 20 %), wider than the manuals' 0-90 %; not served on the 18kPV. The alarm path
     #       is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR162_165-BatLow-discharge-cutoff.md
+    # note: Other ESPHome projects may have labeled this battery_warning_soc
     # note: factory min is HR 125.
     id: BatLowSOC
     name: 'Battery warning SOC'
@@ -703,6 +723,7 @@ number:
     #       seen); 6000XP writes accept 0-110 A; the manuals give 0-100, 0-125 and 0-250 A. Not
     #       served on the 18kPV.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md
+    # note: Other ESPHome projects may have labeled this ac_charge_battery_current
     id: ACChgBatCurrent
     name: 'AC charge battery current'
     entity_category: config
@@ -723,6 +744,7 @@ number:
     #       on 18kPV writes; default 42.0 V (12000XP, 6000XP), 40.0 V (18kPV). The Modbus PDF's
     #       TakeLoadTogether gate is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md
+    # note: Other ESPHome projects may have labeled this ongrid_eod_voltage
     # note: HMI min is max(HR 100, 40.0 V).
     id: OngridEOD_Voltage
     name: 'Battery discharge cut-off on-grid voltage'
@@ -745,6 +767,8 @@ number:
     #       word, scale not traced. How the firmware enforces the cap (e.g. by trimming charge
     #       power) is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
+    # note: Other ESPHome projects may have labeled this max_ac_input_power or
+    #       hold_max_ac_input_power
     # note: 0.1 kW, not the Modbus PDF's W. Range 0-24.0 kW: the write limit is a runtime maximum,
     #       24.0 kW standalone and 999.0 kW once parallel (HR 112 not 0; setting HR 112 to parallel
     #       also sets this to 999.0)
@@ -769,6 +793,8 @@ number:
     #       the 18kPV (default 12.0 kW). On the 12000XP it is pushed to the DSP. The "90 % of the
     #       generator" behaviour the manuals describe is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
+    # note: Other ESPHome projects may have labeled this generator_max_power,
+    #       max_generator_input_power or hold_max_generator_input_power
     id: GenRatePower
     name: 'Generator input power limit'
     icon: mdi:engine
@@ -881,6 +907,7 @@ number:
     #       1-90 (0 refused); 18kPV 0-99; 6000XP 1 % up to HR 197. Defaults 20 % (12000XP, 6000XP),
     #       10 % (18kPV).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
+    # note: Other ESPHome projects may have labeled this generator_start_soc
     # note: factory rejects 0.
     id: GenChgStartSOC
     name: 'Generator charge begin SOC'
@@ -899,6 +926,7 @@ number:
     # what: Generator-charge end SOC, integer %: charging stops at or above it once the DSP
     #       confirms. 20-100 % (12000XP, 6000XP); 18kPV 11-100 above HR 196. Default 100 %.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
+    # note: Other ESPHome projects may have labeled this generator_stop_soc
     id: GenChgEndSOC
     name: 'Generator charge end SOC'
     icon: mdi:engine
@@ -918,6 +946,8 @@ number:
     #       (18kPV). Writes: 12000XP ≥ 1 A, HMI to its runtime limit (250 A seen); 6000XP 1-110 A;
     #       18kPV 0-4000. Pushed to the DSP on the 12000XP.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
+    # note: Other ESPHome projects may have labeled this generator_charge_current,
+    #       generator_charge_current_actual, max_gen_charge_current or hold_max_gen_charge_current
     # note: factory rejects 0 and sets no upper bound; 250 A is the manual maximum.
     id: MaxGenChgBatCurr
     name: 'Generator charge current limit'
@@ -1248,6 +1278,7 @@ number:
     #       %. Boot 10 % on the 12000XP and 6000XP (= 6000XP manual's +10 %); editor / writes 2-100
     #       %. Not the Modbus PDF's `BatLowBack*` (HR 163/165). Not served on the 18kPV.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    # note: Other ESPHome projects may have labeled this hysteresis_soc
     # note: A margin above the discharge cut-off SOC that must be regained before discharge resumes,
     #       not an absolute level (not HR 163/165). Range 2-100 % from the HMI editor; Modbus write
     #       bounds aren't characterised. Shown on the HMI in SOC discharge mode
@@ -1295,7 +1326,8 @@ number:
     #       lead-acid loads 350 Ah. In lead-acid mode IR 97 reads it back. The 18kPV doesn't serve
     #       it.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md
-    # note: Other ESPHome projects may have labeled this BatCapacity_holding
+    # note: Other ESPHome projects may have labeled this BatCapacity_holding or
+    #       hold_battery_capacity
     # note: Lead-acid only: the HMI shows it as Lead-acid Capacity only with Battery Type Lead-acid
     #       (rule 8)
     # note: Range 1-10000: the factory accepts 1-65535 and the 12000XP manual gives 0-10000 (range
@@ -1318,6 +1350,8 @@ number:
     #       stage (shown then as `Vchgref` / IR 83). 12000XP and 6000XP accept 48.0-59.0 V (0
     #       refused), default 58.8 V; the 18kPV doesn't serve it.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md
+    # note: Other ESPHome projects may have labeled this equalization_voltage or
+    #       hold_equalization_voltage
     # note: Lead-acid only (12000XP manual p.68, rule 8)
     # note: Range 50.0-59.0 V: the factory accepts 48.0-59.0 V and the manual gives 50-59 V (range
     #       conflict), so only the part both allow
@@ -1341,6 +1375,8 @@ number:
     #       (the date link is inferred). 12000XP and 6000XP accept 0-365, default 30; the 18kPV
     #       doesn't serve it.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md
+    # note: Other ESPHome projects may have labeled this equalization_period or
+    #       hold_equalization_period
     # note: Lead-acid only (12000XP manual p.68, rule 8). Days between equalization cycles; the
     #       factory accepts 0-365
     id: EqualizationInterval
@@ -1361,6 +1397,7 @@ number:
     # what: Length of the equalize stage in hours (the hour rate isn't measured); 0 disables
     #       equalization. 12000XP and 6000XP accept 0-24, default 0; the 18kPV doesn't serve it.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md
+    # note: Other ESPHome projects may have labeled this equalization_time or hold_equalization_time
     # note: Lead-acid only (12000XP manual p.68, rule 8). Length of the equalize stage; 0 disables
     #       equalization. The factory accepts 0-24, and a write also stamps today's date as the
     #       start of the equalization period (inferred)
@@ -1385,6 +1422,7 @@ select:
     #       18kPV). A change reloads battery defaults (12000XP loader; 6000XP HR 99/120/147/204; the
     #       18kPV loads none).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+    # note: Other ESPHome projects may have labeled this battery_type or hold_battery_type
     # note: HR 0 bits 8-9. The factory refuses 3 (exception 3)
     # note: A change runs the battery defaults loader, which resets the battery settings (12000XP
     #       manual p.66), HR 147 included
@@ -1420,6 +1458,8 @@ select:
     #       bits this way; its capacity is HR 204.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md#how-the-battery-type-is-selected
+    # note: Other ESPHome projects may have labeled this lead_acid_capacity or
+    #       hold_lead_acid_capacity
     # note: HR 0 bits 10-14, which mean Battery lithium type with a lithium battery (the
     #       LithiumType entity). So the select shows a value only while Battery type is Lead-Acid,
     #       and a write is refused otherwise (gated write)
@@ -1517,6 +1557,8 @@ select:
     #       the 12000XP). Codes 0-31; names differ by source (12000XP HMI 1 `HinaESS`, while EG4
     #       manuals say 1 for EG4 batteries; unresolved), so use the HMI/Lux tables for names.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+    # note: Other ESPHome projects may have labeled this lithium_battery_brand or
+    #       hold_lithium_battery_brand
     # note: HR 0 bits 10-14, which mean Lead-acid capacity with a lead-acid battery (the
     #       LeadAcidCapacity select). So the select shows a value only while Battery type is
     #       Lithium, and a write is refused otherwise (gated write)
@@ -1601,6 +1643,7 @@ select:
     #       label (12000XP resets them to 4 at boot). 18kPV: the three-input 0-7 list (0 no PV … 7
     #       all three independent).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR020-PVInputModel.md
+    # note: Other ESPHome projects may have labeled this pv_input_mode or hold_pv_input_mode
     # note: factory also accepts 1, 2, 5-7 but they are meaningless and reset to 4 at boot.
     id: PVInputModel
     name: 'PV input mode'
@@ -1618,6 +1661,7 @@ select:
     #       `Standby:` box is ticked when the bit is 0. The 12000XP boot check forces it back to 1,
     #       so Standby doesn't survive a reboot there.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md
+    # note: Other ESPHome projects may have labeled this normal_or_standby or flag_standby
     # note: Standby does not survive an inverter reboot (the boot sanitiser sets Normal).
     id: FuncEn_SetToStandby
     name: 'Normal or standby'
@@ -1650,6 +1694,7 @@ select:
     #       profile; 127 isn't in its manual); 18kPV: 202, 208, 220, 230, 240 (default 230). Other
     #       values, including the Modbus PDF's 277, are refused.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR090_091-EPS-output.md
+    # note: Other ESPHome projects may have labeled this hold_eps_voltage_set
     id: EPSVoltageSet
     name: 'EPS nominal voltage'
     icon: mdi:power-plug-battery
@@ -1670,6 +1715,7 @@ select:
     #       grid-protection table (HR 25-62) and HR 21. Default 50 at cold boot on the 12000XP and
     #       6000XP (60 on a 6000XP US profile).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR090_091-EPS-output.md
+    # note: Other ESPHome projects may have labeled this hold_eps_frequency_set
     id: EPSFreqSet
     name: 'EPS nominal frequency'
     icon: mdi:power-plug-battery
@@ -1758,7 +1804,8 @@ select:
     #       18kPV only bit 1 is used: 1 starts charging from the SOC/voltage start threshold (HR 160
     #       / HR 158), 0 charges whenever below the stop limit; values 2-7 act as 0.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md
-    # note: Other ESPHome projects may have labeled this ACChargeType
+    # note: Other ESPHome projects may have labeled this ACChargeType, ac_charge_type or
+    #       hold_ac_charge_type
     id: stSysEnable_ACChargeType
     name: 'AC charge based on'
     icon: mdi:battery-charging-high
@@ -1797,7 +1844,8 @@ select:
     #       offered: the 12000XP rewrites it at boot, and the 6000XP LCD shows bit 4 only. Stored
     #       but not shown on the 18kPV, whose `Operating Mode` selector is another setting.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md
-    # note: Other ESPHome projects may have labeled this DischgCtrlType
+    # note: Other ESPHome projects may have labeled this DischgCtrlType, discharge_control_type or
+    #       hold_discharge_control_type
     id: stSysEnable_DischgCtrlType
     name: 'Battery discharge control based on'
     icon: mdi:battery-arrow-down
@@ -1858,6 +1906,7 @@ select:
     #       Modbus PDF's 2 = GEN can't be stored); default APL. The 18kPV doesn't serve it (reads
     #       0). The 20/10 ms transfer times are the Modbus PDF's, not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR146-LineMode.md
+    # note: Other ESPHome projects may have labeled this hold_line_mode_input
     id: LineMode
     name: 'AC input range'
     icon: mdi:transmission-tower-import
@@ -1893,6 +1942,7 @@ switch:
     # what: Export-to-grid enable, the `Export to Grid` checkbox on the 12000XP HMI and 18kPV LCD: 1
     #       allows export. On the 12000XP it is cleared by the regional defaults.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md
+    # note: Other ESPHome projects may have labeled this feed_in_grid or flag_feed_in_grid
     # note: Turning it off sets Export to grid limit (HR 103) to 0. The regional defaults clear it
     id: FuncEn_FeedInGridEn
     name: 'Export to grid'
@@ -1914,7 +1964,8 @@ switch:
     #       battery. Served and writable on all three models; cold-boot/factory-restore default is
     #       set (enabled).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
-    # note: Other ESPHome projects may have labeled this FunctionEn1_PVGridOffEn
+    # note: Other ESPHome projects may have labeled this FunctionEn1_PVGridOffEn, pv_grid_off or
+    #       flag_pv_grid_off
     id: FunctionEn1_ubPVGridOffEn
     name: 'PV off-grid without battery'
     icon: mdi:battery-off-outline
@@ -1935,7 +1986,8 @@ switch:
     #       HR 112 = 1 or 3 sets it and HR 112 = 0 clears it, and with HR 112 ≠ 0 it widens the HR
     #       101/102 limits to system totals. The master-broadcast behaviour is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
-    # note: Other ESPHome projects may have labeled this FunctionEn1_BatShared
+    # note: Other ESPHome projects may have labeled this FunctionEn1_BatShared, battery_shared or
+    #       flag_battery_shared
     id: FunctionEn1_ubBatShared
     name: 'Battery shared'
     icon: mdi:battery-sync
@@ -1955,6 +2007,7 @@ switch:
     # what: Buzzer (alarm) enable, not named by the Modbus PDF. 12000XP and 6000XP show it; the
     #       18kPV stores it only.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
+    # note: Other ESPHome projects may have labeled this buzzer_enable or flag_buzzer
     # note: The analysis names the register (FunctionEn1) but not this bit, hence _b7
     id: FunctionEn1_b7
     name: 'Buzzer'
@@ -1975,6 +2028,7 @@ switch:
     # what: Green function (idle power saving) enable, not named by the Modbus PDF. 12000XP HMI and
     #       6000XP manual. The 60 W / 10 min cut-off is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
+    # note: Other ESPHome projects may have labeled this green_mode or flag_green_mode
     # note: The analysis names the register (FunctionEn1) but not this bit, hence _b14
     id: FunctionEn1_b14
     name: 'Green function'
@@ -2294,6 +2348,7 @@ datetime:
     #       windows with limits is not traced. Start minute (0-59) of window P1, high byte of HR 68.
     #       Otherwise as HR 68 lo.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    # note: Other ESPHome projects may have labeled this hold_ac_charge_start_1
     # note: Analysis fields ACChgStartHour (HR 68 low byte) and ACChgStartMinute (HR 68 high byte);
     #       replaces the separate hour and minute numbers, which other configs may have labeled
     #       ACChgStartHour / ACChgStartMinute
@@ -2322,6 +2377,7 @@ datetime:
     # what: End hour of window P1, low byte of HR 69. Otherwise as HR 68 lo. End minute of window
     #       P1, high byte of HR 69. Otherwise as HR 68 lo.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    # note: Other ESPHome projects may have labeled this hold_ac_charge_end_1
     # note: Analysis fields ACChgEndHour (HR 69 low byte) and ACChgEndMinute (HR 69 high byte);
     #       replaces the separate hour and minute numbers, which other configs may have labeled
     #       ACChgEndHour / ACChgEndMinute
@@ -2350,6 +2406,7 @@ datetime:
     # what: Start hour of window P2 (T2), low byte of HR 70. Otherwise as HR 68 lo. Start minute of
     #       window P2, high byte of HR 70. Otherwise as HR 68 lo.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    # note: Other ESPHome projects may have labeled this hold_ac_charge_start_2
     # note: Analysis fields ACChgStartHour1 (HR 70 low byte) and ACChgStartMinute1 (HR 70 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACChgStartHour1 / ACChgStartMinute1
@@ -2378,6 +2435,7 @@ datetime:
     # what: End hour of window P2, low byte of HR 71. Otherwise as HR 68 lo. End minute of window
     #       P2, high byte of HR 71. Otherwise as HR 68 lo.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    # note: Other ESPHome projects may have labeled this hold_ac_charge_end_2
     # note: Analysis fields ACChgEndHour1 (HR 71 low byte) and ACChgEndMinute1 (HR 71 high byte);
     #       replaces the separate hour and minute numbers, which other configs may have labeled
     #       ACChgEndHour1 / ACChgEndMinute1
@@ -2406,6 +2464,7 @@ datetime:
     # what: Start hour of window P3 (T3), low byte of HR 72. Otherwise as HR 68 lo. Start minute of
     #       window P3, high byte of HR 72. Otherwise as HR 68 lo.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    # note: Other ESPHome projects may have labeled this hold_ac_charge_start_3
     # note: Analysis fields ACChgStartHour2 (HR 72 low byte) and ACChgStartMinute2 (HR 72 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACChgStartHour2 / ACChgStartMinute2
@@ -2434,6 +2493,7 @@ datetime:
     # what: End hour of window P3, low byte of HR 73. Otherwise as HR 68 lo. End minute of window
     #       P3, high byte of HR 73. Otherwise as HR 68 lo.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    # note: Other ESPHome projects may have labeled this hold_ac_charge_end_3
     # note: Analysis fields ACChgEndHour2 (HR 73 low byte) and ACChgEndMinute2 (HR 73 high byte);
     #       replaces the separate hour and minute numbers, which other configs may have labeled
     #       ACChgEndHour2 / ACChgEndMinute2
@@ -2465,6 +2525,7 @@ datetime:
     #       traced here. Served on the 12000XP and 6000XP; not on the 18kPV (reads 0). Start minute
     #       (0-59) of window P1, the high byte of HR 152. Otherwise as HR 152 lo.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+    # note: Other ESPHome projects may have labeled this hold_ac_first_start_1
     # note: Analysis fields ACFirstStartHour (HR 152 low byte) and ACFirstStartMinute (HR 152 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACFirstStartHour / ACFirstStartMinute
@@ -2493,6 +2554,7 @@ datetime:
     # what: End hour (0-23) of window P1, low byte of HR 153. Otherwise as HR 152 lo. End minute
     #       (0-59) of window P1, high byte of HR 153. Otherwise as HR 152 lo.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+    # note: Other ESPHome projects may have labeled this hold_ac_first_end_1
     # note: Analysis fields ACFirstEndHour (HR 153 low byte) and ACFirstEndMinute (HR 153 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACFirstEndHour / ACFirstEndMinute
@@ -2521,6 +2583,7 @@ datetime:
     # what: Start hour of window P2, low byte of HR 154. Otherwise as HR 152 lo. Start minute of
     #       window P2, high byte of HR 154. Otherwise as HR 152 lo.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+    # note: Other ESPHome projects may have labeled this hold_ac_first_start_2
     # note: Analysis fields ACFirstStartHour1 (HR 154 low byte) and ACFirstStartMinute1 (HR 154 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACFirstStartHour1 / ACFirstStartMinute1
@@ -2549,6 +2612,7 @@ datetime:
     # what: End hour of window P2, low byte of HR 155. Otherwise as HR 152 lo. End minute of window
     #       P2, high byte of HR 155. Otherwise as HR 152 lo.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+    # note: Other ESPHome projects may have labeled this hold_ac_first_end_2
     # note: Analysis fields ACFirstEndHour1 (HR 155 low byte) and ACFirstEndMinute1 (HR 155 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACFirstEndHour1 / ACFirstEndMinute1
@@ -2577,6 +2641,7 @@ datetime:
     # what: Start hour of window P3, low byte of HR 156. Otherwise as HR 152 lo. Start minute of
     #       window P3, high byte of HR 156. Otherwise as HR 152 lo.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+    # note: Other ESPHome projects may have labeled this hold_ac_first_start_3
     # note: Analysis fields ACFirstStartHour2 (HR 156 low byte) and ACFirstStartMinute2 (HR 156 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACFirstStartHour2 / ACFirstStartMinute2
@@ -2605,6 +2670,7 @@ datetime:
     # what: End hour of window P3, low byte of HR 157. Otherwise as HR 152 lo. End minute of window
     #       P3, high byte of HR 157. Otherwise as HR 152 lo.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+    # note: Other ESPHome projects may have labeled this hold_ac_first_end_3
     # note: Analysis fields ACFirstEndHour2 (HR 157 low byte) and ACFirstEndMinute2 (HR 157 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACFirstEndHour2 / ACFirstEndMinute2

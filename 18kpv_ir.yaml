@@ -13,6 +13,7 @@ text_sensor:
     #       link loss and `0x02` during an update; it also sends `0x60`, which no document names.
     #       The 18kPV LCD shows the number only; the 6000XP shows it in hex.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#18kpv
+    # note: Other ESPHome projects may have labeled this state, status_string or lux_status_text
     # note: Texts for the codes rated high or very high on this model (0x00); any other code shows
     #       as raw hex
     id: State_human
@@ -35,6 +36,8 @@ text_sensor:
     #       12000XP bits 0 and 17 are set by the ARM itself. Per-bit names and model differences are
     #       in the bit tables below.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#18kpv
+    # note: Other ESPHome projects may have labeled this fault, fault_code_l, fault_code_h or
+    #       lux_fault_code
     # note: IR 60 is bits 0-15 and IR 61 bits 16-31. Published as 0xHHHHLLLL text, not a number: a
     #       32-bit word doesn't fit a float sensor exactly
     id: FaultCode
@@ -108,6 +111,8 @@ text_sensor:
     #       12000XP bits 0-9 are computed by the ARM (e.g. W008, firmware-version mismatch) and the
     #       rest relayed.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#18kpv
+    # note: Other ESPHome projects may have labeled this warning, warning_code_l, warning_code_h or
+    #       lux_warning_code
     # note: IR 62 is bits 0-15 and IR 63 bits 16-31. Published as 0xHHHHLLLL text, not a number: a
     #       32-bit word doesn't fit a float sensor exactly
     id: WarningCode
@@ -312,7 +317,8 @@ sensor:
     # what: Ppv_calc = Ppv1 + Ppv2 + Ppv3: the sum of the PV strings. The inverter serves no total
     #       PV power
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#18kpv
-    # note: Other ESPHome projects may have labeled this Ppv
+    # note: Other ESPHome projects may have labeled this Ppv, pv_total_pow or
+    #       lux_current_solar_output
     id: Ppv_calc
     name: "PV power"
     icon: mdi:solar-power
@@ -326,7 +332,8 @@ sensor:
     # what: Epv_day_calc = Epv1_day + Epv2_day + Epv3_day: the sum of the PV string counters (rule
     #       21)
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this Epv_day
+    # note: Other ESPHome projects may have labeled this Epv_day, pv_total_energy_today or
+    #       lux_daily_solar
     id: Epv_day_calc
     name: "PV energy today"
     icon: mdi:solar-power
@@ -340,7 +347,7 @@ sensor:
     # what: Epv_all_calc = Epv1_all + Epv2_all + Epv3_all: the sum of the PV string counters (rule
     #       21)
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this Epv_all
+    # note: Other ESPHome projects may have labeled this Epv_all or lux_total_solar
     id: Epv_all_calc
     name: "PV energy lifetime"
     icon: mdi:solar-power
@@ -370,6 +377,8 @@ sensor:
     #       safety CPU's own sample relayed to the ARM, not the MPPT controller's reading. Served on
     #       all three models.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#18kpv
+    # note: Other ESPHome projects may have labeled this pv1_volt, lux_current_solar_voltage_1 or
+    #       pv1_voltage
     id: Vpv1
     name: 'PV1 voltage'
     register_type: read
@@ -384,6 +393,8 @@ sensor:
     modbus_controller_id: inverter_1
     # what: PV input 2 (MPPT 2) voltage, 0.1 V per count, 1 dp; same source and models as IR 1.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#18kpv
+    # note: Other ESPHome projects may have labeled this pv2_volt, lux_current_solar_voltage_2 or
+    #       pv2_voltage
     id: Vpv2
     name: 'PV2 voltage'
     register_type: read
@@ -399,6 +410,7 @@ sensor:
     # what: PV input 3 (MPPT 3) voltage, 0.1 V per count, 1 dp. Live on the 18kPV only: the 12000XP
     #       serves a constant 0 and the 6000XP (two MPPTs) a RAM value with no PV3 input behind it.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_current_solar_voltage_3 or pv3_voltage
     id: Vpv3
     name: 'PV3 voltage'
     register_type: read
@@ -417,6 +429,7 @@ sensor:
     #       parallel slave serves the master's value. The 18kPV LCD Menu Map describes the same BMS
     #       / lead-acid split; on the 18kPV and 6000XP the switch isn't traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR004-Vbat.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_battery_voltage or battery_voltage
     id: Vbat
     name: 'Battery voltage'
     register_type: read
@@ -434,6 +447,7 @@ sensor:
     #       estimates it from the battery voltage; with no battery it is 0 (12000XP trace; the other
     #       models' lead-acid path isn't traced).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md#18kpv
+    # note: Other ESPHome projects may have labeled this bat_soc, lux_battery_percent or battery_soc
     id: SOC
     name: 'Battery SOC'
     register_type: read
@@ -450,6 +464,7 @@ sensor:
     #       it is refreshed only on lithium with BMS comms; on lead-acid or no battery it keeps its
     #       last value.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md#18kpv
+    # note: Other ESPHome projects may have labeled this battery_health
     # note: High byte of IR 5 (SOC is the low byte). A BMS-side byte; its lead-acid behaviour isn't
     #       traced on the 18kPV
     id: SOH
@@ -470,6 +485,8 @@ sensor:
     #       voltage × current; the 18kPV receives it in a telemetry frame (a negative value serves
     #       as `0xFFFF`).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#18kpv
+    # note: Other ESPHome projects may have labeled this pv1_pow, lux_current_solar_output_1 or
+    #       pv1_power
     # note: The LCD shows this word as kW with one decimal (docs/31 Q16); the register is W, as on
     #       the 12000XP.
     id: Ppv1
@@ -485,6 +502,8 @@ sensor:
     modbus_controller_id: inverter_1
     # what: PV input 2 (MPPT 2) power, 1 W per count; same handling and models as IR 7.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#18kpv
+    # note: Other ESPHome projects may have labeled this pv2_pow, lux_current_solar_output_2 or
+    #       pv2_power
     # note: The LCD shows this word as kW with one decimal (docs/31 Q16); the register is W, as on
     #       the 12000XP.
     id: Ppv2
@@ -501,6 +520,7 @@ sensor:
     # what: PV input 3 (MPPT 3) power, 1 W per count. Live on the 18kPV only; the 12000XP and 6000XP
     #       serve a constant 0.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_current_solar_output_3 or pv3_power
     # note: The LCD shows this word as kW with one decimal (docs/31 Q16); the register is W, as on
     #       the 12000XP.
     id: Ppv3
@@ -519,6 +539,8 @@ sensor:
     #       computed from on the 12000XP (BMS or the inverter's sample) isn't traced; on the 18kPV
     #       it is published only in modes that charge (see IR 0).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md#18kpv
+    # note: Other ESPHome projects may have labeled this bat_charge, lux_battery_charge,
+    #       charge_power or battery_charge_power
     id: Pcharge
     name: 'Battery charge power'
     register_type: read
@@ -533,6 +555,8 @@ sensor:
     # what: Battery discharging power, 1 W per count, 0 dp, unsigned (0 while charging); same
     #       handling as IR 10. On the 18kPV it is published only in battery-discharge modes.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md#18kpv
+    # note: Other ESPHome projects may have labeled this bat_discharge, lux_battery_discharge,
+    #       discharge_power or battery_discharge_power
     id: Pdischarge
     name: 'Battery discharge power'
     register_type: read
@@ -548,6 +572,8 @@ sensor:
     #       it is the safety CPU's own grid sample; the 6000XP serves the same value (its LCD shows
     #       only the per-leg IR 193/194).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#18kpv
+    # note: Other ESPHome projects may have labeled this grid_volt, lux_grid_voltage_r,
+    #       lux_grid_voltage_live or grid_voltage_r
     id: VacR
     name: 'Grid voltage'
     register_type: read
@@ -571,7 +597,9 @@ sensor:
     #       are undocumented
     # note: Not a voltage on the 18kPV: the Modbus PDF's VacS (S-phase grid voltage) meaning doesn't
     #       apply
-    # note: Other ESPHome projects may have labeled this VacS
+    # note: Other ESPHome projects may have labeled this VacS, lux_grid_voltage_s or grid_voltage_s;
+    #       the snake_case ones mean the grid S-phase voltage, which this register doesn't carry
+    #       here
     id: VacS_lo
     name: 'No discharge or charge reason (raw)'
     icon: mdi:information-outline
@@ -588,6 +616,8 @@ sensor:
     #       logic tests; the other bits aren't traced. 18kPV: a count of grid on/off switches, raw.
     #       6000XP: served, not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_grid_voltage_t or grid_voltage_t; those
+    #       projects mean the grid T-phase voltage, which this register doesn't carry here
     id: VacT
     name: "Grid on-off count"
     icon: mdi:counter
@@ -602,6 +632,8 @@ sensor:
     #       2 dp; the register always carries 0.01 Hz. On the 12000XP it is the safety CPU's own
     #       grid sample.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR015-Fac.md#18kpv
+    # note: Other ESPHome projects may have labeled this grid_freq, lux_grid_frequency_live or
+    #       grid_frequency
     id: Fac
     name: 'Grid frequency'
     register_type: read
@@ -619,6 +651,8 @@ sensor:
     #       of one signed safety-CPU power word, so it is 0 whenever IR 17 is non-zero; the 18kPV
     #       publishes it only in modes that invert (see IR 0).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_power_from_inverter_live or
+    #       inverter_power
     # note: Diagnostic by user override (never on home); the LCD home page uses it only to pick the
     #       inverter flow arrow
     id: Pinv
@@ -637,6 +671,7 @@ sensor:
     #       W per count, 0 dp. On the 12000XP it is the negative half of the same signed word as IR
     #       16, so never non-zero together with IR 16; the 18kPV publishes it in AC-charge modes.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_power_to_inverter_live
     # note: Diagnostic by user override (never on home); the LCD home page uses it only to pick the
     #       inverter flow arrow
     id: Prec
@@ -656,6 +691,7 @@ sensor:
     #       it is the inverter's own output. The 6000XP serves it but shows only the per-leg IR
     #       127/128.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
+    # note: Other ESPHome projects may have labeled this eps_volt or eps_voltage_r
     id: VepsR
     name: 'EPS voltage'
     register_type: read
@@ -671,6 +707,7 @@ sensor:
     # what: EPS output frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the
     #       18kPV's 2 dp.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
+    # note: Other ESPHome projects may have labeled this eps_freq or eps_frequency
     id: Feps
     name: 'EPS frequency'
     register_type: read
@@ -687,6 +724,8 @@ sensor:
     #       12000XP it is non-zero only off-grid; on-grid, power on the EPS port goes to IR 211
     #       instead. It is one of the two terms of IR 170 (total load).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
+    # note: Other ESPHome projects may have labeled this eps_power, lux_power_to_eps or
+    #       eps_active_power
     id: Peps
     name: "EPS power"
     icon: mdi:power-plug-battery
@@ -702,6 +741,7 @@ sensor:
     # what: EPS output apparent power, 1 VA per count. On the 12000XP, like IR 24, it carries the
     #       load off-grid and reads 0 on-grid (monitoring log).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
+    # note: Other ESPHome projects may have labeled this eps_apparent_power
     id: Seps
     name: 'EPS apparent power'
     entity_category: diagnostic
@@ -722,6 +762,7 @@ sensor:
     #       of those it reads 0, as in every earlier emulated case (see Trace evidence). Import and
     #       export never show together.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_power_to_grid_live or power_to_grid
     id: Ptogrid
     name: 'Export to grid power'
     register_type: read
@@ -737,6 +778,8 @@ sensor:
     #       half of one signed grid-power word. With a generator on the AC input (IR 77 bit 0 = 1)
     #       the 12000XP reports generator draw here too.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md#18kpv
+    # note: Other ESPHome projects may have labeled this pinv, lux_power_from_grid_live or
+    #       power_from_grid; our Pinv is IR 16
     id: Ptouser
     name: 'Import from grid power'
     register_type: read
@@ -750,6 +793,8 @@ sensor:
     modbus_controller_id: inverter_1
     # what: PV input 1 energy today, 0.1 kWh per count. Served on all three models.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this pv_th_energy_today, lux_daily_solar_array_1
+    #       or pv1_energy_today
     id: Epv1_day
     name: 'PV1 energy today'
     register_type: read
@@ -764,6 +809,8 @@ sensor:
     modbus_controller_id: inverter_1
     # what: PV input 2 energy today, 0.1 kWh per count. Served on all three models.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this pv_cp_energy_today, lux_daily_solar_array_2
+    #       or pv2_energy_today
     id: Epv2_day
     name: 'PV2 energy today'
     register_type: read
@@ -779,6 +826,7 @@ sensor:
     # what: PV input 3 energy today, 0.1 kWh per count. Live on the 18kPV only; the 12000XP and
     #       6000XP serve a constant 0.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_daily_solar_array_3 or pv3_energy_today
     id: Epv3_day
     name: 'PV3 energy today'
     register_type: read
@@ -795,6 +843,8 @@ sensor:
     #       16), 0.1 kWh per count. It counts only in some states: 12000XP primary modes `0x04` and
     #       `0x10`; 18kPV states `0x04`, `0x0C`, `0x10`, `0x14`.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_power_from_inverter_daily or
+    #       inverter_energy_today
     id: Einv_day
     name: 'Inverter energy today'
     entity_category: diagnostic
@@ -812,6 +862,8 @@ sensor:
     #       0.1 kWh per count. The 12000XP counts it only in primary mode `0x10`, not in `0x20` (AC
     #       charge); the 18kPV in `0x20` and `0x28`.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_power_to_inverter_daily or
+    #       ac_charging_today
     id: Erec_day
     name: 'Rectifier energy today'
     entity_category: diagnostic
@@ -829,6 +881,7 @@ sensor:
     #       count; counted only in certain states (12000XP primary modes `0x08`, `0x10`, `0x19`,
     #       `0x40`; 18kPV: the charging states).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_daily_battery_charge or charging_today
     id: Echg_day
     name: 'Battery charged energy today'
     register_type: read
@@ -845,6 +898,8 @@ sensor:
     #       count; counted only in certain states (12000XP primary modes `0x08`, `0x10`, `0x19`,
     #       `0x40`; 18kPV: `0x10`, `0x14`, `0x40`, `0xC0`).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_daily_battery_discharge or
+    #       discharging_today
     id: Edischg_day
     name: 'Battery discharged energy today'
     entity_category: diagnostic
@@ -862,6 +917,7 @@ sensor:
     #       counted only off-grid (12000XP primary modes `0x40`, `0x80`; 18kPV `0x40`, `0x80`,
     #       `0x88`, `0xC0`).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_power_to_eps_daily or eps_today
     id: Eeps_day
     name: 'EPS energy today'
     entity_category: diagnostic
@@ -879,6 +935,7 @@ sensor:
     #       12000XP: counted in primary modes `0x04`, `0x10`, `0x11`, `0x19`; 18kPV: in any state
     #       while the export power is over 100 W.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_power_to_grid_daily or exported_today
     id: Etogrid_day
     name: 'Export to grid energy today'
     register_type: read
@@ -894,6 +951,7 @@ sensor:
     # what: Energy imported from the grid today, the integral of Ptouser (IR 27), 0.1 kWh per count.
     #       Same gating as IR 36 on each model.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_power_from_grid_daily or grid_today
     id: Etouser_day
     name: 'Import from grid energy today'
     entity_category: diagnostic
@@ -912,6 +970,7 @@ sensor:
     #       bus "1" is, no source says. On the 18kPV, in the state the emulator boots in, the same
     #       RAM also feeds the LCD's `VbusN` value.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#18kpv
+    # note: Other ESPHome projects may have labeled this bus1_voltage
     id: Vbus1
     name: 'DC bus 1 voltage'
     entity_category: diagnostic
@@ -928,6 +987,7 @@ sensor:
     # what: Internal DC bus 2 voltage, 0.1 V per count, 1 dp; same source as IR 38. The half-bus
     #       voltage is IR 120.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#18kpv
+    # note: Other ESPHome projects may have labeled this bus2_voltage
     id: Vbus2
     name: 'DC bus 2 voltage'
     entity_category: diagnostic
@@ -944,6 +1004,8 @@ sensor:
     # what: PV input 1 lifetime energy, u32 in 0.1 kWh (IR 40 low word, IR 41 high word). Served on
     #       all three models.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_total_solar_array_1, total_pv1_energy
+    #       or pv1_energy_total
     id: Epv1_all
     name: 'PV1 energy lifetime'
     register_type: read
@@ -958,6 +1020,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: PV input 2 lifetime energy, u32 in 0.1 kWh (IR 42 low, IR 43 high).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_total_solar_array_2 or total_pv2_energy
     id: Epv2_all
     name: 'PV2 energy lifetime'
     register_type: read
@@ -973,6 +1036,7 @@ sensor:
     # what: PV input 3 lifetime energy, u32 in 0.1 kWh (IR 44 low, IR 45 high). Live on the 18kPV
     #       only.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_total_solar_array_3 or total_pv3_energy
     id: Epv3_all
     name: 'PV3 energy lifetime'
     register_type: read
@@ -988,6 +1052,8 @@ sensor:
     # what: Inverter AC-side output energy over the unit's life, u32 in 0.1 kWh (IR 46 low, IR 47
     #       high); same gating as IR 31.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_power_from_inverter_total or
+    #       total_inverter_output
     id: Einv_all
     name: 'Inverter energy lifetime'
     entity_category: diagnostic
@@ -1004,6 +1070,8 @@ sensor:
     # what: Lifetime AC-charging (rectifier) energy, u32 in 0.1 kWh (IR 48 low, IR 49 high); same
     #       gating as IR 32.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_power_to_inverter_total or
+    #       total_recharge_energy
     id: Erec_all
     name: 'Rectifier energy lifetime'
     entity_category: diagnostic
@@ -1020,6 +1088,7 @@ sensor:
     # what: Lifetime battery charge energy, u32 in 0.1 kWh (IR 50 low, IR 51 high); same gating as
     #       IR 33.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_total_battery_charge or total_charged
     id: Echg_all
     name: 'Battery charged energy lifetime'
     register_type: read
@@ -1035,6 +1104,8 @@ sensor:
     # what: Lifetime battery discharge energy, u32 in 0.1 kWh (IR 52 low, IR 53 high); same gating
     #       as IR 34.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_total_battery_discharge or
+    #       total_discharged
     id: Edischg_all
     name: 'Battery discharged energy lifetime'
     entity_category: diagnostic
@@ -1051,6 +1122,7 @@ sensor:
     # what: Lifetime EPS output energy, u32 in 0.1 kWh (IR 54 low, IR 55 high); off-grid only, as IR
     #       35.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_power_to_eps_total or total_eps_energy
     id: Eeps_all
     name: 'EPS energy lifetime'
     entity_category: diagnostic
@@ -1067,6 +1139,7 @@ sensor:
     # what: Lifetime grid export energy, u32 in 0.1 kWh (IR 56 low, IR 57 high); same gating as IR
     #       36.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_power_to_grid_total or total_exported
     id: Etogrid_all
     name: 'Export to grid energy lifetime'
     register_type: read
@@ -1082,6 +1155,7 @@ sensor:
     # what: Lifetime grid import energy, u32 in 0.1 kWh (IR 58 low, IR 59 high); same gating as IR
     #       37.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_power_from_grid_total or total_imported
     id: Etouser_all
     name: 'Import from grid energy lifetime'
     entity_category: diagnostic
@@ -1100,6 +1174,8 @@ sensor:
     #       board, so not the Modbus PDF's "internal ring". 6000XP: a temperature from the USART1
     #       frame; which sensor isn't traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
+    # note: Other ESPHome projects may have labeled this temp_internal, lux_internal_temp or
+    #       temp_inner
     # note: Whole °C, signed: the register is the LCD's 0.1 °C reading ÷ 10
     # note: Named for the 18kPV test point; on the 12000XP the Modbus PDF calls this the internal
     #       ring temperature
@@ -1121,6 +1197,8 @@ sensor:
     #       warning/fault limits aren't checked on the ARM: the over-temperature bits come in
     #       already set from another processor.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
+    # note: Other ESPHome projects may have labeled this temp1_inv, temp_radiator1,
+    #       lux_radiator1_temp or temp_radiator
     # note: Whole °C, signed: the register is the LCD's 0.1 °C reading ÷ 10
     # note: Named by its LCD code, as on the other models: the point it measures differs per model
     #       (here the transformer)
@@ -1140,6 +1218,8 @@ sensor:
     #       motherboard; 18kPV: LCD `T2`, the inverter board; 6000XP: the same role as the 12000XP's
     #       channel (physical sensor not proven). Limits not checked on the ARM, as for IR 65.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
+    # note: Other ESPHome projects may have labeled this temp2_inv, temp_radiator2 or
+    #       lux_radiator2_temp
     # note: Whole °C, signed: the register is the LCD's 0.1 °C reading ÷ 10
     # note: Named by its LCD code, as on the other models: the point it measures differs per model
     #       (here the inverter board)
@@ -1160,6 +1240,9 @@ sensor:
     #       whether it's the battery's isn't traced. Battery cell temperatures come from the BMS on
     #       IR 103/104.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
+    # note: Other ESPHome projects may have labeled this temp_battery or
+    #       lux_battery_temperature_live; those projects mean a battery temperature, which this
+    #       register doesn't carry here
     id: Tbat
     name: "OCP count"
     icon: mdi:counter
@@ -1174,6 +1257,8 @@ sensor:
     #       0.1 A; the Modbus PDF's 0.01 A doesn't hold). 12000XP: slewed toward the BMS value; with
     #       lead-acid it comes from the settings (HR 101). 6000XP: served, not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # note: Other ESPHome projects may have labeled this max_charge_cur, lux_bms_limit_charge or
+    #       max_charge_current
     id: MaxChgCurr
     name: 'Battery maximum charge current'
     entity_category: diagnostic
@@ -1190,6 +1275,8 @@ sensor:
     # what: The BMS's discharge-current limit, in 0.1 A (as IR 81). Lead-acid on the 12000XP: from
     #       HR 102. 6000XP: served, not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # note: Other ESPHome projects may have labeled this max_discharge_current or
+    #       lux_bms_limit_discharge
     id: MaxDischgCurr
     name: 'Battery maximum discharge current'
     entity_category: diagnostic
@@ -1207,6 +1294,7 @@ sensor:
     #       of the BMS's charge-voltage limit and the HR 99 setting, not the raw BMS recommendation.
     #       With lead-acid on the 12000XP it follows HR 99 / HR 144 / HR 149 by charge stage.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # note: Other ESPHome projects may have labeled this charge_voltage_ref
     # note: _BMS keeps it apart from HR 99 ChargeVoltRef (the lead-acid absorb voltage setting)
     id: ChargeVoltRef
     name: 'Battery charge voltage reference'
@@ -1224,6 +1312,8 @@ sensor:
     # what: Discharge cut-off voltage, 0.1 V, as the BMS reports it; reads 0 with EG4-LL packs (feed
     #       not proven). Lead-acid on the 12000XP: a constant 30.0 V. 6000XP: served, not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # note: Other ESPHome projects may have labeled this discharge_cutoff_voltage; one project also
+    #       uses that ID for HR 100 (CutVoltForDischg)
     id: DischgCutVolt
     name: 'Battery discharge cut-off voltage'
     entity_category: diagnostic
@@ -1240,6 +1330,8 @@ sensor:
     # what: Battery-bank capacity in whole Ah (12000XP live: 560 for two 280 Ah packs). With
     #       lead-acid it's the HR 147 setting (12000XP; 18kPV's lead-acid source not traced).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # note: Other ESPHome projects may have labeled this bat_cap, lux_battery_capacity_ah or
+    #       battery_capacity
     # note: The LCD shows this value only with a lithium battery; with lead-acid its Bat capacity
     #       comes from elsewhere, and whether IR 97 then differs isn't checked
     id: BatCapacity
@@ -1258,6 +1350,8 @@ sensor:
     #       0.1 A on the 18kPV LCD; the Modbus PDF says 0.01 A and the 12000XP's scale is an open
     #       conflict.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # note: Other ESPHome projects may have labeled this bat_cur, lux_battery_current or
+    #       battery_current
     # note: Signed, 0.1 A on the 18kPV (LCD s16 4.1), not the Modbus PDF's 0.01 A
     # note: The LCD shows this register as Ibat only with a lithium battery on brand 0-29; otherwise
     #       the LCD computes Ibat itself, while IR 98 still serves the BMS value
@@ -1277,6 +1371,8 @@ sensor:
     # what: Highest cell voltage across the bank, in mV (0.001 V); the 12000XP HMI truncates it to
     #       0.1 V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # note: Other ESPHome projects may have labeled this cell_max_volt, max_cell_volt or
+    #       max_cell_voltage
     id: MaxCellVolt_BMS
     name: 'Battery cell voltage maximum'
     entity_category: diagnostic
@@ -1292,6 +1388,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lowest cell voltage across the bank, in mV.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # note: Other ESPHome projects may have labeled this min_cell_volt or min_cell_voltage
     id: MinCellVolt_BMS
     name: 'Battery cell voltage minimum'
     entity_category: diagnostic
@@ -1307,6 +1404,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Highest cell temperature across the bank, 0.1 °C, signed.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # note: Other ESPHome projects may have labeled this cell_max_temp or max_cell_temp
     id: MaxCellTemp_BMS
     name: 'Battery cell temperature maximum'
     entity_category: diagnostic
@@ -1323,6 +1421,7 @@ sensor:
     # what: Lowest cell temperature across the bank, 0.1 °C, signed (negative values proven on the
     #       12000XP HMI).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # note: Other ESPHome projects may have labeled this min_cell_temp
     id: MinCellTemp_BMS
     name: 'Battery cell temperature minimum'
     entity_category: diagnostic
@@ -1339,6 +1438,7 @@ sensor:
     # what: Battery charge/discharge cycle count from the BMS; on the 12000XP live capture it's the
     #       largest of the packs' counts.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_battery_cycle_count or cycle_count
     id: CycleCnt_BMS
     name: 'Battery cycle count'
     icon: mdi:battery-sync
@@ -1433,6 +1533,8 @@ sensor:
     # what: 18kPV: the home page's load power in whole W (without the EPS term). Not served on the
     #       12000XP or 6000XP (constant 0).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR068_139-reserved-gaps.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_home_consumption_2_live, p_load2 or
+    #       home_consumption2
     # note: The LCD home page's house-icon power (no EPS term). Pload (IR 170) is the figure the
     #       inverter integrates into Eload; they match only while AC couple is enabled
     # note: Other configs of ours labeled this Pload_ongrid
@@ -1468,6 +1570,8 @@ sensor:
     # what: Generator-port voltage, 0.1 V. On the 12000XP it is the same word as IR 13 (VacS): the
     #       generator input shares the S-phase sense.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
+    # note: Other ESPHome projects may have labeled this gen_volt, lux_current_generator_voltage or
+    #       gen_input_volt
     id: GenVolt
     name: 'Generator voltage'
     icon: mdi:engine
@@ -1484,6 +1588,8 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Generator frequency, 0.01 Hz (served raw; LCDs show it at 0.1 Hz or 0.01 Hz).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_current_generator_frequency or
+    #       gen_input_freq
     id: GenFreq
     name: 'Generator frequency'
     icon: mdi:engine
@@ -1503,6 +1609,8 @@ sensor:
     #       is not proven). 12000XP: a free-running uptime-seconds counter, not power (its generator
     #       power is IR 27 while IR 77 bit 0 = 1). 6000XP: not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
+    # note: Other ESPHome projects may have labeled this gen_power, lux_current_generator_power or
+    #       gen_power_watt
     # note: Published by user override (high): publish IR 123 on the 18kPV, owner decision 2026-12
     # note: On the 12000XP this slot is an uptime counter, so it's 18kPV only
     id: GenPower
@@ -1521,6 +1629,8 @@ sensor:
     #       AC coupling is engaged, above 100 W. 12000XP: two status bytes, not energy. 6000XP: not
     #       traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
+    # note: Other ESPHome projects may have labeled this gen_total_energy_today,
+    #       lux_current_generator_power_daily or gen_power_day
     # note: The 18kPV integrates Pgen (IR 123's RAM) into this counter while the AC input is a
     #       generator or AC coupling is engaged, and only above 100 W, so Monitor Center groups it
     #       as "AC couple/Generator" energy
@@ -1542,6 +1652,8 @@ sensor:
     # what: 18kPV: low word of the lifetime GEN-port energy, 0.1 kWh (same integrator as IR 124).
     #       12000XP: low half of the ARM health word `d890`. 6000XP: not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_current_generator_power_all or
+    #       gen_power_all
     # note: The 18kPV integrates Pgen (IR 123's RAM) into this counter while the AC input is a
     #       generator or AC coupling is engaged, and only above 100 W, so Monitor Center groups it
     #       as "AC couple/Generator" energy
@@ -1562,6 +1674,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Backup (EPS/UPS) output voltage, L1 to neutral, 0.1 V, at the load terminals.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_current_eps_L1_voltage or eps_L1_volt
     id: EPSVoltL1N
     name: 'EPS L1-N voltage'
     entity_category: diagnostic
@@ -1577,6 +1690,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Backup output voltage, L2 to neutral, 0.1 V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_current_eps_L2_voltage or eps_L2_volt
     id: EPSVoltL2N
     name: 'EPS L2-N voltage'
     entity_category: diagnostic
@@ -1593,6 +1707,7 @@ sensor:
     # what: Active power on the backup output's L1 leg, whole W (the 12000XP computes it in 0.1 W
     #       and serves it ÷ 10, truncated).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_current_eps_L1_watt or eps_L1_watt
     id: Peps_L1N
     name: 'EPS L1-N power'
     entity_category: diagnostic
@@ -1607,6 +1722,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Active power on the backup output's L2 leg, whole W.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_current_eps_L2_watt or eps_L2_watt
     id: Peps_L2N
     name: 'EPS L2-N power'
     entity_category: diagnostic
@@ -1840,6 +1956,8 @@ sensor:
     #       (grid, AC couple, generator), unfiltered, and the figure IR 171-173 integrate. 6000XP:
     #       served, meaning not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#18kpv
+    # note: Other ESPHome projects may have labeled this p_load_ongrid; despite that name it is the
+    #       total load, not only the on-grid part
     # note: Published by user override (high): publish IR 170 directly
     # note: The inverter's own load power, clamped at 0. Generator input: Pgen - Prec + Peps; AC
     #       couple enabled: IR 114 + Peps; otherwise: Pinv - Prec + Ptouser - Ptogrid + Peps (raw
@@ -1860,6 +1978,7 @@ sensor:
     # what: 18kPV only: load energy today, 0.1 kWh, the inverter's own integral of IR 170 (ticks
     #       with IR 170 ≤ 100 W are skipped). Reads 0 on the 12000XP and 6000XP.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#18kpv
+    # note: Other ESPHome projects may have labeled this e_load_day
     # note: The inverter's own integral of IR 170 (ticks at or below 100 W aren't counted, docs/31
     #       Q21)
     id: Eload_day
@@ -1877,6 +1996,7 @@ sensor:
     # what: 18kPV only: lifetime load energy, 0.1 kWh, u32 (IR 172 low word, IR 173 high), same
     #       integral as IR 171. Reads 0 on the 12000XP and 6000XP.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#18kpv
+    # note: Other ESPHome projects may have labeled this e_load_all_l
     id: Eload_all
     name: 'Load energy lifetime'
     register_type: read
@@ -1893,6 +2013,8 @@ sensor:
     #       `Run_Trace`, low byte `NextStatus`, two debug codes. 18kPV: `ExitReason1`, a raw debug
     #       code. No source lists the values.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
+    # note: Other ESPHome projects may have labeled this eps_voltage_s; those projects mean the EPS
+    #       S-phase voltage, which this register doesn't carry here
     id: VepsS
     name: "Exit reason 1 (raw)"
     icon: mdi:information-outline
@@ -1908,6 +2030,8 @@ sensor:
     #       `ExitReason2` whole. 6000XP: the low nibble is an access level its LCD menu checks; the
     #       rest isn't traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
+    # note: Other ESPHome projects may have labeled this eps_voltage_t; those projects mean the EPS
+    #       T-phase voltage, which this register doesn't carry here
     id: VepsT
     name: "Exit reason 2 (raw)"
     icon: mdi:information-outline
@@ -1981,6 +2105,7 @@ binary_sensor:
     #       0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a
     #       live generator input isn't traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#18kpv
+    # note: Other ESPHome projects may have labeled this ac_couple_enabled
     # note: The analysis names the register (ACInputType) but not this bit, hence _b2. On the 18kPV
     #       it is the AC couple enable itself (HR 179 bit 11, the ACCoupleEn switch), not the
     #       12000XP's "enabled and engaged"; it gates the home screen's AC-couple block. The rest of

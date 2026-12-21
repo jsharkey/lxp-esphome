@@ -97,6 +97,7 @@ text_sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#6000xp-serving-ccaa-xx12xx
+    # note: Other ESPHome projects may have labeled this inv_date_time
     id: InverterTime
     name: "Inverter clock"
     icon: mdi:clock-outline
@@ -116,17 +117,20 @@ sensor:
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#18kpv
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#6000xp-serving-ccaa-xx12xx
+  # note: Other ESPHome projects may have labeled this year_and_month
   # note: Whole register, for the inverter clock
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr012_internal, name: 'HR 12 internal', internal: true, register_type: holding, address: 12, value_type: U_WORD, accuracy_decimals: 0}
   # what: Internal copy of the whole HR 13 word, as a template source (Time_Date, Time_Hour).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#18kpv
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#6000xp-serving-ccaa-xx12xx
+  # note: Other ESPHome projects may have labeled this day_and_hour
   # note: Whole register, for the inverter clock
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr013_internal, name: 'HR 13 internal', internal: true, register_type: holding, address: 13, value_type: U_WORD, accuracy_decimals: 0}
   # what: Internal copy of the whole HR 14 word, as a template source (Time_Minute, Time_Second).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#18kpv
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#6000xp-serving-ccaa-xx12xx
+  # note: Other ESPHome projects may have labeled this minute_and_second
   # note: Whole register, for the inverter clock
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr014_internal, name: 'HR 14 internal', internal: true, register_type: holding, address: 14, value_type: U_WORD, accuracy_decimals: 0}
