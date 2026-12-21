@@ -36,9 +36,10 @@ Then to connect to the inverter:
 register through the factory firmware (ceaa-07xx) and its HMI and cross-checked it against the
 manual and the protocol PDF.  [MAPPING.md](MAPPING.md) has the rules; in short:
 
-* Each register entity carries a comment with a `via:` link to its doc in
-  [`docs/wiring/ARM-UART5-dongle/`](https://github.com/jsharkey/lxp-firmware/tree/main/docs/wiring/ARM-UART5-dongle),
-  the 12000XP `confidence:` and why, and any `note:` on how it's mapped.
+* Each register entity carries a comment with a `what:` line, the description the analysis
+  chose for the field from all its sources, a `via:` link to its doc in
+  [`docs/wiring/ARM-UART5-dongle/`](https://github.com/jsharkey/lxp-firmware/tree/main/docs/wiring/ARM-UART5-dongle)
+  (where the rating is), and any `note:` on how it's mapped.
 * Only fields rated **high** or **very high** on the 12000XP are in the file at all.  Lower-rated
   registers aren't read, so ESPHome splits its reads around the gaps.  The only internal entities
   are the `hrNNN_internal` copies of packed settings registers (and of the clock words).
@@ -69,7 +70,7 @@ manual and the protocol PDF.  [MAPPING.md](MAPPING.md) has the rules; in short:
 `18kpv.yaml` is built the same way, from the lxp-firmware 18kPV pass: the factory firmware
 FAAB-1Bxx (display FAAB-1B1C) traced through its DWIN LCD and cross-checked against the
 protocol PDF and the 18kPV manual.  Each register entity links to its doc's `### 18kPV`
-section and carries the 18kPV confidence.  The rules above apply, plus:
+section, where its 18kPV rating is.  The rules above apply, plus:
 
 * The 18kPV answers IR 186-499 with zeros and IR 500+ with an exception, so nothing reads there.
 * Load power and energy are the inverter's own: `Pload` (IR 170) and `Eload_day` / `Eload_all`

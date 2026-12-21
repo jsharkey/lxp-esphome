@@ -42,30 +42,45 @@ Each rule is marked:
    - If some enum values are proven and others aren't, map only the proven ones.
      Anything else shows the raw value (see rule 9).
 
-4. **Every entity cites its doc and rating** (current). Put a comment
-   block **directly above the entity's `id:`** line. Values line up after the
-   colons and may wrap onto more lines:
+4. **Every entity carries its description and doc** (current, owner decision
+   2026-12). Put a comment block **directly above the entity's `id:`** line,
+   with the keys right-aligned and long values wrapped under the value:
 
    ```yaml
      - platform: modbus_controller
-       modbus_controller_id: inverter_1
-       #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md
-       # confidence: conflict (firmware uses it as a flags word; Modbus PDF says
-       #             T-phase voltage; no HMI row, 12000XP manual silent)
-       #       note: Other ESPHome projects may have labeled this VacT
-       id: VacT
+       modbus_controller_id: inverter_1_hold
+       # what: Inverter serial number: ten ASCII characters, two per register, SN[0] in
+       #       the low byte of HR 2. ...
+       #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR002_006-SN.md
+       # note: Other ESPHome projects may have labeled this SerialNumber
+       id: SN
    ```
 
+   - `what:` is the description the analysis chose for the field: the
+     `| field | description |` table of the doc's `### Labels & descriptions`
+     section, which reconciles every source (Modbus PDF, each model's HMI/LCD and
+     manual, the LuxPower twins, the Monitor Center). Copy it as written, per-model
+     remarks included; don't write our own. A field split into hour and minute
+     bytes (rule 14) takes both rows' descriptions; a 32-bit pair takes its low
+     word's.
+   - Where no row describes the entity (a `_calc`, a `_human` built from several
+     registers, the clock), `what:` says in our words what it shows, and for a
+     `_calc` gives the equation. An `hrNNN_internal` copy or `hrNNN_hex` debug
+     sensor says so and lists the register's fields.
    - `via:` is the doc's path in lxp-firmware. In `18kpv.yaml`, add `#18kpv` to
      point at the doc's 18kPV section. If a field draws on several docs, give
      one `via:` line for each.
-   - `confidence:` gives the model's rating and the analysis's reason for it, in
-     words. Don't just copy the rating.
+   - The rating isn't repeated in the comment: rule 3 decides whether the
+     entity is in the file at all, and `via:` leads to the doc's Summary, where
+     the rating and its evidence are. A user override is the exception: say
+     *Published by user override (<rating>): <why>* in a `note:`, and say
+     "provisional" if the override is.
    - `note:` is optional and can repeat. Use it for anything that changes how
      the field is mapped: a partial enum, an inferred bit split, a provisional
      override, a gated write. Also use it for the ID another ESPHome config used
      (`Other ESPHome projects may have labeled this <OldId>`), so people can find
-     the field when they migrate.
+     the field when they migrate. Leave that note out when the old ID is the
+     same as ours.
    - For a one-line `{...}` entity, put the block directly above its line.
    - For a template entity, `via:` names the doc of the register(s) it's built
      from.
@@ -73,13 +88,18 @@ Each rule is marked:
 ## Naming
 
 5. **IDs are the analysis field names** (current). Use the field name the
-   analysis gives, e.g. `FunctionEn1_ubPVGridOffEn`, `VgridL1N`, `Einv_day`,
-   `Einv_all`. Analysis names that already end in `_day`, `_all`, `_BMS`, `_L1N`
+   analysis gives in the doc's Summary and `### Labels & descriptions` tables
+   (`fields.md`'s `field` column), with `.` written as `_`, e.g.
+   `FunctionEn1_ubPVGridOffEn`, `VgridL1N`, `Einv_day`, `Einv_all`. Keep the
+   field name even where a model gives the register another meaning: on the
+   18kPV, IR 14 is `VacT` (*Grid on-off count*), IR 21/22 `VepsS`/`VepsT` (*Exit
+   reason 1/2*), IR 67 `Tbat` (*OCP count*) and IR 140/141 `AFCI_CurrCH1`/`2`
+   (the grid L1-N/L2-N voltages). The name (rule 6) says what it is there. Analysis names that already end in `_day`, `_all`, `_BMS`, `_L1N`
    and so on keep those endings. Add our own suffix only in these cases:
 
    | suffix | when to use it | example |
    |---|---|---|
-   | `_holding` | a holding register whose analysis name is also an input register's ID | `FWVer_holding`, `BatCellVolt_holding` |
+   | `_holding` | a holding register whose analysis name is also an input register's ID | `ChargeVoltRef_holding` (HR 99; IR 83 is `ChargeVoltRef`) |
    | `_hi`, `_lo`, `_bN` | one byte or bit of a register when the analysis names the register but not that part | `Foo_hi`, `Foo_b3` |
    | `_human` | a text template that shows another entity of ours the way the HMI/LCD or manual writes it (an enum code as its text, a version byte as hex). It's read-only and always sits next to the entity it decodes | `State_human`, `CntlVer_human`, `ACInputType_human` |
    | `_hex` | a `disabled_by_default` diagnostic text sensor showing a whole register as `0xNNNN`, for debugging a bit split. It's named by register, because it covers every field in it, and is only for registers we split | `hr021_hex`, `hr110_hex` |
@@ -131,6 +151,15 @@ Neither do `datetime` entities (rule 14).
      labels, an exception to the HMI/LCD label above (owner decision,
      2026-12). Those labels
      don't say what the words hold to a Home Assistant user.
+   - **Values the battery's BMS reports are named *Battery …*** (owner
+     decision, 2026-12), whatever the screen calls them: the IR 81-106 block,
+     *Battery maximum charge current* (IR 81 `MaxChgCurr`), *Battery maximum
+     discharge current* (IR 82), *Battery charge voltage reference* (IR 83),
+     *Battery discharge cut-off voltage* (IR 84), *Battery current* (IR 98
+     `BatCurrent_BMS`), *Battery cell voltage maximum* (IR 101) and so on. Not
+     *BMS …*: Home Assistant users know the battery, not its BMS. It also keeps
+     them apart from the inverter's own settings of the same kind (HR 100
+     *Discharge cut-off voltage*).
    - Renaming an entity changes its Home Assistant unique ID, so HA starts it
      as a new entity and the old one's history stays behind. List the renames
      in the commit that applies this rule.
@@ -452,7 +481,7 @@ Neither do `datetime` entities (rule 14).
 
 The YAMLs were last brought in line with lxp-firmware `main` at:
 
-    analysis-base: 18743d9
+    analysis-base: fa18528
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 An `ahead of base:` line lists later commits already applied out of turn, so
