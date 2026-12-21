@@ -1,6 +1,6 @@
 # Register mapping rules
 
-How the hand-written model configs (`12000xp.yaml`, `18kpv.yaml`, `6000xp.yaml`, each with its
+How the AI-generated model configs (`12000xp.yaml`, `18kpv.yaml`, `6000xp.yaml`, each with its
 `_ir.yaml` and `_hr.yaml` package) turn the
 [lxp-firmware](https://github.com/jsharkey/lxp-firmware) register analysis into
 ESPHome entities. Follow these when you add, change or regenerate a register entity.
