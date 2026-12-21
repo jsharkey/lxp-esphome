@@ -75,7 +75,7 @@ ccaa-xx12xx traced through its segment LCD and cross-checked against the protoco
 serving (ccaa-xx12xx)` section, where its 6000XP rating is.  The rules above apply, plus:
 
 * Names follow the 6000XP manual and LCD where the field differs from the 12000XP's, e.g.
-  *AFCI protection* and *RSD function*.  A field that means the same on both models has the same
+  *RSD function*.  A field that means the same on both models has the same
   name on both (MAPPING.md rule 7c).  Select options use the same words as on the other models;
   the LCD's abbreviations (`NoPL`, `P1`, `dc`) are in each entity's comments.
 * Load power and energy are calculated as on the 12000XP (`Pload_calc`, `Eload_day_calc`,

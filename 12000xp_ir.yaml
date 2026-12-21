@@ -1938,7 +1938,7 @@ binary_sensor:
     #       channel is only medium, so the bits are not split by channel. Other configs of ours
     #       split it as AFCIFlag_Arc_CH1-4
     id: AFCIFlag_ArcAlarm
-    name: "AFCI arc alarm"
+    name: "PV arc-fault alarm"
     device_class: problem
     entity_category: diagnostic
     register_type: read

@@ -2625,7 +2625,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
     # note: The LCD shows this as a checkbox; write on to clear a latched arc fault.
     id: AFCIAlarmClr
-    name: 'PV arc fault clear'
+    name: 'PV arc-fault clear'
     icon: mdi:flash-alert
     entity_category: config
     register_type: holding
@@ -2685,7 +2685,7 @@ switch:
     #       only). 6000XP manual default is enable, but the emulated code default is 0.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
     id: PVArcEn
-    name: 'PV arc'
+    name: 'PV arc-fault protection'
     icon: mdi:flash-alert
     entity_category: config
     register_type: holding

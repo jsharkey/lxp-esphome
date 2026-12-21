@@ -1895,7 +1895,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp-serving-ccaa-xx12xx
     # note: Other ESPHome projects may have labeled this FunctionEn2_PVArcEn
     id: PVArcEn
-    name: 'AFCI protection'
+    name: 'PV arc-fault protection'
     icon: mdi:flash-alert
     entity_category: config
     register_type: holding
@@ -2005,7 +2005,7 @@ switch:
     # note: Turn on to clear a latched PV arc fault (the Monitor Center's PV Arc Fault Clear, and the
     #       Lux manual's Clear AFCI Fault, set this bit)
     id: AFCIAlarmClr
-    name: "PV arc fault clear"
+    name: "PV arc-fault clear"
     icon: mdi:flash-alert
     entity_category: config
     register_type: holding

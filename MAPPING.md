@@ -367,7 +367,8 @@ Neither do `datetime` entities (rule 14).
      2 voltage*, IR 120 *DC bus positive voltage*, IR 554 *DC bus negative
      voltage*.
    - **Plain words, not acronyms the user won't know**: HR 21 *PV isolation
-     protection* (not *ISO enable*), HR 226 *Neutral-ground bonding* (not
+     protection* (not *ISO enable*), HR 179 *PV arc-fault protection* and *PV
+     arc-fault clear* (not *AFCI …* or *PV arc*), HR 226 *Neutral-ground bonding* (not
      *N-PE connect (inner)*), *Wi-Fi signal*.
    - A new name follows these patterns. If one doesn't fit, add the case here.
 
@@ -672,7 +673,7 @@ Neither do `datetime` entities (rule 14).
       `WarningCode_BMS_summary` (*Battery fault codes summary* / *Battery
       warning codes summary*), on when any bit is set.
     - Not every `problem` sensor is a `_summary`. One for a single flag bit
-      (12000XP `AFCIFlag_ArcAlarm` *AFCI arc alarm*) is a rule 13 bit
+      (12000XP `AFCIFlag_ArcAlarm` *PV arc-fault alarm*) is a rule 13 bit
       entity, named for what it flags.
 
 ## Keeping up with the analysis
