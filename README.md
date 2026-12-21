@@ -1,9 +1,8 @@
 ESPHome configs that connect to the RS485 Modbus port of these popular solar hybrid inverters:
 
-* EG4 12000XP
-* EG4 18kPV-12LV
-* EG4 6000XP
-* LuxPower LXP-LB-EU 12K
+* EG4 12000XP (LuxPower SNA-US 12K)
+* EG4 18kPV-12LV (LuxPower LXP-LB-US 12K)
+* EG4 6000XP (LuxPower SNA-US 6000)
 
 ## How these configs were made
 
