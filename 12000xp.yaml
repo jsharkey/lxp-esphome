@@ -26,26 +26,9 @@ esphome:
       - delay: 15s
       - script.execute: hold_refresh
 
-esp32:
-  board: m5stack-atom
-  framework:
-    type: esp-idf
-    version: recommended
-
-logger:
-  baud_rate: 0
-
 packages:
+  hardware: !include m5stack-atom-tail485.yaml
   common: !include common.yaml
-
-uart:
-  - id: uart_modbus_inverter_1
-    tx_pin: GPIO26
-    rx_pin: GPIO32
-    baud_rate: 19200
-    stop_bits: 1
-    parity: NONE
-    data_bits: 8
 
 modbus:
   - uart_id: uart_modbus_inverter_1
@@ -75,18 +58,6 @@ modbus_controller:
           then:
             - script.execute: hold_refresh
 
-time:
-  # No servers: listed, so ESPHome's default pool is used (0/1/2.pool.ntp.org).
-  - platform: sntp
-    id: sntp_time
-    timezone: "${timezone}"
-    on_time:
-      hours: 3
-      minutes: 5
-      seconds: 7
-      then:
-        - script.execute: sync_time
-
 script:
   # mode: restart collapses back-to-back requests into one read.
   - id: hold_refresh
@@ -94,7 +65,7 @@ script:
     then:
       - delay: 5s
       - component.update: inverter_1_hold
-  # Set the inverter clock (HR 12-14) from SNTP.
+  # Set the inverter clock (HR 12-14) from SNTP; common.yaml runs it daily.
   # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md
   - id: sync_time
     mode: queued

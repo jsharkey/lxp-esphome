@@ -1,10 +1,21 @@
+# Network, security and clock shared by every model YAML.  Needs the keys listed
+# in secrets.yaml.example in a secrets.yaml next to the model YAML.
+
+esphome:
+  # OTA encryption: {} taking the api key needs a recent ESPHome.
+  min_version: 2026.12.0
+
 substitutions:
-  # Override in the model YAML (or the one that includes it) to change it.
-  timezone: "America/Denver"
+  # Set in secrets.yaml; override here in the model YAML (or the one that
+  # includes it) to change it for a single device.
+  timezone: !secret timezone
 
 api:
   encryption:
     key: !secret api_key
+  # Keep running (and polling the inverter) while Home Assistant is away,
+  # instead of rebooting every 15 minutes.
+  reboot_timeout: 0s
 
 ota:
   - platform: esphome
@@ -14,3 +25,23 @@ wifi:
   fast_connect: true
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  # If the network can't be joined, bring up a hotspot (named after the device)
+  # with a captive portal for entering new Wi-Fi details from a phone.
+  ap:
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+time:
+  # No servers: listed, so ESPHome's default pool is used (0/1/2.pool.ntp.org).
+  # Once a day the model YAML's sync_time script sets the inverter's clock from
+  # this one, so every model YAML must define a script with id sync_time.
+  - platform: sntp
+    id: sntp_time
+    timezone: "${timezone}"
+    on_time:
+      hours: 3
+      minutes: 5
+      seconds: 7
+      then:
+        - script.execute: sync_time

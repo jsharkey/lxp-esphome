@@ -1,0 +1,21 @@
+# Hardware: M5Stack ATOM Lite with a TAIL485 RS485 module.  For other hardware,
+# include a package of your own instead that provides the same uart id; the
+# inverter port runs at 19200 8N1.
+
+esp32:
+  board: m5stack-atom
+  framework:
+    type: esp-idf
+    version: recommended
+
+logger:
+  baud_rate: 0   # the UART is used for RS485, not logs
+
+uart:
+  - id: uart_modbus_inverter_1
+    tx_pin: GPIO26
+    rx_pin: GPIO32
+    baud_rate: 19200
+    stop_bits: 1
+    parity: NONE
+    data_bits: 8
