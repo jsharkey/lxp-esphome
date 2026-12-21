@@ -19,8 +19,8 @@ Each rule is marked:
 1. **The analysis is the only source** (current). Every register entity comes
    from the per-register docs in lxp-firmware
    [`docs/wiring/ARM-UART5-dongle/`](https://github.com/jsharkey/lxp-firmware/tree/main/docs/wiring/ARM-UART5-dongle)
-   (summary table: `fields.md`). The Modbus protocol PDF, other ESPHome projects
-   and older TSVs are not sources. Name, unit, scale, sign, range and enum values
+   (summary table: `fields.md`). The Modbus protocol PDF and other ESPHome
+   projects are not sources. Name, unit, scale, sign, range and enum values
    all come from the analysis, even where the PDF says otherwise (e.g. the 18kPV
    power settings are 0.1 kW, not the PDF's percent).
 
