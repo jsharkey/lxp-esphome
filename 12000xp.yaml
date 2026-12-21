@@ -124,6 +124,37 @@ button:
     on_press:
       then:
         - script.execute: sync_time
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md
+    # confidence: high (Monitor Center: 12000XP manual §16.6 p.71 `All to Default` and Monitor
+    #             Center Overview p.26 "Reset", p.41 "All to Default"; was medium: 12000XP manual +
+    #             firmware trace (re-runs the settings defaults and saves them); no HMI item)
+    #       note: A command, not a setting: writes HR 11 = 0x0002 (bit 1 only, so no other reset bit
+    #             is set). It puts every inverter setting back to its default and saves them to
+    #             flash; the settings re-read afterwards shows the defaults
+    id: ResetSetting_AlltoDefault
+    name: "All to default"
+    icon: mdi:backup-restore
+    entity_category: config
+    on_press:
+      - lambda: |-
+          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
+              create_write_single_command(inverter_1_hold, 11, 0x0002));
+  - platform: template
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md
+    # confidence: high (Monitor Center: 12000XP manual §16 p.66 `Restart inverter` and Monitor
+    #             Center Overview p.20, p.28 "Restart Inverter"; was medium: 12000XP manual + firmware
+    #             trace (a Cortex-M SYSRESETREQ); no HMI item)
+    #       note: A command, not a setting: writes HR 11 = 0x0080 (bit 7 only, so no other reset bit
+    #             is set) and the inverter reboots; the controller's on_online re-reads the settings
+    id: ResetSetting_InvReboot
+    name: "Restart inverter"
+    device_class: restart
+    entity_category: config
+    on_press:
+      - lambda: |-
+          inverter_1_hold->queue_command(esphome::modbus_controller::ModbusCommandItem::
+              create_write_single_command(inverter_1_hold, 11, 0x0080));
 
 text_sensor:
   - platform: template
@@ -220,8 +251,8 @@ text_sensor:
     # confidence: high (HMI Basic › `Model:` prints HR 1 and HR 0 as `HHHH-LLLL` hex + 12000XP
     #             manual p.59 Fig 14.29 `Model:`; the Modbus PDF has no row for either)
     #       note: Read-only: a write to HR 0 reloads the grid-protection, rating and battery
-    #             defaults (rule 12). Battery type and lead-acid capacity, its writable parts, are
-    #             the BatteryType and LeadAcidCapacity selects
+    #             defaults (rule 12). Battery type, lead-acid capacity and lithium type, its
+    #             writable parts, are the BatteryType, LeadAcidCapacity and LithiumType selects
     id: Model
     name: "Model"
     icon: mdi:identifier
@@ -424,6 +455,26 @@ text_sensor:
     raw_encode: HEXBYTES
   - platform: modbus_controller
     modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR068_139-reserved-gaps.md
+    # confidence: high (HMI `SN:` Settings › Basic, rendered from the same RAM + 12000XP manual p.59;
+    #             Modbus PDF blank)
+    #       note: Same RAM as the HR 2-6 serial number (SN), so it is disabled by default
+    id: SN_IR
+    name: "Serial number (IR 115-119)"
+    icon: mdi:identifier
+    entity_category: diagnostic
+    disabled_by_default: true
+    register_type: read
+    address: 115
+    response_size: 10
+    raw_encode: NONE
+    lambda: |-
+      // Two ASCII characters per register, low byte first (as SN).
+      std::string s = x;
+      for (size_t i = 0; i + 1 < s.size(); i += 2) std::swap(s[i], s[i + 1]);
+      return s;
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR521_598-extended-block.md
     # confidence: high (HMI `ExitReason1` rendered + 12000XP manual p.51; Modbus PDF silent)
     id: ExitReason1
@@ -434,6 +485,33 @@ text_sensor:
     address: 582
     response_size: 2
     raw_encode: HEXBYTES
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    # confidence: high (Monitor Center Overview p.9 Battery Information "Battery ID", the name of
+    #             the battery; was medium: firmware trace + live capture spelling the pack name; no
+    #             HMI, manual or Modbus PDF)
+    #       note: Per-pack bank slot 0 (IR 5000 + 30 x slot + field). Slots 1-3 (5030/5060/5090)
+    #             are not mapped. With more than four packs the bank pages through them, so this
+    #             slot can show different packs over time
+    #       note: Filled only from per-pack CAN 0x4xx frames; reads empty (zeros) when no pack is in
+    #             the slot or the battery doesn't send them
+    #       note: Analysis fields PP_S5/S6; IR 5026 is a tail byte, not always 0
+    id: PP_S5_S6
+    name: "Battery pack 1 ID"
+    icon: mdi:identifier
+    entity_category: diagnostic
+    register_type: read
+    address: 5019
+    response_size: 16
+    raw_encode: NONE
+    lambda: |-
+      // Two ASCII characters per register, low byte first; ends at the first NUL.
+      std::string s = x;
+      for (size_t i = 0; i + 1 < s.size(); i += 2) std::swap(s[i], s[i + 1]);
+      size_t nul = s.find('\0');
+      if (nul != std::string::npos) s.resize(nul);
+      return s;
   - platform: template
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md
     #       note: Raw word for debugging the decoded entities
@@ -1852,6 +1930,153 @@ sensor:
     state_class: measurement
     accuracy_decimals: 1
     filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    # confidence: high (Monitor Center Overview p.9 Battery Information "Total Voltage" of each
+    #             battery; was medium: firmware trace + live capture ≈ IR 4 x 10; no HMI, manual or
+    #             Modbus PDF)
+    #       note: Per-pack bank slot 0 (IR 5000 + 30 x slot + field). Slots 1-3 (5030/5060/5090)
+    #             are not mapped. With more than four packs the bank pages through them, so this
+    #             slot can show different packs over time
+    #       note: Filled only from per-pack CAN 0x4xx frames; reads 0 when no pack is in the slot
+    #             or the battery doesn't send them
+    id: PP_S2_W0
+    name: 'Battery pack 1 total voltage'
+    entity_category: diagnostic
+    register_type: read
+    address: 5008
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 2
+    filters: [{multiply: 0.01}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    # confidence: high (Monitor Center Overview p.9 Battery Information "SOC" and "SOH" of each
+    #             battery; was medium: firmware trace + live capture = IR 5; no HMI, manual or
+    #             Modbus PDF)
+    #       note: Low byte of IR 5010 (the high byte is PP_S2_W2_hi, SOH). Slot 0 of the per-pack
+    #             bank, as PP_S2_W0
+    id: PP_S2_W2_lo
+    name: 'Battery pack 1 SOC'
+    entity_category: diagnostic
+    register_type: read
+    address: 5010
+    bitmask: 0x00FF
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    device_class: battery
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    # confidence: high (Monitor Center Overview p.9 Battery Information "SOC" and "SOH" of each
+    #             battery; was medium: firmware trace + live capture = IR 5; no HMI, manual or
+    #             Modbus PDF)
+    #       note: High byte of IR 5010. Slot 0 of the per-pack bank, as PP_S2_W0
+    id: PP_S2_W2_hi
+    name: 'Battery pack 1 SOH'
+    icon: mdi:battery-heart-variant
+    entity_category: diagnostic
+    register_type: read
+    address: 5010
+    bitmask: 0xFF00
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    # confidence: high (Monitor Center Overview p.9 Battery Information "Cycle Count"; was medium:
+    #             firmware trace + live capture max = IR 106; no HMI, manual or Modbus PDF)
+    #       note: What counts as one cycle is not traced. Slot 0 of the per-pack bank, as PP_S2_W0
+    id: PP_S2_W3
+    name: 'Battery pack 1 cycle count'
+    entity_category: diagnostic
+    icon: mdi:battery-sync
+    register_type: read
+    address: 5011
+    value_type: U_WORD
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    # confidence: high (Monitor Center Overview p.9 Battery Information "Max. Temp" (worded there as
+    #             the cell number); was medium: firmware trace + live capture max = IR 103; no HMI,
+    #             manual or Modbus PDF)
+    #       note: Read signed like IR 103; the sign was not exercised. Slot 0 of the per-pack bank,
+    #             as PP_S2_W0
+    id: PP_S3_W0
+    name: 'Battery pack 1 cell temperature maximum'
+    entity_category: diagnostic
+    register_type: read
+    address: 5012
+    value_type: S_WORD
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    # confidence: high (Monitor Center Overview p.9 Battery Information "Min. Temp" (worded there as
+    #             the cell number); was medium: firmware trace + live capture min = IR 104; no HMI,
+    #             manual or Modbus PDF)
+    #       note: Read signed like IR 104; the sign was not exercised. Slot 0 of the per-pack bank,
+    #             as PP_S2_W0
+    id: PP_S3_W1
+    name: 'Battery pack 1 cell temperature minimum'
+    entity_category: diagnostic
+    register_type: read
+    address: 5013
+    value_type: S_WORD
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    # confidence: high (Monitor Center Overview p.9 Battery Information "Max. Volt" (worded there as
+    #             the cell number); was medium: firmware trace + live capture max = IR 101; no HMI,
+    #             manual or Modbus PDF)
+    #       note: Slot 0 of the per-pack bank, as PP_S2_W0
+    id: PP_S3_W2
+    name: 'Battery pack 1 cell voltage maximum'
+    entity_category: diagnostic
+    register_type: read
+    address: 5014
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 3
+    filters: [{multiply: 0.001}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    # confidence: high (Monitor Center Overview p.9 Battery Information "Min. Volt" (worded there as
+    #             the cell number); was medium: firmware trace + live capture min = IR 102; no HMI,
+    #             manual or Modbus PDF)
+    #       note: Slot 0 of the per-pack bank, as PP_S2_W0
+    id: PP_S3_W3
+    name: 'Battery pack 1 cell voltage minimum'
+    entity_category: diagnostic
+    register_type: read
+    address: 5015
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 3
+    filters: [{multiply: 0.001}]
 
   # ---------------------------------------------------------------- holding registers (read-only, and raw copies)
   - platform: modbus_controller
@@ -1871,7 +2096,8 @@ sensor:
     accuracy_decimals: 0
   #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
   # confidence: high (internal copy of the whole register, for read-modify-write and the Model
-  #             view; its fields: Model low word high, BatteryType high, LeadAcidCapacity high)
+  #             view; its fields: Model low word high, BatteryType high, LeadAcidCapacity high,
+  #             LithiumType high)
   #       note: Whole-register copy for read-modify-write and the Model text
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr000_internal, name: 'HR 0 internal', internal: true, register_type: holding, address: 0, value_type: U_WORD, accuracy_decimals: 0}
   #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
@@ -1898,7 +2124,7 @@ sensor:
   # confidence: very high (internal copy of the whole register for read-modify-write; its fields:
   #             FuncEn.EPSEn low, FuncEn.OVFLoadDerateEn low, FuncEn.ForcedDischgEn low,
   #             FuncEn.ForcedChgEn low, FuncEn.ISOEn very high, FuncEn.GFCIEn low, FuncEn.DCIEn low,
-  #             FuncEn.FeedInGridEn medium, FuncEn.DRMSEn low, FuncEn.LVRTEn low,
+  #             FuncEn.FeedInGridEn very high, FuncEn.DRMSEn low, FuncEn.LVRTEn low,
   #             FuncEn.AntiIslandEn low, FuncEn.NeutralDetectEn low, FuncEn.GridOnPowerSSEn low,
   #             FuncEn.ACChargeEn low, FuncEn.SWSeamlesslyEn low, FuncEn.SetToStandby very high)
   #       note: Whole-register copy for read-modify-write
@@ -1938,7 +2164,7 @@ sensor:
   #             FunctionEn1.ubPVGridOffEn very high, FunctionEn1.ubFastZeroExport low,
   #             FunctionEn1.ubMicroGridEn low, FunctionEn1.ubBatShared very high,
   #             FunctionEn1.ubChgLastEn low, FunctionEn1.PVCTSampleRatio low,
-  #             FunctionEn1.CTSampleRatio low)
+  #             FunctionEn1.CTSampleRatio high)
   #       note: Whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr110_internal, name: 'HR 110 internal', internal: true, register_type: holding, address: 110, value_type: U_WORD, accuracy_decimals: 0}
   #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md
@@ -2012,13 +2238,13 @@ sensor:
     accuracy_decimals: 0
   #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
   # confidence: high (internal copy of the whole register for read-modify-write; its fields:
-  #             GenQuickChargeStart medium, GridCTConnection medium, RunWithoutGrid low,
+  #             GenQuickChargeStart medium, GridCTConnection high, RunWithoutGrid low,
   #             NPEConnectInner high)
   #       note: Whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr226_internal, name: 'HR 226 internal', internal: true, register_type: holding, address: 226, value_type: U_WORD, accuracy_decimals: 0}
   #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
   # confidence: high (internal copy of the whole register for read-modify-write; its fields:
-  #             Fan4Slope high, Fan4MaxSpeed high, Fan3Slope medium, Fan3MaxSpeed medium)
+  #             Fan4Slope high, Fan4MaxSpeed high, Fan3Slope high, Fan3MaxSpeed high)
   #       note: Whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr246_internal, name: 'HR 246 internal', internal: true, register_type: holding, address: 246, value_type: U_WORD, accuracy_decimals: 0}
   #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
@@ -2028,6 +2254,171 @@ sensor:
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr247_internal, name: 'HR 247 internal', internal: true, register_type: holding, address: 247, value_type: U_WORD, accuracy_decimals: 0}
 
 number:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md
+    # confidence: high (Monitor Center Overview p.22, p.40 "Connect Time(s)"; was medium: firmware
+    #             trace + black-box: served, 1-255 s, default 30; name and unit from the Modbus PDF,
+    #             whose 30-600 range doesn't hold)
+    #       note: Range 1-255 s: the factory stores one byte and refuses 0 and anything above 255
+    id: ConnectTime
+    name: 'Connect time'
+    entity_category: config
+    register_type: holding
+    address: 23
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 1
+    max_value: 255
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md
+    # confidence: high (Monitor Center Overview p.22, p.40 "Reconnect Time(s)"; was medium: firmware
+    #             trace + black-box: served, 1-255 s, default 60; name and unit from the Modbus PDF,
+    #             whose 0-900 range doesn't hold)
+    #       note: Range 1-255 s: the factory stores one byte and refuses 0 and anything above 255
+    id: ReconnectTime
+    name: 'Grid reconnection wait time'
+    entity_category: config
+    register_type: holding
+    address: 24
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 1
+    max_value: 255
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md
+    # confidence: high (Monitor Center Overview p.22, p.40 "Grid Volt Connect Low(V)"; was medium:
+    #             firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)
+    #       note: Factory write bounds 0-229.9 V. A real 12000XP runs on a 60 Hz grid outside its
+    #             (50 Hz default) grid-code windows, so these limits show no observed effect on this
+    #             model; it qualifies its AC input by AC input range (HR 146) instead (inferred)
+    id: GridVoltConnLow
+    name: 'Grid volt connect low'
+    icon: mdi:transmission-tower
+    entity_category: config
+    register_type: holding
+    address: 25
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 0
+    max_value: 229.9
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md
+    # confidence: high (Monitor Center Overview p.22, p.40 "Grid Volt Connect High(V)"; was medium:
+    #             firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)
+    #       note: Factory write bounds 230.1-299.9 V. No observed effect on this model, as
+    #             GridVoltConnLow
+    id: GridVoltConnHigh
+    name: 'Grid volt connect high'
+    icon: mdi:transmission-tower
+    entity_category: config
+    register_type: holding
+    address: 26
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 230.1
+    max_value: 299.9
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md
+    # confidence: high (Monitor Center Overview p.22, p.41 "Grid Freq Connect Low(Hz)"; was medium:
+    #             firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)
+    #       note: Factory write bounds 45.01-59.99 Hz. No observed effect on this model, as
+    #             GridVoltConnLow (a real unit sits on 60 Hz outside the 47.00-50.50 Hz default)
+    id: GridFreqConnLow
+    name: 'Grid freq connect low'
+    icon: mdi:sine-wave
+    entity_category: config
+    register_type: holding
+    address: 27
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    mode: box
+    min_value: 45.01
+    max_value: 59.99
+    step: 0.01
+    multiply: 100
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md
+    # confidence: high (Monitor Center Overview p.22, p.40 "Grid Freq Connect High(Hz)"; was medium:
+    #             firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)
+    #       note: Factory write bounds 50.01-64.99 Hz. No observed effect on this model, as
+    #             GridVoltConnLow
+    id: GridFreqConnHigh
+    name: 'Grid freq connect high'
+    icon: mdi:sine-wave
+    entity_category: config
+    register_type: holding
+    address: 28
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    mode: box
+    min_value: 50.01
+    max_value: 64.99
+    step: 0.01
+    multiply: 100
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md
+    # confidence: high (Monitor Center Overview p.22, p.41 "Active Power Percent(%)", the maximum
+    #             output power; was medium: firmware bounds 0-100 + Modbus PDF; no HMI field,
+    #             12000XP manual silent)
+    #       note: Cap on active output power in whole % of rated; a stored value above 100 loads as
+    #             100. In the grid-code block (HR 25-62), which shows no observed effect on this
+    #             model, so whether the DSP applies it is untested
+    id: ActivePowerPercentCMD
+    name: 'Active power percent'
+    icon: mdi:gauge
+    entity_category: config
+    register_type: holding
+    address: 60
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0
+    max_value: 100
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    # confidence: high (Monitor Center Overview p.23, p.34 "PV Charge Priority Stop SOC (%)"; was
+    #             medium: HMI `PVChg First Stop SOC` rendered + Modbus PDF name; 12000XP manual
+    #             silent)
+    #       note: Range 1-101: the factory accepts 101 (its boot value, which the HMI renders as
+    #             101 %) and refuses 0. What 101 means isn't traced; for HR 227 it is "no limit"
+    #       note: Its voltage partner is HR 201, PVChgFirstStopVolt
+    id: ChgFirstSOCLimit
+    name: 'Stop charge first SOC'
+    icon: mdi:battery-arrow-up
+    entity_category: config
+    register_type: holding
+    address: 75
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 1
+    max_value: 101
+    step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
@@ -2101,6 +2492,28 @@ number:
     mode: box
     min_value: 1
     max_value: 250
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR103-MaxBackFlow.md
+    # confidence: very high (name/unit: HMI `Export Power Percent` 1 % traced, Application p3 + Lux
+    #             SNA-US 12K manual p.33 percentage of output to the grid + Modbus PDF `MaxBackFlow`
+    #             feed-in limit, %; 12000XP manual silent); range conflict (HMI editor 0-100 vs
+    #             Modbus write 0-255)
+    #       note: Whole % on the 12000XP, not the 18kPV's 0.1 kW. Range 0-100: the HMI clamps to
+    #             100 while the Modbus write takes 0-255 (range conflict), so only the part both allow
+    #       note: Active only with Export to grid (HR 21 bit 15) on; turning that off sets this to 0
+    id: MaxBackFlow
+    name: "Export power percent"
+    icon: mdi:transmission-tower-export
+    entity_category: config
+    register_type: holding
+    address: 103
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0
+    max_value: 100
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -2322,6 +2735,30 @@ number:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
+    # confidence: high (Monitor Center Overview p.21, p.28 "Max. AC Input Power(kW)", in kW as the
+    #             render shows; was medium: HMI `Max Grid In Power` 0.1 kW, render-proven; 12000XP
+    #             manual silent on the setting; the Modbus PDF's W is a unit difference the render
+    #             settles)
+    #       note: 0.1 kW, not the Modbus PDF's W. Range 0-24.0 kW: the write limit is a runtime
+    #             maximum, 24.0 kW standalone and 999.0 kW once parallel (HR 112 not 0; setting
+    #             HR 112 to parallel also sets this to 999.0)
+    id: MaxGridInputPower
+    name: 'Max grid input power'
+    icon: mdi:transmission-tower-import
+    entity_category: config
+    register_type: holding
+    address: 176
+    value_type: U_WORD
+    unit_of_measurement: 'kW'
+    device_class: power
+    mode: box
+    min_value: 0
+    max_value: 24
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
     # confidence: very high (HMI `Max. Gen Input Power` 1 W + 12000XP manual p.57, p.69 + Modbus
     #             PDF)
     id: GenRatePower
@@ -2475,6 +2912,28 @@ number:
     min_value: 1
     max_value: 250
     step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    # confidence: high (Monitor Center Overview p.23 "PV Charge Priority Stop Volt (V)"; was medium:
+    #             HMI `PVChg First Stop Volt:` render only; 12000XP manual silent, no Modbus PDF row
+    #             past HR 198)
+    #       note: Range 40.0-59.5 V from the HMI editor (boot 59.5 V); the Modbus write bounds aren't
+    #             characterised. Its SOC partner is HR 75, ChgFirstSOCLimit
+    id: PVChgFirstStopVolt
+    name: "Stop charge first voltage"
+    icon: mdi:battery-arrow-up
+    entity_category: config
+    register_type: holding
+    address: 201
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 40.0
+    max_value: 59.5
+    step: 0.1
+    multiply: 10
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
@@ -2642,6 +3101,102 @@ number:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    # confidence: high (Monitor Center Overview p.21, p.37 "System Charge SOC Limit(%)"; was medium:
+    #             HMI `System Charge SOC Limit:` render only; 12000XP manual silent, incl. Fig 14.22
+    #             and §16.3)
+    #       note: Range 10-101 from the HMI editor; 101 (the default) means no limit. The Modbus
+    #             write bounds aren't characterised, and how the cap is enforced isn't traced
+    id: SystemChargeSOCLimit
+    name: "System charge SOC limit"
+    icon: mdi:battery-charging-high
+    entity_category: config
+    register_type: holding
+    address: 227
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 10
+    max_value: 101
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    # confidence: high (Monitor Center Overview p.21, p.37 "System Charge Volt Limit(V)"; was medium:
+    #             HMI `System Charge Volt Limit:` render only; 12000XP manual silent, incl. Fig 14.22
+    #             and §16.3)
+    #       note: Range 40.0-59.5 V from the HMI editor (default 59.5 V). The Modbus write bounds
+    #             aren't characterised, and how the cap is enforced isn't traced
+    id: SystemChargeVoltLimit
+    name: "System charge voltage limit"
+    icon: mdi:battery-charging-high
+    entity_category: config
+    register_type: holding
+    address: 228
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 40.0
+    max_value: 59.5
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    # confidence: high (Monitor Center Overview p.24, p.38 "Generator Cool-Down Time(Min)", in
+    #             minutes as the render shows; was medium: HMI `Gen Cool Time:` render only (`4.2Min`
+    #             from 42); 12000XP manual silent, incl. Fig 14.24 and §16.3)
+    #       note: 0.1 min. Range 0-25.5 min: the HMI editor allows 0-99.9 min, but the inverter
+    #             stores (and HR 237 serves) one byte, so only the part a byte holds. Modbus write
+    #             bounds aren't characterised. Which cool-down meaning applies isn't traced
+    id: GenCoolTime
+    name: "Generator cool time"
+    icon: mdi:engine
+    entity_category: config
+    register_type: holding
+    address: 237
+    value_type: U_WORD
+    unit_of_measurement: 'min'
+    device_class: duration
+    mode: box
+    min_value: 0
+    max_value: 25.5
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    # confidence: Fan3Slope: high (Monitor Center: 12000XP manual §16.5 p.71 `Fan speed slope 1 –
+    #             5`; was medium: firmware trace + 12000XP manual text "Fan1 – Fan5", p.59);
+    #             Fan3MaxSpeed: high (Monitor Center: 12000XP manual §16.5 p.71 `Fan 1 – 5 Max Speed`,
+    #             10-100 %, as the write range probed; Modbus PDF silent)
+    #       note: Stored and served only: the fan task reads Fan1/2/4/5 and no HMI page draws Fan3,
+    #             so it has no effect on this model
+    #       note: The factory refuses an HR 246 write unless both bytes (Fan3, Fan4) have max speed
+    #             10-100 %
+    id: Fan3MaxSpeed
+    name: 'Fan3 max speed'
+    icon: mdi:fan
+    entity_category: config
+    register_type: holding
+    address: 246
+    bitmask: 0x00FE
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0
+    max_value: 100
+    step: 1
+    write_lambda: |-
+      // HR 246 packs other settings: read-modify-write via hr246_internal.
+      if (std::isnan(id(hr246_internal).state)) { ESP_LOGW("lxp", "HR 246 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr246_internal).state & ~0x00FE) | ((((uint16_t) (x)) << 1) & 0x00FE);
+      item->write_single_register(item->write_address(), word);
+      id(hr246_internal).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     # confidence: Fan4Slope: high (seeded render + 12000XP manual Fig 14.27 row; Modbus PDF silent);
     #             Fan4MaxSpeed: high (seeded render + 12000XP manual Fig 14.27; write range 10-100 =
     #             12000XP manual p.71; Modbus PDF silent)
@@ -2692,6 +3247,52 @@ number:
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    # confidence: high name, medium default (Monitor Center: 12000XP manual §16.4 p.70 discharge
+    #             resumes above the cut-off SOC by a margin, and Monitor Center Overview p.37 "SOC
+    #             Hysteresis(%)"; was medium: HMI `Recovery Threshold SOC:` drawer trace + unseeded
+    #             screen; the manual's +5 % is not the boot 10 %, so the default stays medium)
+    #       note: A margin above the discharge cut-off SOC that must be regained before discharge
+    #             resumes, not an absolute level (not HR 163/165). Range 2-100 % from the HMI editor;
+    #             Modbus write bounds aren't characterised. Shown on the HMI in SOC discharge mode
+    id: RecoveryThresholdSOC
+    name: "Recovery threshold SOC"
+    icon: mdi:battery-arrow-up-outline
+    entity_category: config
+    register_type: holding
+    address: 253
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 2
+    max_value: 100
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    # confidence: high name, medium default (Monitor Center: 12000XP manual §16.4 p.70 resume margin
+    #             above the cut-off voltage, and Monitor Center Overview p.37 "Volt Hysteresis(V)";
+    #             was medium: HMI `Recovery Threshold Volt:` render only; the manual's +2 V is not
+    #             the boot 3.0 V, so the default stays medium)
+    #       note: A margin above the discharge cut-off voltage before discharge resumes, not an
+    #             absolute level. Range 1.0-25.0 V from the HMI editor; Modbus write bounds aren't
+    #             characterised. Shown on the HMI in voltage discharge mode
+    id: RecoveryThresholdVolt
+    name: "Recovery threshold voltage"
+    icon: mdi:battery-arrow-up-outline
+    entity_category: config
+    register_type: holding
+    address: 254
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 1.0
+    max_value: 25.0
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md
     # confidence: very high (HMI `Lead-acid Capacity` Ah + 12000XP manual p.66, Fig 14.7 p.49 + Modbus
     #             PDF); range medium (firmware/HMI only)
@@ -2735,6 +3336,49 @@ number:
     max_value: 59.0
     step: 0.1
     multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md
+    # confidence: high (Monitor Center: 12000XP manual §16.3 p.68 web setting `Equalization
+    #             Period(Days)` (its Monitor Center chapter); was medium: 12000XP manual p.68 +
+    #             firmware + Modbus PDF agree; no HMI field)
+    #       note: Lead-acid only (12000XP manual p.68, rule 8). Days between equalization cycles;
+    #             the factory accepts 0-365
+    id: EqualizationInterval
+    name: "Equalization period (lead-acid)"
+    icon: mdi:car-battery
+    entity_category: config
+    register_type: holding
+    address: 150
+    value_type: U_WORD
+    unit_of_measurement: 'd'
+    device_class: duration
+    mode: box
+    min_value: 0
+    max_value: 365
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md
+    # confidence: high (Monitor Center: 12000XP manual §16.3 p.68 web setting `Equalization
+    #             Time(Hours)` (its Monitor Center chapter); was medium: 12000XP manual p.68 +
+    #             firmware + Modbus PDF agree; no HMI field)
+    #       note: Lead-acid only (12000XP manual p.68, rule 8). Length of the equalize stage; 0
+    #             disables equalization. The factory accepts 0-24, and a write also stamps today's
+    #             date as the start of the equalization period (inferred)
+    id: EqualizationTime
+    name: "Equalization time (lead-acid)"
+    icon: mdi:car-battery
+    entity_category: config
+    register_type: holding
+    address: 151
+    value_type: U_WORD
+    unit_of_measurement: 'h'
+    device_class: duration
+    mode: box
+    min_value: 0
+    max_value: 24
+    step: 1
 
 select:
   - platform: modbus_controller
@@ -2777,9 +3421,9 @@ select:
     # confidence: high (HMI Common p1 `Lead-acid Capacity:` seeded 3 → `200Ah`, 30 → `1550Ah`, 31 →
     #             `Custom`; SET and the defaults loader turn n into HR 147 = 50 × (n + 1) Ah +
     #             12000XP manual p.65)
-    #       note: HR 0 bits 10-14, which mean Lithium Type with a lithium battery (values medium,
-    #             not mapped). So the select shows a value only while Battery type is Lead-Acid,
-    #             and a write is refused otherwise (gated write)
+    #       note: HR 0 bits 10-14, which mean Lithium type with a lithium battery (the LithiumType
+    #             select). So the select shows a value only while Battery type is Lead-Acid, and a
+    #             write is refused otherwise (gated write)
     #       note: A choice other than Custom sets HR 147, Battery capacity (lead-acid), to its Ah
     #             value. With Custom, set HR 147 directly
     #       note: Lead-acid only (rule 8): the HMI shows the row only with Battery Type Lead-acid
@@ -2870,6 +3514,91 @@ select:
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+    # confidence: high (name: HMI Common p1 `Lithium Type:` + 12000XP manual p.37, p.53 Fig 14.17,
+    #             p.66); values high (HMI `n. Name` list from the image's 24-name table, 0 `Standard`,
+    #             1 `HinaESS`, 6 `Lux`, 22 `Naxin` rendered + Lux SNA-US 12K manual p.32, the same 24
+    #             names in the same order; the 12000XP manual's "select 1 for an EG4 battery"
+    #             doesn't match the HMI's 1, so the Lux manual, which agrees with the trace, wins)
+    #       note: HR 0 bits 10-14, which mean Lead-acid capacity with a lead-acid battery (the
+    #             LeadAcidCapacity select). So the select shows a value only while Battery type is
+    #             Lithium, and a write is refused otherwise (gated write)
+    #       note: Codes 0-23 are mapped as the HMI writes them; 24-31 have no name and show nothing
+    #       note: Picks the CAN battery protocol preset. A change runs the battery defaults loader,
+    #             as a Battery type change does
+    #       note: 12000XP manual says 1 for an EG4 battery, but 1 is HinaESS on this firmware; a real
+    #             unit with EG4 packs reads 6 (Lux)
+    id: LithiumType
+    name: 'Lithium type'
+    icon: mdi:battery-unknown
+    entity_category: config
+    address: 0
+    value_type: U_WORD
+    optionsmap:
+      '0. Standard': 0
+      '1. HinaESS': 1
+      '2. Pylon': 2
+      '3. Enopte': 3
+      '4. MSUN': 4
+      '5. GSL1': 5
+      '6. Lux': 6
+      '7. Aobo': 7
+      '8. Dyness': 8
+      '9. Stealth': 9
+      '10. TeLongMei': 10
+      '11. Merit': 11
+      '12. BYD': 12
+      '13. SHINWA': 13
+      '14. WeCo': 14
+      '15. Murata': 15
+      '16. BITek': 16
+      '17. OKSolar': 17
+      '18. GW': 18
+      '19. Beta': 19
+      '20. Revov': 20
+      '21. BeebeeJ': 21
+      '22. Naxin': 22
+      '23. Soltaro': 23
+    lambda: |-
+      // Bits 10-14 of HR 0, meaningful only while bits 8-9 (Battery Type) are 2 (lithium).
+      if (((x & 0x0300) >> 8) != 2) return {};
+      switch ((x & 0x7C00) >> 10) {
+        case 0: return std::string("0. Standard");
+        case 1: return std::string("1. HinaESS");
+        case 2: return std::string("2. Pylon");
+        case 3: return std::string("3. Enopte");
+        case 4: return std::string("4. MSUN");
+        case 5: return std::string("5. GSL1");
+        case 6: return std::string("6. Lux");
+        case 7: return std::string("7. Aobo");
+        case 8: return std::string("8. Dyness");
+        case 9: return std::string("9. Stealth");
+        case 10: return std::string("10. TeLongMei");
+        case 11: return std::string("11. Merit");
+        case 12: return std::string("12. BYD");
+        case 13: return std::string("13. SHINWA");
+        case 14: return std::string("14. WeCo");
+        case 15: return std::string("15. Murata");
+        case 16: return std::string("16. BITek");
+        case 17: return std::string("17. OKSolar");
+        case 18: return std::string("18. GW");
+        case 19: return std::string("19. Beta");
+        case 20: return std::string("20. Revov");
+        case 21: return std::string("21. BeebeeJ");
+        case 22: return std::string("22. Naxin");
+        case 23: return std::string("23. Soltaro");
+      }
+      return {};
+    write_lambda: |-
+      // HR 0 packs other settings: read-modify-write via hr000_internal.
+      if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
+      if ((((uint16_t) id(hr000_internal).state & 0x0300) >> 8) != 2) { ESP_LOGW("lxp", "Lithium type refused: Battery type is not Lithium"); return {}; }
+      uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x7C00) | ((((uint16_t) (value)) << 10) & 0x7C00);
+      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(hr000_internal).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR020-PVInputModel.md
     # confidence: high (HMI `PV Input Mode:` 0/3/4 + 12000XP manual p.53 three options; name also
     #             Modbus PDF, but its value-0 meaning differs, so no boost)
@@ -2943,6 +3672,40 @@ select:
     optionsmap:
       '50Hz': 50
       '60Hz': 60
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
+    # confidence: high (name/values: HMI `CT Sample Ratio:` rendered 0 `1000:1`, 1 `3000:1`, 2
+    #             `2000:1`, 3 `-` + Lux SNA-US 12K manual p.33, CT ratio 1000:1 (default), 2000:1 or
+    #             3000:1; codes from the HMI; Modbus PDF 0/1 agrees but omits 2, so no boost; 12000XP
+    #             manual silent)
+    #       note: HR 110 bits 5-6. Code 3 has no option (the HMI renders `-`), so it shows nothing
+    #       note: The HMI shows this row only while Grid CT connection (HR 226 bit 2) is on
+    id: FunctionEn1_CTSampleRatio
+    name: 'CT sample ratio'
+    icon: mdi:current-ac
+    entity_category: config
+    address: 110
+    value_type: U_WORD
+    optionsmap:
+      '1000:1': 0
+      '3000:1': 1
+      '2000:1': 2
+    lambda: |-
+      // The field is bits 5-6 of HR 110: map it here (select has no bitmask).
+      switch ((x & 0x0060) >> 5) {
+        case 0: return std::string("1000:1");
+        case 1: return std::string("3000:1");
+        case 2: return std::string("2000:1");
+      }
+      return {};
+    write_lambda: |-
+      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0060) | ((((uint16_t) (value)) << 5) & 0x0060);
+      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(hr110_internal).publish_state(word);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR112-SetSystemType.md
@@ -3101,6 +3864,29 @@ switch:
       // HR 21 packs other settings: read-modify-write via hr021_internal.
       if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x1000) | ((((uint16_t) (x ? 1 : 0)) << 12) & 0x1000);
+      item->write_single_register(item->write_address(), word);
+      id(hr021_internal).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md
+    # confidence: very high (name: HMI `Export to Grid:` checkbox, Application p3, render-traced on
+    #             the served word + Lux SNA-US 12K manual p.33 export-to-grid enable + Modbus PDF
+    #             `FeedInGridEn`); high (values: rendered checked/unchecked = 1/0 + Lux manual; Modbus
+    #             PDF 0/1); 12000XP manual silent
+    #       note: Turning it off sets Export power percent (HR 103) to 0. The regional defaults
+    #             clear it
+    id: FuncEn_FeedInGridEn
+    name: 'Export to grid'
+    icon: mdi:transmission-tower-export
+    entity_category: config
+    register_type: holding
+    address: 21
+    bitmask: 0x8000
+    write_lambda: |-
+      // HR 21 packs other settings: read-modify-write via hr021_internal.
+      if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x8000) | ((((uint16_t) (x ? 1 : 0)) << 15) & 0x8000);
       item->write_single_register(item->write_address(), word);
       id(hr021_internal).publish_state(word);
       return {};
@@ -3345,6 +4131,31 @@ switch:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    # confidence: high (name/values: HMI `Grid CT Connection:` checkbox, Application p3, rendered
+    #             when seeded + Lux SNA-US 12K manual p.33 enable of the grid-side CT; 12000XP manual
+    #             silent; Modbus PDF has no row)
+    #       note: Turning it on shows the CT sample ratio and CT direction rows on the HMI. It also
+    #             reaches the DSP, where (static analysis only) it enables grid-CT sharing in a
+    #             parallel system
+    #       note: HR 226 bit 15 is a runtime quick-charge flag; this write preserves it as last
+    #             read.
+    id: GridCTConnection
+    name: 'Grid CT connection'
+    icon: mdi:current-ac
+    entity_category: config
+    register_type: holding
+    address: 226
+    bitmask: 0x0004
+    write_lambda: |-
+      // HR 226 packs other settings: read-modify-write via hr226_internal.
+      if (std::isnan(id(hr226_internal).state)) { ESP_LOGW("lxp", "HR 226 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr226_internal).state & ~0x0004) | ((((uint16_t) (x ? 1 : 0)) << 2) & 0x0004);
+      item->write_single_register(item->write_address(), word);
+      id(hr226_internal).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     # confidence: high (HMI `N-PE Connect (Inner):` + 12000XP manual p.54 / p.67; Modbus PDF silent)
     #       note: Other ESPHome projects may have labeled this FunctionEn3_NPeRlyEn
     #       note: HR 226 bit 15 is a runtime quick-charge flag; this write preserves it as last
@@ -3362,6 +4173,29 @@ switch:
       uint16_t word = ((uint16_t) id(hr226_internal).state & ~0x0010) | ((((uint16_t) (x ? 1 : 0)) << 4) & 0x0010);
       item->write_single_register(item->write_address(), word);
       id(hr226_internal).publish_state(word);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    #        via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    # confidence: Fan3Slope: high (Monitor Center: 12000XP manual §16.5 p.71 `Fan speed slope 1 –
+    #             5`; was medium: firmware trace + 12000XP manual text "Fan1 – Fan5", p.59);
+    #             Fan3MaxSpeed: high (Monitor Center: 12000XP manual §16.5 p.71 `Fan 1 – 5 Max Speed`,
+    #             10-100 %, as the write range probed; Modbus PDF silent)
+    #       note: Stored and served only: the fan task reads Fan1/2/4/5 and no HMI page draws Fan3,
+    #             so it has no effect on this model
+    id: Fan3Slope
+    name: 'Fan3 slope'
+    icon: mdi:fan-chevron-up
+    entity_category: config
+    register_type: holding
+    address: 246
+    bitmask: 0x0001
+    write_lambda: |-
+      // HR 246 packs other settings: read-modify-write via hr246_internal.
+      if (std::isnan(id(hr246_internal).state)) { ESP_LOGW("lxp", "HR 246 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr246_internal).state & ~0x0001) | ((((uint16_t) (x ? 1 : 0)) << 0) & 0x0001);
+      item->write_single_register(item->write_address(), word);
+      id(hr246_internal).publish_state(word);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
