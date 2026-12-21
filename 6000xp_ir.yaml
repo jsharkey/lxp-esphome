@@ -249,8 +249,8 @@ text_sensor:
     # what: The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T).
     #       Despite the name it isn't single-vs-three-phase.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#6000xp-serving-ccaa-xx12xx
-    # note: Codes 1/2/3 as the 6000XP LCD and manual write them (P1/P2/P3, p.27 and setting 21);
-    #       any other value shows as raw hex
+    # note: Codes 1/2/3 as U/V/W, the words the other models use (the 6000XP LCD and manual write
+    #       P1/P2/P3, p.27 and setting 21); any other value shows as raw hex
     id: SingleOrThreePhase_human
     name: "Parallel phase"
     icon: mdi:sine-wave
@@ -258,9 +258,9 @@ text_sensor:
     lambda: |-
       if (std::isnan(id(SingleOrThreePhase).state)) return {};
       switch ((int) id(SingleOrThreePhase).state) {
-        case 1: return {"P1"};
-        case 2: return {"P2"};
-        case 3: return {"P3"};
+        case 1: return {"U"};
+        case 2: return {"V"};
+        case 3: return {"W"};
       }
       char buf[8];
       snprintf(buf, sizeof(buf), "0x%02X", (unsigned) id(SingleOrThreePhase).state);

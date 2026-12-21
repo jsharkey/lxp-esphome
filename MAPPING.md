@@ -309,7 +309,8 @@ Neither do `datetime` entities (rule 14).
      Screen abbreviations are spelled out (HR 20 *DC source*, *One string,
      both MPPTs*, *Two independent strings*, not `dc` / `P` / `S`; HR 112 *Not
      parallel*, *Single phase*, *Three phase*, not `NoPL` / `1PH` / `3PH`; HR
-     113 *U phase*, *V phase*, *W phase*, not `P1`-`P3`). The `what:` and
+     113 *U phase*, *V phase*, *W phase*, not `P1`-`P3`, and IR 113's
+     *Parallel phase* text *U*, *V*, *W*). The `what:` and
      `note:` lines keep the screen's wording.
    - **Battery discharge settings start *Battery discharge*.** The inverter's
      own discharge settings are named *Battery discharge …*, so they sort
@@ -714,10 +715,6 @@ overrides).
   Should a battery-type rating count at its lithium value, or should the field
   go (or get a lead-acid-style marking)?
 
-- **IR 113 parallel phase texts:** `SingleOrThreePhase_human` shows *U*, *V*,
-  *W* on the 12000XP and 18kPV but *P1*, *P2*, *P3* on the 6000XP, while HR
-  113's options are now *U phase*, *V phase*, *W phase* on every model. Align
-  them (rule 7c: needs the owner's OK)?
 - **6000XP IR 195/196:** rated high as the generator leg voltages (the LCD's
   Gen1/Gen2 pages), but the analysis names no field, so `GenVoltL1N` /
   `GenVoltL2N` are our ids. Name them in `fields.md`?
@@ -750,6 +747,8 @@ overrides).
   across models (`mdi:engine` for the generator, `mdi:power-socket` for smart
   load, `mdi:account-supervisor` for HR 112, and so on), with
   `device_class: battery` dropped from the 18kPV smart-load SOC settings.
+  Last, the 6000XP IR 113 `SingleOrThreePhase_human` shows *U*, *V*, *W* (not
+  *P1*-*P3*), as on the other models.
 
 - **6000XP load trio** (2026-12): the 6000XP's IR 170 matches the 12000XP's
   in 70/70 ARM-parity runs once each image gets its own DSP's version byte, so
