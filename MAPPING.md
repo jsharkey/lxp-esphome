@@ -355,8 +355,15 @@ Neither do `datetime` entities (rule 14).
      *… stop voltage*.
    - **Switches don't end in *enable***: a switch already shows on or off
      (HR 110 *Buzzer*, *Green function*, *Battery ECO*; 18kPV *AC charge*,
-     *Export to grid*). HR 179's *Generator boost enable* and *Smart load
-     enable* (12000XP, 6000XP) are exceptions until HR 179 is next reviewed.
+     *Export to grid*; HR 179 *Generator boost*, *Smart load*, *AC couple*).
+     HR 179 bit 14 `RSDDisable` is an exception by owner decision: *RSD enable*
+     (12000XP), *RSD function* (6000XP), both on = enabled, and the 18kPV's
+     *RSD disable*, on = disabled.
+   - **HR 179 bit 15** `GridAlwaysOn` is *Smart load on-grid always on* on
+     every model: it's the smart-load port that stays on.
+   - **IR 77 bit 2** is *AC couple active* on the 12000XP (enabled and
+     engaged) but *AC couple enabled* on the 18kPV, where it only mirrors the
+     HR 179 bit 11 enable.
    - **Numbered parts take a space**: *Fan 1 max speed*, *Fan 4 slope*, *DC
      bus 1 voltage*. *PV1*, *PV2*, *PV3* keep the screen's spelling.
    - **Temperatures are named by the LCD's code**, *Temperature (T1)* and

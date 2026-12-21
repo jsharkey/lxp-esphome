@@ -1875,7 +1875,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp-serving-ccaa-xx12xx
     # note: Other ESPHome projects may have labeled this FunctionEn2_GenPeakShaving
     id: GenBoostEn
-    name: 'Generator boost enable'
+    name: 'Generator boost'
     icon: mdi:engine
     entity_category: config
     register_type: holding
@@ -1915,7 +1915,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp-serving-ccaa-xx12xx
     # note: Other ESPHome projects may have labeled this FunctionEn2_SmartLoadEn
     id: SmartLoadEn
-    name: 'Smart load enable'
+    name: 'Smart load'
     icon: mdi:power-socket
     entity_category: config
     register_type: holding
@@ -1960,7 +1960,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp-serving-ccaa-xx12xx
     # note: Other ESPHome projects may have labeled this FunctionEn2_OnGridAlwaysOn
     id: GridAlwaysOn
-    name: 'Grid always on'
+    name: 'Smart load on-grid always on'
     icon: mdi:transmission-tower
     entity_category: config
     register_type: holding

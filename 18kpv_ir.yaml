@@ -1986,7 +1986,7 @@ binary_sensor:
     #       12000XP's "enabled and engaged"; it gates the home screen's AC-couple block. The rest of
     #       IR 77 is not published on the 18kPV
     id: ACInputType_b2
-    name: "AC couple active"
+    name: "AC couple enabled"
     icon: mdi:solar-power-variant
     register_type: read
     address: 77
