@@ -805,7 +805,7 @@ number:
     # note: Range 20-100 %, the factory's and the manual's. Bit 0 of the byte (the fan slope, rated
     #       medium here) is kept as last read
     id: Fan1MaxSpeed
-    name: 'Fan1 max speed'
+    name: 'Fan 1 max speed'
     icon: mdi:fan
     entity_category: config
     register_type: holding
@@ -831,7 +831,7 @@ number:
     # note: Range 20-100 %, the factory's and the manual's. Bit 0 of the byte (the fan slope, rated
     #       medium here) is kept as last read
     id: Fan2MaxSpeed
-    name: 'Fan2 max speed'
+    name: 'Fan 2 max speed'
     icon: mdi:fan
     entity_category: config
     register_type: holding
@@ -1807,7 +1807,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#6000xp-serving-ccaa-xx12xx
     # note: The analysis names the register (FunctionEn1) but not this bit, hence _b7
     id: FunctionEn1_b7
-    name: 'Buzzer enable'
+    name: 'Buzzer'
     icon: mdi:volume-high
     entity_category: config
     register_type: holding
@@ -1827,7 +1827,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#6000xp-serving-ccaa-xx12xx
     # note: The analysis names the register (FunctionEn1) but not this bit, hence _b14
     id: FunctionEn1_b14
-    name: 'Green function enable'
+    name: 'Green function'
     icon: mdi:leaf
     entity_category: config
     register_type: holding
@@ -1848,7 +1848,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#6000xp-serving-ccaa-xx12xx
     # note: The analysis names the register (FunctionEn1) but not this bit, hence _b15
     id: FunctionEn1_b15
-    name: 'Battery ECO enable'
+    name: 'Battery ECO'
     icon: mdi:battery-heart-variant
     entity_category: config
     register_type: holding

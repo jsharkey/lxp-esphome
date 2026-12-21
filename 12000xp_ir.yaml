@@ -1175,7 +1175,7 @@ sensor:
     #       already set from another processor.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md
     id: Tradiator1
-    name: 'Radiator temperature 1 (IO board)'
+    name: 'Temperature (T1)'
     entity_category: diagnostic
     register_type: read
     address: 65
@@ -1191,7 +1191,7 @@ sensor:
     #       channel (physical sensor not proven). Limits not checked on the ARM, as for IR 65.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md
     id: Tradiator2
-    name: 'Radiator temperature 2 (motherboard)'
+    name: 'Temperature (T2)'
     entity_category: diagnostic
     register_type: read
     address: 66
@@ -1425,7 +1425,7 @@ sensor:
     #       554).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR120-VBusP.md
     id: VBusP
-    name: 'Positive half-bus voltage'
+    name: 'DC bus positive voltage'
     entity_category: diagnostic
     register_type: read
     address: 120
@@ -1705,7 +1705,7 @@ sensor:
     #       Served by the 12000XP and 6000XP only; the 18kPV refuses IR 500-4999.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR521_598-extended-block.md
     id: VbusN
-    name: 'Negative bus voltage'
+    name: 'DC bus negative voltage'
     entity_category: diagnostic
     register_type: read
     address: 554

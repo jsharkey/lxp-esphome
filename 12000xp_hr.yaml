@@ -788,7 +788,7 @@ number:
     #       70 %. Not served on the 18kPV.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
     id: Fan1MaxSpeed
-    name: 'Fan1 max speed'
+    name: 'Fan 1 max speed'
     icon: mdi:fan
     entity_category: config
     register_type: holding
@@ -812,7 +812,7 @@ number:
     # what: Fan 2 maximum speed, integer %, same rules as fan 1 (high byte).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
     id: Fan2MaxSpeed
-    name: 'Fan2 max speed'
+    name: 'Fan 2 max speed'
     icon: mdi:fan
     entity_category: config
     register_type: holding
@@ -1195,7 +1195,7 @@ number:
     # what: Fan 4 max speed, 1 %, 10-100, 12000XP only.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     id: Fan4MaxSpeed
-    name: 'Fan4 max speed'
+    name: 'Fan 4 max speed'
     icon: mdi:fan
     entity_category: config
     register_type: holding
@@ -1219,7 +1219,7 @@ number:
     # what: Fan 5 max speed, 1 %, 10-100, 12000XP only.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     id: Fan5MaxSpeed
-    name: 'Fan5 max speed'
+    name: 'Fan 5 max speed'
     icon: mdi:fan
     entity_category: config
     register_type: holding
@@ -1684,7 +1684,7 @@ select:
     # note: HR 110 bits 5-6. Code 3 has no option (the HMI renders `-`), so it shows nothing
     # note: The HMI shows this row only while Grid CT connection (HR 226 bit 2) is on
     id: FunctionEn1_CTSampleRatio
-    name: 'CT sample ratio'
+    name: 'CT ratio'
     icon: mdi:current-ac
     entity_category: config
     address: 110
@@ -1953,7 +1953,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
     # note: The analysis names the register (FunctionEn1) but not this bit, hence _b7
     id: FunctionEn1_b7
-    name: 'Buzzer enable'
+    name: 'Buzzer'
     icon: mdi:volume-high
     entity_category: config
     register_type: holding
@@ -1973,7 +1973,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
     # note: The analysis names the register (FunctionEn1) but not this bit, hence _b14
     id: FunctionEn1_b14
-    name: 'Green function enable'
+    name: 'Green function'
     icon: mdi:leaf
     entity_category: config
     register_type: holding
@@ -1994,7 +1994,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
     # note: The analysis names the register (FunctionEn1) but not this bit, hence _b15
     id: FunctionEn1_b15
-    name: 'Battery ECO enable'
+    name: 'Battery ECO'
     icon: mdi:battery-heart-variant
     entity_category: config
     register_type: holding
@@ -2013,7 +2013,7 @@ switch:
     #       clear, the cap is 100 %. 12000XP and 6000XP; the 18kPV doesn't serve HR 178.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
     id: Fan1Slope
-    name: 'Fan1 slope'
+    name: 'Fan 1 slope'
     icon: mdi:fan-chevron-up
     entity_category: config
     register_type: holding
@@ -2031,7 +2031,7 @@ switch:
     # what: Fan 2 custom-cap enable, same as fan 1 (high byte).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
     id: Fan2Slope
-    name: 'Fan2 slope'
+    name: 'Fan 2 slope'
     icon: mdi:fan-chevron-up
     entity_category: config
     register_type: holding
@@ -2202,7 +2202,7 @@ switch:
     #       both bytes have a max speed of 10-100 %.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     id: Fan4Slope
-    name: 'Fan4 slope'
+    name: 'Fan 4 slope'
     icon: mdi:fan-chevron-up
     entity_category: config
     register_type: holding
@@ -2221,7 +2221,7 @@ switch:
     #       low byte.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     id: Fan5Slope
-    name: 'Fan5 slope'
+    name: 'Fan 5 slope'
     icon: mdi:fan-chevron-up
     entity_category: config
     register_type: holding

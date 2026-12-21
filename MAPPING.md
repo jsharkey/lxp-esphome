@@ -347,6 +347,17 @@ Neither do `datetime` entities (rule 14).
    - **PV charge priority** (the 6000XP manual's wording) names the HR 75 /
      HR 201 stop thresholds on every model: *PV charge priority stop SOC* and
      *… stop voltage*.
+   - **Switches don't end in *enable***: a switch already shows on or off
+     (HR 110 *Buzzer*, *Green function*, *Battery ECO*; 18kPV *AC charge*,
+     *Export to grid*). HR 179's *Generator boost enable* and *Smart load
+     enable* (12000XP, 6000XP) are exceptions until HR 179 is next reviewed.
+   - **Numbered parts take a space**: *Fan 1 max speed*, *Fan 4 slope*. LCD
+     labels that run the number on stay as they are (*PV1*, *Bus 1*).
+   - **Temperatures are named by the LCD's code**, *Temperature (T1)* and
+     *Temperature (T2)* (IR 65/66), on every model: what each channel measures
+     differs per model and is in the `what:` line.
+   - **DC bus voltages start *DC bus***: IR 120 *DC bus positive voltage*, IR
+     554 *DC bus negative voltage*.
    - **Plain words, not acronyms the user won't know**: HR 21 *PV isolation
      protection* (not *ISO enable*), HR 226 *Neutral-ground bonding* (not
      *N-PE connect (inner)*), *Wi-Fi signal*.
@@ -367,8 +378,9 @@ Neither do `datetime` entities (rule 14).
      publishes takes that model's name and option texts, not a fresh one from
      the analysis or the screen. Differences are only for a different
      underlying concept (rule 7a's HR 91 *EPS nominal …* vs *Grid nominal …*,
-     the 18kPV's IR 65 *Transformer temperature (T1)*) or a different unit or
-     scale (HR 103 % vs kW).
+     IR 21 *Run trace and next status (raw)* vs the 18kPV's *Exit reason 1
+     (raw)*). A different unit or scale alone keeps the name (HR 103 is % on
+     the 12000XP, kW on the 18kPV).
    - **Ask before renaming.** A pass proposes a rename, and doesn't commit
      one, until the owner confirms it. That covers renaming an entity or an
      option, changing a switch's polarity, and changing which concept an
@@ -695,6 +707,12 @@ overrides).
   Should a battery-type rating count at its lithium value, or should the field
   go (or get a lead-acid-style marking)?
 
+- **18kPV temperatures T0 and T3** (IR 64 `Tinner`, IR 108 `T1`): still
+  named by board (*Low-voltage board temperature (T0)*, *DC high-voltage board
+  temperature (T3)*), while IR 65/66 are now *Temperature (T1)* / *(T2)*.
+  Bring them in line?
+- **IR 38/39 `Vbus1`/`Vbus2`:** *Bus 1 voltage* / *Bus 2 voltage*, next to
+  IR 120/554's *DC bus …*. Rename to *DC bus 1 voltage* / *DC bus 2 voltage*?
 - **6000XP IR 195/196:** rated high as the generator leg voltages (the LCD's
   Gen1/Gen2 pages), but the analysis names no field, so `GenVoltL1N` /
   `GenVoltL2N` are our ids. Name them in `fields.md`?
@@ -717,7 +735,10 @@ overrides).
   *Battery absorb voltage (lead-acid)*, HR 110 *Battery shared* and *PV
   off-grid without battery*, HR 198 *Generator charge current limit*, HR 103
   *Export to grid limit*, HR 176 *Grid input power limit*, HR 177 *Generator
-  input power limit*, on every model that has them.
+  input power limit*, on every model that has them. Third round: IR 65/66
+  *Temperature (T1)* / *(T2)*, IR 120 / 554 *DC bus positive / negative
+  voltage*, HR 110 *CT ratio*, *Fan N …* with a space, and *enable* dropped
+  from the HR 110 switches.
 
 - **6000XP load trio** (2026-12): the 6000XP's IR 170 matches the 12000XP's
   in 70/70 ARM-parity runs once each image gets its own DSP's version byte, so
