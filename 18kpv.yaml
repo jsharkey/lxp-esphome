@@ -2503,7 +2503,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md#18kpv
     # note: The factory refuses anything above 600 s
     id: ConnectTime
-    name: 'Grid connection wait time'
+    name: 'Grid connect delay'
     entity_category: config
     register_type: holding
     address: 23
@@ -2521,7 +2521,7 @@ number:
     #       Lux manual's 1-600 is narrower than the firmware).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md#18kpv
     id: ReconnectTime
-    name: 'Grid reconnection wait time'
+    name: 'Grid reconnect delay'
     entity_category: config
     register_type: holding
     address: 24
@@ -2542,7 +2542,7 @@ number:
     #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
     #       this range
     id: GridVoltConnLow
-    name: 'Grid volt connect low'
+    name: 'Grid connect voltage low'
     entity_category: config
     register_type: holding
     address: 25
@@ -2563,7 +2563,7 @@ number:
     #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
     #       this range
     id: GridVoltConnHigh
-    name: 'Grid volt connect high'
+    name: 'Grid connect voltage high'
     entity_category: config
     register_type: holding
     address: 26
@@ -2585,7 +2585,7 @@ number:
     #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
     #       this range
     id: GridFreqConnLow
-    name: 'Grid freq connect low'
+    name: 'Grid connect frequency low'
     entity_category: config
     register_type: holding
     address: 27
@@ -2607,7 +2607,7 @@ number:
     #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
     #       this range
     id: GridFreqConnHigh
-    name: 'Grid freq connect high'
+    name: 'Grid connect frequency high'
     entity_category: config
     register_type: holding
     address: 28
@@ -2628,7 +2628,7 @@ number:
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     id: GridVoltLimit1Low
-    name: 'Grid LV1 voltage'
+    name: 'Grid trip under-voltage 1 (LV1)'
     entity_category: config
     register_type: holding
     address: 29
@@ -2649,7 +2649,7 @@ number:
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     id: GridVoltLimit1High
-    name: 'Grid HV1 voltage'
+    name: 'Grid trip over-voltage 1 (HV1)'
     entity_category: config
     register_type: holding
     address: 30
@@ -2670,7 +2670,7 @@ number:
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     id: GridVoltLimit2Low
-    name: 'Grid LV2 voltage'
+    name: 'Grid trip under-voltage 2 (LV2)'
     entity_category: config
     register_type: holding
     address: 33
@@ -2691,7 +2691,7 @@ number:
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     id: GridVoltLimit2High
-    name: 'Grid HV2 voltage'
+    name: 'Grid trip over-voltage 2 (HV2)'
     entity_category: config
     register_type: holding
     address: 34
@@ -2712,7 +2712,7 @@ number:
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     id: GridVoltLimit3Low
-    name: 'Grid LV3 voltage'
+    name: 'Grid trip under-voltage 3 (LV3)'
     entity_category: config
     register_type: holding
     address: 37
@@ -2733,7 +2733,7 @@ number:
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     id: GridVoltLimit3High
-    name: 'Grid HV3 voltage'
+    name: 'Grid trip over-voltage 3 (HV3)'
     entity_category: config
     register_type: holding
     address: 38
@@ -2757,7 +2757,7 @@ number:
     #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
     #       this range
     id: GridVoltMovAvgHigh
-    name: 'Grid volt mov avg high'
+    name: 'Grid trip over-voltage, moving average'
     entity_category: config
     register_type: holding
     address: 41
@@ -2780,7 +2780,7 @@ number:
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     id: GridFreqLimit1Low
-    name: 'Grid LF1 frequency'
+    name: 'Grid trip under-frequency 1 (LF1)'
     entity_category: config
     register_type: holding
     address: 42
@@ -2803,7 +2803,7 @@ number:
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     id: GridFreqLimit1High
-    name: 'Grid HF1 frequency'
+    name: 'Grid trip over-frequency 1 (HF1)'
     entity_category: config
     register_type: holding
     address: 43
@@ -2826,7 +2826,7 @@ number:
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     id: GridFreqLimit2Low
-    name: 'Grid LF2 frequency'
+    name: 'Grid trip under-frequency 2 (LF2)'
     entity_category: config
     register_type: holding
     address: 46
@@ -2849,7 +2849,7 @@ number:
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     id: GridFreqLimit2High
-    name: 'Grid HF2 frequency'
+    name: 'Grid trip over-frequency 2 (HF2)'
     entity_category: config
     register_type: holding
     address: 47
@@ -2872,7 +2872,7 @@ number:
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     id: GridFreqLimit3Low
-    name: 'Grid LF3 frequency'
+    name: 'Grid trip under-frequency 3 (LF3)'
     entity_category: config
     register_type: holding
     address: 50
@@ -2895,7 +2895,7 @@ number:
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     id: GridFreqLimit3High
-    name: 'Grid HF3 frequency'
+    name: 'Grid trip over-frequency 3 (HF3)'
     entity_category: config
     register_type: holding
     address: 51
@@ -2922,7 +2922,7 @@ number:
     #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
     #       this range
     id: ReactivePowerCMDType
-    name: 'Reactive power type'
+    name: 'Inverter reactive power mode'
     icon: mdi:sine-wave
     entity_category: config
     register_type: holding
@@ -2939,7 +2939,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
     # note: Cap on the active output power, in % of rated
     id: ActivePowerPercentCMD
-    name: 'Active power percent'
+    name: 'Inverter active power limit'
     icon: mdi:percent
     entity_category: config
     register_type: holding
@@ -2959,7 +2959,7 @@ number:
     #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
     #       this range
     id: ReactivePowerPercentCMD
-    name: 'Reactive power percent'
+    name: 'Inverter reactive power setpoint'
     icon: mdi:percent
     entity_category: config
     register_type: holding
@@ -2982,7 +2982,7 @@ number:
     #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
     #       this range
     id: PFCMD
-    name: 'PF CMD'
+    name: 'Inverter power factor setpoint'
     icon: mdi:angle-acute
     entity_category: config
     register_type: holding
@@ -3717,7 +3717,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     id: GridVoltLimit1LowTime
-    name: "Grid LV1 time"
+    name: 'Grid trip under-voltage 1 time (LV1)'
     icon: mdi:timer-outline
     entity_category: config
     register_type: holding
@@ -3742,7 +3742,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     id: GridVoltLimit1HighTime
-    name: "Grid HV1 time"
+    name: 'Grid trip over-voltage 1 time (HV1)'
     icon: mdi:timer-outline
     entity_category: config
     register_type: holding
@@ -3767,7 +3767,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     id: GridVoltLimit2LowTime
-    name: "Grid LV2 time"
+    name: 'Grid trip under-voltage 2 time (LV2)'
     icon: mdi:timer-outline
     entity_category: config
     register_type: holding
@@ -3792,7 +3792,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     id: GridVoltLimit2HighTime
-    name: "Grid HV2 time"
+    name: 'Grid trip over-voltage 2 time (HV2)'
     icon: mdi:timer-outline
     entity_category: config
     register_type: holding
@@ -3817,7 +3817,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     id: GridVoltLimit3LowTime
-    name: "Grid LV3 time"
+    name: 'Grid trip under-voltage 3 time (LV3)'
     icon: mdi:timer-outline
     entity_category: config
     register_type: holding
@@ -3842,7 +3842,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     id: GridVoltLimit3HighTime
-    name: "Grid HV3 time"
+    name: 'Grid trip over-voltage 3 time (HV3)'
     icon: mdi:timer-outline
     entity_category: config
     register_type: holding
@@ -3867,7 +3867,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     id: GridFreqLimit1LowTime
-    name: "Grid LF1 time"
+    name: 'Grid trip under-frequency 1 time (LF1)'
     icon: mdi:timer-outline
     entity_category: config
     register_type: holding
@@ -3892,7 +3892,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     id: GridFreqLimit1HighTime
-    name: "Grid HF1 time"
+    name: 'Grid trip over-frequency 1 time (HF1)'
     icon: mdi:timer-outline
     entity_category: config
     register_type: holding
@@ -3917,7 +3917,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     id: GridFreqLimit2LowTime
-    name: "Grid LF2 time"
+    name: 'Grid trip under-frequency 2 time (LF2)'
     icon: mdi:timer-outline
     entity_category: config
     register_type: holding
@@ -3942,7 +3942,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     id: GridFreqLimit2HighTime
-    name: "Grid HF2 time"
+    name: 'Grid trip over-frequency 2 time (HF2)'
     icon: mdi:timer-outline
     entity_category: config
     register_type: holding
@@ -3967,7 +3967,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     id: GridFreqLimit3LowTime
-    name: "Grid LF3 time"
+    name: 'Grid trip under-frequency 3 time (LF3)'
     icon: mdi:timer-outline
     entity_category: config
     register_type: holding
@@ -3992,7 +3992,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     id: GridFreqLimit3HighTime
-    name: "Grid HF3 time"
+    name: 'Grid trip over-frequency 3 time (HF3)'
     icon: mdi:timer-outline
     entity_category: config
     register_type: holding
@@ -4367,7 +4367,7 @@ select:
     # note: Writes depend on factory flag HR 1 bit 3: set (US hardware) accepts only 0, 1, 2, 5, 6;
     #       clear accepts 3, 4, 7-31.
     id: GridRegulation
-    name: 'Grid regulation'
+    name: 'Grid regulation profile'
     icon: mdi:transmission-tower
     entity_category: config
     address: 203
@@ -4415,7 +4415,7 @@ select:
     # note: Writes depend on factory flag HR 1 bit 3: set accepts 0-1, clear accepts 3-4; 2 is never
     #       accepted. Writing 0 also sets HR 90 = 240.
     id: GridType
-    name: 'Grid type'
+    name: 'Grid nominal voltage'
     icon: mdi:transmission-tower
     entity_category: config
     address: 205
@@ -4435,10 +4435,10 @@ select:
     #       profile; 127 isn't in its manual); 18kPV: 202, 208, 220, 230, 240 (default 230). Other
     #       values, including the Modbus PDF's 277, are refused.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR090_091-EPS-output.md#18kpv
-    # note: The factory refuses any other value. Writing Grid type 240V/120V (HR 205 = 0) also sets
-    #       this to 240
+    # note: The factory refuses any other value. Writing Grid nominal voltage 240V/120V (HR 205 =
+    #       0) also sets this to 240
     id: EPSVoltageSet
-    name: 'EPS voltage set'
+    name: 'EPS nominal voltage'
     icon: mdi:power-plug-battery
     entity_category: config
     address: 90
@@ -4458,7 +4458,7 @@ select:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR090_091-EPS-output.md#18kpv
     # note: Writing 60 also reloads the 60 Hz grid-protection defaults
     id: EPSFreqSet
-    name: "Grid frequency"
+    name: 'Grid nominal frequency'
     icon: mdi:sine-wave
     entity_category: config
     address: 91

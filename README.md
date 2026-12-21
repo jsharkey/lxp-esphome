@@ -60,6 +60,9 @@ manual and the protocol PDF.  [MAPPING.md](MAPPING.md) has the rules; in short:
   `FaultCode_BMS_summary` / `WarningCode_BMS_summary`.
 * Values ESPHome calculates end in `_calc`.  Load power and energy are built from the inverter's
   own terms and counters (`Pload_calc`, `Eload_day_calc`, `Eload_all_calc`).
+* Grid, EPS and inverter-output settings are named by scope and role: *Grid nominal …*,
+  *EPS nominal …*, *Grid connect …*, *Grid trip …* and *Inverter …* (MAPPING.md rule 7a), e.g.
+  *Grid trip under-voltage 1 (LV1)* and *Inverter power factor setpoint*.
 * Lead-acid-only settings end in *(lead-acid)* and use the `mdi:car-battery` icon.
 * Telemetry the inverter's own home screen shows is a normal sensor; everything else is in the
   `diagnostic` category.  So on the 12000XP the energy counters are diagnostic (its home screen
@@ -80,9 +83,9 @@ section, where its 18kPV rating is.  The rules above apply, plus:
 * Only *Standby* of the IR 0 codes is rated above medium on the 18kPV, so `State_human` names
   only that and shows other codes as hex.
 * The factory refuses some writes (out of range, or gated): e.g. the peak-shaving powers
-  (HR 206/232) need *Grid peak-shaving* on first, and *Grid regulation*/*Grid type* (HR 203/205)
-  accept only the values that match the factory flag HR 1 bit 3 (US split-phase units: the US
-  standards and 240V/120V or 208V/120V).  The re-read after the write shows what it kept.
+  (HR 206/232) need *Grid peak-shaving* on first, and *Grid regulation profile* and *Grid
+  nominal voltage* (HR 203/205) accept only the values that match the factory flag HR 1 bit 3
+  (US split-phase units: the US standards and 240V/120V or 208V/120V).  The re-read after the write shows what it kept.
 * The power settings (AC charge, charge first, forced discharge, peak-shaving, max export) are
   in 0.1 kW on the 18kPV, not the PDF's percent.
 

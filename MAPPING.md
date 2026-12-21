@@ -213,6 +213,39 @@ Neither do `datetime` entities (rule 14).
      calculates it, so an automation or dashboard written against one model
      reads the same on the other.
 
+7a. **Grid, EPS and inverter-output settings are named by scope and role**
+   (current, owner decision 2026-12). A setting that says what the grid or the
+   output is rated to be, when to join the grid, when to trip off it, or what
+   the inverter's AC output does, is named *<scope> <role> <quantity>*, so the
+   settings sort into small groups in Home Assistant and none reads like a
+   measurement. Like rule 7, this takes the place of the HMI/LCD label of
+   rule 6, because the screens word these differently per model and some have
+   no screen at all.
+
+   | scope and role | means | names |
+   |---|---|---|
+   | *Grid nominal …* | what the grid is rated to be (the profile the protection table follows) | HR 91 on the 18kPV *Grid nominal frequency*; HR 205 *Grid nominal voltage*; HR 203 *Grid regulation profile* |
+   | *EPS nominal …* | what the off-grid output is rated to be | HR 90 *EPS nominal voltage*; HR 91 on the 12000XP *EPS nominal frequency* |
+   | *Grid connect …* | when the inverter joins the grid | HR 23 *Grid connect delay*, HR 24 *Grid reconnect delay*, HR 25/26 *Grid connect voltage low/high*, HR 27/28 *Grid connect frequency low/high* |
+   | *Grid trip …* | the protection limits that take it off the grid | HR 29-40 *Grid trip under-voltage 1 (LV1)*, *Grid trip over-voltage 1 time (HV1)*, …; HR 41 *Grid trip over-voltage, moving average*; HR 42-53 *Grid trip under-frequency 1 (LF1)*, *Grid trip over-frequency 1 time (HF1)*, … |
+   | *Inverter …* | what the inverter's own AC output does, wherever the power goes (house, EPS port or grid) | HR 60 *Inverter active power limit*, HR 59 *Inverter reactive power mode*, HR 61 *Inverter reactive power setpoint*, HR 62 *Inverter power factor setpoint* |
+
+   - The scope follows what the register does on that model, not its analysis
+     name. HR 91 `EPSFreqSet` is the rated grid frequency on the 18kPV (writing
+     60 reloads the 60 Hz protection table), so it's *Grid nominal …* there,
+     but only the off-grid output frequency on the 12000XP, so *EPS nominal …*.
+   - A trip limit keeps the LCD's level code in brackets (*LV1*, *HF2*), so the
+     18kPV's grid table can still be matched to its entities. Levels are
+     numbered as the LCD numbers them; a limit and its trip time share the
+     name, the time adding ` time` before the bracket.
+   - *Limit* is a ceiling (HR 60: the most output allowed, % of rated power);
+     *setpoint* is a target the inverter holds (HR 61/62, in the mode HR 59
+     picks). *Inverter* is rule 7's family name for `Pinv`, which these
+     settings act on. Don't use *Grid* for them: they apply on every model,
+     whether or not the power is exported.
+   - A grid or EPS setting not in the table takes the pattern too, with the
+     closest role; add it here.
+
 8. **Lead-acid-only fields are marked** (current). A field whose HMI/LCD label
    or manual entry says it applies to lead-acid batteries gets:
    - the name suffix ` (lead-acid)`, e.g. *Float charge voltage (lead-acid)*;

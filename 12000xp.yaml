@@ -2386,7 +2386,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md
     # note: Range 1-255 s: the factory stores one byte and refuses 0 and anything above 255
     id: ConnectTime
-    name: 'Grid connection wait time'
+    name: 'Grid connect delay'
     entity_category: config
     register_type: holding
     address: 23
@@ -2405,7 +2405,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md
     # note: Range 1-255 s: the factory stores one byte and refuses 0 and anything above 255
     id: ReconnectTime
-    name: 'Grid reconnection wait time'
+    name: 'Grid reconnect delay'
     entity_category: config
     register_type: holding
     address: 24
@@ -3689,7 +3689,7 @@ select:
     #       values, including the Modbus PDF's 277, are refused.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR090_091-EPS-output.md
     id: EPSVoltageSet
-    name: 'EPS voltage set'
+    name: 'EPS nominal voltage'
     icon: mdi:power-plug-battery
     entity_category: config
     address: 90
@@ -3709,7 +3709,7 @@ select:
     #       6000XP (60 on a 6000XP US profile).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR090_091-EPS-output.md
     id: EPSFreqSet
-    name: 'EPS frequency set'
+    name: 'EPS nominal frequency'
     icon: mdi:power-plug-battery
     entity_category: config
     address: 91
