@@ -25,7 +25,7 @@ text_sensor:
       if (std::isnan(id(State).state)) return {};
       switch ((uint16_t) id(State).state) {
         case 0x00: return {"Standby"};
-        case 0x02: return {"FW updating"};
+        case 0x02: return {"Firmware updating"};
         case 0x08: return {"PV charge"};
         case 0x10: return {"Battery on-grid"};
         case 0x11: return {"Bypass"};

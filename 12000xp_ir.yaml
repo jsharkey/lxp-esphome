@@ -25,7 +25,7 @@ text_sensor:
       switch ((uint16_t) id(State).state) {
         case 0x00: return {"Standby"};
         case 0x01: return {"Fault"};
-        case 0x02: return {"FW updating"};
+        case 0x02: return {"Firmware updating"};
         case 0x04: return {"PV on-grid"};
         case 0x08: return {"PV charge"};
         case 0x0C: return {"PV charge on-grid"};
@@ -110,7 +110,7 @@ text_sensor:
         "Off-grid short circuit", "UPS reverse current", "Bus short circuit", "Phase error (3-phase)",
         "Relay fault", "Internal communication fault", "Internal communication fault", "Bus voltage too high",
         "Load connection fault", "PV voltage too high", "Hardware over-current", "Neutral fault",
-        "PV short", "Temperature over range", "Internal fault", nullptr,
+        "PV short circuit", "Temperature over range", "Internal fault", nullptr,
         "Sync signal lost", "Sync trigger lost", nullptr, "Internal communication fault",
       };
       if (x.size() < 8) return {};

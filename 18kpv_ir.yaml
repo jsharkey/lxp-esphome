@@ -75,14 +75,14 @@ text_sensor:
     raw_encode: HEXBYTES
     lambda: |-
       static const char *const NAMES[32] = {
-        "M3 Rx failure", "Model fault", nullptr, nullptr,
+        "M3 receive failure", "Model fault", nullptr, nullptr,
         nullptr, nullptr, nullptr, nullptr,
-        "Para comm error", "Para master loss", "Para rating diff", nullptr,
-        "EPS short circuit", "EPS power reversed", "Bus short circuit", "Para phase set error",
-        "Relay fault", "M8 Tx failure", "M3 Tx failure", "Vbus over range",
-        "EPS connect fault", "PV volt high", "Hard over curr", "Neutral fault",
-        "PV short circuit", "Temperature fault", "Bus sample fault", "Inconsistent",
-        "Para Gen in accord", "Para sync loss", nullptr, "M8 Rx fault",
+        "Parallel communication error", "No master", "Parallel rating difference", nullptr,
+        "Off-grid short circuit", "EPS power reversed", "Bus short circuit", "Para phase set error",
+        "Relay fault", "M8 transmit failure", "M3 transmit failure", "Bus voltage too high",
+        "Load connection fault", "PV voltage too high", "Hardware over-current", "Neutral fault",
+        "PV short circuit", "Temperature over range", "Bus sample fault", "Inconsistent",
+        "Para Gen in accord", "Para sync loss", nullptr, "M8 receive fault",
       };
       if (x.size() < 8) return {};
       uint32_t w = strtoul(x.substr(0, 4).c_str(), nullptr, 16) |
@@ -147,13 +147,13 @@ text_sensor:
     raw_encode: HEXBYTES
     lambda: |-
       static const char *const NAMES[32] = {
-        "Bat com failure", "AFCI com failure", "AFCI high", "Meter com failure",
-        "Bat fault", nullptr, "RSD active", "LCD com failure",
-        "Fw mismatch", "Fan stuck", nullptr, nullptr,
-        "Para phase loss", "Para no BM set", "Para multi BM set", nullptr,
+        "Battery communication failure", "AFCI communication failure", "AFCI high", "Meter communication failure",
+        "Bat fault", nullptr, "RSD active", "LCD communication failure",
+        "Firmware mismatch", "Fan stuck", nullptr, nullptr,
+        "Parallel phase loss", "Parallel no BM set", "Parallel multiple BM set", nullptr,
         nullptr, nullptr, nullptr, nullptr,
-        nullptr, "Trip by GFCI high", "Trip by DCI high", "PV short circuit",
-        "GFCI module fault", "Bat volt high", "Bat volt low", "Bat open",
+        nullptr, "Trip by GFCI high", "DC injection high", "PV short circuit",
+        "GFCI module fault", "Battery voltage high", "Battery voltage low", "Battery open",
         "Off-grid overload", "Off-grid overvolt", nullptr, "Off-grid DCV high",
       };
       if (x.size() < 8) return {};
@@ -281,6 +281,37 @@ text_sensor:
       char buf[8];
       snprintf(buf, sizeof(buf), "0x%02X", (unsigned) id(SingleOrThreePhase).state);
       return {std::string(buf)};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Not an EPS voltage on these models. 12000XP (and 6000XP, same parsing): high byte
+    #       `Run_Trace`, low byte `NextStatus`, two debug codes. 18kPV: `ExitReason1`, a raw debug
+    #       code. No source lists the values.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
+    # note: Shown as four hex digits, like the 12000XP's Exit reason 1 (IR 582)
+    id: VepsS
+    name: "Exit reason 1 (raw)"
+    icon: mdi:information-outline
+    entity_category: diagnostic
+    register_type: read
+    address: 21
+    response_size: 2
+    raw_encode: HEXBYTES
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Not an EPS voltage on these models. 12000XP: `ExitReason2`'s upper 12 bits with a second
+    #       status field spliced into the low nibble (that nibble isn't explained). 18kPV:
+    #       `ExitReason2` whole. 6000XP: the low nibble is an access level its LCD menu checks; the
+    #       rest isn't traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
+    # note: Shown as four hex digits, like the 12000XP's Exit reason 1 (IR 582)
+    id: VepsT
+    name: "Exit reason 2 (raw)"
+    icon: mdi:information-outline
+    entity_category: diagnostic
+    register_type: read
+    address: 22
+    response_size: 2
+    raw_encode: HEXBYTES
 
 sensor:
   - platform: modbus_controller
@@ -1887,35 +1918,6 @@ sensor:
     state_class: total_increasing
     accuracy_decimals: 1
     filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Not an EPS voltage on these models. 12000XP (and 6000XP, same parsing): high byte
-    #       `Run_Trace`, low byte `NextStatus`, two debug codes. 18kPV: `ExitReason1`, a raw debug
-    #       code. No source lists the values.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
-    id: VepsS
-    name: "Exit reason 1 (raw)"
-    icon: mdi:information-outline
-    entity_category: diagnostic
-    register_type: read
-    address: 21
-    value_type: U_WORD
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Not an EPS voltage on these models. 12000XP: `ExitReason2`'s upper 12 bits with a second
-    #       status field spliced into the low nibble (that nibble isn't explained). 18kPV:
-    #       `ExitReason2` whole. 6000XP: the low nibble is an access level its LCD menu checks; the
-    #       rest isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
-    id: VepsT
-    name: "Exit reason 2 (raw)"
-    icon: mdi:information-outline
-    entity_category: diagnostic
-    register_type: read
-    address: 22
-    value_type: U_WORD
-    accuracy_decimals: 0
 
 binary_sensor:
   - platform: template

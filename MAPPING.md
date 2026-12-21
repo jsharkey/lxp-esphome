@@ -159,7 +159,7 @@ Neither do `datetime` entities (rule 14).
      *Battery status (inverter summary) (raw)*). So does a debug or reason
      code nothing decodes, on every model that publishes it: IR 21 *Run trace
      and next status (raw)* (12000XP, 6000XP) and *Exit reason 1 (raw)*
-     (18kPV), IR 22 *Exit reason 2 (raw)*, and the 18kPV IR 144/145 *Inverter
+     (18kPV), IR 22 *Exit reason 2 (raw)* (the exit reasons show as hex), and the 18kPV IR 144/145 *Inverter
      or rectifier limit reason (raw)*, *Status pre (raw)* and so on. A measured
      value (a voltage, a power) is never tagged.
    - *Battery* is used in place of the HMI's `BMSEvent1` / `BMSEvent2`
@@ -672,6 +672,11 @@ Neither do `datetime` entities (rule 14).
       |---|---|---|
       | rated high or very high | code and name (the HMI/LCD label, or the manual's wording when it's clearer) | `W003 Meter comm failure` |
       | anything else: medium, low, conflict, unnamed, or "reserved"/"rsvd" in any source we'd name it from | the code alone | `W007`, `W010` |
+
+      A bit that means the same on two models has the same text on both, in
+      plain words without screen abbreviations (*Bus voltage too high*, not
+      *Vbus over range*). E013, E015, E028, E029, W004, W028, W029 and W031
+      still differ between the 12000XP and 18kPV: not reviewed yet.
 
     - **`<ID>_summary`**: one `binary_sensor`, `FaultCode_summary` or
       `WarningCode_summary` (*Fault codes summary* / *Warning codes summary*, rule 6), with
