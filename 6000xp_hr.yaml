@@ -600,7 +600,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#6000xp-serving-ccaa-xx12xx
     # note: The factory accepts 38.4 V up to HR 159, at most 57.0 V (the manual says 35.4-52 V)
     id: ACChgStartVolt
-    name: 'AC charge battery voltage begin'
+    name: 'AC charge begin voltage'
     entity_category: config
     register_type: holding
     address: 158
@@ -619,7 +619,7 @@ number:
     #       18kPV 42.0-59.0 V, boot 56.0 V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#6000xp-serving-ccaa-xx12xx
     id: ACChgEndVolt
-    name: 'AC charge battery voltage end'
+    name: 'AC charge end voltage'
     entity_category: config
     register_type: holding
     address: 159
@@ -639,7 +639,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#6000xp-serving-ccaa-xx12xx
     # note: The factory accepts 1 % up to HR 161; 90 % is the manual's top and the default stop SOC
     id: ACChgStartSOC
-    name: 'AC charge battery SOC begin'
+    name: 'AC charge begin SOC'
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
@@ -657,7 +657,7 @@ number:
     #       stop SOC is HR 67.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#6000xp-serving-ccaa-xx12xx
     id: ACChgEndSOC
-    name: 'AC charge battery SOC end'
+    name: 'AC charge end SOC'
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
@@ -718,7 +718,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md#6000xp-serving-ccaa-xx12xx
     # note: Range 0-110 A, what the factory accepts (the manual's 125 A is refused)
     id: ACChgBatCurrent
-    name: 'AC charge battery current'
+    name: 'AC charge current limit'
     entity_category: config
     register_type: holding
     address: 168
@@ -1204,7 +1204,7 @@ number:
     # note: A margin above the discharge cut-off SOC that must be regained before discharge resumes,
     #       not an absolute level (not HR 163/165). Range 2-100 %, what the factory accepts
     id: RecoveryThresholdSOC
-    name: "Recovery threshold SOC"
+    name: "Battery discharge recovery margin SOC"
     icon: mdi:battery-arrow-up-outline
     entity_category: config
     register_type: holding
@@ -1224,7 +1224,7 @@ number:
     # note: A margin above the discharge cut-off voltage before discharge resumes, not an absolute
     #       level. Range 1.0-25.0 V, what the factory accepts
     id: RecoveryThresholdVolt
-    name: "Recovery threshold voltage"
+    name: "Battery discharge recovery margin voltage"
     icon: mdi:battery-arrow-up-outline
     entity_category: config
     register_type: holding

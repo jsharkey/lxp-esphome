@@ -588,7 +588,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
     # note: Modbus bounds untested; the PDF caps this at 52.0 V.
     id: ACChgStartVolt
-    name: 'AC charge battery voltage begin'
+    name: 'AC charge begin voltage'
     entity_category: config
     register_type: holding
     address: 158
@@ -607,7 +607,7 @@ number:
     #       18kPV 42.0-59.0 V, boot 56.0 V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
     id: ACChgEndVolt
-    name: 'AC charge battery voltage end'
+    name: 'AC charge end voltage'
     entity_category: config
     register_type: holding
     address: 159
@@ -626,7 +626,7 @@ number:
     #       HR 161; 18kPV 0-90 %, boot 5 %, used when HR 120 bit 1 is set in SOC mode.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
     id: ACChgStartSOC
-    name: 'AC charge battery SOC begin'
+    name: 'AC charge begin SOC'
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
@@ -644,7 +644,7 @@ number:
     #       stop SOC is HR 67.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
     id: ACChgEndSOC
-    name: 'AC charge battery SOC end'
+    name: 'AC charge end SOC'
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
@@ -704,7 +704,7 @@ number:
     #       served on the 18kPV.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md
     id: ACChgBatCurrent
-    name: 'AC charge battery current'
+    name: 'AC charge current limit'
     entity_category: config
     register_type: holding
     address: 168
@@ -1252,7 +1252,7 @@ number:
     #       not an absolute level (not HR 163/165). Range 2-100 % from the HMI editor; Modbus write
     #       bounds aren't characterised. Shown on the HMI in SOC discharge mode
     id: RecoveryThresholdSOC
-    name: "Recovery threshold SOC"
+    name: "Battery discharge recovery margin SOC"
     icon: mdi:battery-arrow-up-outline
     entity_category: config
     register_type: holding
@@ -1273,7 +1273,7 @@ number:
     #       level. Range 1.0-25.0 V from the HMI editor; Modbus write bounds aren't characterised.
     #       Shown on the HMI in voltage discharge mode
     id: RecoveryThresholdVolt
-    name: "Recovery threshold voltage"
+    name: "Battery discharge recovery margin voltage"
     icon: mdi:battery-arrow-up-outline
     entity_category: config
     register_type: holding

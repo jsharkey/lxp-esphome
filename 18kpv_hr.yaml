@@ -922,7 +922,7 @@ number:
     # note: Unit is 0.1 kW on the 18kPV (the PDF says %); the factory caps it at the rated power
     #       (12.0 kW for model code 6).
     id: ACChgPowerCMD
-    name: 'AC charge power'
+    name: 'AC charge power limit'
     entity_category: config
     register_type: holding
     address: 66
@@ -941,7 +941,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
     # note: The factory refuses 0-5 with the defaults loaded.
     id: ACChgSOCLimit
-    name: 'AC charge battery SOC end'
+    name: 'AC charge end SOC'
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
@@ -960,7 +960,7 @@ number:
     # note: Unit is 0.1 kW on the 18kPV (the PDF says %); the factory caps it at the rated power
     #       (12.0 kW for model code 6).
     id: ChgFirstPowerCMD
-    name: 'Charge first power'
+    name: 'PV charge priority power limit'
     entity_category: config
     register_type: holding
     address: 74
@@ -999,7 +999,7 @@ number:
     # note: Unit is 0.1 kW on the 18kPV (the PDF says %); the factory caps it at the rated power
     #       (12.0 kW for model code 6).
     id: ForcedDischgPowerCMD
-    name: 'Forced discharge power'
+    name: 'Forced discharge power limit'
     entity_category: config
     register_type: holding
     address: 82
@@ -1017,7 +1017,7 @@ number:
     #       on the 12000XP or 6000XP.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
     id: ForcedDischgSOCLimit
-    name: 'Stop discharge SOC'
+    name: 'Forced discharge stop SOC'
     icon: mdi:battery-arrow-down
     entity_category: config
     register_type: holding
@@ -1212,7 +1212,7 @@ number:
     #       when HR 120 bit 1 is set in voltage mode (HR 179 b9).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#18kpv
     id: ACChgStartVolt
-    name: 'AC charge battery voltage begin'
+    name: 'AC charge begin voltage'
     entity_category: config
     register_type: holding
     address: 158
@@ -1231,7 +1231,7 @@ number:
     #       18kPV 42.0-59.0 V, boot 56.0 V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#18kpv
     id: ACChgEndVolt
-    name: 'AC charge battery voltage end'
+    name: 'AC charge end voltage'
     entity_category: config
     register_type: holding
     address: 159
@@ -1250,7 +1250,7 @@ number:
     #       HR 161; 18kPV 0-90 %, boot 5 %, used when HR 120 bit 1 is set in SOC mode.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#18kpv
     id: ACChgStartSOC
-    name: 'AC charge battery SOC begin'
+    name: 'AC charge begin SOC'
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
@@ -1384,7 +1384,7 @@ number:
     #       V. Not served on the 12000XP or 6000XP. The stop behaviour is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: ForcedDischgStopVolt
-    name: 'Stop discharge voltage'
+    name: 'Forced discharge stop voltage'
     entity_category: config
     register_type: holding
     address: 202
@@ -1423,7 +1423,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     # note: Unit 0.1 kW. Writes are refused unless Grid peak-shaving (HR 179 bit 7) is on.
     id: PeakShavingPower1
-    name: 'Peak-shaving power 1'
+    name: 'Peak-shaving power limit 1'
     entity_category: config
     register_type: holding
     address: 206
@@ -1611,7 +1611,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     # note: Unit 0.1 kW. Writes are refused unless Grid peak-shaving (HR 179 bit 7) is on.
     id: PeakShavingPower2
-    name: 'Peak-shaving power 2'
+    name: 'Peak-shaving power limit 2'
     entity_category: config
     register_type: holding
     address: 232
@@ -2469,7 +2469,7 @@ switch:
     #       rule.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
     id: FuncEn_ForcedChgEn
-    name: 'Charge first (PV)'
+    name: 'PV charge priority'
     icon: mdi:battery-arrow-up
     entity_category: config
     register_type: holding
@@ -2984,7 +2984,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ChgFirstStartHour / ChgFirstStartMinute
     id: ChgFirstStart
-    name: "Charge first P1 begin"
+    name: "PV charge priority P1 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -3012,7 +3012,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ChgFirstEndHour / ChgFirstEndMinute
     id: ChgFirstEnd
-    name: "Charge first P1 end"
+    name: "PV charge priority P1 end"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -3040,7 +3040,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ChgFirstStartHour1 / ChgFirstStartMinute1
     id: ChgFirstStart1
-    name: "Charge first P2 begin"
+    name: "PV charge priority P2 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -3068,7 +3068,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ChgFirstEndHour1 / ChgFirstEndMinute1
     id: ChgFirstEnd1
-    name: "Charge first P2 end"
+    name: "PV charge priority P2 end"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -3096,7 +3096,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ChgFirstStartHour2 / ChgFirstStartMinute2
     id: ChgFirstStart2
-    name: "Charge first P3 begin"
+    name: "PV charge priority P3 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -3124,7 +3124,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ChgFirstEndHour2 / ChgFirstEndMinute2
     id: ChgFirstEnd2
-    name: "Charge first P3 end"
+    name: "PV charge priority P3 end"
     icon: mdi:clock-outline
     entity_category: config
     type: time

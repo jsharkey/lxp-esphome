@@ -280,14 +280,15 @@ Neither do `datetime` entities (rule 14).
 
    - **Begin, not start.** The first half of any start/end pair says
      *begin*, so it sorts just before its *end*: *AC charge P1 begin* / *AC
-     charge P1 end*, *AC charge battery SOC begin* / *… end*, *Generator charge
+     charge P1 end*, *AC charge begin SOC* / *AC charge end SOC*, *Generator charge
      begin voltage*, *Smart load begin SOC*, *Smart load begin PV power*, *AC
      couple begin voltage*, *Peak-shaving T1 begin*, *Peak-shaving begin SOC
      1*, 18kPV HR 116 *Battery discharge begin power*. The 18kPV's *Start / Stop
-     AC charge …* (HR 158-160, HR 67) take the other models' *AC charge battery
-     voltage begin*, *… SOC end* and so on. A start with no end is left alone
+     AC charge …* (HR 158-160, HR 67) take the other models' *AC charge begin
+     voltage*, *AC charge end SOC* and so on. A threshold puts *begin* / *end*
+     before its quantity (*begin SOC*, not *battery SOC begin*). A start with no end is left alone
      (HR 22 *PV start voltage*, the start-up voltage), and so is a *stop* that
-     ends something else (*PV charge priority stop SOC*, 18kPV *Stop discharge SOC*).
+     ends something else (*PV charge priority stop SOC*, 18kPV *Forced discharge stop SOC*).
    - **The selector says *based on*.** A select that chooses whether a
      group of thresholds is read as SOC or voltage is named *<group> based on*,
      so it sorts first in the group it controls (*based* before *begin* and
@@ -327,6 +328,11 @@ Neither do `datetime` entities (rule 14).
      | HR 105 `EOD` | *Battery discharge cut-off on-grid SOC* |
      | HR 169 `OngridEOD_Voltage` | *Battery discharge cut-off on-grid voltage* |
 
+     The 12000XP and 6000XP HR 253/254 are *Battery discharge recovery margin
+     SOC* / *… voltage*: a margin above the cut-off, not a level. They follow
+     the SOC or voltage discharge mode, not the battery type, so they aren't
+     marked *(lead-acid)* (rule 8).
+
      They don't clash with IR 84 *Battery discharge cut-off voltage*, the
      battery's own figure, which has no *on-grid* or *off-grid*.
    - **Lead-acid settings start *Battery*** and end in ` (lead-acid)` (rule
@@ -348,11 +354,16 @@ Neither do `datetime` entities (rule 14).
    - **Ceilings end in *limit***, after the thing they limit, not *Max …*
      first (rule 7a): HR 101 *Battery charge current limit*, HR 103 *Export
      to grid limit*, HR 176 *Grid input power limit*, HR 177 *Generator input
-     power limit*, HR 198 *Generator charge current limit*. One name covers
+     power limit*, HR 198 *Generator charge current limit*, HR 168 *AC charge
+     current limit*, 18kPV HR 66 *AC charge power limit*, HR 74 *PV charge
+     priority power limit*, HR 82 *Forced discharge power limit* and HR 206/232
+     *Peak-shaving power limit 1/2*. One name covers
      each model's unit (HR 103 is % on the 12000XP, kW on the 18kPV).
    - **PV charge priority** (the 6000XP manual's wording) names the HR 75 /
      HR 201 stop thresholds on every model: *PV charge priority stop SOC* and
-     *… stop voltage*.
+     *… stop voltage*. The 18kPV's `Charge first(PV)` settings take it too: HR
+     21 bit 11 *PV charge priority*, HR 74 *… power limit*, HR 76-81 *… P1
+     begin* and so on.
    - **Switches don't end in *enable***: a switch already shows on or off
      (HR 110 *Buzzer*, *Green function*, *Battery ECO*; 18kPV *AC charge*,
      *Export to grid*; HR 179 *Generator boost*, *Smart load*, *AC couple*).

@@ -64,7 +64,7 @@ section, where its 18kPV rating is.  The rules above apply, plus:
   (HR 206/232) need *Grid peak-shaving* on first, and *Grid regulation profile* and *Grid
   nominal voltage* (HR 203/205) accept only the values that match the factory flag HR 1 bit 3
   (US split-phase units: the US standards and 240V/120V or 208V/120V).  The re-read after the write shows what it kept.
-* The power settings (AC charge, charge first, forced discharge, peak-shaving, max export) are
+* The power settings (AC charge, PV charge priority, forced discharge, peak-shaving, max export) are
   in 0.1 kW on the 18kPV, not the PDF's percent.
 
 ## EG4 6000XP
