@@ -37,7 +37,9 @@ can be checked back to why it is what it is.  The rules for how registers become
 The most user-friendly way to get started is using M5Stack ATOM and TAIL485 modules:
 
 * [M5Stack ATOM](https://docs.m5stack.com/en/core/ATOM%20Lite)
+  (DigiKey [2221-C008-ND](https://www.digikey.com/en/products/result?keywords=2221-C008-ND))
 * [M5Stack TAIL485](https://docs.m5stack.com/en/atom/tail485)
+  (DigiKey [2221-T002-ND](https://www.digikey.com/en/products/result?keywords=2221-T002-ND))
 
 First copy `secrets.yaml.example` to `secrets.yaml` (git ignores it) and fill it in: the
 API/OTA key (`openssl rand -base64 32`), your Wi-Fi and your timezone.  Then build and flash
