@@ -1559,7 +1559,7 @@ sensor:
     # what: Backup (EPS/UPS) output voltage, L1 to neutral, 0.1 V, at the load terminals.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
     id: EPSVoltL1N
-    name: 'EPS L1N voltage'
+    name: 'EPS L1-N voltage'
     entity_category: diagnostic
     register_type: read
     address: 127
@@ -1574,7 +1574,7 @@ sensor:
     # what: Backup output voltage, L2 to neutral, 0.1 V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
     id: EPSVoltL2N
-    name: 'EPS L2N voltage'
+    name: 'EPS L2-N voltage'
     entity_category: diagnostic
     register_type: read
     address: 128
@@ -1590,7 +1590,7 @@ sensor:
     #       and serves it ÷ 10, truncated).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
     id: Peps_L1N
-    name: 'EPS L1N power'
+    name: 'EPS L1-N power'
     entity_category: diagnostic
     register_type: read
     address: 129
@@ -1604,7 +1604,7 @@ sensor:
     # what: Active power on the backup output's L2 leg, whole W.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
     id: Peps_L2N
-    name: 'EPS L2N power'
+    name: 'EPS L2-N power'
     entity_category: diagnostic
     register_type: read
     address: 130
@@ -1618,7 +1618,7 @@ sensor:
     # what: Apparent power on the backup output's L1 leg, VA.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
     id: Seps_L1N
-    name: 'EPS L1N apparent power'
+    name: 'EPS L1-N apparent power'
     entity_category: diagnostic
     register_type: read
     address: 131
@@ -1632,7 +1632,7 @@ sensor:
     # what: Apparent power on the backup output's L2 leg, VA.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
     id: Seps_L2N
-    name: 'EPS L2N apparent power'
+    name: 'EPS L2-N apparent power'
     entity_category: diagnostic
     register_type: read
     address: 132
@@ -1646,7 +1646,7 @@ sensor:
     # what: Energy delivered on the backup output's L1 leg today, 0.1 kWh.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
     id: EepsL1N_day
-    name: 'EPS L1N energy today'
+    name: 'EPS L1-N energy today'
     entity_category: diagnostic
     register_type: read
     address: 133
@@ -1661,7 +1661,7 @@ sensor:
     # what: Energy delivered on the backup output's L2 leg today, 0.1 kWh.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
     id: EepsL2N_day
-    name: 'EPS L2N energy today'
+    name: 'EPS L2-N energy today'
     entity_category: diagnostic
     register_type: read
     address: 134
@@ -1678,7 +1678,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
     # note: u32, IR 135 low word, IR 136 high word
     id: EepsL1N_all
-    name: 'EPS L1N energy lifetime'
+    name: 'EPS L1-N energy lifetime'
     entity_category: diagnostic
     register_type: read
     address: 135
@@ -1695,7 +1695,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
     # note: u32, IR 137 low word, IR 138 high word
     id: EepsL2N_all
-    name: 'EPS L2N energy lifetime'
+    name: 'EPS L2-N energy lifetime'
     entity_category: diagnostic
     register_type: read
     address: 137
@@ -1770,7 +1770,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#18kpv
     # note: High byte of IR 144; the LCD shows it as two decimal digits
     id: AFCIFlag_hi
-    name: "Discharge or charge limit reason"
+    name: "Battery discharge or charge limit reason"
     icon: mdi:information-outline
     entity_category: diagnostic
     register_type: read

@@ -434,7 +434,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp-serving-ccaa-xx12xx
     # note: lead-acid setting; also caps the BMS charge voltage (IR 83 = min(pack, HR 99)).
     id: ChargeVoltRef_holding
-    name: 'Charge voltage (lead-acid)'
+    name: 'Battery charge voltage (lead-acid)'
     icon: mdi:car-battery
     entity_category: config
     register_type: holding
@@ -453,10 +453,11 @@ number:
     #       Default 42.0 V; the 12000XP accepts 40.0-49.9 V, the 18kPV only its default 40.0 V, the
     #       6000XP 40.0 V up to the lower of HR 169 / HR 162.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp-serving-ccaa-xx12xx
-    # note: The factory accepts 40.0 V up to the lower of On grid EOD voltage (HR 169) and Battery
-    #       warning voltage (HR 162), so 42.0 V with their defaults; 56.0 V is the most it can reach
+    # note: The factory accepts 40.0 V up to the lower of Battery discharge cut-off on-grid voltage
+    #       (HR 169) and Battery warning voltage (HR 162), so 42.0 V with their defaults; 56.0 V is
+    #       the most it can reach
     id: CutVoltForDischg
-    name: 'Discharge cut-off voltage'
+    name: 'Battery discharge cut-off off-grid voltage'
     entity_category: config
     register_type: holding
     address: 100
@@ -496,7 +497,7 @@ number:
     # note: Range 0-110 A, what the factory accepts (the 6000XP manual's 10-140 A is a noted
     #       manual error; the Lux manual and the writes agree on 0-110 A)
     id: DischgCurr
-    name: 'Discharge current limit'
+    name: 'Battery discharge current limit'
     entity_category: config
     register_type: holding
     address: 102
@@ -518,7 +519,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR105-EOD.md#6000xp-serving-ccaa-xx12xx
     # note: The factory accepts from the higher of 10 % and HR 125 up to 100 % (the manual's top is 90 %)
     id: EOD
-    name: 'On grid EOD SOC'
+    name: 'Battery discharge cut-off on-grid SOC'
     icon: mdi:battery-alert-variant-outline
     entity_category: config
     register_type: holding
@@ -557,7 +558,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR121_125-reactive-derate-eps.md#6000xp-serving-ccaa-xx12xx
     # note: The factory accepts 0 % up to the lower of HR 105 and HR 164
     id: SOCLowLimitForEPSDischg
-    name: 'Discharge cut-off SOC'
+    name: 'Battery discharge cut-off off-grid SOC'
     icon: mdi:battery-alert-variant-outline
     entity_category: config
     register_type: holding
@@ -577,7 +578,7 @@ number:
     # note: The factory refuses every write unless Battery type is Lead-Acid; then 48.0 V up to the
     #       charge voltage (HR 99). The 6000XP manual gives 50.0-56.0 V
     id: FloatChargeVolt
-    name: 'Float voltage (lead-acid)'
+    name: 'Battery float voltage (lead-acid)'
     icon: mdi:car-battery
     entity_category: config
     register_type: holding
@@ -599,7 +600,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#6000xp-serving-ccaa-xx12xx
     # note: The factory accepts 38.4 V up to HR 159, at most 57.0 V (the manual says 35.4-52 V)
     id: ACChgStartVolt
-    name: 'AC charge battery voltage start'
+    name: 'AC charge battery voltage begin'
     entity_category: config
     register_type: holding
     address: 158
@@ -638,7 +639,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#6000xp-serving-ccaa-xx12xx
     # note: The factory accepts 1 % up to HR 161; 90 % is the manual's top and the default stop SOC
     id: ACChgStartSOC
-    name: 'AC charge battery SOC start'
+    name: 'AC charge battery SOC begin'
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
@@ -738,7 +739,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md#6000xp-serving-ccaa-xx12xx
     # note: The factory accepts HR 100 up to 58.0 V, the manual's top
     id: OngridEOD_Voltage
-    name: 'On grid EOD voltage'
+    name: 'Battery discharge cut-off on-grid voltage'
     entity_category: config
     register_type: holding
     address: 169
@@ -859,7 +860,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp-serving-ccaa-xx12xx
     # note: The factory accepts 38.4 V up to HR 195 (the manual's top is 52 V)
     id: GenChgStartVolt
-    name: 'Generator charge start voltage'
+    name: 'Generator charge begin voltage'
     entity_category: config
     register_type: holding
     address: 194
@@ -900,7 +901,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp-serving-ccaa-xx12xx
     # note: The factory accepts 1 % up to HR 197; 90 % is the manual's top
     id: GenChgStartSOC
-    name: 'Generator charge start SOC'
+    name: 'Generator charge begin SOC'
     icon: mdi:engine
     entity_category: config
     register_type: holding
@@ -978,7 +979,7 @@ number:
     # note: Other ESPHome projects may have labeled this SmartLoadOnVolt
     # note: The factory accepts HR 214 + 2.0 V up to 59.0 V, so 42.0 V at the lowest
     id: SmartLoadStartVolt
-    name: 'Smart load start voltage'
+    name: 'Smart load begin voltage'
     entity_category: config
     register_type: holding
     address: 213
@@ -1019,7 +1020,7 @@ number:
     # note: Other ESPHome projects may have labeled this SmartLoadOnSOC
     # note: The factory accepts HR 216 + 5 % up to 100 %, so 5 % at the lowest
     id: SmartLoadStartSOC
-    name: 'Smart load start SOC'
+    name: 'Smart load begin SOC'
     icon: mdi:power-socket
     entity_category: config
     register_type: holding
@@ -1058,7 +1059,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp-serving-ccaa-xx12xx
     # note: Other ESPHome projects may have labeled this StartPVPower
     id: SmartLoadStartPVPower
-    name: 'Smart load start PV power'
+    name: 'Smart load begin PV power'
     entity_category: config
     register_type: holding
     address: 217
@@ -1079,7 +1080,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp-serving-ccaa-xx12xx
     # note: The factory accepts 0 % up to HR 221
     id: ACCoupleStartSOC
-    name: 'AC couple start SOC'
+    name: 'AC couple begin SOC'
     icon: mdi:solar-power-variant
     entity_category: config
     register_type: holding
@@ -1117,7 +1118,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp-serving-ccaa-xx12xx
     # note: The factory accepts 40.0 V up to HR 223
     id: ACCoupleStartVolt
-    name: 'AC couple start voltage'
+    name: 'AC couple begin voltage'
     entity_category: config
     register_type: holding
     address: 222
@@ -1242,8 +1243,8 @@ number:
     #       it.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md#6000xp-serving-ccaa-xx12xx
     # note: Other ESPHome projects may have labeled this BatCapacity_holding
-    # note: Lead-acid only: the LCD shows it only on a lead-acid battery with Capacity (lead-acid) set
-    #       to Custom (rule 8)
+    # note: Lead-acid only: the LCD shows it only on a lead-acid battery with Battery capacity
+    #       preset (lead-acid) set to Custom (rule 8)
     # note: Range 1-65535, what the factory accepts (no upper limit)
     id: BatteryCapacity
     name: "Battery capacity (lead-acid)"
@@ -1267,7 +1268,7 @@ number:
     # note: Range 50.0-59.0 V: the factory accepts 48.0-59.0 V and the manual gives 50-59 V (range
     #       conflict), so only the part both allow
     id: EqualizationVolt
-    name: "Equalization voltage (lead-acid)"
+    name: "Battery equalization voltage (lead-acid)"
     icon: mdi:car-battery
     entity_category: config
     register_type: holding
@@ -1289,7 +1290,7 @@ number:
     # note: Lead-acid only (6000XP manual v1.6.3 p.29, rule 8). Days between equalization cycles; the
     #       factory accepts 0-365
     id: EqualizationInterval
-    name: "Equalization period (lead-acid)"
+    name: "Battery equalization period (lead-acid)"
     icon: mdi:car-battery
     entity_category: config
     register_type: holding
@@ -1309,7 +1310,7 @@ number:
     # note: Lead-acid only (6000XP manual v1.6.3 p.29, rule 8). Length of the equalize stage; 0
     #       disables equalization. The factory accepts 0-24
     id: EqualizationTime
-    name: "Equalization time (lead-acid)"
+    name: "Battery equalization time (lead-acid)"
     icon: mdi:car-battery
     entity_category: config
     register_type: holding
@@ -1338,7 +1339,7 @@ number:
     #       Luxpower, 8 Dyness) or conflict (0, 1: the manual says both 0 and 1 for EG4), so none is
     #       mapped (rule 3). The factory accepts 0-31
     id: LithiumType
-    name: 'Lithium type (raw)'
+    name: 'Battery lithium type (raw)'
     icon: mdi:battery-unknown
     entity_category: config
     register_type: holding
@@ -1400,15 +1401,15 @@ select:
     #       bits this way; its capacity is HR 204.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#6000xp-serving-ccaa-xx12xx
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md#how-the-battery-type-is-selected
-    # note: HR 0 bits 10-14, which mean Lithium type with a lithium battery (the LithiumType
-    #       select). So the select shows a value only while Battery type is Lead-Acid, and a write
-    #       is refused otherwise (gated write)
+    # note: HR 0 bits 10-14, which mean Battery lithium type with a lithium battery (the
+    #       LithiumType entity). So the select shows a value only while Battery type is Lead-Acid,
+    #       and a write is refused otherwise (gated write)
     # note: A choice other than Custom sets HR 147, Battery capacity (lead-acid), to its Ah value.
     #       With Custom, set HR 147 directly
     # note: Lead-acid only (rule 8): the LCD's setting 03 shows the capacity only with a lead-acid
     #       battery
     id: LeadAcidCapacity
-    name: 'Capacity (lead-acid)'
+    name: 'Battery capacity preset (lead-acid)'
     icon: mdi:car-battery
     entity_category: config
     address: 0
@@ -1586,10 +1587,10 @@ select:
     #       `3 phase master`; a write of 0 is refused (4 stores 0). On the 12000XP a write also sets
     #       HR 110 bit 3, HR 113, HR 176 and HR 177.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR112-SetSystemType.md#6000xp-serving-ccaa-xx12xx
-    # note: Options as the LCD's setting 21 shows them. With NoPL or 1PH, Parallel phase setting
+    # note: Options as the LCD's setting 21 shows them. With NoPL or 1PH, Parallel composed phase
     #       (HR 113) accepts only P1
     id: SetSystemType
-    name: 'Parallel type'
+    name: 'Parallel system type'
     icon: mdi:sine-wave
     entity_category: config
     address: 112
@@ -1606,9 +1607,9 @@ select:
     #       18kPV: writes are acknowledged but don't change the stored phase. The grid-detection
     #       override and the wrong-phase error are not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR113-SetComposedPhase.md#6000xp-serving-ccaa-xx12xx
-    # note: Accepted only when Parallel type is 3PH (then P1-P3) or 1PH (then P1 only)
+    # note: Accepted only when Parallel system type is 3PH (then P1-P3) or 1PH (then P1 only)
     id: SetComposedPhase
-    name: 'Parallel phase setting'
+    name: 'Parallel composed phase'
     icon: mdi:sine-wave
     entity_category: config
     address: 113
@@ -1668,18 +1669,18 @@ select:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md#6000xp-serving-ccaa-xx12xx
     # note: Other ESPHome projects may have labeled this DischgCtrlType
     id: stSysEnable_DischgCtrlType
-    name: 'Discharge control'
+    name: 'Battery discharge control based on'
     icon: mdi:battery-arrow-down
     entity_category: config
     address: 120
     value_type: U_WORD
     optionsmap:
-      'Voltage (VOL)': 0
+      'Voltage': 0
       'SOC': 1
     lambda: |-
       // The field is bits 4-5 of HR 120: map it here (select has no bitmask).
       switch ((x & 0x0030) >> 4) {
-        case 0: return std::string("Voltage (VOL)");
+        case 0: return std::string("Voltage");
         case 1: return std::string("SOC");
       }
       return {};
@@ -1698,18 +1699,18 @@ select:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md#6000xp-serving-ccaa-xx12xx
     # note: Other ESPHome projects may have labeled this GenChargeType
     id: stSysEnable_GenChargeType
-    name: 'Generator charge control'
+    name: 'Generator charge based on'
     icon: mdi:engine
     entity_category: config
     address: 120
     value_type: U_WORD
     optionsmap:
-      'Voltage (VOL)': 0
+      'Voltage': 0
       'SOC': 1
     lambda: |-
       // The field is bits 7-7 of HR 120: map it here (select has no bitmask).
       switch ((x & 0x0080) >> 7) {
-        case 0: return std::string("Voltage (VOL)");
+        case 0: return std::string("Voltage");
         case 1: return std::string("SOC");
       }
       return {};
@@ -2049,7 +2050,7 @@ datetime:
     #       replaces the separate hour and minute numbers, which other configs may have labeled
     #       ACChgStartHour / ACChgStartMinute
     id: ACChgStart
-    name: "AC charge P1 start"
+    name: "AC charge P1 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -2105,7 +2106,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACChgStartHour1 / ACChgStartMinute1
     id: ACChgStart1
-    name: "AC charge P2 start"
+    name: "AC charge P2 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -2161,7 +2162,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACChgStartHour2 / ACChgStartMinute2
     id: ACChgStart2
-    name: "AC charge P3 start"
+    name: "AC charge P3 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -2220,7 +2221,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACFirstStartHour / ACFirstStartMinute
     id: ACFirstStart
-    name: "AC first P1 start"
+    name: "AC first P1 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -2276,7 +2277,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACFirstStartHour1 / ACFirstStartMinute1
     id: ACFirstStart1
-    name: "AC first P2 start"
+    name: "AC first P2 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -2332,7 +2333,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACFirstStartHour2 / ACFirstStartMinute2
     id: ACFirstStart2
-    name: "AC first P3 start"
+    name: "AC first P3 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time

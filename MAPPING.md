@@ -128,7 +128,8 @@ Neither do `datetime` entities (rule 14).
 
 6. **Names are what the HMI/LCD and manual show** (current). The `name:` is
    the label a user sees on the inverter's own screen or in its manual, written
-   in sentence case (`'AC charge P1 start'`), not the PDF's label.
+   in sentence case (`'AC charge P1 begin'`), not the PDF's label. Rule 7b
+   then rewords it so related settings sort together.
 
    **Undecoded values are tagged ` (raw)`** (current). A published entity
    that shows a code, flag word or whole register undecoded ends its name in
@@ -166,8 +167,9 @@ Neither do `datetime` entities (rule 14).
      *Battery discharge cut-off voltage* (IR 84), *Battery current* (IR 98
      `BatCurrent_BMS`), *Battery cell voltage maximum* (IR 101) and so on. Not
      *BMS …*: Home Assistant users know the battery, not its BMS. It also keeps
-     them apart from the inverter's own settings of the same kind (HR 100
-     *Discharge cut-off voltage*).
+     them apart from the inverter's own settings of the same kind, which say
+     where they apply (HR 100 *Battery discharge cut-off off-grid voltage*,
+     rule 7b).
    - Renaming an entity changes its Home Assistant unique ID, so HA starts it
      as a new entity and the old one's history stays behind. List the renames
      in the commit that applies this rule.
@@ -264,9 +266,73 @@ Neither do `datetime` entities (rule 14).
    - A grid or EPS setting not in the table takes the pattern too, with the
      closest role; add it here.
 
+7b. **Names sort related settings together** (current, owner decision
+   2026-12). Home Assistant lists entities alphabetically, so a name leads with
+   what it belongs to and puts the varying part last. Like rule 7a, this
+   rewords the HMI/LCD label of rule 6, on every model, wherever the label
+   doesn't already fit.
+
+   - **Begin, not start.** The first half of any start/end pair says
+     *begin*, so it sorts just before its *end*: *AC charge P1 begin* / *AC
+     charge P1 end*, *AC charge battery SOC begin* / *… end*, *Generator charge
+     begin voltage*, *Smart load begin SOC*, *Smart load begin PV power*, *AC
+     couple begin voltage*, *Peak-shaving T1 begin*, *Peak-shaving begin SOC
+     1*, 18kPV HR 116 *Battery discharge begin power*. The 18kPV's *Start / Stop
+     AC charge …* (HR 158-160, HR 67) take the other models' *AC charge battery
+     voltage begin*, *… SOC end* and so on. A start with no end is left alone
+     (HR 22 *PV start voltage*, the start-up voltage), and so is a *stop* that
+     ends something else (*Stop charge first SOC*, 18kPV *Stop discharge SOC*).
+   - **The selector says *based on*.** A select that chooses whether a
+     group of thresholds is read as SOC or voltage is named *<group> based on*,
+     so it sorts first in the group it controls (*based* before *begin* and
+     *cut-off*): *AC charge based on* (HR 120 bits 1-3; 18kPV HR 179
+     `ACChgOperatingMode`), *Battery discharge control based on* (HR 120 bits
+     4-5; 18kPV HR 179 `DischgOperatingMode`), *Generator charge based on* (HR
+     120 bit 7).
+   - **Options say *SOC* or *Voltage*.** A select's options name the quantity
+     plainly, not as the screen abbreviates it (`Use Vol`, `Use Bat V`,
+     `Voltage (VOL)`, `Use SOC %`, `According to Bat SOC`): *SOC*, *Voltage*,
+     *Time*, *SOC and time*, *Voltage and time*, *Disable*. The `what:` line
+     keeps the screen's wording. Renaming an option changes the state Home
+     Assistant records, so list option renames in the commit too.
+   - **Battery discharge settings start *Battery discharge*.** The inverter's
+     own discharge settings are named *Battery discharge …*, so they sort
+     with the BMS's *Battery …* values (rule 6): *Battery discharge current
+     limit* (HR 102), *Battery discharge control based on*, 18kPV *Battery
+     discharge or charge limit reason* (IR 144 high byte). The cut-offs say
+     where they apply, then the quantity:
+
+     | register | name |
+     |---|---|
+     | HR 125 `SOCLowLimitForEPSDischg` | *Battery discharge cut-off off-grid SOC* |
+     | HR 100 `CutVoltForDischg` | *Battery discharge cut-off off-grid voltage* |
+     | HR 105 `EOD` | *Battery discharge cut-off on-grid SOC* |
+     | HR 169 `OngridEOD_Voltage` | *Battery discharge cut-off on-grid voltage* |
+
+     They don't clash with IR 84 *Battery discharge cut-off voltage*, the
+     battery's own figure, which has no *on-grid* or *off-grid*.
+   - **Lead-acid settings start *Battery*** and end in ` (lead-acid)` (rule
+     8): *Battery charge voltage (lead-acid)*, *Battery float voltage
+     (lead-acid)*, *Battery absorb voltage (lead-acid)*, *Battery equalization
+     period (lead-acid)*, *Battery capacity (lead-acid)* (HR 147), *Battery
+     capacity preset (lead-acid)* (the HR 0 capacity index), 18kPV *Battery
+     discharge derate begin voltage (lead-acid)* (HR 118).
+   - **Other battery settings start *Battery*** too: *Battery lithium type*
+     (HR 0 bits 10-14; *Battery lithium type (raw)* on the 6000XP).
+   - **Parallel-system settings start *Parallel*,** with one name per register
+     on every model: HR 112 `SetSystemType` is *Parallel system type* and HR
+     113 `SetComposedPhase` *Parallel composed phase* (18kPV: its `_human`, and
+     *Parallel composed phase (raw)*), not *Set …*, *Parallel type*, *Parallel
+     role setting* or *Parallel phase setting*.
+   - **Phases are written *L1-N*, *L2-N*** in names, never *L1N* / *L2N*:
+     *EPS L1-N voltage*, *EPS L2-N energy today*, *Grid L1-N voltage*. IDs keep
+     the analysis spelling (`VepsL1N`, rule 5).
+   - A new name follows these patterns. If one doesn't fit, add the case here.
+
 8. **Lead-acid-only fields are marked** (current). A field whose HMI/LCD label
    or manual entry says it applies to lead-acid batteries gets:
-   - the name suffix ` (lead-acid)`, e.g. *Float charge voltage (lead-acid)*;
+   - the name suffix ` (lead-acid)` and the prefix *Battery* (rule 7b), e.g.
+     *Battery float voltage (lead-acid)*;
    - `icon: mdi:car-battery`. No other entity uses this icon.
 
    Examples are HR 99 *Lead-Acid Charge Voltage*, HR 144 *Lead-Acid Floating
@@ -297,9 +363,12 @@ Neither do `datetime` entities (rule 14).
 
 10. **Telemetry and settings use separate controllers** (current). Input
     registers go on `inverter_1` (60 s). Holding registers go on `inverter_1_hold`
-    (300 s), which is also re-read at boot, when the inverter comes back online,
-    and after every applied batch of edits (rule 15). The re-read shows what the
-    inverter actually kept, because the factory refuses some writes.
+    (300 s), which is also re-read at boot and when the inverter comes back
+    online (`hold_refresh`). After every applied batch of edits (rule 15) both
+    controllers are read at once (`full_refresh`: holding, then input), without
+    waiting for their next interval. The re-read shows what the inverter
+    actually kept, because the factory refuses some writes, and the telemetry
+    shows the edit's effect right away.
 
 11. **Entity category follows the HMI/LCD overview page** (current). Published
     telemetry that the inverter's main overview (home) page shows gets no
@@ -343,8 +412,8 @@ Neither do `datetime` entities (rule 14).
     the separate hour and minute `number`s.
     - Its state comes from the register's `hrNNN_internal` copy. Its `set_action`
       queues an edit of both bytes (rules 13, 15).
-    - A start/end pair is two `datetime` entities, e.g. *AC charge P1 start* and
-      *AC charge P1 end*. Each must pass rule 3 on its own.
+    - A start/end pair is two `datetime` entities, e.g. *AC charge P1 begin* and
+      *AC charge P1 end* (rule 7b). Each must pass rule 3 on its own.
     - The ID drops the `Hour` / `Minute` part of the analysis name, e.g.
       `ACChgStart` from `ACChgStartHour` / `ACChgStartMinute`. The `note:` names
       both analysis fields and any older IDs.
@@ -369,7 +438,8 @@ Neither do `datetime` entities (rule 14).
       queued bits stay on top, so the re-read doesn't undo an edit.
     - **`Apply edits`** (button, `config`): writes each edited register once,
       in queue order, read-modify-write against its latest raw copy. Then it
-      clears the queue and re-reads the settings (`hold_refresh`).
+      clears the queue and runs a full read pass of holding and input registers
+      (`full_refresh`, rule 10).
     - **Rejected edits:** a register is rejected if its write fails (a Modbus
       exception or timeout), or if the re-read after the apply doesn't show the
       queued bits. Every field edit in a rejected register counts as not

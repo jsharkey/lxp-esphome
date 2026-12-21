@@ -152,7 +152,7 @@ text_sensor:
     # note: 1/2/3 as the LCD parallel page writes them (U phase / V phase / W phase); any other
     #       value shows as a number
     id: SetComposedPhase_human
-    name: "Parallel phase setting"
+    name: "Parallel composed phase"
     icon: mdi:sine-wave
     entity_category: diagnostic
     update_interval: 60s
@@ -306,7 +306,7 @@ sensor:
     #       are not stored, in any role (the manual says the phase is detected from the grid).
     #       SetComposedPhase_human shows it as the LCD does
     id: SetComposedPhase
-    name: 'Parallel phase setting (raw)'
+    name: 'Parallel composed phase (raw)'
     icon: mdi:sine-wave
     entity_category: diagnostic
     register_type: holding
@@ -939,7 +939,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
     # note: The factory refuses 0-5 with the defaults loaded.
     id: ACChgSOCLimit
-    name: 'Stop AC charge SOC'
+    name: 'AC charge battery SOC end'
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
@@ -1034,7 +1034,7 @@ number:
     #       to 59.0 V with no floor at 50 V; 18kPV 54.0-59.0 V; 6000XP 48.0-59.0 V).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#18kpv
     id: ChargeVoltRef_holding
-    name: 'Absorb voltage (lead-acid)'
+    name: 'Battery absorb voltage (lead-acid)'
     icon: mdi:car-battery
     entity_category: config
     register_type: holding
@@ -1056,7 +1056,7 @@ number:
     # note: In emulation the factory accepted only its default (40.0 V); what widens the range is
     #       not known.
     id: CutVoltForDischg
-    name: 'Off-grid cut-off voltage'
+    name: 'Battery discharge cut-off off-grid voltage'
     entity_category: config
     register_type: holding
     address: 100
@@ -1114,7 +1114,7 @@ number:
     #       Control (HR 120 bits 4-5). The 6000XP manual's 10 % resume hysteresis is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR105-EOD.md#18kpv
     id: EOD
-    name: 'On-grid cut-off SOC'
+    name: 'Battery discharge cut-off on-grid SOC'
     icon: mdi:battery-alert-variant-outline
     entity_category: config
     register_type: holding
@@ -1132,7 +1132,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md#18kpv
     # note: Grid import above this starts battery discharge.
     id: PtoUserStartdischg
-    name: 'Discharge start power'
+    name: 'Battery discharge begin power'
     entity_category: config
     register_type: holding
     address: 116
@@ -1150,7 +1150,7 @@ number:
     #       traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md#18kpv
     id: VbatStartDerating
-    name: 'Start derate voltage (lead-acid)'
+    name: 'Battery discharge derate begin voltage (lead-acid)'
     icon: mdi:car-battery
     entity_category: config
     register_type: holding
@@ -1171,7 +1171,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR121_125-reactive-derate-eps.md#18kpv
     # note: Must not exceed the on-grid cut-off SOC (HR 105).
     id: SOCLowLimitForEPSDischg
-    name: 'Off-grid cut-off SOC'
+    name: 'Battery discharge cut-off off-grid SOC'
     icon: mdi:battery-alert-variant-outline
     entity_category: config
     register_type: holding
@@ -1189,7 +1189,7 @@ number:
     #       up to HR 99 (12000XP also ≤ 58.0 V); the 18kPV accepts 50.0-55.0 V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#18kpv
     id: FloatChargeVolt
-    name: 'Float voltage (lead-acid)'
+    name: 'Battery float voltage (lead-acid)'
     icon: mdi:car-battery
     entity_category: config
     register_type: holding
@@ -1210,7 +1210,7 @@ number:
     #       when HR 120 bit 1 is set in voltage mode (HR 179 b9).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#18kpv
     id: ACChgStartVolt
-    name: 'Start AC charge voltage'
+    name: 'AC charge battery voltage begin'
     entity_category: config
     register_type: holding
     address: 158
@@ -1229,7 +1229,7 @@ number:
     #       18kPV 42.0-59.0 V, boot 56.0 V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#18kpv
     id: ACChgEndVolt
-    name: 'Stop AC charge voltage'
+    name: 'AC charge battery voltage end'
     entity_category: config
     register_type: holding
     address: 159
@@ -1248,7 +1248,7 @@ number:
     #       HR 161; 18kPV 0-90 %, boot 5 %, used when HR 120 bit 1 is set in SOC mode.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#18kpv
     id: ACChgStartSOC
-    name: 'Start AC charge SOC'
+    name: 'AC charge battery SOC begin'
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
@@ -1268,7 +1268,7 @@ number:
     #       TakeLoadTogether gate is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md#18kpv
     id: OngridEOD_Voltage
-    name: 'On-grid cut-off voltage'
+    name: 'Battery discharge cut-off on-grid voltage'
     entity_category: config
     register_type: holding
     address: 169
@@ -1289,7 +1289,7 @@ number:
     #       dry-contact generator start (and the warm-up) is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
     id: GenChgStartVolt
-    name: 'Generator charge start voltage'
+    name: 'Generator charge begin voltage'
     entity_category: config
     register_type: holding
     address: 194
@@ -1329,7 +1329,7 @@ number:
     #       10 % (18kPV).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
     id: GenChgStartSOC
-    name: 'Generator charge start SOC'
+    name: 'Generator charge begin SOC'
     icon: mdi:engine
     entity_category: config
     register_type: holding
@@ -1438,7 +1438,7 @@ number:
     # what: 18kPV only: battery SOC that starts peak-shaving for set 1, 1 %, writes 11-100.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: PeakShavingStartSOC1
-    name: 'Peak-shaving start SOC 1'
+    name: 'Peak-shaving begin SOC 1'
     icon: mdi:chart-bell-curve
     entity_category: config
     register_type: holding
@@ -1455,7 +1455,7 @@ number:
     #       V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: PeakShavingStartVolt1
-    name: 'Peak-shaving start voltage 1'
+    name: 'Peak-shaving begin voltage 1'
     entity_category: config
     register_type: holding
     address: 208
@@ -1474,7 +1474,7 @@ number:
     #       the role is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: PeakShavingStartSOC2
-    name: 'Peak-shaving start SOC 2'
+    name: 'Peak-shaving begin SOC 2'
     icon: mdi:chart-bell-curve
     entity_category: config
     register_type: holding
@@ -1491,7 +1491,7 @@ number:
     #       218 (not traced).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: PeakShavingStartVolt2
-    name: 'Peak-shaving start voltage 2'
+    name: 'Peak-shaving begin voltage 2'
     entity_category: config
     register_type: holding
     address: 219
@@ -1511,7 +1511,7 @@ number:
     #       export is on.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: ACCoupleStartSOC
-    name: 'AC couple start SOC'
+    name: 'AC couple begin SOC'
     icon: mdi:solar-power-variant
     entity_category: config
     register_type: holding
@@ -1528,7 +1528,7 @@ number:
     #       writes HR 220-101). On the 18kPV the default is 255 and writes are 101-255; whether that
     #       means "off" is not settled.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
-    # note: Factory default 255; writes must lie above the start SOC (101-255 with the default start
+    # note: Factory default 255; writes must lie above the begin SOC (101-255 with the default begin
     #       of 100).
     id: ACCoupleEndSOC
     name: 'AC couple end SOC'
@@ -1549,7 +1549,7 @@ number:
     #       writes 40.0 V to HR 223.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: ACCoupleStartVolt
-    name: 'AC couple start voltage'
+    name: 'AC couple begin voltage'
     entity_category: config
     register_type: holding
     address: 222
@@ -1567,7 +1567,7 @@ number:
     #       (12000XP, 6000XP; 6000XP writes HR 222 to 59.0 V). The 18kPV accepts 61.5-80.0 V, above
     #       the other models' range; why is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
-    # note: Writes must lie above the start voltage.
+    # note: Writes must lie above the begin voltage.
     id: ACCoupleEndVolt
     name: 'AC couple end voltage'
     entity_category: config
@@ -1970,7 +1970,7 @@ number:
     #       V; 18kPV writes 50.0-59.0 V; 6000XP writes HR 214 + 2.0 V to 59.0 V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: SmartLoadStartVolt
-    name: "Smart load start voltage"
+    name: "Smart load begin voltage"
     icon: mdi:power-socket
     entity_category: config
     register_type: holding
@@ -2009,7 +2009,7 @@ number:
     #       100; 18kPV writes 65-100; 6000XP writes HR 216 + 5 to 100.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: SmartLoadStartSOC
-    name: "Smart load start SOC"
+    name: "Smart load begin SOC"
     icon: mdi:power-socket
     entity_category: config
     register_type: holding
@@ -2047,7 +2047,7 @@ number:
     #       0.5 kW.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: SmartLoadStartPVPower
-    name: "Smart load start PV power"
+    name: "Smart load begin PV power"
     icon: mdi:power-socket
     entity_category: config
     register_type: holding
@@ -2202,7 +2202,7 @@ select:
     # note: The factory refuses a write of 0, so 2 x 208 master is shown but not written from here
     #       (4 would store 0, docs/31 Q18, but that relies on a factory quirk)
     id: SetSystemType
-    name: 'Parallel role setting'
+    name: 'Parallel system type'
     icon: mdi:account-supervisor
     entity_category: config
     address: 112
@@ -2222,20 +2222,20 @@ select:
     #       store the bit but no screen shows it.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
     id: ACChgOperatingMode
-    name: 'AC charge operating mode'
+    name: 'AC charge based on'
     icon: mdi:battery-charging-high
     entity_category: config
     address: 179
     value_type: U_WORD
     optimistic: true
     optionsmap:
-      'Use SOC %': 0
-      'Use Bat V': 1
+      'SOC': 0
+      'Voltage': 1
     lambda: |-
       // The field is bits 9-9 of HR 179: map it here (select has no bitmask).
       switch ((x & 0x0200) >> 9) {
-        case 0: return std::string("Use SOC %");
-        case 1: return std::string("Use Bat V");
+        case 0: return std::string("SOC");
+        case 1: return std::string("Voltage");
       }
       return {};
     write_lambda: |-
@@ -2251,20 +2251,20 @@ select:
     #       store the bit but no screen shows it (the 12000XP uses HR 120 bits 4-5).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
     id: DischgOperatingMode
-    name: 'Discharge operating mode'
+    name: 'Battery discharge control based on'
     icon: mdi:battery-arrow-down
     entity_category: config
     address: 179
     value_type: U_WORD
     optimistic: true
     optionsmap:
-      'Use SOC %': 0
-      'Use Bat V': 1
+      'SOC': 0
+      'Voltage': 1
     lambda: |-
       // The field is bits 10-10 of HR 179: map it here (select has no bitmask).
       switch ((x & 0x0400) >> 10) {
-        case 0: return std::string("Use SOC %");
-        case 1: return std::string("Use Bat V");
+        case 0: return std::string("SOC");
+        case 1: return std::string("Voltage");
       }
       return {};
     write_lambda: |-
@@ -2816,7 +2816,7 @@ datetime:
     #       replaces the separate hour and minute numbers, which other configs may have labeled
     #       ACChgStartHour / ACChgStartMinute
     id: ACChgStart
-    name: "AC charge P1 start"
+    name: "AC charge P1 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -2872,7 +2872,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACChgStartHour1 / ACChgStartMinute1
     id: ACChgStart1
-    name: "AC charge P2 start"
+    name: "AC charge P2 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -2928,7 +2928,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACChgStartHour2 / ACChgStartMinute2
     id: ACChgStart2
-    name: "AC charge P3 start"
+    name: "AC charge P3 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -2984,7 +2984,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ChgFirstStartHour / ChgFirstStartMinute
     id: ChgFirstStart
-    name: "Charge first P1 start"
+    name: "Charge first P1 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -3040,7 +3040,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ChgFirstStartHour1 / ChgFirstStartMinute1
     id: ChgFirstStart1
-    name: "Charge first P2 start"
+    name: "Charge first P2 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -3096,7 +3096,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ChgFirstStartHour2 / ChgFirstStartMinute2
     id: ChgFirstStart2
-    name: "Charge first P3 start"
+    name: "Charge first P3 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -3152,7 +3152,7 @@ datetime:
     #       84 high byte); replaces the separate hour and minute numbers, which other configs may
     #       have labeled ForcedDischgStartHour / ForcedDischgStartMinute
     id: ForcedDischgStart
-    name: "Forced discharge P1 start"
+    name: "Forced discharge P1 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -3208,7 +3208,7 @@ datetime:
     #       86 high byte); replaces the separate hour and minute numbers, which other configs may
     #       have labeled ForcedDischgStartHour1 / ForcedDischgStartMinute1
     id: ForcedDischgStart1
-    name: "Forced discharge P2 start"
+    name: "Forced discharge P2 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -3264,7 +3264,7 @@ datetime:
     #       88 high byte); replaces the separate hour and minute numbers, which other configs may
     #       have labeled ForcedDischgStartHour2 / ForcedDischgStartMinute2
     id: ForcedDischgStart2
-    name: "Forced discharge P3 start"
+    name: "Forced discharge P3 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -3320,7 +3320,7 @@ datetime:
     #       (HR 209 high byte); replaces the separate hour and minute numbers, which other configs
     #       may have labeled PeakShavingT1StartHour / PeakShavingT1StartMinute
     id: PeakShavingT1Start
-    name: "Peak-shaving T1 start"
+    name: "Peak-shaving T1 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -3374,7 +3374,7 @@ datetime:
     #       (HR 211 high byte); replaces the separate hour and minute numbers, which other configs
     #       may have labeled PeakShavingT2StartHour / PeakShavingT2StartMinute
     id: PeakShavingT2Start
-    name: "Peak-shaving T2 start"
+    name: "Peak-shaving T2 begin"
     icon: mdi:clock-outline
     entity_category: config
     type: time

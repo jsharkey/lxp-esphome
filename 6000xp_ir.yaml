@@ -1339,7 +1339,7 @@ sensor:
     # what: Backup (EPS/UPS) output voltage, L1 to neutral, 0.1 V, at the load terminals.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
     id: EPSVoltL1N
-    name: 'EPS L1N voltage'
+    name: 'EPS L1-N voltage'
     register_type: read
     address: 127
     value_type: U_WORD
@@ -1353,7 +1353,7 @@ sensor:
     # what: Backup output voltage, L2 to neutral, 0.1 V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
     id: EPSVoltL2N
-    name: 'EPS L2N voltage'
+    name: 'EPS L2-N voltage'
     register_type: read
     address: 128
     value_type: U_WORD
@@ -1368,7 +1368,7 @@ sensor:
     #       and serves it ÷ 10, truncated).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
     id: Peps_L1N
-    name: 'EPS L1N power'
+    name: 'EPS L1-N power'
     register_type: read
     address: 129
     value_type: U_WORD
@@ -1381,7 +1381,7 @@ sensor:
     # what: Active power on the backup output's L2 leg, whole W.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
     id: Peps_L2N
-    name: 'EPS L2N power'
+    name: 'EPS L2-N power'
     register_type: read
     address: 130
     value_type: U_WORD
@@ -1394,7 +1394,7 @@ sensor:
     # what: Apparent power on the backup output's L1 leg, VA.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
     id: Seps_L1N
-    name: 'EPS L1N apparent power'
+    name: 'EPS L1-N apparent power'
     entity_category: diagnostic
     register_type: read
     address: 131
@@ -1408,7 +1408,7 @@ sensor:
     # what: Apparent power on the backup output's L2 leg, VA.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
     id: Seps_L2N
-    name: 'EPS L2N apparent power'
+    name: 'EPS L2-N apparent power'
     entity_category: diagnostic
     register_type: read
     address: 132
@@ -1422,7 +1422,7 @@ sensor:
     # what: Energy delivered on the backup output's L1 leg today, 0.1 kWh.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
     id: EepsL1N_day
-    name: 'EPS L1N energy today'
+    name: 'EPS L1-N energy today'
     entity_category: diagnostic
     register_type: read
     address: 133
@@ -1437,7 +1437,7 @@ sensor:
     # what: Energy delivered on the backup output's L2 leg today, 0.1 kWh.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
     id: EepsL2N_day
-    name: 'EPS L2N energy today'
+    name: 'EPS L2-N energy today'
     entity_category: diagnostic
     register_type: read
     address: 134
@@ -1453,7 +1453,7 @@ sensor:
     #       word (136).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
     id: EepsL1N_all
-    name: 'EPS L1N energy lifetime'
+    name: 'EPS L1-N energy lifetime'
     entity_category: diagnostic
     register_type: read
     address: 135
@@ -1469,7 +1469,7 @@ sensor:
     #       word (138).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
     id: EepsL2N_all
-    name: 'EPS L2N energy lifetime'
+    name: 'EPS L2-N energy lifetime'
     entity_category: diagnostic
     register_type: read
     address: 137
