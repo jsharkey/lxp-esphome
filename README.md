@@ -65,6 +65,14 @@ Then to connect to the inverter:
     * If your inverter has RS485 quick-connectors, you can connect directly to them.
     * Otherwise, find the 4-pin connector that routes out to the external HDMI dongle port, keeping track of the black and white wires.  Connect those black/white pins to A/B on the TAIL485.
 
+For example, here's how a 12000XP (left, wired to its 12V/GND quick-connectors) and an
+18kPV (right) are wired up:
+
+<p>
+  <img src="images/example-12000xp.jpg" alt="ATOM and TAIL485 wired into an EG4 12000XP" width="45%">
+  <img src="images/example-18kpv.jpg" alt="ATOM and TAIL485 wired into an EG4 18kPV" width="45%">
+</p>
+
 ## Advanced Usage
 
 ### EG4 12000XP
