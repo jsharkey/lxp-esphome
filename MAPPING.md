@@ -1,6 +1,7 @@
 # Register mapping rules
 
-How the hand-written model configs (`12000xp.yaml`, `18kpv.yaml`) turn the
+How the hand-written model configs (`12000xp.yaml`, `18kpv.yaml`, `6000xp.yaml`, each with its
+`_ir.yaml` and `_hr.yaml` package) turn the
 [lxp-firmware](https://github.com/jsharkey/lxp-firmware) register analysis into
 ESPHome entities. Follow these when you add, change or regenerate a register entity.
 If a rule doesn't fit, raise it and change this file before you break it in a YAML.
@@ -24,9 +25,10 @@ Each rule is marked:
    power settings are 0.1 kW, not the PDF's percent).
 
 2. **Each model is rated on its own** (current). `12000xp.yaml` uses the
-   *12000XP confidence* column and `18kpv.yaml` the *18kPV confidence* column
-   (the doc's `### 18kPV` section). One model's rating is never evidence for the
-   other, and neither is its manual
+   *12000XP confidence* column, `18kpv.yaml` the *18kPV confidence* column
+   (the doc's `### 18kPV` section) and `6000xp.yaml` the *6000XP confidence*
+   column (the doc's `### 6000XP serving (ccaa-xx12xx)` section). One model's
+   rating is never evidence for another, and neither is its manual
    ([provenance.md](https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/provenance.md)).
 
 3. **Only high and very high make it in** (current). A field enters the YAML only if its rating on that
@@ -67,13 +69,15 @@ Each rule is marked:
      registers, the clock), `what:` says in our words what it shows, and for a
      `_calc` gives the equation. An `hrNNN_internal` copy or `hrNNN_hex` debug
      sensor says so and lists the register's fields.
-   - `via:` is the doc's path in lxp-firmware. In `18kpv.yaml`, add `#18kpv` to
-     point at the doc's 18kPV section. If a field draws on several docs, give
+   - `via:` is the doc's path in lxp-firmware. In the 18kPV files, add `#18kpv` to
+     point at the doc's 18kPV section, and in the 6000XP files
+     `#6000xp-serving-ccaa-xx12xx`. If a field draws on several docs, give
      one `via:` line for each.
    - An entity every model shares lives in `common.yaml` (today only the
      inverter clock, HR 12-14), and gives one `via:` line per model: the plain
-     path for the 12000XP and the `#18kpv` one. It has to pass rule 3 on
-     each model that includes it, or carry a comment saying where it doesn't.
+     path for the 12000XP, then the `#18kpv` and `#6000xp-serving-ccaa-xx12xx`
+     ones. It has to pass rule 3 on each model that includes it, or carry a
+     comment saying where it doesn't.
    - The rating isn't repeated in the comment: rule 3 decides whether the
      entity is in the file at all, and `via:` leads to the doc's Summary, where
      the rating and its evidence are. A user override is the exception: say
@@ -301,7 +305,7 @@ Neither do `datetime` entities (rule 14).
     telemetry that the inverter's main overview (home) page shows gets no
     `entity_category`, so it's a normal sensor. All other published telemetry is
     `diagnostic`. Settings are `config` (rule 12). The source is each model's own
-    home column in `fields.md` (`12000XP home` / `18kPV home`): its leading `yes`
+    home column in `fields.md` (`12000XP home` / `18kPV home` / `6000XP home`): its leading `yes`
     or `no`, user overrides included.
     - A field split by bits or bytes is judged per part (SOC is on the 12000XP
       home page, SOH, the other byte of IR 5, isn't).
@@ -529,6 +533,10 @@ Neither do `datetime` entities (rule 14).
 The YAMLs were last brought in line with lxp-firmware `main` at:
 
     analysis-base: fa18528
+    6000XP analysis-base: 389cadf
+
+(`6000xp.yaml` was first written later, against `389cadf`, and follows its own
+base; the 12000XP and 18kPV files are still at `fa18528`.)
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 An `ahead of base:` line lists later commits already applied out of turn, so
@@ -559,6 +567,19 @@ overrides).
   rule 3 doesn't say which counts. `12000xp.yaml` keeps it, with a `note:`.
   Should a battery-type rating count at its lithium value, or should the field
   go (or get a lead-acid-style marking)?
+
+- **6000XP load trio:** IR 170 is served on the 6000XP but its meaning isn't
+  traced, and the terms a calculation would use (Paccouple IR 153, Eaccouple
+  IR 233-235, Etogrid IR 36/56-57) are rated low. So by rule 21 `6000xp.yaml`
+  has no load power or energy. Which 6000XP registers, or which equation, give
+  the load?
+- **6000XP IR 195/196:** rated high as the generator leg voltages (the LCD's
+  Gen1/Gen2 pages), but the analysis names no field, so `GenVoltL1N` /
+  `GenVoltL2N` are our ids. Name them in `fields.md`?
+- **6000XP lithium type (HR 0 bits 10-14):** the brand values are medium (2, 6,
+  8) or in conflict (0, 1), so `6000xp.yaml` has a raw number, not a select.
+- **6000XP fault and warning names:** IR 60-63 have no 6000XP per-bit table, so
+  `FaultCode_human` / `WarningCode_human` list codes only.
 
 ### Settled since the first draft
 
