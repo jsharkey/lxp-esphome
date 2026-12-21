@@ -1566,7 +1566,7 @@ select:
       '220 V': 220
       '230 V': 230
       '240 V': 240
-      '127 V': 127
+      '220/127 V': 127
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Off-grid output frequency, 50 or 60 Hz; other values are refused. On the 18kPV the same
@@ -1741,7 +1741,7 @@ select:
     address: 146
     value_type: U_WORD
     optionsmap:
-      'APL': 0
+      'Appliance (APL)': 0
       'UPS': 1
 
 switch:

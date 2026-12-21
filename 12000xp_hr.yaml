@@ -11,7 +11,7 @@ button:
     #       set). It puts every inverter setting back to its default and saves them to flash; the
     #       settings re-read afterwards shows the defaults
     id: ResetSetting_AlltoDefault
-    name: "All to default"
+    name: "Reset all settings to default"
     icon: mdi:backup-restore
     entity_category: config
     on_press:
@@ -1865,7 +1865,7 @@ select:
     address: 146
     value_type: U_WORD
     optionsmap:
-      'APL': 0
+      'Appliance (APL)': 0
       'UPS': 1
 
 switch:

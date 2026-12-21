@@ -25,7 +25,7 @@ button:
     #       set). It resets every setting to its factory default, HR 15 Modbus address included (to
     #       1, the address this config polls)
     id: ResetSetting_AlltoDefault
-    name: "All to default"
+    name: "Reset all settings to default"
     icon: mdi:backup-restore
     entity_category: config
     on_press:
@@ -2209,9 +2209,9 @@ select:
     value_type: U_WORD
     optionsmap:
       '2 x 208 master': 0
-      '1 phase master': 1
+      'Single phase master': 1
       'Slave': 2
-      '3 phase master': 3
+      'Three phase master': 3
     write_lambda: |-
       // The factory refuses a write of 0 (docs/31 Q18): don't send it.
       if (value == 0) { ESP_LOGW("lxp", "HR 112: 2 x 208 master can't be set over Modbus"); return {}; }
@@ -2293,13 +2293,13 @@ select:
       'UL1741&IEEE1547': 0
       'HECO': 1
       'USA(rule21)': 2
-      'SouthAfrica': 3
+      'South Africa': 3
       'General': 4
       'PR-LUMA': 5
       'KIUC': 6
       'VDE0126': 7
       'AS4777': 8
-      'Newzealand': 9
+      'New Zealand': 9
       'CGC': 10
       'G99': 11
       'G98': 12
@@ -2312,7 +2312,7 @@ select:
       'MEA': 19
       'EN50438(Ireland)': 20
       'Czech': 21
-      'Barbadors': 22
+      'Barbados': 22
       'CEI021ARETI': 23
       'EN50549': 24
       'Denmark': 25
@@ -2338,11 +2338,11 @@ select:
     value_type: U_WORD
     optimistic: true
     optionsmap:
-      '240V/120V': 0
-      '208V/120V': 1
-      '240V': 2
-      '230V': 3
-      '200V/100V': 4
+      '240/120 V': 0
+      '208/120 V': 1
+      '240 V': 2
+      '230 V': 3
+      '200/100 V': 4
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Off-grid (EPS) output voltage, in whole volts, from a fixed option list that differs by
@@ -2351,7 +2351,7 @@ select:
     #       profile; 127 isn't in its manual); 18kPV: 202, 208, 220, 230, 240 (default 230). Other
     #       values, including the Modbus PDF's 277, are refused.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR090_091-EPS-output.md#18kpv
-    # note: The factory refuses any other value. Writing Grid nominal voltage 240V/120V (HR 205 =
+    # note: The factory refuses any other value. Writing Grid nominal voltage 240/120 V (HR 205 =
     #       0) also sets this to 240
     id: EPSVoltageSet
     name: 'EPS nominal voltage'

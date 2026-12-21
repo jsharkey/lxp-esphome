@@ -305,12 +305,13 @@ Neither do `datetime` entities (rule 14).
    - **Options are written alike on every model.** The same register's
      options use the same text on every model that serves them, in sentence
      case: HR 0 battery type *No battery*, *Lead-acid*, *Lithium*. A value
-     with a unit has a space before the unit (*50 Hz*, *208 V*, *50 Ah*). A
+     with a unit has a space before the unit (*50 Hz*, *208 V*, *240/120 V*, *50 Ah*). A
      ratio is written *N:1* (HR 110 CT ratio *1000:1*, *3000:1*, *2000:1*).
      Screen abbreviations are spelled out (HR 20 *DC source*, *One string,
      both MPPTs*, *Two independent strings*, not `dc` / `P` / `S`; HR 112 *Not
-     parallel*, *Single phase*, *Three phase*, not `NoPL` / `1PH` / `3PH`; HR
-     113 *U phase*, *V phase*, *W phase*, not `P1`-`P3`, and IR 113's
+     parallel*, *Single phase*, *Three phase*, not `NoPL` / `1PH` / `3PH`, and
+     on the 18kPV *Single phase master*, *Three phase master*; HR 146
+     *Appliance (APL)*; HR 113 *U phase*, *V phase*, *W phase*, not `P1`-`P3`, and IR 113's
      *Parallel phase* text *U*, *V*, *W*). The `what:` and
      `note:` lines keep the screen's wording.
    - **Battery discharge settings start *Battery discharge*.** The inverter's
