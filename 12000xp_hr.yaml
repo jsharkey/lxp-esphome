@@ -385,7 +385,7 @@ number:
     #       and refuses 0. What 101 means isn't traced; for HR 227 it is "no limit"
     # note: Its voltage partner is HR 201, PVChgFirstStopVolt
     id: ChgFirstSOCLimit
-    name: 'Stop charge first SOC'
+    name: 'PV charge priority stop SOC'
     icon: mdi:battery-arrow-up
     entity_category: config
     register_type: holding
@@ -405,7 +405,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
     # note: lead-acid setting; also caps the BMS charge voltage (IR 83 = min(pack, HR 99)).
     id: ChargeVoltRef_holding
-    name: 'Battery charge voltage (lead-acid)'
+    name: 'Battery absorb voltage (lead-acid)'
     icon: mdi:car-battery
     entity_category: config
     register_type: holding
@@ -486,7 +486,7 @@ number:
     #       the Modbus write takes 0-255 (range conflict), so only the part both allow
     # note: Active only with Export to grid (HR 21 bit 15) on; turning that off sets this to 0
     id: MaxBackFlow
-    name: "Export power percent"
+    name: "Export to grid limit"
     icon: mdi:transmission-tower-export
     entity_category: config
     register_type: holding
@@ -749,7 +749,7 @@ number:
     #       24.0 kW standalone and 999.0 kW once parallel (HR 112 not 0; setting HR 112 to parallel
     #       also sets this to 999.0)
     id: MaxGridInputPower
-    name: 'Max grid input power'
+    name: 'Grid input power limit'
     icon: mdi:transmission-tower-import
     entity_category: config
     register_type: holding
@@ -770,7 +770,7 @@ number:
     #       generator" behaviour the manuals describe is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
     id: GenRatePower
-    name: 'Max generator input power'
+    name: 'Generator input power limit'
     entity_category: config
     register_type: holding
     address: 177
@@ -919,7 +919,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
     # note: factory rejects 0 and sets no upper bound; 250 A is the manual maximum.
     id: MaxGenChgBatCurr
-    name: 'Generator charge battery current'
+    name: 'Generator charge current limit'
     entity_category: config
     register_type: holding
     address: 198
@@ -939,7 +939,7 @@ number:
     # note: Range 40.0-59.5 V from the HMI editor (boot 59.5 V); the Modbus write bounds aren't
     #       characterised. Its SOC partner is HR 75, ChgFirstSOCLimit
     id: PVChgFirstStopVolt
-    name: "Stop charge first voltage"
+    name: "PV charge priority stop voltage"
     icon: mdi:battery-arrow-up
     entity_category: config
     register_type: holding
@@ -1889,7 +1889,7 @@ switch:
     # what: Export-to-grid enable, the `Export to Grid` checkbox on the 12000XP HMI and 18kPV LCD: 1
     #       allows export. On the 12000XP it is cleared by the regional defaults.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md
-    # note: Turning it off sets Export power percent (HR 103) to 0. The regional defaults clear it
+    # note: Turning it off sets Export to grid limit (HR 103) to 0. The regional defaults clear it
     id: FuncEn_FeedInGridEn
     name: 'Export to grid'
     icon: mdi:transmission-tower-export
@@ -1912,7 +1912,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
     # note: Other ESPHome projects may have labeled this FunctionEn1_PVGridOffEn
     id: FunctionEn1_ubPVGridOffEn
-    name: 'PV grid off'
+    name: 'PV off-grid without battery'
     icon: mdi:battery-off-outline
     entity_category: config
     register_type: holding

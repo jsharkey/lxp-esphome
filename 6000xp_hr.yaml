@@ -434,7 +434,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp-serving-ccaa-xx12xx
     # note: lead-acid setting; also caps the BMS charge voltage (IR 83 = min(pack, HR 99)).
     id: ChargeVoltRef_holding
-    name: 'Battery charge voltage (lead-acid)'
+    name: 'Battery absorb voltage (lead-acid)'
     icon: mdi:car-battery
     entity_category: config
     register_type: holding
@@ -762,7 +762,7 @@ number:
     # note: 0.1 kW, not the Modbus PDF's W. Range 0-8.0 kW: the write limit is a runtime maximum
     #       that boot sets to 8.0 kW
     id: MaxGridInputPower
-    name: 'Max AC input power'
+    name: 'Grid input power limit'
     icon: mdi:transmission-tower-import
     entity_category: config
     register_type: holding
@@ -785,7 +785,7 @@ number:
     # note: Range 0-7370 W, what the factory accepts (a runtime limit boot sets to 7370; the manual's
     #       top is 7369)
     id: GenRatePower
-    name: 'Max generator input power'
+    name: 'Generator input power limit'
     entity_category: config
     register_type: holding
     address: 177
@@ -938,7 +938,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp-serving-ccaa-xx12xx
     # note: Range 1-110 A: the factory refuses 0, and 110 A is its and the manual's top
     id: MaxGenChgBatCurr
-    name: 'Generator charge battery current'
+    name: 'Generator charge current limit'
     entity_category: config
     register_type: holding
     address: 198
@@ -1766,7 +1766,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#6000xp-serving-ccaa-xx12xx
     # note: Other ESPHome projects may have labeled this FunctionEn1_PVGridOffEn
     id: FunctionEn1_ubPVGridOffEn
-    name: 'PV off-grid'
+    name: 'PV off-grid without battery'
     icon: mdi:battery-off-outline
     entity_category: config
     register_type: holding
@@ -1787,7 +1787,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#6000xp-serving-ccaa-xx12xx
     # note: Other ESPHome projects may have labeled this FunctionEn1_BatShared
     id: FunctionEn1_ubBatShared
-    name: 'Battery share'
+    name: 'Battery shared'
     icon: mdi:battery-sync
     entity_category: config
     register_type: holding

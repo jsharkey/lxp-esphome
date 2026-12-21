@@ -74,9 +74,9 @@ ccaa-xx12xx traced through its segment LCD and cross-checked against the protoco
 6000XP manual and the Monitor Center.  Each register entity links to its doc's `### 6000XP
 serving (ccaa-xx12xx)` section, where its 6000XP rating is.  The rules above apply, plus:
 
-* Names follow the 6000XP manual and LCD where they differ from the 12000XP's, e.g. *PV charge
-  priority stop SOC*, *Max AC input power*, *AFCI protection* and *RSD function*.  Select options are the
-  values the LCD shows.
+* Names follow the 6000XP manual and LCD where the field differs from the 12000XP's, e.g.
+  *AFCI protection* and *RSD function*.  A field that means the same on both models has the same
+  name on both (MAPPING.md rule 7c).  Select options are the values the LCD shows.
 * Load power and energy are calculated as on the 12000XP (`Pload_calc`, `Eload_day_calc`,
   `Eload_all_calc`): the 6000XP's firmware computes IR 170 with the same equation (ARM parity).
   The AC-couple terms (`Paccouple`, `Eaccouple_day`, `Eaccouple_all`) are in by provisional user
@@ -88,7 +88,7 @@ serving (ccaa-xx12xx)` section, where its 6000XP rating is.  The rules above app
 * *Generator L1-N voltage* / *Generator L2-N voltage* (IR 195/196) are the LCD's Gen1/Gen2 pages.
 * *Battery lithium type (raw)* is a number: none of the brand values is proven on the 6000XP.
 * Write ranges are what the 6000XP factory accepts (e.g. charge and discharge currents 0-110 A,
-  *Max AC input power* to 8.0 kW, generator rated power to 7370 W), where its manual differs.
+  *Grid input power limit* to 8.0 kW, *Generator input power limit* to 7370 W), where its manual differs.
 * HR 11 (reset, reboot) isn't served on the 6000XP, so there are no command buttons.
 
 ## File layout

@@ -322,7 +322,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
     # note: Read-only here: the analysis proves the unit (0.1 kW) but no write range on the 18kPV
     id: GenRatePower
-    name: "Generator rated power"
+    name: "Generator input power limit"
     icon: mdi:engine
     entity_category: diagnostic
     register_type: holding
@@ -978,7 +978,7 @@ number:
     #       `101%`).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
     id: ChgFirstSOCLimit
-    name: 'Stop charge first SOC'
+    name: 'PV charge priority stop SOC'
     icon: mdi:battery-arrow-up
     entity_category: config
     register_type: holding
@@ -1930,7 +1930,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR103-MaxBackFlow.md#18kpv
     # note: 0.1 kW on the 18kPV, not the Modbus PDF's percent; the factory accepts 0-255
     id: MaxBackFlow
-    name: "Max export to grid"
+    name: "Export to grid limit"
     icon: mdi:transmission-tower-export
     entity_category: config
     register_type: holding
@@ -1950,7 +1950,7 @@ number:
     #       partner is HR 75. What the inverter does on reaching it is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: PVChgFirstStopVolt
-    name: "Stop charge first voltage"
+    name: "PV charge priority stop voltage"
     icon: mdi:battery-arrow-up
     entity_category: config
     register_type: holding
@@ -2508,7 +2508,7 @@ switch:
     #       set (enabled).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#18kpv
     id: FunctionEn1_ubPVGridOffEn
-    name: 'No battery'
+    name: 'PV off-grid without battery'
     icon: mdi:battery-off-outline
     entity_category: config
     register_type: holding
@@ -2567,7 +2567,7 @@ switch:
     #       101/102 limits to system totals. The master-broadcast behaviour is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#18kpv
     id: FunctionEn1_ubBatShared
-    name: 'Share battery'
+    name: 'Battery shared'
     icon: mdi:battery-sync
     entity_category: config
     register_type: holding

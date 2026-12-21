@@ -287,7 +287,7 @@ Neither do `datetime` entities (rule 14).
      AC charge …* (HR 158-160, HR 67) take the other models' *AC charge battery
      voltage begin*, *… SOC end* and so on. A start with no end is left alone
      (HR 22 *PV start voltage*, the start-up voltage), and so is a *stop* that
-     ends something else (*Stop charge first SOC*, 18kPV *Stop discharge SOC*).
+     ends something else (*PV charge priority stop SOC*, 18kPV *Stop discharge SOC*).
    - **The selector says *based on*.** A select that chooses whether a
      group of thresholds is read as SOC or voltage is named *<group> based on*,
      so it sorts first in the group it controls (*based* before *begin* and
@@ -324,8 +324,8 @@ Neither do `datetime` entities (rule 14).
      They don't clash with IR 84 *Battery discharge cut-off voltage*, the
      battery's own figure, which has no *on-grid* or *off-grid*.
    - **Lead-acid settings start *Battery*** and end in ` (lead-acid)` (rule
-     8): *Battery charge voltage (lead-acid)*, *Battery float voltage
-     (lead-acid)*, *Battery absorb voltage (lead-acid)*, *Battery equalization
+     8): *Battery absorb voltage (lead-acid)* (HR 99), *Battery float voltage
+     (lead-acid)*, *Battery equalization
      period (lead-acid)*, *Battery capacity (lead-acid)* (HR 147), *Battery
      capacity preset (lead-acid)* (the HR 0 capacity index), 18kPV *Battery
      discharge derate begin voltage (lead-acid)* (HR 118).
@@ -339,6 +339,14 @@ Neither do `datetime` entities (rule 14).
    - **Phases are written *L1-N*, *L2-N*** in names, never *L1N* / *L2N*:
      *EPS L1-N voltage*, *EPS L2-N energy today*, *Grid L1-N voltage*. IDs keep
      the analysis spelling (`VepsL1N`, rule 5).
+   - **Ceilings end in *limit***, after the thing they limit, not *Max …*
+     first (rule 7a): HR 101 *Battery charge current limit*, HR 103 *Export
+     to grid limit*, HR 176 *Grid input power limit*, HR 177 *Generator input
+     power limit*, HR 198 *Generator charge current limit*. One name covers
+     each model's unit (HR 103 is % on the 12000XP, kW on the 18kPV).
+   - **PV charge priority** (the 6000XP manual's wording) names the HR 75 /
+     HR 201 stop thresholds on every model: *PV charge priority stop SOC* and
+     *… stop voltage*.
    - **Plain words, not acronyms the user won't know**: HR 21 *PV isolation
      protection* (not *ISO enable*), HR 226 *Neutral-ground bonding* (not
      *N-PE connect (inner)*), *Wi-Fi signal*.
@@ -705,6 +713,11 @@ overrides).
   HR 0 battery type and HR 91 frequency options, the 18kPV HR 110 CT ratio
   options, and hex fallbacks in the IR 113 `_human` texts. HR 179 was left as
   it is. Our names now take precedence over analysis labels (rule 7c).
+  Second round: HR 75 / HR 201 *PV charge priority stop SOC / voltage*, HR 99
+  *Battery absorb voltage (lead-acid)*, HR 110 *Battery shared* and *PV
+  off-grid without battery*, HR 198 *Generator charge current limit*, HR 103
+  *Export to grid limit*, HR 176 *Grid input power limit*, HR 177 *Generator
+  input power limit*, on every model that has them.
 
 - **6000XP load trio** (2026-12): the 6000XP's IR 170 matches the 12000XP's
   in 70/70 ARM-parity runs once each image gets its own DSP's version byte, so
