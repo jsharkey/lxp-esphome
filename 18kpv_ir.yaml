@@ -913,7 +913,7 @@ sensor:
     #       RAM also feeds the LCD's `VbusN` value.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#18kpv
     id: Vbus1
-    name: 'Bus 1 voltage'
+    name: 'DC bus 1 voltage'
     entity_category: diagnostic
     register_type: read
     address: 38
@@ -929,7 +929,7 @@ sensor:
     #       voltage is IR 120.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#18kpv
     id: Vbus2
-    name: 'Bus 2 voltage'
+    name: 'DC bus 2 voltage'
     entity_category: diagnostic
     register_type: read
     address: 39
@@ -1104,7 +1104,7 @@ sensor:
     # note: Named for the 18kPV test point; on the 12000XP the Modbus PDF calls this the internal
     #       ring temperature
     id: Tinner
-    name: 'Low-voltage board temperature (T0)'
+    name: 'Temperature (T0)'
     entity_category: diagnostic
     register_type: read
     address: 64
@@ -1374,7 +1374,7 @@ sensor:
     # note: 0.1 °C, signed, served raw (unlike IR 64-66, which are whole °C). The ID is the Modbus
     #       PDF's T1 (rule 5); the LCD calls it T3
     id: T1
-    name: 'DC high-voltage board temperature (T3)'
+    name: 'Temperature (T3)'
     entity_category: diagnostic
     register_type: read
     address: 108

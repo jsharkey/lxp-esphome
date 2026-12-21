@@ -304,8 +304,13 @@ Neither do `datetime` entities (rule 14).
    - **Options are written alike on every model.** The same register's
      options use the same text on every model that serves them, in sentence
      case: HR 0 battery type *No battery*, *Lead-acid*, *Lithium*. A value
-     with a unit has a space before the unit (*50 Hz*, *208 V*). A ratio is
-     written *N:1* (HR 110 CT ratio *1000:1*, *3000:1*, *2000:1*).
+     with a unit has a space before the unit (*50 Hz*, *208 V*, *50 Ah*). A
+     ratio is written *N:1* (HR 110 CT ratio *1000:1*, *3000:1*, *2000:1*).
+     Screen abbreviations are spelled out (HR 20 *DC source*, *One string,
+     both MPPTs*, *Two independent strings*, not `dc` / `P` / `S`; HR 112 *Not
+     parallel*, *Single phase*, *Three phase*, not `NoPL` / `1PH` / `3PH`; HR
+     113 *U phase*, *V phase*, *W phase*, not `P1`-`P3`). The `what:` and
+     `note:` lines keep the screen's wording.
    - **Battery discharge settings start *Battery discharge*.** The inverter's
      own discharge settings are named *Battery discharge …*, so they sort
      with the BMS's *Battery …* values (rule 6): *Battery discharge current
@@ -351,13 +356,15 @@ Neither do `datetime` entities (rule 14).
      (HR 110 *Buzzer*, *Green function*, *Battery ECO*; 18kPV *AC charge*,
      *Export to grid*). HR 179's *Generator boost enable* and *Smart load
      enable* (12000XP, 6000XP) are exceptions until HR 179 is next reviewed.
-   - **Numbered parts take a space**: *Fan 1 max speed*, *Fan 4 slope*. LCD
-     labels that run the number on stay as they are (*PV1*, *Bus 1*).
+   - **Numbered parts take a space**: *Fan 1 max speed*, *Fan 4 slope*, *DC
+     bus 1 voltage*. *PV1*, *PV2*, *PV3* keep the screen's spelling.
    - **Temperatures are named by the LCD's code**, *Temperature (T1)* and
-     *Temperature (T2)* (IR 65/66), on every model: what each channel measures
+     *Temperature (T2)* (IR 65/66) on every model, and the 18kPV's *Temperature
+     (T0)* (IR 64) and *Temperature (T3)* (IR 108): what each channel measures
      differs per model and is in the `what:` line.
-   - **DC bus voltages start *DC bus***: IR 120 *DC bus positive voltage*, IR
-     554 *DC bus negative voltage*.
+   - **DC bus voltages start *DC bus***: IR 38/39 *DC bus 1 voltage* / *DC bus
+     2 voltage*, IR 120 *DC bus positive voltage*, IR 554 *DC bus negative
+     voltage*.
    - **Plain words, not acronyms the user won't know**: HR 21 *PV isolation
      protection* (not *ISO enable*), HR 226 *Neutral-ground bonding* (not
      *N-PE connect (inner)*), *Wi-Fi signal*.
@@ -707,12 +714,10 @@ overrides).
   Should a battery-type rating count at its lithium value, or should the field
   go (or get a lead-acid-style marking)?
 
-- **18kPV temperatures T0 and T3** (IR 64 `Tinner`, IR 108 `T1`): still
-  named by board (*Low-voltage board temperature (T0)*, *DC high-voltage board
-  temperature (T3)*), while IR 65/66 are now *Temperature (T1)* / *(T2)*.
-  Bring them in line?
-- **IR 38/39 `Vbus1`/`Vbus2`:** *Bus 1 voltage* / *Bus 2 voltage*, next to
-  IR 120/554's *DC bus …*. Rename to *DC bus 1 voltage* / *DC bus 2 voltage*?
+- **IR 113 parallel phase texts:** `SingleOrThreePhase_human` shows *U*, *V*,
+  *W* on the 12000XP and 18kPV but *P1*, *P2*, *P3* on the 6000XP, while HR
+  113's options are now *U phase*, *V phase*, *W phase* on every model. Align
+  them (rule 7c: needs the owner's OK)?
 - **6000XP IR 195/196:** rated high as the generator leg voltages (the LCD's
   Gen1/Gen2 pages), but the analysis names no field, so `GenVoltL1N` /
   `GenVoltL2N` are our ids. Name them in `fields.md`?
@@ -738,7 +743,13 @@ overrides).
   input power limit*, on every model that has them. Third round: IR 65/66
   *Temperature (T1)* / *(T2)*, IR 120 / 554 *DC bus positive / negative
   voltage*, HR 110 *CT ratio*, *Fan N …* with a space, and *enable* dropped
-  from the HR 110 switches.
+  from the HR 110 switches. Fourth round: IR 38/39 *DC bus 1/2 voltage*, the
+  18kPV IR 64 / 108 *Temperature (T0)* / *(T3)*; options for HR 0 lead-acid
+  capacity (*50 Ah* …, *Custom*), HR 20, HR 90 (*220/127 V*), HR 112 and HR
+  113; hex fallback in the 18kPV `SetComposedPhase_human`; and icons matched
+  across models (`mdi:engine` for the generator, `mdi:power-socket` for smart
+  load, `mdi:account-supervisor` for HR 112, and so on), with
+  `device_class: battery` dropped from the 18kPV smart-load SOC settings.
 
 - **6000XP load trio** (2026-12): the 6000XP's IR 170 matches the 12000XP's
   in 70/70 ARM-parity runs once each image gets its own DSP's version byte, so

@@ -710,6 +710,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp-serving-ccaa-xx12xx
     id: Peps
     name: 'EPS power'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 24
@@ -920,7 +921,7 @@ sensor:
     #       RAM also feeds the LCD's `VbusN` value.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#6000xp-serving-ccaa-xx12xx
     id: Vbus1
-    name: 'Bus 1 voltage'
+    name: 'DC bus 1 voltage'
     entity_category: diagnostic
     register_type: read
     address: 38
@@ -936,7 +937,7 @@ sensor:
     #       voltage is IR 120.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#6000xp-serving-ccaa-xx12xx
     id: Vbus2
-    name: 'Bus 2 voltage'
+    name: 'DC bus 2 voltage'
     entity_category: diagnostic
     register_type: read
     address: 39
@@ -1313,6 +1314,7 @@ sensor:
     #       (GenVoltL1N, GenVoltL2N)
     id: GenVolt
     name: 'Generator voltage'
+    icon: mdi:engine
     entity_category: diagnostic
     register_type: read
     address: 121
@@ -1328,6 +1330,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#6000xp-serving-ccaa-xx12xx
     id: GenFreq
     name: 'Generator frequency'
+    icon: mdi:engine
     register_type: read
     address: 122
     value_type: U_WORD

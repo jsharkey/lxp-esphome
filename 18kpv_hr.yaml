@@ -26,7 +26,7 @@ button:
     #       1, the address this config polls)
     id: ResetSetting_AlltoDefault
     name: "All to default"
-    icon: mdi:restore-alert
+    icon: mdi:backup-restore
     entity_category: config
     on_press:
       - lambda: |-
@@ -150,7 +150,7 @@ text_sensor:
     #       override and the wrong-phase error are not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR113-SetComposedPhase.md#18kpv
     # note: 1/2/3 as the LCD parallel page writes them (U phase / V phase / W phase); any other
-    #       value shows as a number
+    #       value shows as raw hex
     id: SetComposedPhase_human
     name: "Parallel composed phase"
     icon: mdi:sine-wave
@@ -163,7 +163,9 @@ text_sensor:
         case 2: return {"V phase"};
         case 3: return {"W phase"};
       }
-      return {to_string((int) id(SetComposedPhase).state)};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%02X", (unsigned) id(SetComposedPhase).state);
+      return {std::string(buf)};
 
 sensor:
   # what: Internal copy of the whole HR 0 word, for read-modify-write of its fields or as a template
@@ -1590,7 +1592,7 @@ number:
     #       traced
     id: SystemChargeVoltLimit
     name: 'System charge voltage limit'
-    icon: mdi:battery-arrow-up
+    icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
     address: 228
@@ -2016,7 +2018,6 @@ number:
     address: 215
     value_type: U_WORD
     unit_of_measurement: '%'
-    device_class: battery
     mode: box
     min_value: 65
     max_value: 100
@@ -2034,7 +2035,6 @@ number:
     address: 216
     value_type: U_WORD
     unit_of_measurement: '%'
-    device_class: battery
     mode: box
     min_value: 0
     max_value: 85

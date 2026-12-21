@@ -786,6 +786,7 @@ number:
     #       top is 7369)
     id: GenRatePower
     name: 'Generator input power limit'
+    icon: mdi:engine
     entity_category: config
     register_type: holding
     address: 177
@@ -980,6 +981,7 @@ number:
     # note: The factory accepts HR 214 + 2.0 V up to 59.0 V, so 42.0 V at the lowest
     id: SmartLoadStartVolt
     name: 'Smart load begin voltage'
+    icon: mdi:power-socket
     entity_category: config
     register_type: holding
     address: 213
@@ -1001,6 +1003,7 @@ number:
     # note: The factory accepts 40.0 V up to HR 213 − 2.0 V, so 57.0 V at the highest
     id: SmartLoadEndVolt
     name: 'Smart load end voltage'
+    icon: mdi:power-socket
     entity_category: config
     register_type: holding
     address: 214
@@ -1060,6 +1063,7 @@ number:
     # note: Other ESPHome projects may have labeled this StartPVPower
     id: SmartLoadStartPVPower
     name: 'Smart load begin PV power'
+    icon: mdi:power-socket
     entity_category: config
     register_type: holding
     address: 217
@@ -1415,74 +1419,74 @@ select:
     address: 0
     value_type: U_WORD
     optionsmap:
-      '50Ah': 0
-      '100Ah': 1
-      '150Ah': 2
-      '200Ah': 3
-      '250Ah': 4
-      '300Ah': 5
-      '350Ah': 6
-      '400Ah': 7
-      '450Ah': 8
-      '500Ah': 9
-      '550Ah': 10
-      '600Ah': 11
-      '650Ah': 12
-      '700Ah': 13
-      '750Ah': 14
-      '800Ah': 15
-      '850Ah': 16
-      '900Ah': 17
-      '950Ah': 18
-      '1000Ah': 19
-      '1050Ah': 20
-      '1100Ah': 21
-      '1150Ah': 22
-      '1200Ah': 23
-      '1250Ah': 24
-      '1300Ah': 25
-      '1350Ah': 26
-      '1400Ah': 27
-      '1450Ah': 28
-      '1500Ah': 29
-      '1550Ah': 30
-      'Custom (CUS)': 31
+      '50 Ah': 0
+      '100 Ah': 1
+      '150 Ah': 2
+      '200 Ah': 3
+      '250 Ah': 4
+      '300 Ah': 5
+      '350 Ah': 6
+      '400 Ah': 7
+      '450 Ah': 8
+      '500 Ah': 9
+      '550 Ah': 10
+      '600 Ah': 11
+      '650 Ah': 12
+      '700 Ah': 13
+      '750 Ah': 14
+      '800 Ah': 15
+      '850 Ah': 16
+      '900 Ah': 17
+      '950 Ah': 18
+      '1000 Ah': 19
+      '1050 Ah': 20
+      '1100 Ah': 21
+      '1150 Ah': 22
+      '1200 Ah': 23
+      '1250 Ah': 24
+      '1300 Ah': 25
+      '1350 Ah': 26
+      '1400 Ah': 27
+      '1450 Ah': 28
+      '1500 Ah': 29
+      '1550 Ah': 30
+      'Custom': 31
     lambda: |-
       // Bits 10-14 of HR 0, meaningful only while bits 8-9 (Battery Type) are 1 (lead-acid).
       if (((x & 0x0300) >> 8) != 1) return {};
       switch ((x & 0x7C00) >> 10) {
-        case 0: return std::string("50Ah");
-        case 1: return std::string("100Ah");
-        case 2: return std::string("150Ah");
-        case 3: return std::string("200Ah");
-        case 4: return std::string("250Ah");
-        case 5: return std::string("300Ah");
-        case 6: return std::string("350Ah");
-        case 7: return std::string("400Ah");
-        case 8: return std::string("450Ah");
-        case 9: return std::string("500Ah");
-        case 10: return std::string("550Ah");
-        case 11: return std::string("600Ah");
-        case 12: return std::string("650Ah");
-        case 13: return std::string("700Ah");
-        case 14: return std::string("750Ah");
-        case 15: return std::string("800Ah");
-        case 16: return std::string("850Ah");
-        case 17: return std::string("900Ah");
-        case 18: return std::string("950Ah");
-        case 19: return std::string("1000Ah");
-        case 20: return std::string("1050Ah");
-        case 21: return std::string("1100Ah");
-        case 22: return std::string("1150Ah");
-        case 23: return std::string("1200Ah");
-        case 24: return std::string("1250Ah");
-        case 25: return std::string("1300Ah");
-        case 26: return std::string("1350Ah");
-        case 27: return std::string("1400Ah");
-        case 28: return std::string("1450Ah");
-        case 29: return std::string("1500Ah");
-        case 30: return std::string("1550Ah");
-        case 31: return std::string("Custom (CUS)");
+        case 0: return std::string("50 Ah");
+        case 1: return std::string("100 Ah");
+        case 2: return std::string("150 Ah");
+        case 3: return std::string("200 Ah");
+        case 4: return std::string("250 Ah");
+        case 5: return std::string("300 Ah");
+        case 6: return std::string("350 Ah");
+        case 7: return std::string("400 Ah");
+        case 8: return std::string("450 Ah");
+        case 9: return std::string("500 Ah");
+        case 10: return std::string("550 Ah");
+        case 11: return std::string("600 Ah");
+        case 12: return std::string("650 Ah");
+        case 13: return std::string("700 Ah");
+        case 14: return std::string("750 Ah");
+        case 15: return std::string("800 Ah");
+        case 16: return std::string("850 Ah");
+        case 17: return std::string("900 Ah");
+        case 18: return std::string("950 Ah");
+        case 19: return std::string("1000 Ah");
+        case 20: return std::string("1050 Ah");
+        case 21: return std::string("1100 Ah");
+        case 22: return std::string("1150 Ah");
+        case 23: return std::string("1200 Ah");
+        case 24: return std::string("1250 Ah");
+        case 25: return std::string("1300 Ah");
+        case 26: return std::string("1350 Ah");
+        case 27: return std::string("1400 Ah");
+        case 28: return std::string("1450 Ah");
+        case 29: return std::string("1500 Ah");
+        case 30: return std::string("1550 Ah");
+        case 31: return std::string("Custom");
       }
       return {};
     write_lambda: |-
@@ -1500,8 +1504,8 @@ select:
     #       label (12000XP resets them to 4 at boot). 18kPV: the three-input 0-7 list (0 no PV … 7
     #       all three independent).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR020-PVInputModel.md#6000xp-serving-ccaa-xx12xx
-    # note: Options as the LCD's setting 02 shows them (dc, P, S). The factory also accepts 1 and 2,
-    #       which the LCD shows blank
+    # note: Options in the words the 12000XP uses; the LCD's setting 02 shows dc, P and S. The
+    #       factory also accepts 1 and 2, which the LCD shows blank
     id: PVInputModel
     name: 'PV input mode'
     icon: mdi:solar-panel
@@ -1509,9 +1513,9 @@ select:
     address: 20
     value_type: U_WORD
     optionsmap:
-      'dc (DC source)': 0
-      'P (one string, both MPPTs)': 3
-      'S (two independent strings)': 4
+      'DC source': 0
+      'One string, both MPPTs': 3
+      'Two independent strings': 4
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Run state: 0 Standby, 1 Normal (the Modbus PDF's "power on"). On the 18kPV the
@@ -1587,18 +1591,18 @@ select:
     #       `3 phase master`; a write of 0 is refused (4 stores 0). On the 12000XP a write also sets
     #       HR 110 bit 3, HR 113, HR 176 and HR 177.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR112-SetSystemType.md#6000xp-serving-ccaa-xx12xx
-    # note: Options as the LCD's setting 21 shows them. With NoPL or 1PH, Parallel composed phase
-    #       (HR 113) accepts only P1
+    # note: Options in the words the other models use; the LCD's setting 21 shows NoPL, 1PH and 3PH.
+    #       With Not parallel or Single phase, Parallel composed phase (HR 113) accepts only U phase
     id: SetSystemType
     name: 'Parallel system type'
-    icon: mdi:sine-wave
+    icon: mdi:account-supervisor
     entity_category: config
     address: 112
     value_type: U_WORD
     optionsmap:
-      'NoPL': 0
-      '1PH': 1
-      '3PH': 3
+      'Not parallel': 0
+      'Single phase': 1
+      'Three phase': 3
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: This unit's output phase in a three-phase parallel system, enum 1 = U (R), 2 = V (S), 3
@@ -1607,7 +1611,9 @@ select:
     #       18kPV: writes are acknowledged but don't change the stored phase. The grid-detection
     #       override and the wrong-phase error are not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR113-SetComposedPhase.md#6000xp-serving-ccaa-xx12xx
-    # note: Accepted only when Parallel system type is 3PH (then P1-P3) or 1PH (then P1 only)
+    # note: Options in the words the other models use; the LCD writes P1, P2 and P3
+    # note: Accepted only when Parallel system type is Three phase (then any) or Single phase (then
+    #       U phase only)
     id: SetComposedPhase
     name: 'Parallel composed phase'
     icon: mdi:sine-wave
@@ -1615,9 +1621,9 @@ select:
     address: 113
     value_type: U_WORD
     optionsmap:
-      'P1': 1
-      'P2': 2
-      'P3': 3
+      'U phase': 1
+      'V phase': 2
+      'W phase': 3
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: What decides grid (AC) charging: 0 off, 1 time windows HR 68-73, 2 battery voltage HR
