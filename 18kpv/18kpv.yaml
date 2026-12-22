@@ -128,6 +128,10 @@ substitutions:
   VgridL2N_address: 141
   MaxGridInputPower_max: 24  # internal here; not a proven range
 
+  # Inverter (../common/inverter.yaml).
+  Tinner_internal: false
+  T1_internal: false
+
   # PV (../common/pv.yaml).
   supports_pv_charge_priority: true
   supports_pv3: true

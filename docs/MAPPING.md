@@ -131,7 +131,7 @@ Each rule is marked:
 4a. **A shared group keeps all its entities in one file** (current, owner decision
    2026-12). `common/<group>.yaml` (`generator.yaml`, `grid.yaml`,
    `eps.yaml`, `pv.yaml`, `battery.yaml`, `ac_first.yaml`,
-   `ac_charge.yaml`, `ac_couple.yaml`, `smart_load.yaml`) holds every
+   `ac_charge.yaml`, `ac_couple.yaml`, `smart_load.yaml`, `inverter.yaml`) holds every
    entity of the group, for every model, including the ones only some models
    publish. `common/core.yaml` includes them all. What differs comes from
    `substitutions:` in each model YAML, named `<id>_<key>`. `dongle.yaml`, the file
@@ -192,7 +192,10 @@ Each rule is marked:
      bits 1-3 (`stSysEnable_ACChargeType`) is a select with six options on the 12000XP and
      6000XP but a switch on the 18kPV, and HR 179 bit 9 (above) is the 18kPV's alone. They
      stay in each model's `_hr.yaml`. The rectifier readings (IR 17, 32, 48-49) aren't
-     settings, and stay in each model's `_ir.yaml`.
+     settings, and are in `inverter.yaml`.
+   - **Not in `inverter.yaml`**: `VbusN` (IR 554), the same on the 12000XP and 6000XP, which
+     stays in their `_ir.yaml`. The 18kPV answers IR 500-4999 with an exception, so a shared
+     entity would break its reads even while internal (rule 16).
    - **Not in `ac_couple.yaml` or `smart_load.yaml`**: the selector of SOC or voltage
      thresholds, which is the discharge-control one above. The two groups share a port, but
      each has its own file.

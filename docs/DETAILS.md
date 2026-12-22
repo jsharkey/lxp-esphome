@@ -140,6 +140,10 @@ The shared files:
 * `common/generator.yaml`, shared by every model: all the generator entities.
 * `common/grid.yaml`, shared by every model: the grid readings, CT and grid settings, the
   grid connect window and the trip table.
+* `common/inverter.yaml`, shared by every model: the inverter and rectifier power and energy, the
+  DC bus voltages and the temperatures.  *DC bus negative voltage* is in the 12000XP's and 6000XP's
+  own `_ir.yaml`, since the 18kPV refuses to have that register read.  *Temperature (T0)* and *(T3)*
+  are published on the 18kPV only.
 * `common/eps.yaml`, shared by every model: the EPS entities that are the same on all of
   them.  *EPS nominal voltage* (HR 90), HR 91 and the 18kPV's *Off-grid output* and *Seamless
   switch* are in the model's own `_hr.yaml`.

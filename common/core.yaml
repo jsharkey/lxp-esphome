@@ -22,6 +22,7 @@ packages:
   battery: !include battery.yaml
   generator: !include generator.yaml
   grid: !include grid.yaml
+  inverter: !include inverter.yaml
   pv: !include pv.yaml
   ac_charge: !include ac_charge.yaml
   ac_couple: !include ac_couple.yaml
