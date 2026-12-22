@@ -66,8 +66,8 @@ section, where its 18kPV rating is.  The rules above apply, plus:
   (IR 171-173).  `Pload_home` (IR 114) is the LCD home page's load figure.
 * `GenPower` (IR 123) and `Paccouple` (IR 153) are the generator and AC-couple powers the LCD
   home page shows.  `Paccouple` is provisional, pending a test on a real AC-coupled unit.
-* Only *Standby* of the IR 0 codes is rated above medium on the 18kPV, so `State_human` names
-  only that and shows other codes as hex.
+* The IR 0 texts in `State_human` come from the DSP firmware and the Modbus PDF, as the LCD shows only
+  the number.  *Battery off-grid + AC couple charge* (`0x60`) is our name; no document lists that code.
 * The factory refuses some writes (out of range, or gated): e.g. the peak-shaving powers
   (HR 206/232) need *Grid peak-shaving* on first, and *Grid regulation profile* and *Grid
   nominal voltage* (HR 203/205) accept only the values that match the factory flag HR 1 bit 3

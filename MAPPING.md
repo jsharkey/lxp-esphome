@@ -907,6 +907,7 @@ The YAMLs were last brought in line with lxp-firmware `main` at:
                    527d90f (IR 81/82/84 on the 6000XP, IR 98 on the XPs),
                    592096a (IR 126 bit 8 on the XPs),
                    bf607c0 (IR 77 bit 2 on the 6000XP),
+                   9d70490, 5eb576a (18kPV IR 0 codes),
                    6eab951, 8675c0a (IR 77 bit 4 and IR 232 on the XPs; on a branch, not yet on `main`)
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
@@ -940,10 +941,6 @@ rating across high. For that commit, compare ratings and units, not text.
 
 ## Open questions
 
-- **18kPV IR 0 code texts:** a firmware trace (2026-12) raised `0x00`
-  (standby) to very high, and `0x01`, `0x02` and the eleven running codes to
-  medium. `0x60`, `0x11` and `0x19` stay low. So `State_human` names only
-  *Standby*. Override the medium texts too?
 - **12000XP SOH (IR 5 high byte):** rated very high with a lithium battery and
   medium otherwise. That's a rating per battery type, not per attribute, so
   rule 3 doesn't say which counts. `12000xp.yaml` keeps it, with a `note:`.
@@ -1059,6 +1056,9 @@ rating across high. For that commit, compare ratings and units, not text.
 - **PV and load totals:** every model has `Ppv_calc` / `Epv_day_calc` /
   `Epv_all_calc`, and the load trio read or as `_calc` from the traced
   equation (rule 21, owner decision 2026-12).
+- **18kPV IR 0 code texts:** all 15 codes the unit sends are named (2026-12, user
+  override to high, backed by the DSP trace). `0x60` appears in no document, so
+  its text is ours. The 12000XP's `0x11` and `0x19` are never sent there.
 - **IR 0 mode parts:** not published. Status codes stay `State` plus
   `State_human`, with no bit decoding (rule 9, owner decision 2026-12).
 - **18kPV HR 177 range:** the factory accepts any word, so there is no firmware

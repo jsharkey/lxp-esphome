@@ -10,9 +10,10 @@ text_sensor:
     #       on-grid, AC charge, battery off-grid, PV off-grid). 12000XP: the DSP's mode byte relayed
     #       by the safety CPU, passed through except that the ARM forces `0x02` during an update and
     #       merges a PV-charge flag; it adds `0x11` Bypass and `0x19` PV Charge + Bypass, and a
-    #       fault does not change it. 18kPV: copied from a telemetry frame, set to `0x01` on DSP
-    #       link loss and `0x02` during an update; it also sends `0x60`, which no document names.
-    #       The 18kPV LCD shows the number only; the 6000XP shows it in hex.
+    #       fault does not change it. 18kPV: the DSP's own state, `0x01` on a fault; the ARM also
+    #       sets `0x01` on DSP link loss and `0x02` during an update. It adds `0x60`, off-grid with
+    #       AC-coupled charging, which no document names. The 18kPV LCD shows the number only; the
+    #       6000XP shows it in hex.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md
     # note: Other ESPHome projects may have labeled this state, status_string or lux_status_text
     # note: Texts for the codes rated high or very high on this model (0x00, 0x01, 0x02, 0x04, 0x08,
@@ -57,9 +58,10 @@ text_sensor:
     #       on-grid, AC charge, battery off-grid, PV off-grid). 12000XP: the DSP's mode byte relayed
     #       by the safety CPU, passed through except that the ARM forces `0x02` during an update and
     #       merges a PV-charge flag; it adds `0x11` Bypass and `0x19` PV Charge + Bypass, and a
-    #       fault does not change it. 18kPV: copied from a telemetry frame, set to `0x01` on DSP
-    #       link loss and `0x02` during an update; it also sends `0x60`, which no document names.
-    #       The 18kPV LCD shows the number only; the 6000XP shows it in hex.
+    #       fault does not change it. 18kPV: the DSP's own state, `0x01` on a fault; the ARM also
+    #       sets `0x01` on DSP link loss and `0x02` during an update. It adds `0x60`, off-grid with
+    #       AC-coupled charging, which no document names. The 18kPV LCD shows the number only; the
+    #       6000XP shows it in hex.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md
     # note: Other ESPHome projects may have labeled this State_code or the raw-hex State
     # note: Shown as 0xNN, as the code tables write it
