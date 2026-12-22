@@ -120,7 +120,7 @@ one you build; its `packages:` block folds in the other two, plus the shared `co
 * `12000xp/12000xp.yaml` itself: the Modbus bus and controllers, the settings-refresh script, and the
   few entities that are neither (WiFi signal).
 * `common/common.yaml`, shared by every model: API, OTA, Wi-Fi and the inverter clock (HR 12-14):
-  its daily sync and *Force sync time*.
+  its daily sync, a sync 3 minutes after a DST change, and *Force sync time*.
 * `common/common_generator.yaml`, shared by every model: all the generator entities.  Each model YAML's
   `generator:` package sets the values that differ, such as the ranges, and which entities it
   publishes; the rest stay internal there.
