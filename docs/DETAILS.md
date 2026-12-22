@@ -53,6 +53,10 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   shows none), while on the 18kPV the PV, charge, export and consumption energies are normal.
   The generator voltages (total, L1-N and L2-N) and *Generator frequency* are diagnostic on every
   model, by choice, and so are all the EPS sensors, the grid leg voltages and the grid import energies.
+* *Grid input power limit* (HR 176) shows kW whatever the firmware.  The register itself is whole watts
+  on older firmware, and 0.1 kW from ceaa-07xx (6000XP: ccaa-xx12xx).
+* *Generator input power limit* (HR 177) is 18000 W by default before ceaa-07xx, so it can show more
+  than the 15000 W that can be set here, which is the limit in EG4's manuals since v1.1.4.
 
 ## EG4 18kPV
 
@@ -209,7 +213,10 @@ includes are relative.
 
 `common/webui.yaml` uses ESPHome's `web_server`, version 3, with these parts:
 
-* `common/webui/webui.css` (`css_include`): the color scheme, light and dark.
+* `common/webui/webui.css` (`css_include`): the layout and styles.
+* `common/webui/colors-eg4.css` and `colors-lux.css` (`css_url`, served by `lxp_webui`): the color schemes, each light
+  and dark.  `color_scheme` in `dongle.yaml` picks one, and only that one is in the firmware.  For colors of your own,
+  copy one to `colors-<name>.css`, edit it and set `color_scheme: <name>`.
 * `common/webui/webui.js` (`js_include`): the overview and graph, the tabs, and the question before every change.  It also applies `webui.css` inside the
   v3 interface, whose parts a page's stylesheet can't reach.
 * `common/components/lxp_webui`: a small external component that records the history and serves the

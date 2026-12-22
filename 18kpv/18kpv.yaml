@@ -127,6 +127,7 @@ substitutions:
   VgridL1N_address: 140
   VgridL2N_address: 141
   MaxGridInputPower_max: 24  # internal here; not a proven range
+  MaxGridInputPower_kw_since: 0  # internal here; the unit isn't proven
 
   # Inverter (../common/inverter.yaml).
   Tinner_internal: false

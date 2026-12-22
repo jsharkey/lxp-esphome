@@ -1,0 +1,50 @@
+/* Color scheme "lux" (color_scheme in dongle.yaml): the colors of LuxpowerTek's monitoring page.
+
+   light-dark(a, b) is the light and the dark color; the button at the top right of the page
+   switches.  Every colors-*.css sets the same variables, which webui.css uses. */
+
+:root {
+  --bar: light-dark(#62ad83, #2c6647);        /* header */
+  --bar-text: #ffffff;
+  --bar-link: #ffffff;                        /* the tab that is not open */
+  --bar-icon: #ffffffd0;
+  --connected: #c9f7da;                       /* the dot at the top right */
+  --accent: light-dark(#5a9e75, #3f8a5f);     /* green: buttons, topics */
+  --accent-text: #ffffff;
+  --page: light-dark(#f2f9f7, #161c19);
+  --card: light-dark(#ffffff, #222a26);
+  --line: light-dark(#dfe8e4, #3a4540);
+  --row: light-dark(#f5faf8, #28312c);        /* every other table row */
+  --text: light-dark(#3a4440, #e6ece9);
+  --muted: light-dark(#66736d, #a2aea8);
+  --active: light-dark(#3f9a63, #56c697);     /* switches and small graphs */
+
+  /* Overview cards */
+  --title-pv: light-dark(#63bfe4, #2f7f9f);
+  --title-pv-text: #ffffff;
+  --title-battery: light-dark(#ee88a0, #a84d65);
+  --title-battery-text: #ffffff;
+  --title-grid: light-dark(#f19e6c, #ab6234);
+  --title-grid-text: #ffffff;
+  --title-load: light-dark(#56c697, #2c8560);
+  --title-load-text: #ffffff;
+  --icon-pv: light-dark(#43a366, #5cb983);
+  --icon-battery: light-dark(#43a366, #5cb983);
+  --icon-grid: light-dark(#43a366, #5cb983);
+  --icon-load: light-dark(#43a366, #5cb983);
+
+  /* Status dot */
+  --normal: #2f9e60;
+  --warning: #e08a4a;
+  --fault: #e5546c;
+  --offline: #9b9b9b;
+
+  /* Graph lines: that page's hues, with lightness spread so that they stay apart for color-blind
+     readers too.  AC couple isn't in its graph. */
+  --pv: light-dark(#2b8049, #4faa6e);
+  --battery: light-dark(#35aecb, #58c4de);
+  --grid: light-dark(#ea5a5f, #ee7378);
+  --load: light-dark(#ee9a3a, #d98a35);
+  --ac: light-dark(#5a35dd, #8f74f0);
+  --soc: light-dark(#8e1f96, #c56fcb);
+}

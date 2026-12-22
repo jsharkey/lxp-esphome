@@ -43,10 +43,13 @@ substitutions:
   # this to a server of your own if the dongle can't reach the internet.  A name or an IP address.
   #ntp_server: 192.168.1.1
 
-  # Set to true for a web page on the device itself, with an overview, a 24-hour graph and every
-  # setting, which works without internet.  Needs web_password in secrets.yaml.  When it's false,
-  # none of it is in the firmware.
-  web_interface: false
+  # A web page on the device itself, with an overview, a 24-hour graph and every
+  # setting, which works without internet.  Needs web_password in secrets.yaml.  Set to false
+  # to leave it out of the firmware.
+  web_interface: true
+
+  # The colors of that web page: eg4, like the EG4 Monitor Center, or lux, like LuxpowerTek's.
+  color_scheme: eg4
 
   # What to call the device: the name on your network (lowercase letters, digits and hyphens)
   # and the name in Home Assistant.  Left out, both are the model's, such as 18kpv and 18kPV.

@@ -15,7 +15,8 @@
 #
 # IR 77 bit 3 (smart load power present) is left out: it only repeats IR 232 (MAPPING.md rule
 # 4a).  AC couple, which shares the port, is in ac_couple.yaml.  Whether the thresholds
-# are SOC or voltage comes from Battery discharge control based on, in each model's _hr.yaml.
+# are SOC or voltage comes from Battery discharge control based on, in each model's _hr.yaml
+# (12000XP and 6000XP; not traced on the 18kPV).
 
 substitutions:
   ACInputType_b4_internal: true

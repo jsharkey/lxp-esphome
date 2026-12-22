@@ -96,6 +96,7 @@ substitutions:
   VgridL1N_address: 193
   VgridL2N_address: 194
   MaxGridInputPower_max: 8  # manual says 9, firmware enforces 8
+  MaxGridInputPower_kw_since: 0x12  # whole W on ccaa-xx0Dxx and -xx10xx, 0.1 kW from ccaa-xx12xx
 
   # PV (../common/pv.yaml).
   AFCIFlag_ArcAlarm_internal: false
