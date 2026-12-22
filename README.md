@@ -51,6 +51,10 @@ Build and flash it:
 esphome run dongle.yaml
 ```
 
+To never change a setting on the inverter, set `settings_read_only: true` in `dongle.yaml`.  An
+edit in Home Assistant then snaps back to the real value, and only the inverter's clock is still
+written.  [DETAILS.md](docs/DETAILS.md#read-only-settings) has more.
+
 If you have more than one inverter, set up `dongle.yaml` for the first.  Add a file for each of
 the others, such as `dongle-garage.yaml` (git ignores these), with only what differs, and build that:
 

@@ -1,4 +1,5 @@
 # Everything the models share: the device itself, network and security, the inverter clock,
+# its serial number, model, firmware version, Standby switch, restart and reset buttons,
 # the Modbus bus and controllers, the scripts that read and write the settings, and the
 # hrNNN_internal copies of the registers that several groups share, all here, and one package per
 # group of entities.  dongle.yaml includes this file, then the model YAML.
@@ -16,6 +17,7 @@
 substitutions:
   # Set in dongle.yaml.
   modbus_address: 1
+  settings_read_only: false
 
 packages:
   eps: !include eps.yaml
@@ -122,16 +124,6 @@ modbus_controller:
     modbus_id: modbus_inverter_1
     address: ${modbus_address}
     update_interval: 300s
-    on_command_sent:
-      # After a settings write, re-read everything (settings and telemetry) at once instead
-      # of waiting for the next poll: the factory refuses some writes with an exception (out
-      # of range, or gated), and the re-read puts the real values and the hrNNN_internal
-      # copies back.
-      - if:
-          condition:
-            lambda: 'return function_code == 6 || function_code == 16;'
-          then:
-            - script.execute: full_refresh
 
 script:
   # mode: restart collapses back-to-back requests into one read.
@@ -168,41 +160,64 @@ script:
           id(write_holding).execute(12, monthYear);
           id(write_holding).execute(13, hourDay);
           id(write_holding).execute(14, secondMinute);
-  # Write one holding register (function 6).  Every write that isn't made by a
-  # modbus_controller entity goes through here.  modbus_client talks to the bus
-  # directly, so the controllers' on_command_sent, retries and logs don't cover it:
-  # the handlers below do the same job.
+  # A quick settings read after settings_read_only refuses an edit, which puts the real
+  # values back.  The delay has to be longer than the API's batch_delay (100ms by default):
+  # Home Assistant ignores a value it already has, so it has to see the edit first.
+  - id: refused_refresh
+    mode: restart
+    then:
+      - delay: 500ms
+      - component.update: inverter_1_hold
+  # Write one holding register (function 6).  Every write goes through here, so this is the one
+  # place that settings_read_only has to be enforced (MAPPING.md rule 12).  A settings entity's
+  # write_lambda calls this, publishes the new value and returns {}, so that ESPHome doesn't write
+  # it too.  modbus_client talks to the bus directly, so the controllers' retries and logs
+  # don't cover it: the handlers below do the same job.
   - id: write_holding
     parameters:
       reg: int
       word: int
     then:
-      - modbus_client.write_single_register:
-          modbus_id: modbus_inverter_1
-          address: ${modbus_address}
-          start_address: !lambda 'return reg;'
-          value: !lambda 'return word;'
-          on_sent:
-            # Re-read everything, as on_command_sent does for entity writes.
-            - script.execute: full_refresh
-          on_response:
-            - lambda: 'id(write_retries) = 0;'
-          on_error:
-            - lambda: |-
-                id(write_retries) = 0;
-                ESP_LOGW("lxp", "HR %d write refused by the inverter: exception %d",
-                         (request[1] << 8) | request[2], (int) exception_code);
-          on_no_response: !lambda |-
-            // Up to 4 retries, the modbus_controller default.
-            if (id(write_retries) < 4) {
-              id(write_retries)++;
-              return true;
-            }
-            id(write_retries) = 0;
-            ESP_LOGW("lxp", "HR %d write got no reply", (request[1] << 8) | request[2]);
-            return false;
-          on_not_sent:
-            - lambda: 'ESP_LOGW("lxp", "HR %d write not sent", (request[1] << 8) | request[2]);'
+      - if:
+          condition:
+            # With settings_read_only, only the inverter clock (HR 12-14) can be written.
+            # Anything but false counts as read-only.
+            lambda: |-
+              const bool read_only = strcasecmp("${settings_read_only}", "false") != 0;
+              return !read_only || (reg >= 12 && reg <= 14);
+          then:
+            - modbus_client.write_single_register:
+                modbus_id: modbus_inverter_1
+                address: ${modbus_address}
+                start_address: !lambda 'return reg;'
+                value: !lambda 'return word;'
+                on_sent:
+                  # Re-read everything (settings and telemetry) at once instead of waiting for
+                  # the next poll: the factory refuses some writes with an exception (out of
+                  # range, or gated), and the re-read puts the real values and the
+                  # hrNNN_internal copies back.
+                  - script.execute: full_refresh
+                on_response:
+                  - lambda: 'id(write_retries) = 0;'
+                on_error:
+                  - lambda: |-
+                      id(write_retries) = 0;
+                      ESP_LOGW("lxp", "HR %d write refused by the inverter: exception %d",
+                               (request[1] << 8) | request[2], (int) exception_code);
+                on_no_response: !lambda |-
+                  // Up to 4 retries, the modbus_controller default.
+                  if (id(write_retries) < 4) {
+                    id(write_retries)++;
+                    return true;
+                  }
+                  id(write_retries) = 0;
+                  ESP_LOGW("lxp", "HR %d write got no reply", (request[1] << 8) | request[2]);
+                  return false;
+                on_not_sent:
+                  - lambda: 'ESP_LOGW("lxp", "HR %d write not sent", (request[1] << 8) | request[2]);'
+          else:
+            - lambda: 'ESP_LOGW("lxp", "HR %d not written: settings are read-only", reg);'
+            - script.execute: refused_refresh
 
 globals:
   # Retries used so far by write_holding.
@@ -210,9 +225,112 @@ globals:
     type: int
     initial_value: '0'
 
+# What the inverter is, and the commands that act on the whole of it (HR 0-11 and HR 21 bit 9).
+# Every model publishes these, the same way.
+#
+# HR 15, the inverter's Modbus address, must never be added: changing it cuts the dongle off
+# (MAPPING.md rule 3b).
+
+text_sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Inverter serial number: ten ASCII characters, two per register, SN[0] in the low byte of
+    #       HR 2. Treat it as an opaque string; no firmware uses the per-character meanings. Writes:
+    #       12000XP only as one 5-register `0x10` block, charset 0-9, A-Z, a-z; 6000XP refuses every
+    #       write; 18kPV takes any word.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR002_006-SN.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR002_006-SN.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR002_006-SN.md#6000xp
+    # note: Other ESPHome projects may have labeled this SerialNumber
+    id: SN
+    name: "Serial number"
+    icon: mdi:identifier
+    entity_category: diagnostic
+    register_type: holding
+    address: 2
+    response_size: 10
+    raw_encode: NONE
+    lambda: |-
+      // Two ASCII characters per register, low byte first.
+      std::string s = x;
+      for (size_t i = 0; i + 1 < s.size(); i += 2) std::swap(s[i], s[i + 1]);
+      return s;
+
+  - platform: template
+    # what: High word of the 32-bit model code (bits below). Shown in hex as the first half of the
+    #       model code on all three models; any word is accepted. Low word of the 32-bit model code,
+    #       a packed bit field (below). Every model shows it in hex as part of the model code
+    #       (12000XP `HHHH-LLLL`, 18kPV 8 digits, 6000XP `CLAL`). Writes are checked per field
+    #       (12000XP: a bad field gets exception 3).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#6000xp
+    # note: Other ESPHome projects may have labeled this hold_model_high or hold_model_low
+    # note: Shown as HR 1, a dash, then HR 0 on every model (owner decision 2026-12), as the
+    #       12000XP HMI does. The 18kPV LCD prints the same 8 digits with no dash; the 6000XP LCD
+    #       shows them in two halves, `CLAH` then `CLAL`
+    # note: Read-only: a write to HR 0 can reload the grid-protection, rating and battery defaults
+    #       (rule 12). The parts that can be set, such as BatteryType, are entities of their own
+    id: Model
+    name: "Model"
+    icon: mdi:identifier
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr000_internal).state) || std::isnan(id(hr001_internal).state)) return {};
+      char buf[10];
+      snprintf(buf, sizeof(buf), "%04X-%04X", (unsigned) id(hr001_internal).state, (unsigned) id(hr000_internal).state);
+      return std::string(buf);
+
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Firmware family code: four ASCII characters, two per register, the first in the low byte
+    #       of HR 7. `ceaa` on the 12000XP, `ccaa` on the 6000XP, `FAAB` on the 18kPV. It is the part
+    #       of the panel's firmware version before the dash. Read-only.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR007_008-FW-code.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR007_008-FW-code.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR007_008-FW-code.md#6000xp
+    # note: Internal: it's the first part of FWVersion_calc
+    id: FWCode
+    internal: true
+    register_type: holding
+    address: 7
+    response_size: 4
+    raw_encode: NONE
+    lambda: |-
+      // Two ASCII characters per register, low byte first.
+      std::string s = x;
+      for (size_t i = 0; i + 1 < s.size(); i += 2) std::swap(s[i], s[i + 1]);
+      return s;
+
+  - platform: template
+    # what: The inverter's firmware version, as its panel and EG4's release names write it:
+    #       FWCode (HR 7-8), a dash, then the communication CPU's version (HR 9 high byte) and the
+    #       control CPU's (HR 10 low byte), two hex digits each, e.g. `ceaa-0202` or `FAAB-1B1C`.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR007_008-FW-code.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR007_008-FW-code.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR007_008-FW-code.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#6000xp
+    # note: One rule for every model (owner decision 2026-12). HR 9 high is rated medium on the
+    #       12000XP and 18kPV, whose panels print their own constant with the same value
+    # note: 6000XP: the LCD spreads the version over its pages SOFA, SOFB and SOFC, and also shows
+    #       HR 9 low (redundant CPU), which is left out here: release ccaa-1C1212 reads ccaa-1212
+    id: FWVersion_calc
+    name: "Firmware version"
+    icon: mdi:chip
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (id(FWCode).state.size() != 4 || std::isnan(id(hr009_internal).state) || std::isnan(id(hr010_internal).state)) return {};
+      char buf[10];
+      snprintf(buf, sizeof(buf), "%s-%02X%02X", id(FWCode).state.c_str(), ((unsigned) id(hr009_internal).state >> 8) & 0xFF, (unsigned) id(hr010_internal).state & 0xFF);
+      return std::string(buf);
+
 sensor:
-  # Copies of the settings registers that hold fields of several groups.  Never published
-  # (MAPPING.md rules 5 and 13).  A register that only one group uses has its copy in that
+  # Copies of the settings registers that hold fields of several groups, and of HR 9 and 10 for
+  # the firmware version above.  Never published (MAPPING.md rules 5 and 13).  A register that only one group uses has its copy in that
   # group's file.
 
   # what: Internal copy of the whole HR 0 word, for read-modify-write of its fields or as a template
@@ -229,6 +347,20 @@ sensor:
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#6000xp
   # note: Whole-register copy for read-modify-write and the Model text
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr001_internal, name: 'HR 1 internal', internal: true, register_type: holding, address: 1, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 9 word, as a template source (Slave Ver, Com Ver).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#6000xp
+  # note: Only FWVersion_calc uses it. The version bytes have no entities of their own (MAPPING.md
+  #       rule 9)
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr009_internal, name: 'HR 9 internal', internal: true, register_type: holding, address: 9, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 10 word, as a template source (Cntl Ver, FWVer).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#6000xp
+  # note: Only FWVersion_calc uses it. The version bytes have no entities of their own (MAPPING.md
+  #       rule 9)
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr010_internal, name: 'HR 10 internal', internal: true, register_type: holding, address: 10, value_type: U_WORD, accuracy_decimals: 0}
   # what: Internal copy of the whole HR 21 word, for read-modify-write of its fields or as a
   #       template source (EPSEn, OVFLoadDerateEn, DRMSEn, LVRTEn, AntiIslandEn, NeutralDetectEn,
   #       GridOnPowerSSEn, ACChargeEn, SWSeamlesslyEn, SetToStandby, ForcedDischgEn, ForcedChgEn,
@@ -277,6 +409,38 @@ sensor:
     update_interval: 60s
     entity_category: "diagnostic"
 
+switch:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Run state: 0 Standby, 1 Normal (the Modbus PDF's "power on"). On the 18kPV the
+    #       `Standby:` box is ticked when the bit is 0. The 12000XP boot check forces it back to 1,
+    #       so Standby doesn't survive a reboot there.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#6000xp
+    # note: Other ESPHome projects may have labeled this normal_or_standby or flag_standby
+    # note: Inverted: on is Standby (bit 0), off is Normal (bit 1), as on the 18kPV LCD, on every
+    #       model (owner decision 2026-12)
+    # note: 12000XP: turns itself off when the inverter reboots
+    id: FuncEn_SetToStandby
+    name: 'Standby'
+    icon: mdi:power-standby
+    entity_category: config
+    register_type: holding
+    address: 21
+    bitmask: 0x0200
+    lambda: |-
+      // Inverted: the bit set means Normal.
+      return !x;
+    write_lambda: |-
+      // HR 21 packs other settings: read-modify-write via hr021_internal.
+      if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0200) | (x ? 0 : 0x0200);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr021_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+
 button:
   - platform: template
     id: force_sync_time
@@ -286,3 +450,41 @@ button:
     on_press:
       then:
         - script.execute: sync_time
+
+  - platform: template
+    # what: Write 1 to reboot the inverter (12000XP and 6000XP: a Cortex-M system reset; 18kPV: the
+    #       same reboot request the LCD's `Restart inverter` sets).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md#6000xp
+    # note: A command, not a setting: writes HR 11 = 0x0080 (bit 7 only, so no other reset bit is
+    #       set) and the inverter reboots; the controller's on_online re-reads the settings
+    # note: 6000XP: the communication CPU restarts once any pending settings save has finished
+    id: ResetSetting_InvReboot
+    name: "Restart inverter"
+    device_class: restart
+    entity_category: config
+    internal: ${settings_read_only}
+    on_press:
+      - lambda: |-
+          id(write_holding).execute(11, 0x0080);
+
+  - platform: template
+    # what: Write 1 to restore the settings defaults (all three images re-run the defaults routine
+    #       and save). It is a command, not a stored bit.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md#6000xp
+    # note: A command, not a setting: writes HR 11 = 0x0002 (bit 1 only, so no other reset bit is
+    #       set). It puts every inverter setting back to its default and saves them to flash; the
+    #       settings re-read afterwards shows the defaults
+    # note: 18kPV, 6000XP: HR 15, the Modbus address, goes back to 1 too. If modbus_address in
+    #       dongle.yaml isn't 1, the dongle loses contact (rule 3b)
+    id: ResetSetting_AlltoDefault
+    name: "Reset all settings to default"
+    icon: mdi:backup-restore
+    entity_category: config
+    internal: ${settings_read_only}
+    on_press:
+      - lambda: |-
+          id(write_holding).execute(11, 0x0002);

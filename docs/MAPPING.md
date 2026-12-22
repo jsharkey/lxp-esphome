@@ -65,6 +65,17 @@ Each rule is marked:
      and so on), which cover the whole bank, are in `battery.yaml` too, but
      as an ordinary shared group (rule 4a), each model on its own rating.
 
+3b. **HR 15 `ComAddr` (the inverter's Modbus address) is never exposed or written** (current,
+   owner decision 2026-12). A write moves the inverter to the new address at once, and the
+   dongle, still polling the old one, loses all contact until `modbus_address` in `dongle.yaml`
+   is changed and it's flashed again.
+   - No entity on any model, not even an internal one, whatever its rating (very high on the
+     18kPV). Nothing else may write it either: no script, button, or multi-register write that
+     spans it. `modbus_address` is set by hand to match the inverter.
+   - *Reset all settings to default* (HR 11 bit 1) puts HR 15 back to 1 on the 18kPV and 6000XP.
+     That's the inverter's own doing, and only matters if `modbus_address` isn't 1. The
+     button's `note:` says so.
+
 4. **Every entity carries its description and doc** (current, owner decision
    2026-12). Put a comment block **directly above the entity's `id:`** line,
    with the keys right-aligned and long values wrapped under the value:
@@ -95,7 +106,7 @@ Each rule is marked:
      `#6000xp`. If a field draws on several docs, give
      one `via:` line for each.
    - Entities several models share live in a shared file in `common/`: `core.yaml` (the
-     clock sync, which only writes HR 12-14) or one `<group>.yaml` per
+     device entities and the clock sync, which only writes HR 12-14) or one `<group>.yaml` per
      group (rule 4a). They give one `via:` line for each model that publishes
      them: the plain path for the 12000XP, then the `#18kpv` and `#6000xp`
      ones. A `note:` that holds for one model only starts with that model
@@ -203,6 +214,8 @@ Each rule is marked:
      110, 120, 179, 226) has its one copy in `core.yaml`, so no shared file depends on a model
      YAML for it. A register that only one group uses has its copy in that group's file, or in
      the model's `_hr.yaml` if its settings are there.
+   - **In `core.yaml` itself, not a group file** (owner decision 2026-12): the serial number, model,
+     firmware version, *Standby* and the HR 11 buttons. They're the same on every model.
    - **EPS exceptions** (owner decision 2026-12): `eps.yaml` holds only what is
      the same on every model, so it takes no substitutions. HR 90 `EPSVoltageSet` stays in
      each model's `_hr.yaml`, where its option list is easier to manage. HR 21 bits 0
@@ -227,7 +240,7 @@ Each rule is marked:
    |---|---|---|
    | `_holding` | a holding register whose analysis name is also an input register's ID | `ChargeVoltRef_holding` (HR 99; IR 83 is `ChargeVoltRef`) |
    | `_hi`, `_lo`, `_bN` | one byte or bit of a register when the analysis names the register but not that part | `Foo_hi`, `Foo_b3` |
-   | `_human` | a text template that shows another entity of ours the way the HMI/LCD or manual writes it (an enum code as its text, a version byte as hex). It's read-only and always sits next to the entity it decodes | `State_human`, `CntlVer_human`, `ACInputType_human` |
+   | `_human` | a text template that shows another entity of ours the way the HMI/LCD or manual writes it (an enum code as its text, a flag word as hex). It's read-only and always sits next to the entity it decodes | `State_human`, `ACInputType_human` |
    | `_summary` | a `problem` binary sensor that is on when any bit of a fault or warning word is set (rule 23) | `FaultCode_summary`, `FaultCode_BMS_summary` |
    | `_internal` | an internal numeric copy of a whole register, used for read-modify-write edits (rule 13) or as the source of a template (HR 0/1 for *Model*). Named by register, never published | `hr068_internal`, `hr179_internal` |
    | `_calc` | any value the ESP calculates (a template, `integration` or `total_daily_energy` sensor that combines or derives readings), whether or not the device serves a value of the same name. It goes last, after any `_day` / `_all` | `Pload_calc`, `Ppv_calc`, `Epv_day_calc`, `Eload_all_calc`, `PFeps_calc` |
@@ -269,7 +282,7 @@ Neither do `datetime` entities (rule 14).
    | its problem sensor (rule 23) | `FaultCode_BMS_summary` | *Battery fault codes summary* |
 
    - The same goes for every rule 9 pair (`ACInputType` *AC input source
-     (raw)*, `MasterOrSlave`, `SingleOrThreePhase`, `CntlVer`) and for the
+     (raw)*, `MasterOrSlave`, `SingleOrThreePhase`) and for the
      warning words (*Warning codes (raw)*, *Warning codes*, *Warning codes
      summary*, and the *Battery warning codes …* BMS ones).
    - A raw word with no decoded view takes the tag too
@@ -608,7 +621,16 @@ Neither do `datetime` entities (rule 14).
    | HR 0 *Battery protocol* (6000XP) | number | the LCD shows a number |
    | 18kPV IR 13 *No discharge or charge reason*, IR 144 *… limit reason* | number | the LCD shows each byte as two decimal digits, one code per digit on IR 13 |
    | 18kPV IR 145 *Status pre*, *Sub status* | number | the LCD shows decimal; no bits known |
-   | HR 9/10 *… CPU firmware version* | number | the plain-named text beside it already shows the hex the panels print |
+
+   - **The firmware version is one text, `FWVersion_calc` *Firmware version*, built the same way on
+     every model** (owner decision 2026-12): HR 7-8, a dash, HR 9 high, HR 10 low, the last two as two
+     hex digits each (`ceaa-0202`). The bytes have no entities of their own, raw or decoded.
+     This overrides rule 20 for HR 9 high, medium on the 12000XP and 18kPV. The 6000XP's HR 9 low
+     (redundant CPU), which its LCD and release names also show, is left out.
+   - **`Model` has a dash between HR 1 and HR 0 on every model** (owner decision 2026-12), though the
+     18kPV LCD prints none.
+   - **HR 21 bit 9 is a switch named *Standby*, on when the bit is 0**, on every model (owner decision
+     2026-12), as the 18kPV LCD's checkbox shows it. The 12000XP HMI's *Normal/Standby* isn't followed.
 
 10. **Telemetry and settings use separate controllers** (current). Input
     registers go on `inverter_1` (60 s). Holding registers go on `inverter_1_hold`
@@ -673,6 +695,11 @@ Neither do `datetime` entities (rule 14).
     a mirror of another register), or whose write range the
     analysis doesn't prove on that model, stays a read-only `diagnostic` sensor. Writes go through
     the edit queue (rule 15).
+    - **Every write goes through the `write_holding` script** (owner decision 2026-12),
+      which is where `settings_read_only` refuses all but the clock (HR 12-14). So every
+      writable `number`, `select` and `switch` has a `write_lambda` that calls it, publishes
+      the new value and returns `{}`. Without one, ESPHome writes the register itself.
+      `tools/check_writes.py` checks this.
     - **The range is the most conservative of the manual's and the firmware's** (owner decision
       2026-12): the higher minimum and the lower maximum. Each `min` and `max` says what both are,
       on its own line, wherever the number is written (the model YAML, or in place):
@@ -731,7 +758,8 @@ Neither do `datetime` entities (rule 14).
     charge-first, forced-discharge and peak-shaving periods) becomes one
     `datetime` entity with `platform: template` and `type: time`. It replaces
     the separate hour and minute `number`s.
-    - Its state comes from the register's `hrNNN_internal` copy. Its `set_action`
+    - Its state comes from the register's `hrNNN_internal` copy, whose `on_value` updates
+      it, so it has `update_interval: never`. Its `set_action`
       queues an edit of both bytes (rules 13, 15).
     - A start/end pair is two `datetime` entities, e.g. *AC charge P1 start* and
       *AC charge P1 end* (rule 7b). Each must pass rule 3 on its own.

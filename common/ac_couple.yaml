@@ -135,6 +135,10 @@ number:
     min_value: 0  # manual says 0, firmware enforces 0
     max_value: ${ACCoupleStartSOC_max}
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: AC coupling stops when SOC is at or above this, 1 %, default 90 (12000XP, 6000XP; 6000XP
@@ -157,6 +161,10 @@ number:
     min_value: ${ACCoupleEndSOC_min}
     max_value: ${ACCoupleEndSOC_max}
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: AC coupling starts when battery voltage is at or below this (Volt mode), 0.1 V, default
@@ -181,6 +189,10 @@ number:
     max_value: ${ACCoupleStartVolt_max}
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: AC coupling stops when battery voltage is at or above this, 0.1 V, default 54.0 V
@@ -205,6 +217,10 @@ number:
     max_value: ${ACCoupleEndVolt_max}
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
 
 switch:
   - platform: modbus_controller
@@ -229,6 +245,7 @@ switch:
       // HR 179 packs other settings: read-modify-write via hr179_internal.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0800) | (x ? 0x0800 : 0);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr179_internal).publish_state(word);
+      item->publish_state(x);
       return {};

@@ -227,6 +227,10 @@ number:
     max_value: ${GenRatePower_max}
     step: ${GenRatePower_step}
     multiply: ${GenRatePower_multiply}
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * ${GenRatePower_multiply}));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Generator-charge start voltage, 0.1 V, used when generator charge is by voltage (HR 120
@@ -252,6 +256,10 @@ number:
     max_value: ${GenChgStartVolt_max}
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Generator-charge end voltage, 0.1 V: charging stops once the battery is at or above it
@@ -274,6 +282,10 @@ number:
     max_value: 59  # manual says 59, firmware enforces 59
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Generator-charge start SOC, integer %, used when generator charge is by SOC (HR 120 bit
@@ -298,6 +310,10 @@ number:
     min_value: ${GenChgStartSOC_min}
     max_value: ${GenChgStartSOC_max}
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Generator-charge end SOC, integer %: charging stops at or above it once the DSP
@@ -318,6 +334,10 @@ number:
     min_value: ${GenChgEndSOC_min}
     max_value: 100  # manual says 100, firmware enforces 100
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Battery charge-current limit while charging from the generator, in whole amps (stored as
@@ -342,6 +362,10 @@ number:
     min_value: ${MaxGenChgBatCurr_min}
     max_value: ${MaxGenChgBatCurr_max}
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Generator cool-down time, in 0.1 min on every model (12000XP renders `4.2Min` from 42;
@@ -371,6 +395,10 @@ number:
     max_value: 25.5  # manual says 25.5 (18kPV; XPs silent), firmware enforces 25.5
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
 
 select:
   - platform: modbus_controller
@@ -409,8 +437,9 @@ select:
       // HR 120 packs other settings: read-modify-write via hr120_internal.
       if (std::isnan(id(hr120_internal).state)) { ESP_LOGW("lxp", "HR 120 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr120_internal).state & ~0x0080) | ((((uint16_t) (value)) << 7) & 0x0080);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr120_internal).publish_state(word);
+      item->publish_state(x);
       return {};
 
 switch:
@@ -437,6 +466,7 @@ switch:
       // HR 179 packs other settings: read-modify-write via hr179_internal.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0100) | ((((uint16_t) (x ? 1 : 0)) << 8) & 0x0100);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr179_internal).publish_state(word);
+      item->publish_state(x);
       return {};

@@ -726,6 +726,10 @@ number:
     max_value: ${ChargeVoltRef_holding_max}
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Off-grid discharge cut-off voltage, 0.1 V, used when discharge control is by voltage.
@@ -751,6 +755,10 @@ number:
     max_value: ${CutVoltForDischg_max}
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Battery charge-current limit, whole amps (the 12000XP holds it internally in 0.1 A);
@@ -773,6 +781,10 @@ number:
     min_value: 0  # manual says 0, firmware enforces 0
     max_value: ${ChargeCurr_max}
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Battery discharge-current limit, whole amps. 12000XP and 18kPV accept up to 250 A
@@ -795,6 +807,10 @@ number:
     min_value: ${DischgCurr_min}
     max_value: ${DischgCurr_max}
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: On-grid end-of-discharge SOC, whole %: while the grid is present the battery stops
@@ -821,6 +837,10 @@ number:
     min_value: ${EOD_min}
     max_value: ${EOD_max}
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Grid import power, whole W, above which the battery starts discharging to cover load.
@@ -840,6 +860,10 @@ number:
     min_value: 50  # manual says 50, firmware enforces 0
     max_value: 100  # manual says 100, firmware enforces nothing
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Lead-acid battery voltage, 0.1 V, below which discharge power is derated. Served on the
@@ -862,6 +886,10 @@ number:
     max_value: 56.9  # manual silent, firmware enforces 56.9
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Off-grid (EPS) discharge cut-off SOC, whole %, used when discharge control is by SOC.
@@ -886,6 +914,10 @@ number:
     min_value: 0  # manual says 0, firmware enforces 0
     max_value: ${SOCLowLimitForEPSDischg_max}
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Lead-acid float voltage, 0.1 V, at or below the charge voltage (HR 99). Default 54.0 V.
@@ -911,6 +943,10 @@ number:
     max_value: ${FloatChargeVolt_max}
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Battery capacity in whole Ah for a battery without BMS comms (lead-acid). On the 12000XP
@@ -941,6 +977,10 @@ number:
     min_value: 1  # manual silent, firmware enforces 1
     max_value: 10000  # manual silent (Modbus PDF says 10000), firmware enforces 65535
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Lead-acid equalization charge voltage, 0.1 V: the charge target during the equalize
@@ -967,6 +1007,10 @@ number:
     max_value: 59  # manual says 59, firmware enforces 59
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Days between equalization cycles, counted from a date stamp written when HR 151 is set
@@ -993,6 +1037,10 @@ number:
     min_value: 0  # manual says 0, firmware enforces 0
     max_value: 365  # manual says 365, firmware enforces 365
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Length of the equalize stage in hours (the hour rate isn't measured); 0 disables
@@ -1019,6 +1067,10 @@ number:
     min_value: 0  # manual says 0, firmware enforces 0
     max_value: 24  # manual says 24, firmware enforces 24
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Low-battery **warning** voltage (not the discharge cut-off, which is HR 100), 0.1 V,
@@ -1044,6 +1096,10 @@ number:
     max_value: 56  # manual says 56, firmware enforces 56
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Low-battery **warning** SOC (not the cut-off, which is HR 125), integer %, used when
@@ -1068,6 +1124,10 @@ number:
     min_value: 0  # manual says 0, firmware enforces 0
     max_value: 90  # manual says 90, firmware enforces 100
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: On-grid end-of-discharge voltage, 0.1 V: while grid-connected, battery discharge stops
@@ -1094,6 +1154,10 @@ number:
     max_value: ${OngridEOD_Voltage_max}
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Whole-system cap on battery SOC during charging, 1 %, 10-101, where 101 (the default)
@@ -1116,6 +1180,10 @@ number:
     min_value: 10  # manual silent, firmware enforces 10
     max_value: 101  # manual silent, firmware enforces 101
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Whole-system cap on battery voltage during charging, 0.1 V, 40.0-59.5 V, default 59.5 V
@@ -1139,6 +1207,10 @@ number:
     max_value: 59.5  # manual silent, firmware enforces 59.5
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: SOC margin above the discharge cut-off that must be regained before discharge resumes, 1
@@ -1164,6 +1236,10 @@ number:
     min_value: 2  # manual silent, firmware enforces 2
     max_value: 100  # manual silent, firmware enforces 100
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Voltage margin above the discharge cut-off before discharge resumes, 0.1 V. Boot 3.0 V
@@ -1190,6 +1266,10 @@ number:
     max_value: 25  # manual silent, firmware enforces 25
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
 
 select:
   - platform: modbus_controller
@@ -1230,8 +1310,9 @@ select:
       // HR 0 packs other settings: read-modify-write via hr000_internal.
       if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x0300) | ((((uint16_t) (value)) << 8) & 0x0300);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr000_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1334,8 +1415,9 @@ select:
       if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
       if ((((uint16_t) id(hr000_internal).state & 0x0300) >> 8) != 1) { ESP_LOGW("lxp", "Lead-acid capacity refused: Battery type is not Lead-Acid"); return {}; }
       uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x7C00) | ((((uint16_t) (value)) << 10) & 0x7C00);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr000_internal).publish_state(word);
+      item->publish_state(x);
       return {};
 
 switch:
@@ -1360,8 +1442,9 @@ switch:
       // HR 110 packs other settings: read-modify-write via hr110_internal.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0008) | ((((uint16_t) (x ? 1 : 0)) << 3) & 0x0008);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr110_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1385,8 +1468,9 @@ switch:
       // HR 110 packs other settings: read-modify-write via hr110_internal.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0010) | ((((uint16_t) (x ? 1 : 0)) << 4) & 0x0010);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr110_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1409,6 +1493,7 @@ switch:
       // HR 110 packs other settings: read-modify-write via hr110_internal.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x8000) | ((((uint16_t) (x ? 1 : 0)) << 15) & 0x8000);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr110_internal).publish_state(word);
+      item->publish_state(x);
       return {};
