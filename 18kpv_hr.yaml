@@ -380,6 +380,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR022-StartPVVolt.md#18kpv
     id: StartPVVolt
     name: 'PV start voltage'
+    icon: mdi:solar-panel
     entity_category: config
     register_type: holding
     address: 22
@@ -940,6 +941,7 @@ number:
     #       (12.0 kW for model code 6).
     id: ChgFirstPowerCMD
     name: 'PV charge priority power limit'
+    icon: mdi:battery-arrow-up
     entity_category: config
     register_type: holding
     address: 74
@@ -1037,7 +1039,7 @@ number:
     # note: In emulation the factory accepted only its default (40.0 V); what widens the range is
     #       not known.
     id: CutVoltForDischg
-    name: 'Battery discharge cut-off off-grid voltage'
+    name: 'Battery discharge off-grid end voltage'
     entity_category: config
     register_type: holding
     address: 100
@@ -1095,7 +1097,7 @@ number:
     #       Control (HR 120 bits 4-5). The 6000XP manual's 10 % resume hysteresis is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR105-EOD.md#18kpv
     id: EOD
-    name: 'Battery discharge cut-off on-grid SOC'
+    name: 'Battery discharge on-grid end SOC'
     icon: mdi:battery-alert-variant-outline
     entity_category: config
     register_type: holding
@@ -1150,9 +1152,9 @@ number:
     #       Must not exceed the on-grid cut-off (HR 105); on the 12000XP and 6000XP also ≤ HR 164.
     #       Default 15 % (12000XP, 6000XP). The SOC-mode counterpart of HR 100.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR121_125-reactive-derate-eps.md#18kpv
-    # note: Must not exceed the on-grid cut-off SOC (HR 105).
+    # note: Must not exceed the on-grid end SOC (HR 105).
     id: SOCLowLimitForEPSDischg
-    name: 'Battery discharge cut-off off-grid SOC'
+    name: 'Battery discharge off-grid end SOC'
     icon: mdi:battery-alert-variant-outline
     entity_category: config
     register_type: holding
@@ -1249,7 +1251,7 @@ number:
     #       TakeLoadTogether gate is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md#18kpv
     id: OngridEOD_Voltage
-    name: 'Battery discharge cut-off on-grid voltage'
+    name: 'Battery discharge on-grid end voltage'
     entity_category: config
     register_type: holding
     address: 169
@@ -1559,6 +1561,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: ACCoupleStartVolt
     name: 'AC couple begin voltage'
+    icon: mdi:solar-power-variant
     entity_category: config
     register_type: holding
     address: 222
@@ -1579,6 +1582,7 @@ number:
     # note: Writes must lie above the begin voltage.
     id: ACCoupleEndVolt
     name: 'AC couple end voltage'
+    icon: mdi:solar-power-variant
     entity_category: config
     register_type: holding
     address: 223

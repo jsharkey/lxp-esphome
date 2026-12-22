@@ -67,15 +67,15 @@ Each rule is marked:
      (rule 14) takes both rows' descriptions; a 32-bit pair takes its low
      word's.
    - Where no row describes the entity (a `_calc`, a `_human` built from several
-     registers, the clock), `what:` says in our words what it shows, and for a
+     registers), `what:` says in our words what it shows, and for a
      `_calc` gives the equation. An `hrNNN_internal` copy or `hrNNN_hex` debug
      sensor says so and lists the register's fields.
    - `via:` is the doc's path in lxp-firmware. In the 18kPV files, add `#18kpv` to
      point at the doc's 18kPV section, and in the 6000XP files
      `#6000xp`. If a field draws on several docs, give
      one `via:` line for each.
-   - An entity every model shares lives in `common.yaml` (today only the
-     inverter clock, HR 12-14), and gives one `via:` line per model: the plain
+   - An entity every model shares lives in `common.yaml` (today no register
+     entity does; the clock sync there only writes HR 12-14), and gives one `via:` line per model: the plain
      path for the 12000XP, then the `#18kpv` and `#6000xp`
      ones. It has to pass rule 3 on each model that includes it, or carry a
      comment saying where it doesn't.
@@ -114,7 +114,7 @@ Each rule is marked:
    | `_human` | a text template that shows another entity of ours the way the HMI/LCD or manual writes it (an enum code as its text, a version byte as hex). It's read-only and always sits next to the entity it decodes | `State_human`, `CntlVer_human`, `ACInputType_human` |
    | `_hex` | a `disabled_by_default` diagnostic text sensor showing a whole register as `0xNNNN`, for debugging a bit split. It's named by register, because it covers every field in it, and is only for registers we split | `hr021_hex`, `hr110_hex` |
    | `_summary` | a `problem` binary sensor that is on when any bit of a fault or warning word is set (rule 23) | `FaultCode_summary`, `FaultCode_BMS_summary` |
-   | `_internal` | an internal numeric copy of a whole register, used for read-modify-write edits (rule 13) or as the source of a template (the clock words HR 12-14). Named by register, never published | `hr068_internal`, `hr179_internal` |
+   | `_internal` | an internal numeric copy of a whole register, used for read-modify-write edits (rule 13) or as the source of a template (HR 0/1 for *Model*). Named by register, never published | `hr068_internal`, `hr179_internal` |
    | `_calc` | any value the ESP calculates (a template, `integration` or `total_daily_energy` sensor that combines or derives readings), whether or not the device serves a value of the same name. It goes last, after any `_day` / `_all` | `Pload_calc`, `Ppv_calc`, `Epv_day_calc`, `Eload_all_calc`, `PFeps_calc` |
 
    - `_human`, `_hex`, `_internal` and `_summary` are views of one register, not
@@ -172,11 +172,11 @@ Neither do `datetime` entities (rule 14).
      decision, 2026-12), whatever the screen calls them: the IR 81-106 block,
      *Battery maximum charge current* (IR 81 `MaxChgCurr`), *Battery maximum
      discharge current* (IR 82), *Battery charge voltage reference* (IR 83),
-     *Battery discharge cut-off voltage* (IR 84), *Battery current* (IR 98
+     *Battery discharge end voltage* (IR 84), *Battery current* (IR 98
      `BatCurrent_BMS`), *Battery cell voltage maximum* (IR 101) and so on. Not
      *BMS …*: Home Assistant users know the battery, not its BMS. It also keeps
      them apart from the inverter's own settings of the same kind, which say
-     where they apply (HR 100 *Battery discharge cut-off off-grid voltage*,
+     where they apply (HR 100 *Battery discharge off-grid end voltage*,
      rule 7b).
    - Renaming an entity changes its Home Assistant unique ID, so HA starts it
      as a new entity and the old one's history stays behind. List the renames
@@ -294,10 +294,13 @@ Neither do `datetime` entities (rule 14).
    - **The selector says *based on*.** A select that chooses whether a
      group of thresholds is read as SOC or voltage is named *<group> based on*,
      so it sorts first in the group it controls (*based* before *begin* and
-     *cut-off*): *AC charge based on* (HR 120 bits 1-3; 18kPV HR 179
+     *end*): *AC charge based on* (HR 120 bits 1-3; 18kPV HR 179
      `ACChgOperatingMode`), *Battery discharge control based on* (HR 120 bits
      4-5; 18kPV HR 179 `DischgOperatingMode`), *Generator charge based on* (HR
-     120 bit 7).
+     120 bit 7). Smart load (HR 213-216) and AC couple (HR 220-223) have no
+     selector of their own: on the 12000XP they follow *Battery discharge control
+     based on* (traced), so there is no *Smart load based on*. Don't publish a
+     second select for the same bits.
    - **Options say *SOC* or *Voltage*.** A select's options name the quantity
      plainly, not as the screen abbreviates it (`Use Vol`, `Use Bat V`,
      `Voltage (VOL)`, `Use SOC %`, `According to Bat SOC`): *SOC*, *Voltage*,
@@ -321,22 +324,23 @@ Neither do `datetime` entities (rule 14).
      with the BMS's *Battery …* values (rule 6): *Battery discharge current
      limit* (HR 102, paired with HR 101 *Battery charge current limit*),
      *Battery discharge control based on*, 18kPV *Battery discharge or charge
-     limit reason (raw)* (IR 144 high byte). The cut-offs say
-     where they apply, then the quantity:
+     limit reason (raw)* (IR 144 high byte). The levels
+     that stop a discharge say where they apply, then *end* and the quantity
+     (not *cut-off*, owner decision 2026-12):
 
      | register | name |
      |---|---|
-     | HR 125 `SOCLowLimitForEPSDischg` | *Battery discharge cut-off off-grid SOC* |
-     | HR 100 `CutVoltForDischg` | *Battery discharge cut-off off-grid voltage* |
-     | HR 105 `EOD` | *Battery discharge cut-off on-grid SOC* |
-     | HR 169 `OngridEOD_Voltage` | *Battery discharge cut-off on-grid voltage* |
+     | HR 125 `SOCLowLimitForEPSDischg` | *Battery discharge off-grid end SOC* |
+     | HR 100 `CutVoltForDischg` | *Battery discharge off-grid end voltage* |
+     | HR 105 `EOD` | *Battery discharge on-grid end SOC* |
+     | HR 169 `OngridEOD_Voltage` | *Battery discharge on-grid end voltage* |
 
      The 12000XP and 6000XP HR 253/254 are *Battery discharge recovery margin
-     SOC* / *… voltage*: a margin above the cut-off, not a level. They follow
+     SOC* / *… voltage*: a margin above the end level, not a level itself. They follow
      the SOC or voltage discharge mode, not the battery type, so they aren't
      marked *(lead-acid)* (rule 8).
 
-     They don't clash with IR 84 *Battery discharge cut-off voltage*, the
+     They don't clash with IR 84 *Battery discharge end voltage*, the
      battery's own figure, which has no *on-grid* or *off-grid*.
    - **Lead-acid settings start *Battery*** and end in ` (lead-acid)` (rule
      8): *Battery absorb voltage (lead-acid)* (HR 99), *Battery float voltage
@@ -344,8 +348,9 @@ Neither do `datetime` entities (rule 14).
      period (lead-acid)*, *Battery capacity (lead-acid)* (HR 147), *Battery
      capacity preset (lead-acid)* (the HR 0 capacity index), 18kPV *Battery
      discharge derate begin voltage (lead-acid)* (HR 118).
-   - **Other battery settings start *Battery*** too: *Battery lithium type*
-     (HR 0 bits 10-14; *Battery lithium type (raw)* on the 6000XP).
+   - **Other battery settings start *Battery*** too: *Battery protocol*
+     (HR 0 bits 10-14, the screens' *Lithium Type* / *Lithium brand*; *Battery
+     protocol (raw)* on the 6000XP).
    - **Parallel-system settings start *Parallel*,** with one name per register
      on every model: HR 112 `SetSystemType` is *Parallel system type* and HR
      113 `SetComposedPhase` *Parallel composed phase* (18kPV: its `_human`, and
@@ -389,7 +394,7 @@ Neither do `datetime` entities (rule 14).
      voltage*.
    - **Plain words, not acronyms the user won't know**: HR 21 *PV isolation
      protection* (not *ISO enable*), HR 179 *PV arc-fault protection* and *PV
-     arc-fault clear* (not *AFCI …* or *PV arc*), HR 226 *Neutral-ground bonding* (not
+     arc-fault clear* (not *AFCI …* or *PV arc*), HR 226 *Neutral-ground bond* (not
      *N-PE connect (inner)*), *Wi-Fi signal*.
    - A new name follows these patterns. If one doesn't fit, add the case here.
 
@@ -444,8 +449,9 @@ Neither do `datetime` entities (rule 14).
 
 9. **Status and enum registers come as a pair** (current). A coded register is
    published two ways, and only these two:
-   - **the register itself** under its analysis ID, as a numeric sensor (IR 0
-     is `State`, `U_WORD`, `diagnostic`), named ` (raw)` (rule 6);
+   - **the register itself** under its analysis ID, `diagnostic`, named
+     ` (raw)` (rule 6): a numeric sensor, or a hex text sensor where the table
+     below says so (IR 0 `State`);
    - **`<ID>_human`**: a text sensor that maps each code proven at high or very
      high (rule 3) to its HMI/LCD or manual text, as a fixed lookup of whole
      codes. Any other code shows as raw hex (`0x19`), so nothing is hidden.
@@ -459,6 +465,26 @@ Neither do `datetime` entities (rule 14).
    for status/enum codes only. Packed settings and flag words are still split
    (rule 13), and fault and warning words keep their lists and problem sensors
    (rule 23).
+
+9a. **A ` (raw)` value shows as hex or as a number, by what it is** (current,
+   owner triage 2026-12). Hex, as `0x` text, if it packs bits or several codes,
+   or if the codes are written in hex by the screens or manuals. A plain number
+   if it's a small enum or the screen shows decimal digits.
+
+   | ` (raw)` entity | shown | why |
+   |---|---|---|
+   | IR 0 *Operating mode* | hex `0xNN` | mode bits; the Modbus PDF, 6000XP LCD and manual write the codes in hex |
+   | IR 60-63 *Fault codes*, *Warning codes* | hex, 8 digits | one bit per code |
+   | IR 99/100 *Battery fault / warning codes* | hex | the battery's flag bits, though the screens print decimal |
+   | IR 95 *Battery status (inverter summary)* | hex | known flag bits (`0x10`, `0x02`, `0x01`), though the HMI prints decimal |
+   | IR 21 *Run trace and next status* (12000XP, 6000XP) | hex | two one-byte codes in one word |
+   | *Exit reason 1* / *2* (12000XP IR 582; 18kPV IR 21/22) | hex | the 12000XP HMI prints hex. The 18kPV LCD prints the same codes in decimal; hex on both, so they compare |
+   | *HR nnn …* (`_hex`) | hex | flag words and packed bytes |
+   | IR 77 *AC input source*, IR 113 *Parallel role / phase*, HR 113 *Parallel composed phase* | number | enums of 0-3 |
+   | HR 0 *Battery protocol* (6000XP) | number | the LCD shows a number |
+   | 18kPV IR 13 *No discharge or charge reason*, IR 144 *… limit reason* | number | the LCD shows each byte as two decimal digits, one code per digit on IR 13 |
+   | 18kPV IR 145 *Status pre*, *Sub status* | number | the LCD shows decimal; no bits known |
+   | HR 9/10 *… CPU firmware version* | number | the plain-named text beside it already shows the hex the panels print |
 
 10. **Telemetry and settings use separate controllers** (current). Input
     registers go on `inverter_1` (60 s). Holding registers go on `inverter_1_hold`
@@ -491,7 +517,7 @@ Neither do `datetime` entities (rule 14).
     passes rule 3 becomes a `number`, `select`, `switch` or `datetime` with
     `entity_category: config`, using the min, max and step the analysis proves.
     A holding field with no meaningful write (serial number, firmware version,
-    clock read-back, a mirror of another register), or whose write range the
+    a mirror of another register), or whose write range the
     analysis doesn't prove on that model, stays a read-only `diagnostic` sensor. Writes go through
     the edit queue (rule 15).
 
@@ -653,7 +679,16 @@ Neither do `datetime` entities (rule 14).
     for what it means, where the default for its `device_class` isn't clear
     enough. Icons already in the YAMLs needn't be kept. Use the same icon for
     the same field in both YAMLs. `mdi:car-battery` is only for lead-acid
-    fields (rule 8).
+    fields (rule 8). Every entity of a family has its icon, so none falls back to
+    the `device_class` default beside others that don't:
+    - `mdi:solar-power`: PV telemetry, i.e. every string and total voltage,
+      power and energy;
+    - `mdi:solar-power-variant`: AC couple, readings and settings;
+    - `mdi:solar-panel`: how the PV input is set up (*PV input mode*, *PV start
+      voltage*);
+    - `mdi:battery-arrow-up`: *PV charge priority*, which is about charging the
+      battery (its times keep the clock icon);
+    - `mdi:flash-alert`: the PV arc-fault switches.
 
 ## Faults and warnings
 
@@ -759,6 +794,12 @@ rating across high. For that commit, compare ratings and units, not text.
   `FaultCode_human` / `WarningCode_human` list codes only.
 
 ### Settled since the first draft
+
+- **Owner naming round** (2026-12): *Battery discharge cut-off …* became
+  *Battery discharge on-grid / off-grid end …* (HR 100, 105, 125, 169) and
+  *Battery discharge end voltage* (IR 84), *Battery lithium type* became
+  *Battery protocol*, and *Neutral-ground bonding* became *Neutral-ground bond*.
+  *Inverter clock* was removed: read every 5 minutes, it moved in jumps.
 
 - **Cross-model naming pass** (2026-12, owner triage): the same register now
   reads the same on every model where the concept is the same. Applied: HR 21

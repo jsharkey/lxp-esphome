@@ -424,7 +424,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
     # note: factory accepts 40.0-49.9 V over Modbus (the HMI allows up to 56 V).
     id: CutVoltForDischg
-    name: 'Battery discharge cut-off off-grid voltage'
+    name: 'Battery discharge off-grid end voltage'
     entity_category: config
     register_type: holding
     address: 100
@@ -506,7 +506,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR105-EOD.md
     # note: factory rejects values below max(10, HR 125).
     id: EOD
-    name: 'Battery discharge cut-off on-grid SOC'
+    name: 'Battery discharge on-grid end SOC'
     icon: mdi:battery-alert-variant-outline
     entity_category: config
     register_type: holding
@@ -544,7 +544,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR121_125-reactive-derate-eps.md
     # note: factory max is min(HR 105, HR 164, 100).
     id: SOCLowLimitForEPSDischg
-    name: 'Battery discharge cut-off off-grid SOC'
+    name: 'Battery discharge off-grid end SOC'
     icon: mdi:battery-alert-variant-outline
     entity_category: config
     register_type: holding
@@ -723,7 +723,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md
     # note: HMI min is max(HR 100, 40.0 V).
     id: OngridEOD_Voltage
-    name: 'Battery discharge cut-off on-grid voltage'
+    name: 'Battery discharge on-grid end voltage'
     entity_category: config
     register_type: holding
     address: 169
@@ -1105,6 +1105,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     id: ACCoupleStartVolt
     name: 'AC couple begin voltage'
+    icon: mdi:solar-power-variant
     entity_category: config
     register_type: holding
     address: 222
@@ -1124,6 +1125,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     id: ACCoupleEndVolt
     name: 'AC couple end voltage'
+    icon: mdi:solar-power-variant
     entity_category: config
     register_type: holding
     address: 223
@@ -1425,7 +1427,7 @@ select:
     #       bits this way; its capacity is HR 204.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md#how-the-battery-type-is-selected
-    # note: HR 0 bits 10-14, which mean Battery lithium type with a lithium battery (the
+    # note: HR 0 bits 10-14, which mean Battery protocol with a lithium battery (the
     #       LithiumType entity). So the select shows a value only while Battery type is Lead-Acid,
     #       and a write is refused otherwise (gated write)
     # note: A choice other than Custom sets HR 147, Battery capacity (lead-acid), to its Ah value.
@@ -1531,7 +1533,7 @@ select:
     # note: 12000XP manual says 1 for an EG4 battery, but 1 is HinaESS on this firmware; a real unit
     #       with EG4 packs reads 6 (Lux)
     id: LithiumType
-    name: 'Battery lithium type'
+    name: 'Battery protocol'
     icon: mdi:battery-unknown
     entity_category: config
     address: 0
@@ -1803,6 +1805,8 @@ select:
     #       but not shown on the 18kPV, whose `Operating Mode` selector is another setting.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md
     # note: Other ESPHome projects may have labeled this DischgCtrlType
+    # note: Also picks the thresholds for Smart load (HR 213-216) and AC couple (HR 220-223), which
+    #       have no selector of their own (IR153_235-beyond-spec.md, smart-load port controllers)
     id: stSysEnable_DischgCtrlType
     name: 'Battery discharge control based on'
     icon: mdi:battery-arrow-down
@@ -2192,7 +2196,7 @@ switch:
     # note: Other ESPHome projects may have labeled this FunctionEn3_NPeRlyEn
     # note: HR 226 bit 15 is a runtime quick-charge flag; this write preserves it as last read.
     id: NPEConnectInner
-    name: 'Neutral-ground bonding'
+    name: 'Neutral-ground bond'
     icon: mdi:ground
     entity_category: config
     register_type: holding

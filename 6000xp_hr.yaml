@@ -483,11 +483,11 @@ number:
     #       Default 42.0 V; the 12000XP accepts 40.0-49.9 V, the 18kPV only its default 40.0 V, the
     #       6000XP 40.0 V up to the lower of HR 169 / HR 162.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp
-    # note: The factory accepts 40.0 V up to the lower of Battery discharge cut-off on-grid voltage
+    # note: The factory accepts 40.0 V up to the lower of Battery discharge on-grid end voltage
     #       (HR 169) and Battery warning voltage (HR 162), so 42.0 V with their defaults; 56.0 V is
     #       the most it can reach
     id: CutVoltForDischg
-    name: 'Battery discharge cut-off off-grid voltage'
+    name: 'Battery discharge off-grid end voltage'
     entity_category: config
     register_type: holding
     address: 100
@@ -549,7 +549,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR105-EOD.md#6000xp
     # note: The factory accepts from the higher of 10 % and HR 125 up to 100 % (the manual's top is 90 %)
     id: EOD
-    name: 'Battery discharge cut-off on-grid SOC'
+    name: 'Battery discharge on-grid end SOC'
     icon: mdi:battery-alert-variant-outline
     entity_category: config
     register_type: holding
@@ -588,7 +588,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR121_125-reactive-derate-eps.md#6000xp
     # note: The factory accepts 0 % up to the lower of HR 105 and HR 164
     id: SOCLowLimitForEPSDischg
-    name: 'Battery discharge cut-off off-grid SOC'
+    name: 'Battery discharge off-grid end SOC'
     icon: mdi:battery-alert-variant-outline
     entity_category: config
     register_type: holding
@@ -769,7 +769,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md#6000xp
     # note: The factory accepts HR 100 up to 58.0 V, the manual's top
     id: OngridEOD_Voltage
-    name: 'Battery discharge cut-off on-grid voltage'
+    name: 'Battery discharge on-grid end voltage'
     entity_category: config
     register_type: holding
     address: 169
@@ -1159,6 +1159,7 @@ number:
     # note: The factory accepts 40.0 V up to HR 223
     id: ACCoupleStartVolt
     name: 'AC couple begin voltage'
+    icon: mdi:solar-power-variant
     entity_category: config
     register_type: holding
     address: 222
@@ -1179,6 +1180,7 @@ number:
     # note: The factory accepts HR 222 up to 59.0 V
     id: ACCoupleEndVolt
     name: 'AC couple end voltage'
+    icon: mdi:solar-power-variant
     entity_category: config
     register_type: holding
     address: 223
@@ -1379,7 +1381,7 @@ number:
     #       Luxpower, 8 Dyness) or conflict (0, 1: the manual says both 0 and 1 for EG4), so none is
     #       mapped (rule 3). The factory accepts 0-31
     id: LithiumType
-    name: 'Battery lithium type (raw)'
+    name: 'Battery protocol (raw)'
     icon: mdi:battery-unknown
     entity_category: config
     register_type: holding
@@ -1441,7 +1443,7 @@ select:
     #       bits this way; its capacity is HR 204.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md#how-the-battery-type-is-selected
-    # note: HR 0 bits 10-14, which mean Battery lithium type with a lithium battery (the
+    # note: HR 0 bits 10-14, which mean Battery protocol with a lithium battery (the
     #       LithiumType entity). So the select shows a value only while Battery type is Lead-Acid,
     #       and a write is refused otherwise (gated write)
     # note: A choice other than Custom sets HR 147, Battery capacity (lead-acid), to its Ah value.
@@ -2019,7 +2021,7 @@ switch:
     # note: Other ESPHome projects may have labeled this FunctionEn3_NPeRlyEn
     # note: HR 226 bit 15 is a runtime quick-charge flag; this write preserves it as last read.
     id: NPEConnectInner
-    name: 'Neutral-ground bonding'
+    name: 'Neutral-ground bond'
     icon: mdi:ground
     entity_category: config
     register_type: holding

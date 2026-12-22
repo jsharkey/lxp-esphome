@@ -1,9 +1,9 @@
 # Network, security and the inverter clock, shared by every model YAML.  Needs
 # the keys listed in secrets.yaml.example in a secrets.yaml next to the model YAML.
 #
-# The clock entities below use the same registers (HR 12-14) on every model, so
-# they live here.  They expect the model YAML to define the modbus_controller ids
-# inverter_1 and inverter_1_hold and the script full_refresh.
+# Setting the clock uses the same registers (HR 12-14) on every model, so it lives
+# here.  It expects the model YAML to define the modbus id modbus_inverter_1 and
+# the script full_refresh.
 
 esphome:
   # OTA encryption: {} taking the api key needs a recent ESPHome.
@@ -126,44 +126,3 @@ button:
     on_press:
       then:
         - script.execute: sync_time
-
-text_sensor:
-  - platform: template
-    # what: The inverter's own clock, from HR 12-14: year minus 2000 and month (HR 12), day and hour
-    #       (HR 13), minute and second (HR 14), one byte each, low byte first.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#6000xp
-    id: InverterTime
-    name: "Inverter clock"
-    icon: mdi:clock-outline
-    entity_category: diagnostic
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr012_internal).state) || std::isnan(id(hr013_internal).state) || std::isnan(id(hr014_internal).state))
-        return {};
-      uint16_t a = id(hr012_internal).state, b = id(hr013_internal).state, c = id(hr014_internal).state;
-      char buf[32];
-      snprintf(buf, sizeof(buf), "20%02u-%02u-%02u %02u:%02u:%02u", a & 0xFF, a >> 8, b & 0xFF, b >> 8,
-               c & 0xFF, c >> 8);
-      return std::string(buf);
-
-sensor:
-  # what: Internal copy of the whole HR 12 word, as a template source (Time_Year, Time_Month).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#18kpv
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#6000xp
-  # note: Whole register, for the inverter clock
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr012_internal, name: 'HR 12 internal', internal: true, register_type: holding, address: 12, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 13 word, as a template source (Time_Date, Time_Hour).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#18kpv
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#6000xp
-  # note: Whole register, for the inverter clock
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr013_internal, name: 'HR 13 internal', internal: true, register_type: holding, address: 13, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 14 word, as a template source (Time_Minute, Time_Second).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#18kpv
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md#6000xp
-  # note: Whole register, for the inverter clock
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr014_internal, name: 'HR 14 internal', internal: true, register_type: holding, address: 14, value_type: U_WORD, accuracy_decimals: 0}

@@ -15,7 +15,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   (where the evidence and the rating are), and any `note:` on how it's mapped.
 * Only fields rated **high** or **very high** on the 12000XP are in the file at all.  Lower-rated
   registers aren't read, so ESPHome splits its reads around the gaps.  The only internal entities
-  are the `hrNNN_internal` copies of packed settings registers (and of the clock words).
+  are the `hrNNN_internal` copies of packed settings registers.
 * Holding registers (settings) are read by a second `modbus_controller` (`inverter_1_hold`)
   every 5 minutes, at boot and when the inverter comes back online.  After every write both
   controllers (settings and telemetry) are read at once, without waiting for their next
@@ -25,7 +25,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
 * Settings packed into a shared register (bit flags, 2-bit enums, fan bytes) are written
   read-modify-write from its `hrNNN_internal` copy, so a write never clobbers the neighbouring settings.
 * A value shown undecoded is named *… (raw)*; its decoded text keeps the plain name.  The
-  operating mode is `State` (*Operating mode (raw)*) and `State_human` (*Operating mode*).
+  operating mode is `State` (*Operating mode (raw)*, as hex) and `State_human` (*Operating mode*).
   Faults and warnings are `FaultCode` / `WarningCode` (*Fault codes (raw)*, the 32-bit word),
   `FaultCode_human` / `WarningCode_human` (*Fault codes*, a list such as `E016 Relay fault,
   W003 Meter communication failure`) and the `FaultCode_summary` / `WarningCode_summary`
@@ -42,6 +42,11 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   *begin* / *end* rather than start / end, a *… based on* select first in the group it
   controls, *Battery discharge …*, *Battery … (lead-acid)*, *Parallel …*, and *L1-N* / *L2-N*.
   Selects that pick SOC or voltage offer *SOC* and *Voltage*.
+* *Battery discharge control based on* also decides whether the *Smart load* and *AC couple*
+  thresholds are read as SOC or voltage; they have no selector of their own.
+* *Export to grid* and its limit are on the 12000XP's own screen, but EG4's manual says the unit
+  can't sell back.  The firmware also needs its *Hybrid Mode* setting on before it exports, and
+  that one isn't in this config (rated medium).
 * Telemetry the inverter's own home screen shows is a normal sensor; everything else is in the
   `diagnostic` category.  So on the 12000XP the energy counters are diagnostic (its home screen
   shows none), while on the 18kPV the PV, charge, export and consumption energies are normal.
@@ -92,7 +97,7 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 * The fault and warning lists show codes only (`E016, W003`): the per-bit names aren't rated on
   the 6000XP, whose LCD shows just the number.
 * *Generator L1-N voltage* / *Generator L2-N voltage* (IR 195/196) are the LCD's Gen1/Gen2 pages.
-* *Battery lithium type (raw)* is a number: none of the brand values is proven on the 6000XP.
+* *Battery protocol (raw)* is a number: none of the brand values is proven on the 6000XP.
 * Write ranges are what the 6000XP factory accepts (e.g. charge and discharge currents 0-110 A,
   *Grid input power limit* to 8.0 kW, *Generator input power limit* to 7370 W), where its manual differs.
 * HR 11 always reads 0 on the 6000XP, but its commands work in emulation, so *Reset all settings to default*
@@ -111,7 +116,7 @@ one you build; its `packages:` block folds in the other two, plus the shared `co
 * `12000xp.yaml` itself: the Modbus bus and controllers, the settings-refresh script, and the
   few entities that are neither (WiFi signal).
 * `common.yaml`, shared by every model: API, OTA, Wi-Fi and the inverter clock (HR 12-14):
-  its sync, *Force sync time* and *Inverter clock*.
+  its daily sync and *Force sync time*.
 
 `18kpv.yaml` and `6000xp.yaml` are split the same way.  Ids are shared across the three files, so a template in
 one can read an entity in another.  Copy all three (and `common.yaml` and `m5stack-atom-tail485.yaml`) when you take a config.

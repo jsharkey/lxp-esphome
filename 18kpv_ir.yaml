@@ -3,7 +3,8 @@
 # packages: block; ids are shared across the files.
 
 text_sensor:
-  - platform: template
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
     # what: The inverter's operating state as a one-byte code (high byte 0), per the Modbus PDF's
     #       Table 9; the running codes are built from mode bits (PV on-grid, PV charge, battery
     #       on-grid, AC charge, battery off-grid, PV off-grid). 12000XP: the DSP's mode byte relayed
@@ -18,14 +19,48 @@ text_sensor:
     id: State_human
     name: "Operating mode"
     icon: mdi:state-machine
-    update_interval: never
+    register_type: read
+    address: 0
+    response_size: 2
+    raw_encode: HEXBYTES
     lambda: |-
-      if (std::isnan(id(State).state)) return {};
-      switch ((uint16_t) id(State).state) {
+      // HEXBYTES gives the register big-endian, as four hex digits; the code is the low byte.
+      if (x.size() < 4) return {};
+      unsigned code = strtoul(x.substr(2, 2).c_str(), nullptr, 16);
+      switch (code) {
         case 0x00: return {"Standby"};
       }
       char buf[8];
-      snprintf(buf, sizeof(buf), "0x%02X", (unsigned) id(State).state);
+      snprintf(buf, sizeof(buf), "0x%02X", code);
+      return {std::string(buf)};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: The inverter's operating state as a one-byte code (high byte 0), per the Modbus PDF's
+    #       Table 9; the running codes are built from mode bits (PV on-grid, PV charge, battery
+    #       on-grid, AC charge, battery off-grid, PV off-grid). 12000XP: the DSP's mode byte relayed
+    #       by the safety CPU, passed through except that the ARM forces `0x02` during an update and
+    #       merges a PV-charge flag; it adds `0x11` Bypass and `0x19` PV Charge + Bypass, and a
+    #       fault does not change it. 18kPV: copied from a telemetry frame, set to `0x01` on DSP
+    #       link loss and `0x02` during an update; it also sends `0x60`, which no document names.
+    #       The 18kPV LCD shows the number only; the 6000XP shows it in hex.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#18kpv
+    # note: Only code 0x00 (standby) is rated above medium on the 18kPV, so State_human names only
+    #       Standby
+    # note: Other ESPHome projects may have labeled this State_code or the raw-hex State
+    # note: Shown as 0xNN, as the code tables write it
+    id: State
+    name: "Operating mode (raw)"
+    icon: mdi:state-machine
+    entity_category: diagnostic
+    register_type: read
+    address: 0
+    response_size: 2
+    raw_encode: HEXBYTES
+    lambda: |-
+      // HEXBYTES gives the register big-endian, as four hex digits; the code is the low byte.
+      if (x.size() < 4) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%02X", (unsigned) strtoul(x.substr(2, 2).c_str(), nullptr, 16));
       return {std::string(buf)};
   - platform: modbus_controller
     modbus_controller_id: inverter_1
@@ -287,7 +322,7 @@ text_sensor:
     #       `Run_Trace`, low byte `NextStatus`, two debug codes. 18kPV: `ExitReason1`, a raw debug
     #       code. No source lists the values.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
-    # note: Shown as four hex digits, like the 12000XP's Exit reason 1 (IR 582)
+    # note: Shown as 0xNNNN, like the 12000XP's Exit reason 1 (IR 582)
     id: VepsS
     name: "Exit reason 1 (raw)"
     icon: mdi:information-outline
@@ -296,6 +331,12 @@ text_sensor:
     address: 21
     response_size: 2
     raw_encode: HEXBYTES
+    lambda: |-
+      // HEXBYTES gives the register big-endian, as four hex digits.
+      if (x.size() < 4) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) strtoul(x.substr(0, 4).c_str(), nullptr, 16));
+      return {std::string(buf)};
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Not an EPS voltage on these models. 12000XP: `ExitReason2`'s upper 12 bits with a second
@@ -303,7 +344,7 @@ text_sensor:
     #       `ExitReason2` whole. 6000XP: the low nibble is an access level its LCD menu checks; the
     #       rest isn't traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#18kpv
-    # note: Shown as four hex digits, like the 12000XP's Exit reason 1 (IR 582)
+    # note: Shown as 0xNNNN, like the 12000XP's Exit reason 1 (IR 582)
     id: VepsT
     name: "Exit reason 2 (raw)"
     icon: mdi:information-outline
@@ -312,33 +353,14 @@ text_sensor:
     address: 22
     response_size: 2
     raw_encode: HEXBYTES
+    lambda: |-
+      // HEXBYTES gives the register big-endian, as four hex digits.
+      if (x.size() < 4) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) strtoul(x.substr(0, 4).c_str(), nullptr, 16));
+      return {std::string(buf)};
 
 sensor:
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: The inverter's operating state as a one-byte code (high byte 0), per the Modbus PDF's
-    #       Table 9; the running codes are built from mode bits (PV on-grid, PV charge, battery
-    #       on-grid, AC charge, battery off-grid, PV off-grid). 12000XP: the DSP's mode byte relayed
-    #       by the safety CPU, passed through except that the ARM forces `0x02` during an update and
-    #       merges a PV-charge flag; it adds `0x11` Bypass and `0x19` PV Charge + Bypass, and a
-    #       fault does not change it. 18kPV: copied from a telemetry frame, set to `0x01` on DSP
-    #       link loss and `0x02` during an update; it also sends `0x60`, which no document names.
-    #       The 18kPV LCD shows the number only; the 6000XP shows it in hex.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#18kpv
-    # note: Only code 0x00 (standby) is rated above medium on the 18kPV, so State_human names only
-    #       Standby
-    # note: Other ESPHome projects may have labeled this State_code or the raw-hex State
-    id: State
-    name: "Operating mode (raw)"
-    icon: mdi:state-machine
-    entity_category: diagnostic
-    register_type: read
-    address: 0
-    bitmask: 0x00FF
-    value_type: U_WORD
-    accuracy_decimals: 0
-    on_value:
-      - component.update: State_human
   - platform: template
     # what: Ppv_calc = Ppv1 + Ppv2 + Ppv3: the sum of the PV strings. The inverter serves no total
     #       PV power
@@ -403,6 +425,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#18kpv
     id: Vpv1
     name: 'PV1 voltage'
+    icon: mdi:solar-power
     register_type: read
     address: 1
     value_type: U_WORD
@@ -417,6 +440,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#18kpv
     id: Vpv2
     name: 'PV2 voltage'
+    icon: mdi:solar-power
     register_type: read
     address: 2
     value_type: U_WORD
@@ -432,6 +456,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#18kpv
     id: Vpv3
     name: 'PV3 voltage'
+    icon: mdi:solar-power
     register_type: read
     address: 3
     value_type: U_WORD
@@ -505,6 +530,7 @@ sensor:
     #       the 12000XP.
     id: Ppv1
     name: 'PV1 power'
+    icon: mdi:solar-power
     register_type: read
     address: 7
     value_type: U_WORD
@@ -520,6 +546,7 @@ sensor:
     #       the 12000XP.
     id: Ppv2
     name: 'PV2 power'
+    icon: mdi:solar-power
     register_type: read
     address: 8
     value_type: U_WORD
@@ -536,6 +563,7 @@ sensor:
     #       the 12000XP.
     id: Ppv3
     name: 'PV3 power'
+    icon: mdi:solar-power
     register_type: read
     address: 9
     value_type: U_WORD
@@ -784,6 +812,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
     id: Epv1_day
     name: 'PV1 energy today'
+    icon: mdi:solar-power
     register_type: read
     address: 28
     value_type: U_WORD
@@ -798,6 +827,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
     id: Epv2_day
     name: 'PV2 energy today'
+    icon: mdi:solar-power
     register_type: read
     address: 29
     value_type: U_WORD
@@ -813,6 +843,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
     id: Epv3_day
     name: 'PV3 energy today'
+    icon: mdi:solar-power
     register_type: read
     address: 30
     value_type: U_WORD
@@ -978,6 +1009,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
     id: Epv1_all
     name: 'PV1 energy lifetime'
+    icon: mdi:solar-power
     register_type: read
     address: 40
     value_type: U_DWORD_R
@@ -992,6 +1024,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
     id: Epv2_all
     name: 'PV2 energy lifetime'
+    icon: mdi:solar-power
     register_type: read
     address: 42
     value_type: U_DWORD_R
@@ -1007,6 +1040,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
     id: Epv3_all
     name: 'PV3 energy lifetime'
+    icon: mdi:solar-power
     register_type: read
     address: 44
     value_type: U_DWORD_R
@@ -1258,7 +1292,7 @@ sensor:
     #       not proven). Lead-acid on the 12000XP: a constant 30.0 V. 6000XP: served, not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
     id: DischgCutVolt
-    name: 'Battery discharge cut-off voltage'
+    name: 'Battery discharge end voltage'
     entity_category: diagnostic
     register_type: read
     address: 84
@@ -1861,6 +1895,7 @@ sensor:
     # note: Provisional user override in the analysis
     id: Paccouple
     name: 'AC couple power'
+    icon: mdi:solar-power-variant
     register_type: read
     address: 153
     value_type: U_WORD
