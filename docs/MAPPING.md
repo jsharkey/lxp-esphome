@@ -1013,19 +1013,11 @@ Neither do `datetime` entities (rule 14).
 
 The YAMLs were last brought in line with lxp-firmware `main` at:
 
-    analysis-base: e80149a
-    ahead of base: 8cc7318, 2c982ab, be4810f (HR 177: 18kPV unit and writes, over-limit warning, XP DSP behaviour),
-                   159ae27 (generator boost, cool time, leg voltages, 18kPV generator charge selector),
-                   e435a9a (6000XP arc alarm; HR 75/201 and AC First on the XPs),
-                   527d90f (IR 81/82/84 on the 6000XP, IR 98 on the XPs),
-                   592096a (IR 126 bit 8 on the XPs),
-                   bf607c0 (IR 77 bit 2 on the 6000XP),
-                   9d70490, 5eb576a (18kPV IR 0 codes),
-                   6eab951, 8675c0a (IR 77 bit 4 and IR 232 on the XPs)
+    analysis-base: f143a3f
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
-An `ahead of base:` line lists later commits already applied out of turn, so
-the next pass skips them.
+If later commits are applied out of turn, list them on an `ahead of base:` line
+under it, so the next pass skips them.
 Update the line in the same commit as the YAML change. For the next pass, start
 from the delta rather than the whole map:
 
@@ -1047,10 +1039,6 @@ overrides).
 
 In `fields.md`, a unit, scale or decimals that differs by model reads
 `%; 18kPV: kW`: the 12000XP's value, then each model that differs.
-
-The 2026-12 move of every register doc to that layout (one section per model) is a
-large diff but changes no description and no name an entity here uses, and moves no
-rating across high. For that commit, compare ratings and units, not text.
 
 ## Open questions
 

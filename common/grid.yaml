@@ -99,7 +99,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Not a T-phase voltage on these models. 12000XP: a status word with bit 10 = generator
     #       charging active (set by the ARM) and bit 11 a confirmation flag the generator-charge
-    #       logic tests; the other bits aren't traced. 18kPV: a count of grid on/off switches, raw.
+    #       logic tests; the other bits aren't traced. 18kPV: a count of grid on/off switches (the
+    #       DSP's state moving between grid-tied and off-grid, either way), one u16, raw, wraps at
+    #       65535. It holds only that count; the OCP count printed next to it on the LCD is IR 67.
     #       6000XP: served, not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#18kpv
     # note: Other ESPHome projects may have labeled this lux_grid_voltage_t or grid_voltage_t; those
