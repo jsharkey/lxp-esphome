@@ -55,6 +55,14 @@ esphome:
       - delay: 15s
       - script.execute: hold_refresh
 
+# ESPHome logs every value it reads at DEBUG, changed or not and without a name, which buries
+# everything else.  Leave those out; write_holding logs each write to the inverter.
+logger:
+  logs:
+    modbus_controller.sensor: INFO
+    modbus.number: INFO
+    modbus_controller.select: INFO
+
 api:
   encryption:
     key: !secret api_key
@@ -214,6 +222,11 @@ script:
                 start_address: !lambda 'return reg;'
                 value: !lambda 'return word;'
                 on_sent:
+                  # The log of what was changed.  A write that fails also logs a warning below.
+                  - lambda: |-
+                      const int value = (request[3] << 8) | request[4];
+                      ESP_LOGI("lxp", "HR %d write sent: %d (0x%04X)",
+                               (request[1] << 8) | request[2], value, value);
                   # Re-read everything (settings and telemetry) at once instead of waiting for
                   # the next poll: the factory refuses some writes with an exception (out of
                   # range, or gated), and the re-read puts the real values and the
