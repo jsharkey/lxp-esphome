@@ -130,7 +130,8 @@ Each rule is marked:
 
 4a. **A shared group keeps all its entities in one file** (current, owner decision
    2026-12). `common/common_<group>.yaml` (`common_generator.yaml`, `common_grid.yaml`,
-   `common_eps.yaml`, `common_pv.yaml`, `common_battery.yaml`, `common_ac_first.yaml`) holds every
+   `common_eps.yaml`, `common_pv.yaml`, `common_battery.yaml`, `common_ac_first.yaml`,
+   `common_ac_charge.yaml`) holds every
    entity of the group, for every model, including the ones only some models
    publish. What differs comes from the `vars:` of the package in each model YAML,
    named `<id>_<key>`:
@@ -168,16 +169,21 @@ Each rule is marked:
    - A field that also controls something outside the group on one model stays in
      that model's own file, with a `note:` in both files: the 18kPV's HR 179 bit 9
      (`ACChgOperatingMode`) selects for grid and generator charging alike, so it's
-     in `18kpv_hr.yaml`, not `common_generator.yaml`. HR 91 `EPSFreqSet` is per-model
+     in `18kpv_hr.yaml`, not `common_generator.yaml` or `common_ac_charge.yaml`. HR 91 `EPSFreqSet` is per-model
      for the same reason: on the 18kPV it's also the rated grid frequency.
    - **Not in `common_grid.yaml`**: HR 91 (above), grid peak-shaving, AC charging from
-     the grid and HR 59-62, which are groups of their own.
+     the grid (`common_ac_charge.yaml`) and HR 59-62, which are groups of their own.
    - **Not in `common_battery.yaml`**: `LithiumType` (HR 0 bits 10-14), a named list on
      the 12000XP, a raw number on the 6000XP and not published on the 18kPV;
      `BatCapacityMirror` (HR 204), writable only on the 18kPV; and the discharge-control
      selector, a different register on the 18kPV (HR 179 bit 10, `DischgOperatingMode`)
      than on the others (HR 120 bits 4-5, `stSysEnable_DischgCtrlType`). They stay in
      each model's `_hr.yaml`.
+   - **Not in `common_ac_charge.yaml`**: the selectors of what AC charging is based on. HR 120
+     bits 1-3 (`stSysEnable_ACChargeType`) is a select with six options on the 12000XP and
+     6000XP but a switch on the 18kPV, and HR 179 bit 9 (above) is the 18kPV's alone. They
+     stay in each model's `_hr.yaml`. The rectifier readings (IR 17, 32, 48-49) aren't
+     settings, and stay in each model's `_ir.yaml`.
    - **EPS exceptions** (owner decision 2026-12): `common_eps.yaml` holds only what is
      the same on every model, so it takes no `vars:`. HR 90 `EPSVoltageSet` stays in
      each model's `_hr.yaml`, where its option list is easier to manage. HR 21 bits 0
