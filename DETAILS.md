@@ -45,8 +45,10 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
 * *Battery discharge control based on* also decides whether the *Smart load* and *AC couple*
   thresholds are read as SOC or voltage; they have no selector of their own.
 * *Export to grid* and its limit are on the 12000XP's own screen, but EG4's manual says the unit
-  can't sell back.  The firmware also needs its *Hybrid Mode* setting on before it exports, and
-  that one isn't in this config (rated medium).
+  can't sell back.  The page they are on only appears for some grid types, and not for the one our
+  captured unit is set to.  On that grid type the firmware also refuses *Hybrid Mode*, which
+  normal export needs (it isn't in this config).  *Export to grid* still matters with *AC couple*
+  on: it lets AC-coupled solar connect while the grid is present, so surplus may reach the grid.
 * Telemetry the inverter's own home screen shows is a normal sensor; everything else is in the
   `diagnostic` category.  So on the 12000XP the energy counters are diagnostic (its home screen
   shows none), while on the 18kPV the PV, charge, export and consumption energies are normal.

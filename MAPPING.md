@@ -76,8 +76,8 @@ Each rule is marked:
      word's.
    - Where no row describes the entity (a `_calc`, a `_human` built from several
      registers), `what:` says in our words what it shows, and for a
-     `_calc` gives the equation. An `hrNNN_internal` copy or `hrNNN_hex` debug
-     sensor says so and lists the register's fields.
+     `_calc` gives the equation. An `hrNNN_internal` copy says so and
+     lists the register's fields.
    - `via:` is the doc's path in lxp-firmware. In the 18kPV files, add `#18kpv` to
      point at the doc's 18kPV section, and in the 6000XP files
      `#6000xp`. If a field draws on several docs, give
@@ -120,13 +120,14 @@ Each rule is marked:
    | `_holding` | a holding register whose analysis name is also an input register's ID | `ChargeVoltRef_holding` (HR 99; IR 83 is `ChargeVoltRef`) |
    | `_hi`, `_lo`, `_bN` | one byte or bit of a register when the analysis names the register but not that part | `Foo_hi`, `Foo_b3` |
    | `_human` | a text template that shows another entity of ours the way the HMI/LCD or manual writes it (an enum code as its text, a version byte as hex). It's read-only and always sits next to the entity it decodes | `State_human`, `CntlVer_human`, `ACInputType_human` |
-   | `_hex` | a `disabled_by_default` diagnostic text sensor showing a whole register as `0xNNNN`, for debugging a bit split. It's named by register, because it covers every field in it, and is only for registers we split | `hr021_hex`, `hr110_hex` |
    | `_summary` | a `problem` binary sensor that is on when any bit of a fault or warning word is set (rule 23) | `FaultCode_summary`, `FaultCode_BMS_summary` |
    | `_internal` | an internal numeric copy of a whole register, used for read-modify-write edits (rule 13) or as the source of a template (HR 0/1 for *Model*). Named by register, never published | `hr068_internal`, `hr179_internal` |
    | `_calc` | any value the ESP calculates (a template, `integration` or `total_daily_energy` sensor that combines or derives readings), whether or not the device serves a value of the same name. It goes last, after any `_day` / `_all` | `Pload_calc`, `Ppv_calc`, `Epv_day_calc`, `Eload_all_calc`, `PFeps_calc` |
 
-   - `_human`, `_hex`, `_internal` and `_summary` are views of one register, not
+   - `_human`, `_internal` and `_summary` are views of one register, not
      calculations, so they don't take `_calc`.
+   - `_hex` is retired. We don't publish a split register's whole word, not even
+     disabled by default; its `hrNNN_internal` copy stays internal.
    - `_raw` is retired as an ID suffix, so it can't be mistaken for the
      ` (raw)` name tag of rule 6, which marks a published entity that shows a
      value undecoded.
@@ -163,8 +164,7 @@ Neither do `datetime` entities (rule 14).
      (raw)*, `MasterOrSlave`, `SingleOrThreePhase`, `CntlVer`) and for the
      warning words (*Warning codes (raw)*, *Warning codes*, *Warning codes
      summary*, and the *Battery warning codes …* BMS ones).
-   - The `_hex` debug sensors take the tag too (*HR 21 FuncEn raw* becomes
-     *HR 21 FuncEn (raw)*), and so does a raw word with no decoded view
+   - A raw word with no decoded view takes the tag too
      (`BatStatus_INV` *Battery status (inverter summary, raw)* becomes
      *Battery status (inverter summary) (raw)*). So does a debug or reason
      code nothing decodes, on every model that publishes it: IR 21 *Run trace
@@ -487,7 +487,6 @@ Neither do `datetime` entities (rule 14).
    | IR 95 *Battery status (inverter summary)* | hex | known flag bits (`0x10`, `0x02`, `0x01`), though the HMI prints decimal |
    | IR 21 *Run trace and next status* (12000XP, 6000XP) | hex | two one-byte codes in one word |
    | *Exit reason 1* / *2* (12000XP IR 582; 18kPV IR 21/22) | hex | the 12000XP HMI prints hex. The 18kPV LCD prints the same codes in decimal; hex on both, so they compare |
-   | *HR nnn …* (`_hex`) | hex | flag words and packed bytes |
    | IR 77 *AC input source*, IR 113 *Parallel role / phase*, HR 113 *Parallel composed phase* | number | enums of 0-3 |
    | HR 0 *Battery protocol* (6000XP) | number | the LCD shows a number |
    | 18kPV IR 13 *No discharge or charge reason*, IR 144 *… limit reason* | number | the LCD shows each byte as two decimal digits, one code per digit on IR 13 |
@@ -536,7 +535,6 @@ Neither do `datetime` entities (rule 14).
     - Writes are read-modify-write from the register's `hrNNN_internal` copy, so a
       write never clobbers its neighbours. If the copy hasn't been read yet,
       refuse the edit with a log warning rather than guess.
-    - Registers we split may also get a `hrNNN_hex` debug sensor (rule 5).
 
 14. **HH:MM settings use ESPHome `datetime` time entities** (current). A time
     of day stored as an hour byte and a minute byte (the AC charge, AC-first,
@@ -803,6 +801,9 @@ rating across high. For that commit, compare ratings and units, not text.
 
 ### Settled since the first draft
 
+- **`_hex` debug sensors removed** (2026-12, owner decision): the 17
+  `disabled_by_default` whole-register views (*HR 21 FuncEn (raw)* and so on)
+  are gone from all three models, and rule 5 retires the suffix.
 - **Per-pack battery entities removed** (2026-12, owner decision): the nine
   *Battery pack 1 …* entities (IR 5008-5026) left the 12000XP; see rule 3a.
 
