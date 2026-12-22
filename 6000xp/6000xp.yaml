@@ -29,6 +29,7 @@
 # and UART are in ../common/m5stack-atom-tail485.yaml; network and the clock in
 # ../common/common.yaml.
 # ../common/common_generator.yaml has the generator entities, input and holding registers alike.
+# ../common/common_eps.yaml has the EPS entities that are the same on every model.
 
 esphome:
   name: 6000xp
@@ -43,6 +44,7 @@ esphome:
 packages:
   hardware: !include ../common/m5stack-atom-tail485.yaml
   common: !include ../common/common.yaml
+  eps: !include ../common/common_eps.yaml
   generator: !include
     file: ../common/common_generator.yaml
     vars:
