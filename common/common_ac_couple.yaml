@@ -19,6 +19,7 @@
 # also carries the AC-coupled power, is in common_generator.yaml.
 
 defaults:
+  ACInputType_b2_internal: true
   Eaccouple_day_internal: true
   Eaccouple_all_internal: true
 
@@ -102,10 +103,10 @@ binary_sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#6000xp
     # note: Other ESPHome projects may have labeled this ac_couple_enabled
     # note: The analysis names the register (ACInputType) but not this bit, hence _b2
-    # note: One name on every model by owner decision, though on the 18kPV it only repeats the
-    #       ACCoupleEn switch, so it's on there even when AC couple hasn't engaged. Published
-    #       there anyway by owner decision (MAPPING.md rule 4a)
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it only repeats the
+    #       ACCoupleEn switch and doesn't say whether AC couple has engaged (MAPPING.md rule 4a)
     id: ACInputType_b2
+    internal: ${ACInputType_b2_internal}
     name: "AC couple active"
     icon: mdi:solar-power-variant
     register_type: read

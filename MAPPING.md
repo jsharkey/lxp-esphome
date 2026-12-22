@@ -165,9 +165,8 @@ Each rule is marked:
      models publish the register from the shared file, that one is internal there.
    - A register that only repeats another one is left out, even at high, with a
      `note:` on the one we keep: IR 13 `VacS` on the 12000XP and 6000XP is the
-     same RAM as IR 121 `GenVolt`. **Exception** (owner decision 2026-12): IR 77 bit 2
-     (`ACInputType_b2`) is published on the 18kPV, though it only repeats HR 179 bit 11
-     there.
+     same RAM as IR 121 `GenVolt`. Where only one model repeats it, it's internal
+     on that model: IR 77 bit 2 (`ACInputType_b2`) on the 18kPV, a copy of HR 179 bit 11.
    - A field that also controls something outside the group on one model stays in
      that model's own file, with a `note:` in both files: the 18kPV's HR 179 bit 9
      (`ACChgOperatingMode`) selects for grid and generator charging alike, so it's
@@ -486,9 +485,9 @@ Neither do `datetime` entities (rule 14).
      *RSD disable*, on = disabled.
    - **HR 179 bit 15** `GridAlwaysOn` is *Smart load on-grid always on* on
      every model: it's the smart-load port that stays on.
-   - **IR 77 bit 2** is *AC couple active* on every model (owner decision 2026-12). On the
-     12000XP and 6000XP that means enabled and engaged; on the 18kPV it only mirrors
-     the HR 179 bit 11 enable.
+   - **IR 77 bit 2** is *AC couple active* (enabled and engaged) on the 12000XP and 6000XP.
+     It's internal on the 18kPV, where it only mirrors the HR 179 bit 11 enable (owner
+     decision 2026-12).
    - **Numbered parts take a space**: *Fan 1 max speed*, *Fan 4 slope*, *DC
      bus 1 voltage*. *PV1*, *PV2*, *PV3* keep the screen's spelling.
    - **Temperatures are named by the LCD's code**, *Temperature (T1)* and
