@@ -36,6 +36,7 @@
 # ../common/common_battery.yaml has the battery entities, input and holding registers alike, and
 # the per-pack sub-devices.
 # ../common/common_pv.yaml has the PV entities, input and holding registers alike.
+# ../common/common_ac_charge.yaml has the AC charge settings.
 # ../common/common_ac_couple.yaml has the AC couple entities, input and holding registers alike.
 # ../common/common_ac_first.yaml has the AC First entities, input and holding registers alike.
 
@@ -133,6 +134,18 @@ packages:
       ChgFirstSOCLimit_max: 101
       PVChgFirstStopVolt_min: 40.0
       PVChgFirstStopVolt_max: 59.5
+  ac_charge: !include
+    file: ../common/common_ac_charge.yaml
+    vars:
+      # Published here; the other entities in the file that vary by model stay internal.
+      ACChgEndSOC_internal: false
+      ACChgBatCurrent_internal: false
+      # Values for this model.
+      ACChgStartVolt_min: 38.4
+      ACChgStartVolt_max: 57
+      ACChgEndVolt_min: 48
+      ACChgStartSOC_min: 1
+      ACChgBatCurrent_max: 110
   ac_first: !include ../common/common_ac_first.yaml
   ac_couple: !include
     file: ../common/common_ac_couple.yaml

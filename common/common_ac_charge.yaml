@@ -1,0 +1,459 @@
+# All the AC charge entities, for every model: the settings for charging the battery from the
+# grid (HR 21 bit 7, HR 66-73, HR 158-161 and HR 168).  Folded into each model YAML by its
+# packages: block; ids are shared across the files.
+#
+# What differs between models comes from the vars: of the model YAML's ac_charge: package,
+# named <id>_<key>:
+# - <id>_internal: false publishes an entity that not every model publishes.  The default
+#   below is true: the register is read but the entity never reaches Home Assistant, so a
+#   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
+# - The ranges have no default, on purpose: a model that leaves one out fails to build
+#   instead of taking another model's.
+# - An entity that only the 18kPV publishes has the 18kPV's own range written in place.
+#
+# The SOC that ends AC charging is HR 161 (ACChgEndSOC) on the 12000XP and 6000XP and HR 67
+# (ACChgSOCLimit) on the 18kPV.  Both are named AC charge end SOC, so a model must publish only
+# one of them.
+#
+# Expects the model YAML to define hr021_internal, the whole-register copy that the AC charge
+# switch is written from, and the write_holding script.
+#
+# Per model, in their own _hr.yaml, are the selectors of what AC charging is based on:
+# - HR 120 bits 1-3 (stSysEnable_ACChargeType): six options on the 12000XP and 6000XP, but an
+#   on/off switch on the 18kPV.
+# - HR 179 bit 9 (ACChgOperatingMode): 18kPV only, and it selects for generator charging too.
+#
+# The AC First windows (HR 152-157), when the grid takes the loads, are in common_ac_first.yaml.
+
+defaults:
+  FuncEn_ACChargeEn_internal: true
+  ACChgPowerCMD_internal: true
+  ACChgSOCLimit_internal: true
+  ACChgEndSOC_internal: true
+  ACChgBatCurrent_internal: true
+
+sensor:
+  # what: Internal copy of the whole HR 68 word, for read-modify-write of its fields or as a
+  #       template source (ACChgStartHour, ACChgStartMinute).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#6000xp
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr068_internal, name: 'HR 68 internal', internal: true, register_type: holding, address: 68, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 69 word, for read-modify-write of its fields or as a
+  #       template source (ACChgEndHour, ACChgEndMinute).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#6000xp
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr069_internal, name: 'HR 69 internal', internal: true, register_type: holding, address: 69, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 70 word, for read-modify-write of its fields or as a
+  #       template source (ACChgStartHour1, ACChgStartMinute1).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#6000xp
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr070_internal, name: 'HR 70 internal', internal: true, register_type: holding, address: 70, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 71 word, for read-modify-write of its fields or as a
+  #       template source (ACChgEndHour1, ACChgEndMinute1).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#6000xp
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr071_internal, name: 'HR 71 internal', internal: true, register_type: holding, address: 71, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 72 word, for read-modify-write of its fields or as a
+  #       template source (ACChgStartHour2, ACChgStartMinute2).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#6000xp
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr072_internal, name: 'HR 72 internal', internal: true, register_type: holding, address: 72, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 73 word, for read-modify-write of its fields or as a
+  #       template source (ACChgEndHour2, ACChgEndMinute2).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#6000xp
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr073_internal, name: 'HR 73 internal', internal: true, register_type: holding, address: 73, value_type: U_WORD, accuracy_decimals: 0}
+
+number:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Grid (AC) charging power limit. On the 18kPV the register is 0.1 kW (raw 120 = 12.0 kW),
+    #       capped at the rated power, and the firmware turns it into % of rated internally. The
+    #       12000XP and 6000XP store 0-100 with no traced consumer, so their unit isn't proven (the
+    #       Modbus PDF says %); don't apply the 18kPV's kW scaling to them.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    # note: Other ESPHome projects may have labeled this ac_charge_power_percent; the unit here is
+    #       0.1 kW, not percent
+    # note: Unit is 0.1 kW on the 18kPV (the PDF says %); the factory caps it at the rated power
+    #       (12.0 kW for model code 6).
+    # note: Published on the 18kPV only. Internal on the 12000XP, where the unit is not proven, and
+    #       on the 6000XP, which stores the value but never uses it. The range here is the 18kPV's
+    id: ACChgPowerCMD
+    name: 'AC charge power limit'
+    internal: ${ACChgPowerCMD_internal}
+    entity_category: config
+    register_type: holding
+    address: 66
+    value_type: U_WORD
+    unit_of_measurement: 'kW'
+    device_class: power
+    mode: box
+    min_value: 0
+    max_value: 12
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: 18kPV only: the SOC, whole %, at which grid charging stops; writes 6-100. Not served on
+    #       the 12000XP or 6000XP (reads 0), which use HR 161 for this.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    # note: Other ESPHome projects may have labeled this ac_charge_soc_limit
+    # note: The factory refuses 0-5 with the defaults loaded.
+    # note: Published on the 18kPV only. Internal on the 12000XP and 6000XP, which do not serve HR
+    #       67 (it reads 0) and stop at HR 161 (ACChgEndSOC) instead
+    id: ACChgSOCLimit
+    name: 'AC charge end SOC'
+    internal: ${ACChgSOCLimit_internal}
+    icon: mdi:battery-charging-high
+    entity_category: config
+    register_type: holding
+    address: 67
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0
+    max_value: 100
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Battery voltage, 0.1 V, at or below which AC (grid) charging starts when charging is by
+    #       voltage (12000XP AC Chg Based On 2 or 4). Range: 12000XP 38.4 V up to HR 159 (at most
+    #       57.0 V), default 46.4 V; 6000XP the same writes; 18kPV 40.0-54.0 V, boot 40.0 V, used
+    #       when HR 120 bit 1 is set in voltage mode (HR 179 b9).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#18kpv
+    # note: Other ESPHome projects may have labeled this ac_charge_start_voltage
+    # note: 12000XP: Modbus bounds untested; the PDF caps this at 52.0 V
+    # note: 6000XP: the factory accepts 38.4 V up to HR 159, at most 57.0 V (the manual says 35.4-52
+    #       V)
+    id: ACChgStartVolt
+    name: 'AC charge begin voltage'
+    entity_category: config
+    register_type: holding
+    address: 158
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: ${ACChgStartVolt_min}
+    max_value: ${ACChgStartVolt_max}
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Battery voltage, 0.1 V, at which AC charging stops in the by-voltage modes. Range:
+    #       12000XP from HR 158 (at least 48.0 V) to 59.0 V, default 48.0 V; 6000XP 48.0-59.0 V;
+    #       18kPV 42.0-59.0 V, boot 56.0 V.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#18kpv
+    # note: Other ESPHome projects may have labeled this ac_charge_end_voltage
+    id: ACChgEndVolt
+    name: 'AC charge end voltage'
+    entity_category: config
+    register_type: holding
+    address: 159
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: ${ACChgEndVolt_min}
+    max_value: 59
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: SOC, whole %, at or below which AC charging starts when charging is by SOC (12000XP mode
+    #       3 or 5). Range: 12000XP 1 % up to HR 161 (at most 90 %), default 20 %; 6000XP 1 % up to
+    #       HR 161; 18kPV 0-90 %, boot 5 %, used when HR 120 bit 1 is set in SOC mode.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#18kpv
+    # note: Other ESPHome projects may have labeled this ac_charge_start_soc
+    # note: 6000XP: the factory accepts 1 % up to HR 161; 90 % is the manual's top and the default
+    #       stop SOC
+    id: ACChgStartSOC
+    name: 'AC charge begin SOC'
+    icon: mdi:battery-charging-high
+    entity_category: config
+    register_type: holding
+    address: 160
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: ${ACChgStartSOC_min}
+    max_value: 90
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: SOC, whole %, at which AC charging stops in the by-SOC modes. Range: 12000XP from HR 160
+    #       (at least 20 %) to 100 %, default 100 %; 6000XP 20-100 %. Not served on the 18kPV, whose
+    #       stop SOC is HR 67.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#6000xp
+    # note: Other ESPHome projects may have labeled this ac_charge_end_soc
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which does not serve HR 161
+    #       (it reads 0) and stops at HR 67 (ACChgSOCLimit) instead
+    id: ACChgEndSOC
+    name: 'AC charge end SOC'
+    internal: ${ACChgEndSOC_internal}
+    icon: mdi:battery-charging-high
+    entity_category: config
+    register_type: holding
+    address: 161
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 20
+    max_value: 100
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Battery charge-current limit while charging from AC, in whole amps (stored internally as
+    #       0.1 A, served ÷ 10); default 30 A. 12000XP HMI max is a runtime model limit (250 A
+    #       seen); 6000XP writes accept 0-110 A; the manuals give 0-100, 0-125 and 0-250 A. Not
+    #       served on the 18kPV.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md#6000xp
+    # note: Other ESPHome projects may have labeled this ac_charge_battery_current
+    # note: 6000XP: range 0-110 A, what the factory accepts (the manual's 125 A is refused)
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which does not serve HR 168
+    #       (it reads 0)
+    id: ACChgBatCurrent
+    name: 'AC charge current limit'
+    internal: ${ACChgBatCurrent_internal}
+    entity_category: config
+    register_type: holding
+    address: 168
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    mode: box
+    min_value: 0
+    max_value: ${ACChgBatCurrent_max}
+    step: 1
+
+switch:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Lets the grid charge the battery: the 18kPV LCD's `AC charge`. The 12000XP ignores it
+    #       (its AC charge follows HR 120 bits 1-3), though its defaults set it.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
+    # note: Other ESPHome projects may have labeled this ac_charge_enable or flag_ac_charge
+    # note: Published on the 18kPV only. Internal on the 12000XP and 6000XP, which store the bit but
+    #       never use it: their AC charge follows HR 120 bits 1-3 (stSysEnable_ACChargeType)
+    id: FuncEn_ACChargeEn
+    name: 'AC charge'
+    internal: ${FuncEn_ACChargeEn_internal}
+    icon: mdi:battery-charging-high
+    entity_category: config
+    register_type: holding
+    address: 21
+    bitmask: 0x0080
+    write_lambda: |-
+      // HR 21 packs other settings: read-modify-write via hr021_internal.
+      if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0080) | ((((uint16_t) (x ? 1 : 0)) << 7) & 0x0080);
+      item->write_single_register(item->write_address(), word);
+      id(hr021_internal).publish_state(word);
+      return {};
+
+datetime:
+  - platform: template
+    # what: Start hour (0-23) of AC-charge window P1 (T1), low byte of HR 68. On the 12000XP the
+    #       windows apply in the time modes of AC Chg Based On (HR 120 = 1, 4, 5) and are pushed to
+    #       the DSP, which does the time gating. Served on all three models. The Overview's "only
+    #       while SOC and voltage are within the limits" condition is, on the 12000XP HMI and
+    #       manual, the combined modes 4/5 (mode 1 is time only); how the 18kPV and 6000XP combine
+    #       windows with limits is not traced. Start minute (0-59) of window P1, high byte of HR 68.
+    #       Otherwise as HR 68 lo.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_ac_charge_start_1
+    # note: Analysis fields ACChgStartHour (HR 68 low byte) and ACChgStartMinute (HR 68 high byte);
+    #       replaces the separate hour and minute numbers, which other configs may have labeled
+    #       ACChgStartHour / ACChgStartMinute
+    id: ACChgStart
+    name: "AC charge P1 begin"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr068_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr068_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 68 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(68, w);
+          id(hr068_internal).publish_state(w);
+  - platform: template
+    # what: End hour of window P1, low byte of HR 69. Otherwise as HR 68 lo. End minute of window
+    #       P1, high byte of HR 69. Otherwise as HR 68 lo.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_ac_charge_end_1
+    # note: Analysis fields ACChgEndHour (HR 69 low byte) and ACChgEndMinute (HR 69 high byte);
+    #       replaces the separate hour and minute numbers, which other configs may have labeled
+    #       ACChgEndHour / ACChgEndMinute
+    id: ACChgEnd
+    name: "AC charge P1 end"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr069_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr069_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 69 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(69, w);
+          id(hr069_internal).publish_state(w);
+  - platform: template
+    # what: Start hour of window P2 (T2), low byte of HR 70. Otherwise as HR 68 lo. Start minute of
+    #       window P2, high byte of HR 70. Otherwise as HR 68 lo.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_ac_charge_start_2
+    # note: Analysis fields ACChgStartHour1 (HR 70 low byte) and ACChgStartMinute1 (HR 70 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ACChgStartHour1 / ACChgStartMinute1
+    id: ACChgStart1
+    name: "AC charge P2 begin"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr070_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr070_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 70 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(70, w);
+          id(hr070_internal).publish_state(w);
+  - platform: template
+    # what: End hour of window P2, low byte of HR 71. Otherwise as HR 68 lo. End minute of window
+    #       P2, high byte of HR 71. Otherwise as HR 68 lo.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_ac_charge_end_2
+    # note: Analysis fields ACChgEndHour1 (HR 71 low byte) and ACChgEndMinute1 (HR 71 high byte);
+    #       replaces the separate hour and minute numbers, which other configs may have labeled
+    #       ACChgEndHour1 / ACChgEndMinute1
+    id: ACChgEnd1
+    name: "AC charge P2 end"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr071_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr071_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 71 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(71, w);
+          id(hr071_internal).publish_state(w);
+  - platform: template
+    # what: Start hour of window P3 (T3), low byte of HR 72. Otherwise as HR 68 lo. Start minute of
+    #       window P3, high byte of HR 72. Otherwise as HR 68 lo.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_ac_charge_start_3
+    # note: Analysis fields ACChgStartHour2 (HR 72 low byte) and ACChgStartMinute2 (HR 72 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ACChgStartHour2 / ACChgStartMinute2
+    id: ACChgStart2
+    name: "AC charge P3 begin"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr072_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr072_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 72 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(72, w);
+          id(hr072_internal).publish_state(w);
+  - platform: template
+    # what: End hour of window P3, low byte of HR 73. Otherwise as HR 68 lo. End minute of window
+    #       P3, high byte of HR 73. Otherwise as HR 68 lo.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_ac_charge_end_3
+    # note: Analysis fields ACChgEndHour2 (HR 73 low byte) and ACChgEndMinute2 (HR 73 high byte);
+    #       replaces the separate hour and minute numbers, which other configs may have labeled
+    #       ACChgEndHour2 / ACChgEndMinute2
+    id: ACChgEnd2
+    name: "AC charge P3 end"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr073_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr073_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 73 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(73, w);
+          id(hr073_internal).publish_state(w);
