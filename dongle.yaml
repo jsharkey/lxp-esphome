@@ -25,8 +25,23 @@ substitutions:
 
   # Set to true to never change a setting on the inverter.  The controls stay in Home
   # Assistant, but an edit is ignored and snaps back to the real value.  The inverter's clock
-  # is still kept set.  Changing this means flashing again.
+  # is still kept set, unless sync_inverter_clock is false too.  Changing this means flashing again.
   settings_read_only: false
+
+  # How often to read live values such as power, voltage and SOC.  60s is a good balance: faster is
+  # more responsive, but fills Home Assistant's history database sooner.  Not below 10s, as one
+  # read of everything takes several seconds.  Settings are read every 5 minutes, and everything
+  # is read again right after you change one.
+  telemetry_interval: 60s
+
+  # Set the inverter's clock every day, and after a daylight saving change.  Set to false if
+  # something else keeps it, such as the EG4 cloud.  With settings_read_only: true as well, nothing
+  # is ever written to the inverter.
+  sync_inverter_clock: true
+
+  # Where the dongle gets the time.  Left out, it's the public servers at pool.ntp.org, so set
+  # this to a server of your own if the dongle can't reach the internet.  A name or an IP address.
+  #ntp_server: 192.168.1.1
 
   # What to call the device: the name on your network (lowercase letters, digits and hyphens)
   # and the name in Home Assistant.  Left out, both are the model's, such as 18kpv and 18kPV.

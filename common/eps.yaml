@@ -104,6 +104,7 @@ sensor:
     device_class: power_factor
     entity_category: diagnostic
     accuracy_decimals: 2
+    update_interval: ${telemetry_interval}
     lambda: |-
       if (!(id(Seps).state > 0)) return NAN;
       return id(Peps).state / id(Seps).state;
@@ -246,6 +247,7 @@ sensor:
     device_class: power_factor
     entity_category: diagnostic
     accuracy_decimals: 2
+    update_interval: ${telemetry_interval}
     lambda: |-
       if (!(id(Seps_L1N).state > 0)) return NAN;
       return id(Peps_L1N).state / id(Seps_L1N).state;
@@ -278,6 +280,7 @@ sensor:
     device_class: power_factor
     entity_category: diagnostic
     accuracy_decimals: 2
+    update_interval: ${telemetry_interval}
     lambda: |-
       if (!(id(Seps_L2N).state > 0)) return NAN;
       return id(Peps_L2N).state / id(Seps_L2N).state;

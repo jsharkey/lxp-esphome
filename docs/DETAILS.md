@@ -112,6 +112,7 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 
 With `settings_read_only: true` in `dongle.yaml`, the only registers ever written are the
 inverter's clock (HR 12-14): the daily sync, the sync after a DST change and *Force sync time*.
+With `sync_inverter_clock: false` too, nothing is ever written, and *Force sync time* is hidden.
 
 * The settings stay in Home Assistant as the same entities, so turning this on or off doesn't
   break dashboards or automations.
@@ -156,7 +157,8 @@ The shared files:
   settings-refresh scripts, the `write_holding` script that makes every write, the
   `hrNNN_internal` copies of the registers that several groups share (HR 0, 1, 21, 110, 120, 179
   and 226) and the inverter clock (HR 12-14): its daily sync, a sync 5 minutes after a DST change,
-  and *Force sync time*.  It also has the serial number, model code and firmware version, the
+  and *Force sync time*.  `sync_inverter_clock: false` stops the two syncs but keeps the button, unless
+  the settings are read-only.  It also has the serial number, model code and firmware version, the
   *Standby* switch, and the HR 11 command buttons *Restart inverter* and *Reset all settings to
   default*.  It includes all the files below.
 * `common/generator.yaml`, shared by every model: all the generator entities.
@@ -191,7 +193,8 @@ The shared files:
   are in the model's own `_hr.yaml`.  It also reads the per-pack battery registers, and includes
   `common/battery_pack.yaml` (one pack's sub-device and entities) once per pack.
   `total_battery_packs` in `dongle.yaml` sets how many; changing it means flashing again.  A pack
-  that hasn't been found for about 5 minutes goes to unknown, and its device stays.
+  that hasn't been found for five reads in a row (about 5 minutes, at the default
+  `telemetry_interval`) goes to unknown, and its device stays.
 
 `18kpv/` and `6000xp/` are split the same way.  Ids are shared across all the files, so a template in
 one can read an entity in another.  Keep the directories side by side, as they are here, since the

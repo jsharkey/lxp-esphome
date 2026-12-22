@@ -73,7 +73,7 @@ globals:
     initial_value: '0'
 
 interval:
-  - interval: 60s
+  - interval: ${telemetry_interval}
     then:
       - script.execute: scan_packs
 
@@ -109,7 +109,8 @@ script:
                               id(pack_seen) |= 1UL << pack;
                             }
                   - delay: !lambda 'return 700 + random_uint32() % 700;'
-      # A pack missing from five scans in a row (about 5 minutes) goes to unknown.
+      # A pack missing from five scans in a row (about 5 minutes, at the
+      # default telemetry_interval) goes to unknown.
       - lambda: |-
           for (int pack = 0; pack < ${total_battery_packs}; pack++) {
             if (id(pack_seen) & (1UL << pack)) {

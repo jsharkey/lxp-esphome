@@ -633,13 +633,16 @@ Neither do `datetime` entities (rule 14).
      2026-12), as the 18kPV LCD's checkbox shows it. The 12000XP HMI's *Normal/Standby* isn't followed.
 
 10. **Telemetry and settings use separate controllers** (current). Input
-    registers go on `inverter_1` (60 s). Holding registers go on `inverter_1_hold`
-    (300 s), which is also re-read at boot and when the inverter comes back
+    registers go on `inverter_1` (`telemetry_interval`, 60 s by default). Holding
+    registers go on `inverter_1_hold` (300 s), which is also re-read at boot and when the inverter comes back
     online (`hold_refresh`). After every applied batch of edits (rule 15) both
     controllers are read at once (`full_refresh`: holding, then input), without
     waiting for their next interval. The re-read shows what the inverter
     actually kept, because the factory refuses some writes, and the telemetry
     shows the edit's effect right away.
+    - A template `sensor` or `text_sensor` built from input registers has
+      `update_interval: ${telemetry_interval}`. Without it, ESPHome's own 60 s default
+      applies whatever the user chose.
 
 11. **Entity category follows the HMI/LCD overview page** (current). Published
     telemetry that the inverter's main overview (home) page shows gets no
@@ -696,7 +699,8 @@ Neither do `datetime` entities (rule 14).
     analysis doesn't prove on that model, stays a read-only `diagnostic` sensor. Writes go through
     the edit queue (rule 15).
     - **Every write goes through the `write_holding` script** (owner decision 2026-12),
-      which is where `settings_read_only` refuses all but the clock (HR 12-14). So every
+      which is where `settings_read_only` refuses all but the clock (HR 12-14), and the clock
+      too when `sync_inverter_clock` is off. So every
       writable `number`, `select` and `switch` has a `write_lambda` that calls it, publishes
       the new value and returns `{}`. Without one, ESPHome writes the register itself.
       `tools/check_writes.py` checks this.
