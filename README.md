@@ -1,8 +1,35 @@
-ESPHome configs that connect to the RS485 Modbus port of these popular solar hybrid inverters:
+# lxp-esphome
+
+Watch and control your solar hybrid inverter locally, from a small ESP32 on its RS485 Modbus port.
+These [ESPHome](https://esphome.io/) configs support:
 
 * EG4 12000XP (LuxPower SNA-US 12K)
 * EG4 18kPV-12LV (LuxPower LXP-LB-US 12K)
 * EG4 6000XP (LuxPower SNA-US 6000)
+
+<p>
+  <img src="images/webui-overview.png" alt="Overview: PV, battery, grid and load, with a graph of the last 24 hours" width="40%">
+  <img src="images/webui-charge.png" alt="Advanced: the Charge settings, each with its register number and allowed range" width="40%">
+  <img src="images/webui-confirm.png" alt="On a phone: AC charge end SOC: change from 80 % to 90 %?" width="18%">
+</p>
+
+*The optional web interface, showing simulated values for an 18kPV.*
+
+* **A web page on the device itself.**  See PV, battery, grid and load at a glance, with a graph of the
+  last 24 hours.  Every published reading and setting is there too, sorted by topic, and it asks before it
+  changes anything.  It's [optional](#web-interface), and works on a phone.
+* **No internet, cloud or account needed.**  Everything is served from the device.  You don't even
+  need a Wi-Fi network: without one, the device brings up [its own password-protected
+  hotspot](#without-a-wi-fi-network), and the page works there too.
+* **Works with Home Assistant, if you have it.**  Home Assistant finds the device on your network, and
+  with its API key adds every reading and setting as a ready-named entity, plus a device for each
+  battery pack.  Without Home Assistant, the web page works on its own.
+* **Carefully traced registers and limits.**  We traced each register through the inverter's own
+  factory firmware and compared it with the manuals, and publish only what we rate high or very high
+  confidence on that model.  The range of each number you can set is the stricter of what the manual
+  says and what the firmware accepts, where both give one.  [How these configs were made](#how-these-configs-were-made) has more.
+* **Read-only if you want.**  One option blocks every change to the inverter's settings, apart from
+  keeping its clock set.
 
 ## How these configs were made
 
@@ -38,7 +65,14 @@ The most user-friendly way to get started is using M5Stack ATOM and TAIL485 modu
 * [M5Stack TAIL485](https://docs.m5stack.com/en/atom/tail485)
   (DigiKey [2221-T002-ND](https://www.digikey.com/en/products/result?keywords=2221-T002-ND))
 
-Then set up two files:
+Here they are wired into a 12000XP (left, using its 12V/GND quick-connectors) and an 18kPV (right):
+
+<p>
+  <img src="images/example-12000xp.jpg" alt="ATOM and TAIL485 wired into an EG4 12000XP" width="45%">
+  <img src="images/example-18kpv.jpg" alt="ATOM and TAIL485 wired into an EG4 18kPV" width="45%">
+</p>
+
+[Connecting to the inverter](#connecting-to-the-inverter) has the wiring.  First, set up two files:
 
 1. Copy `secrets.yaml.example` to `secrets.yaml` (git ignores it), and fill in your Wi-Fi and the
    API/OTA key (`openssl rand -base64 32`).
@@ -87,6 +121,27 @@ Then open the device's address, for example `http://18kpv.local`.  To change the
 variables at the top of `common/webui/webui.css`.  The graph's history is kept in RAM, so it starts over
 when the device restarts.  More in [DETAILS.md](docs/DETAILS.md#web-interface).
 
+### Without a Wi-Fi network
+
+If the device can't join your Wi-Fi for 90 seconds, it brings up a hotspot named after itself, such as
+`18kpv`.  Join it with the `wifi_password` from your `secrets.yaml`:
+
+* **For the web interface**, open `http://192.168.4.1`, if you [turned it on](#web-interface).  Your phone may
+  warn that this network has no internet, so choose to stay connected.
+* **To enter new Wi-Fi details**, for example after the password changes, use the page that pops up by
+  itself.  There's no need to take the device off the inverter to reflash.
+
+To always use it this way, set `wifi_ssid` to a name that doesn't exist and `wifi_password` to what the
+hotspot should use (at least 8 characters).  Also add this to the end of `dongle.yaml`.  Otherwise the
+device restarts every 15 minutes while nobody is on the hotspot, which clears the graph:
+
+```yaml
+wifi:
+  reboot_timeout: 0s
+```
+
+It then has no way to get the time, so it doesn't set the inverter's clock.
+
 ### More than one inverter
 
 If you have more than one inverter, set up `dongle.yaml` for the first.  Add a file for each of
@@ -102,27 +157,17 @@ packages:
   dongle: !include dongle.yaml
 ```
 
-If the device can't join your Wi-Fi (for example after the password changes), it brings up a
-hotspot named after itself.  Join it with the old Wi-Fi password and a captive portal lets you
-enter new Wi-Fi details, so there's no need to take it off the inverter to reflash.
+### Other hardware
 
-For other hardware, add your own file to `hardware/`, providing the same `uart_modbus_inverter_1` id,
+Add your own file to `hardware/`, providing the same `uart_modbus_inverter_1` id,
 and set `hardware` in `dongle.yaml` to its name.
 
-Then to connect to the inverter:
+### Connecting to the inverter
 
 1. Connect 12V/GND from the TAIL485 to 12V/GND quick-connectors on the inverter.
 1. Connect A/B from the TAIL485 to the inverter:
     * If your inverter has RS485 quick-connectors, you can connect directly to them.
     * Otherwise, find the 4-pin connector that routes out to the external HDMI dongle port, keeping track of the black and white wires.  Connect those black/white pins to A/B on the TAIL485.
-
-For example, here's how a 12000XP (left, wired to its 12V/GND quick-connectors) and an
-18kPV (right) are wired up:
-
-<p>
-  <img src="images/example-12000xp.jpg" alt="ATOM and TAIL485 wired into an EG4 12000XP" width="45%">
-  <img src="images/example-18kpv.jpg" alt="ATOM and TAIL485 wired into an EG4 18kPV" width="45%">
-</p>
 
 ## More details
 
