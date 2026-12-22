@@ -14,8 +14,8 @@
 #
 # Each reading has one category on every model, by owner decision (MAPPING.md rule 11).
 #
-# Expects the model YAML to define hr000_internal and hr110_internal, the whole-register
-# copies that the packed settings are written from.
+# hr000_internal and hr110_internal, the whole-register copies that the packed settings are
+# written from, are in core.yaml.
 #
 # Per model, in their own files: Battery protocol (HR 0 bits 10-14) and Battery discharge
 # control based on (HR 120 bits 4-5, 18kPV HR 179 bit 10), whose options differ, and the

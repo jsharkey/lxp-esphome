@@ -10,8 +10,8 @@
 # - The ranges have no default, on purpose: a model that leaves one out fails to build
 #   instead of taking another model's.
 #
-# Expects the model YAML to define hr179_internal, the whole-register copy that the AC couple
-# switch is written from.
+# hr179_internal, the whole-register copy that the AC couple switch is written from, is in
+# core.yaml.
 #
 # Smart load, which shares the port, is in smart_load.yaml.  The 18kPV's IR 123, which
 # also carries the AC-coupled power, is in generator.yaml.
