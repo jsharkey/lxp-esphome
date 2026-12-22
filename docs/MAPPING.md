@@ -172,6 +172,10 @@ Each rule is marked:
    - The exception is an entity only one model publishes: that model's numbers are written
      in place, with no substitution, since the others never show it (the 18kPV's grid connect and
      trip settings in `grid.yaml`). A second model that publishes it needs a substitution first.
+   - `<id>_kw_since` is for a register whose unit changed in a firmware update: the first
+     communication firmware (HR 9 high byte) with the new unit. The entity shows one unit
+     either way. HR 176 `MaxGridInputPower` is whole W before ceaa-07xx (12000XP) and
+     ccaa-xx12xx (6000XP).
    - `<id>_address` is for the same reading at another register on one model:
      `VgridL1N` / `VgridL2N` are IR 193/194 on the 12000XP and 6000XP, IR 140/141 on the
      18kPV (see rule 5).
@@ -749,6 +753,11 @@ Neither do `datetime` entities (rule 14).
       - AC couple (HR 220-223), 18kPV: the factory defaults (100 %, 255 %, 59.5 V, 80 V) lie above the
         manual's ranges, so they can be read but not set again from here. The start SOC goes to 99 %,
         which the newest manual tells you to use for frequency shifting, not the older portal's 80.
+      - `ACCoupleStartSOC` (HR 220), 12000XP: 99 %, the same (2026-12). The manual's
+        text gives no range, and wants the start within 5-10 % of an end that goes to 100 %, which
+        the 80 in its portal screenshot doesn't allow.
+      - `GenRatePower` (HR 177), 12000XP: firmware before ceaa-07xx accepts 18000 W, and that is its
+        default, but EG4 has since lowered the limit to 15000 W, so we offer no more than that.
       - Grid connect and trip points (HR 25-53), 18kPV: the EG4 manuals give no numbers, so these
         are the firmware's. The LuxPower LXP manual's trip limits belong to one grid standard (Rule 21),
         so they aren't applied.

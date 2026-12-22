@@ -1311,7 +1311,8 @@ number:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Cap on power drawn from the grid (AC input), in **0.1 kW** (not the Modbus PDF's W) on
-    #       the 12000XP and 6000XP. Writes are bounded by a runtime limit: 12000XP 24.0 kW
+    #       the 12000XP from ceaa-07xx and the 6000XP from ccaa-xx12xx; older firmware of both keeps
+    #       whole W. Writes are bounded by a runtime limit: 12000XP 24.0 kW
     #       standalone (999.0 kW once parallel, HR 112 ≠ 0), 6000XP 8.0 kW. The 18kPV accepts any
     #       word, scale not traced. How the firmware enforces the cap (e.g. by trimming charge
     #       power) is not traced.
@@ -1319,7 +1320,10 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
     # note: Other ESPHome projects may have labeled this max_ac_input_power or
     #       hold_max_ac_input_power
-    # note: 0.1 kW, not the Modbus PDF's W
+    # note: 0.1 kW, not the Modbus PDF's W, except on older firmware, which does keep whole W:
+    #       12000XP before ceaa-07xx (default 24000), 6000XP before ccaa-xx12xx (default 9000).
+    #       MaxGridInputPower_kw_since is the first communication firmware (HR 9 high byte) with
+    #       0.1 kW; both show as kW here
     # note: 12000XP: range 0-24.0 kW: the write limit is a runtime maximum, 24.0 kW standalone and
     #       999.0 kW once parallel (HR 112 not 0; setting HR 112 to parallel also sets this to
     #       999.0)
@@ -1340,9 +1344,15 @@ number:
     min_value: 0  # manual silent, firmware enforces 0
     max_value: ${MaxGridInputPower_max}
     step: 0.1
-    multiply: 10
+    lambda: |-
+      // x is the register itself: whole W or 0.1 kW, depending on the firmware.
+      if (std::isnan(id(hr009_internal).state)) return NAN;
+      const int firmware = (int) id(hr009_internal).state >> 8;
+      return x / (firmware < ${MaxGridInputPower_kw_since} ? 1000.0f : 10.0f);
     write_lambda: |-
-      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      if (std::isnan(id(hr009_internal).state)) { ESP_LOGW("lxp", "HR 9 not read yet"); return {}; }
+      const int firmware = (int) id(hr009_internal).state >> 8;
+      id(write_holding).execute(item->write_address(), lroundf(x * (firmware < ${MaxGridInputPower_kw_since} ? 1000 : 10)));
       item->publish_state(x);
       return {};
   - platform: modbus_controller

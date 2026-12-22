@@ -207,6 +207,8 @@ number:
     # note: Other ESPHome projects may have labeled this generator_max_power,
     #       max_generator_input_power or hold_max_generator_input_power
     # note: 12000XP and 6000XP: whole W
+    # note: 12000XP firmware before ceaa-07xx defaults to 18000 W and accepts up to that. It shows as
+    #       it is, above our range: EG4 lowered the limit to 15000 W (manual v1.1.4 on)
     # note: 12000XP: step 1 W: the register takes any whole watt from 0 to 15000 and nothing rounds
     #       it. The inverter's own screen moves in 500 W steps from whatever value is set. A write
     #       above the maximum is refused and the old value kept

@@ -13,6 +13,9 @@
 # hr179_internal, the whole-register copy that the AC couple switch is written from, is in
 # core.yaml.
 #
+# Whether the thresholds are SOC or voltage comes from Battery discharge control based on on the
+# 12000XP and 6000XP (each model's _hr.yaml).  What picks them on the 18kPV isn't traced.
+#
 # Smart load, which shares the port, is in smart_load.yaml.  The 18kPV's IR 123, which
 # also carries the AC-coupled power, is in generator.yaml.
 
@@ -121,8 +124,10 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
-    # note: 18kPV: 99 % is the start SOC the manual gives for frequency shifting. The portal
-    #       screenshot in the older v2.4.2 manual stops at 80
+    # note: The factory refuses a start above the end SOC (default 90 on the 12000XP and 6000XP), so
+    #       raise the end first
+    # note: 12000XP, 18kPV: 99 % is the start SOC the 18kPV manual gives for frequency
+    #       shifting. The 80 in the portal screenshots is only the web form's limit
     id: ACCoupleStartSOC
     name: 'AC couple start SOC'
     icon: mdi:solar-power-variant

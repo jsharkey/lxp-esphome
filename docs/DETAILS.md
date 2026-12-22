@@ -53,6 +53,10 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   shows none), while on the 18kPV the PV, charge, export and consumption energies are normal.
   The generator voltages (total, L1-N and L2-N) and *Generator frequency* are diagnostic on every
   model, by choice, and so are all the EPS sensors, the grid leg voltages and the grid import energies.
+* *Grid input power limit* (HR 176) shows kW whatever the firmware.  The register itself is whole watts
+  on older firmware, and 0.1 kW from ceaa-07xx (6000XP: ccaa-xx12xx).
+* *Generator input power limit* (HR 177) is 18000 W by default before ceaa-07xx, so it can show more
+  than the 15000 W that can be set here, which is the limit in EG4's manuals since v1.1.4.
 
 ## EG4 18kPV
 

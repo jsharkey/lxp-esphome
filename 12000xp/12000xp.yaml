@@ -96,6 +96,7 @@ substitutions:
   VgridL1N_address: 193
   VgridL2N_address: 194
   MaxGridInputPower_max: 24  # manual says 24, firmware enforces 24
+  MaxGridInputPower_kw_since: 7  # whole W on ceaa-03xx to -06xx, 0.1 kW from ceaa-07xx
 
   # PV (../common/pv.yaml).
   AFCIFlag_ArcAlarm_internal: false
@@ -119,7 +120,7 @@ substitutions:
   ACInputType_b2_internal: false
   Eaccouple_day_internal: false
   Eaccouple_all_internal: false
-  ACCoupleStartSOC_max: 80  # manual says 80, firmware enforces 101
+  ACCoupleStartSOC_max: 99  # manual says 80 (portal screenshot only), firmware enforces 101
   ACCoupleEndSOC_min: 0  # manual says 0, firmware enforces 0
   ACCoupleEndSOC_max: 100  # manual says 100, firmware enforces 101
   ACCoupleStartVolt_max: 59  # manual says 59.5, firmware enforces 59
