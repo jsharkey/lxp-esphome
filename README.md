@@ -120,9 +120,9 @@ without internet.  It's off by default, and then none of it is in the firmware. 
    a login: user `admin` and this password.
 1. Set `web_interface: true` in `dongle.yaml`, and flash again.
 
-Then open the device's address, for example `http://18kpv.local`.  To change the colors, edit the
-variables at the top of `common/webui/webui.css`.  The graph's history is kept in RAM, so it starts over
-when the device restarts.  More in [DETAILS.md](docs/DETAILS.md#web-interface).
+Then open the device's address, for example `http://18kpv.local`.  `color_scheme` in
+`dongle.yaml` picks its colors: `eg4`, like the EG4 Monitor Center, or `lux`, like LuxpowerTek's page.
+The graph's history is kept in RAM, so it starts over when the device restarts.  More in [DETAILS.md](docs/DETAILS.md#web-interface).
 
 ### Without a Wi-Fi network
 

@@ -12,9 +12,11 @@
 #include "esphome/core/component.h"
 #include "esphome/core/helpers.h"
 
-// Defined in main.cpp by __init__.py: the gzipped v3 interface and icons.
+// Defined in main.cpp by __init__.py: the gzipped v3 interface with icons, and color scheme.
 extern const uint8_t LXP_WEBUI_APP[];
 extern const size_t LXP_WEBUI_APP_SIZE;
+extern const uint8_t LXP_WEBUI_COLORS[];
+extern const size_t LXP_WEBUI_COLORS_SIZE;
 
 namespace esphome::lxp_webui {
 
@@ -67,7 +69,7 @@ class LxpWebUi final : public PollingComponent, public AsyncWebHandler {
 
   void accumulate_();
   void store_sample_();
-  void send_app_(AsyncWebServerRequest *request);
+  void send_gzip_(AsyncWebServerRequest *request, const char *type, const uint8_t *data, size_t size);
   void send_live_(AsyncWebServerRequest *request);
   void send_history_(AsyncWebServerRequest *request);
 
