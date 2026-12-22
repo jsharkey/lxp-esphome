@@ -23,6 +23,11 @@ substitutions:
   # at 0 for lead-acid, or if the battery doesn't talk to the inverter over CAN.
   total_battery_packs: 0
 
+  # Set to true to never change a setting on the inverter.  The controls stay in Home
+  # Assistant, but an edit is ignored and snaps back to the real value.  The inverter's clock
+  # is still kept set.  Changing this means flashing again.
+  settings_read_only: false
+
   # What to call the device: the name on your network (lowercase letters, digits and hyphens)
   # and the name in Home Assistant.  Left out, both are the model's, such as 18kpv and 18kPV.
   # Best chosen before the first flash, since a new name changes the device's address.

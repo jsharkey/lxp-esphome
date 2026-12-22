@@ -108,6 +108,25 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 * HR 11 always reads 0 on the 6000XP, but its commands work in emulation, so *Reset all settings to default*
   and *Restart inverter* are there. Neither has been tried on a real 6000XP.
 
+## Read-only settings
+
+With `settings_read_only: true` in `dongle.yaml`, the only registers ever written are the
+inverter's clock (HR 12-14): the daily sync, the sync after a DST change and *Force sync time*.
+
+* The settings stay in Home Assistant as the same entities, so turning this on or off doesn't
+  break dashboards or automations.
+* An edit is logged as a warning and shows for a few seconds, until the dongle has read the
+  settings again and puts the real value back.  If the inverter isn't answering, the edit shows
+  until it does.
+* A rejected edit leaves a blip in the entity's history, and an automation triggered by
+  that setting can fire on it.  An automation that repeats an edit until it sticks never stops.
+* *Restart inverter* and *Reset all settings to default* are hidden, as they have no value to snap
+  back.
+
+Every write goes through the `write_holding` script in `common/core.yaml`, which is what refuses
+the edit.  A `number` or `select` with no `write_lambda` would go around it, as ESPHome then writes
+the register itself.  `python3 tools/check_writes.py` finds any that do.
+
 ## File layout
 
 `dongle.yaml` is the one you build, for every model.  It has your settings, and
@@ -134,9 +153,10 @@ Each model's directory has three files:
 The shared files:
 
 * `common/core.yaml`: the device's name, API, OTA, Wi-Fi, the Modbus bus and controllers, the
-  settings-refresh scripts, the `hrNNN_internal` copies of the registers that several groups share
-  (HR 0, 1, 21, 110, 120, 179 and 226) and the inverter clock (HR 12-14): its daily sync, a sync 5
-  minutes after a DST change, and *Force sync time*.  It includes all the files below.
+  settings-refresh scripts, the `write_holding` script that makes every write, the
+  `hrNNN_internal` copies of the registers that several groups share (HR 0, 1, 21, 110, 120, 179
+  and 226) and the inverter clock (HR 12-14): its daily sync, a sync 5 minutes after a DST change,
+  and *Force sync time*.  It includes all the files below.
 * `common/generator.yaml`, shared by every model: all the generator entities.
 * `common/grid.yaml`, shared by every model: the grid readings, CT and grid settings, the
   grid connect window and the trip table.

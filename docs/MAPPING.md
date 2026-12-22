@@ -673,6 +673,11 @@ Neither do `datetime` entities (rule 14).
     a mirror of another register), or whose write range the
     analysis doesn't prove on that model, stays a read-only `diagnostic` sensor. Writes go through
     the edit queue (rule 15).
+    - **Every write goes through the `write_holding` script** (owner decision 2026-12),
+      which is where `settings_read_only` refuses all but the clock (HR 12-14). So every
+      writable `number`, `select` and `switch` has a `write_lambda` that calls it, publishes
+      the new value and returns `{}`. Without one, ESPHome writes the register itself.
+      `tools/check_writes.py` checks this.
     - **User overrides of the range** (owner decisions 2026-12): the manual's limit
       is used where the factory accepts far more than makes sense. Don't widen
       these back to the analysis range:
@@ -696,7 +701,8 @@ Neither do `datetime` entities (rule 14).
     charge-first, forced-discharge and peak-shaving periods) becomes one
     `datetime` entity with `platform: template` and `type: time`. It replaces
     the separate hour and minute `number`s.
-    - Its state comes from the register's `hrNNN_internal` copy. Its `set_action`
+    - Its state comes from the register's `hrNNN_internal` copy, whose `on_value` updates
+      it, so it has `update_interval: never`. Its `set_action`
       queues an edit of both bytes (rules 13, 15).
     - A start/end pair is two `datetime` entities, e.g. *AC charge P1 start* and
       *AC charge P1 end* (rule 7b). Each must pass rule 3 on its own.
