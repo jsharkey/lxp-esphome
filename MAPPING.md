@@ -99,7 +99,20 @@ Each rule is marked:
      override, a gated write. Also use it for the ID another ESPHome config used
      (`Other ESPHome projects may have labeled this <OldId>`), so people can find
      the field when they migrate. Leave that note out when the old ID is the
-     same as ours.
+     same as ours or differs only in case.
+     - List several old IDs in one note: `<A>, <B> or <C>`. After a `;`, say so
+       when the old ID would mislead: the other project means something the
+       register doesn't carry on this model, uses the same ID for a second
+       register, or implies another unit.
+     - The snake_case IDs were matched by register address, from each project's
+       source in 2026-12:
+       [nicolaERTT/esp32-luxpower](https://github.com/nicolaERTT/esp32-luxpower),
+       [jostd/esphome-luxpower-8k-10k](https://github.com/jostd/esphome-luxpower-8k-10k),
+       [paulsteigel/luxpower_sna](https://github.com/paulsteigel/luxpower_sna),
+       [selwynm99/luxpower_sna](https://github.com/selwynm99/luxpower_sna)
+       (older IDs of the same component) and
+       [lito1024/esp-luxpower](https://github.com/lito1024/esp-luxpower). They
+       are names to search for, not evidence of what a register means (rule 1).
    - For a one-line `{...}` entity, put the block directly above its line.
    - For a template entity, `via:` names the doc of the register(s) it's built
      from.
@@ -663,6 +676,10 @@ Neither do `datetime` entities (rule 14).
     - The model has to serve the register without an exception (rule 16).
     - Gaps in reads are fine: don't add `reuse_previous_range` or filler entities
       just to bridge one.
+    - Splitting a read around a gap costs an extra command. These are kept cheap with
+      `turnaround_time: 150ms` on the `modbus:` hub, the quiet time before each
+      command (ESPHome's default is 600 ms). Not yet checked on an inverter: if reads
+      time out or fail their CRC, raise it.
 
 ## Derived values
 

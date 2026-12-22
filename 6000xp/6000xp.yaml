@@ -70,6 +70,9 @@ packages:
 modbus:
   - uart_id: uart_modbus_inverter_1
     id: modbus_inverter_1
+    # Quiet time before each command.  ESPHome's default is 600ms, which adds up because
+    # reads split around the gaps (MAPPING.md rule 18) into dozens of commands per pass.
+    turnaround_time: 150ms
 
 modbus_controller:
   # Input registers (telemetry).
