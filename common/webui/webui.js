@@ -316,8 +316,25 @@ let lastTopic = null; // where Advanced opens again
 const entityOf = new WeakMap(); // by row
 // The settings, when built with settings_read_only.  The one button left, for the clock, still works.
 const locked = entity => Boolean(globalThis.LXP_READ_ONLY) && !["button", "binary_sensor"].includes(entity.domain);
-const readOnly = html("p", { class: "read-only" },
+const readOnly = html("p", { class: "topic-note" },
   "Settings are read-only here. To change them, set settings_read_only to false in dongle.yaml and flash again.");
+
+// The setting that picks SOC or voltage for AC couple and smart load is a battery discharge
+// setting, so it's under another topic.  Say so where people look for it.
+const BASIS = "Battery discharge control based on";
+const basisNote = html("p", { class: "topic-note", hidden: "" });
+function drawBasis(list, topic) {
+  const basis = list.entities.find(entity => entity.name === BASIS);
+  // Only proven where it's HR 120, on the 12000XP and 6000XP (IR153_235-beyond-spec.md).
+  const shown = basis && /^HR 120\b/.test(globalThis.LXP_REGISTERS?.[BASIS] ?? "") &&
+    topic === list.entities.find(entity => entity.name === "AC couple")?.sorting_group;
+  basisNote.hidden = !shown;
+  if (!shown) return;
+  basisNote.replaceChildren("AC couple and smart load start and end by ",
+    html("b", {}, unknown(basis.value) ? "SOC or voltage" : basis.value), ", as set by ",
+    link(BASIS, basis.sorting_group), " under ", basis.sorting_group,
+    ". It also picks which of the battery's discharge limits apply.");
+}
 
 function link(name, target, current) {
   const element = html("a", { href: `#${encodeURIComponent(target)}` }, name);
@@ -336,6 +353,7 @@ function drawTabs(app) {
   if (current) lastTopic = current;
   overview.hidden = Boolean(current);
   main.hidden = topics.hidden = !current;
+  drawBasis(list, current);
   readOnly.hidden = !current || !globalThis.LXP_READ_ONLY;
   tabs.replaceChildren(
     link("Overview", "", !current), link("Advanced", lastTopic ?? names[0] ?? ALL, Boolean(current)));
@@ -531,7 +549,7 @@ const every = (ms, refresh) => {
 await import("/webui/app.js"); // ESPHome's v3 interface
 const app = document.querySelector("esp-app");
 await app.updateComplete;
-app.shadowRoot.querySelector("main").before(tabs, overview, topics, readOnly);
+app.shadowRoot.querySelector("main").before(tabs, overview, topics, readOnly, basisNote);
 const list = app.shadowRoot.querySelector("esp-entity-table");
 await list.updateComplete;
 startConfirming(list);
@@ -541,3 +559,4 @@ await refreshLive();
 await refreshHistory();
 every(15e3, refreshLive);
 every(60e3, refreshHistory);
+every(5e3, () => drawBasis(list, chosen()));
