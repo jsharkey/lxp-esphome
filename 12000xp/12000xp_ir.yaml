@@ -129,14 +129,14 @@ text_sensor:
     raw_encode: HEXBYTES
     lambda: |-
       static const char *const NAMES[32] = {
-        "Internal communication fault", "Model fault", nullptr, "CT fail",
+        "Internal communication fault 1", "Model fault", nullptr, "CT fail",
         nullptr, nullptr, nullptr, nullptr,
-        "CAN communication fault", "No master", "Multiple masters", nullptr,
-        "Off-grid short circuit", "UPS reverse current", "Bus short circuit", "Phase error (3-phase)",
-        "Relay fault", "Internal communication fault", "Internal communication fault", "Bus voltage too high",
+        "Parallel communication fault", "No master", "Multiple masters", nullptr,
+        "EPS short circuit", "EPS reverse power", "Bus short circuit", "Parallel phase error",
+        "Relay fault", "Internal communication fault 2", "Internal communication fault 3", "Bus voltage too high",
         "Load connection fault", "PV voltage too high", "Hardware over-current", "Neutral fault",
         "PV short circuit", "Temperature over range", "Internal fault", nullptr,
-        "Sync signal lost", "Sync trigger lost", nullptr, "Internal communication fault",
+        "Sync signal lost", "Sync trigger lost", nullptr, "Internal communication fault 4",
       };
       if (x.size() < 8) return {};
       uint32_t w = strtoul(x.substr(0, 4).c_str(), nullptr, 16) |
@@ -204,13 +204,13 @@ text_sensor:
     lambda: |-
       static const char *const NAMES[32] = {
         "Battery communication failure", "AFCI communication failure", "AFCI high", "Meter communication failure",
-        "Battery BMS fault", nullptr, "RSD active", nullptr,
+        "Battery fault", nullptr, "RSD active", nullptr,
         "Firmware mismatch", "Fan stuck", nullptr, nullptr,
         nullptr, "Over temperature", nullptr, "Battery reversed",
         nullptr, "AC voltage out of range", "AC frequency out of range", nullptr,
         "PV isolation low", nullptr, "DC injection high", nullptr,
         nullptr, "Battery voltage high", "Battery voltage low", "Battery open",
-        "Inverter overload", "Inverter voltage high", nullptr, "Load DC voltage high",
+        "Inverter overload", "Inverter voltage high", nullptr, "Inverter DC voltage high",
       };
       if (x.size() < 8) return {};
       uint32_t w = strtoul(x.substr(0, 4).c_str(), nullptr, 16) |

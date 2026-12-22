@@ -390,7 +390,7 @@ number:
     # note: 18kPV: 0.1-0.3 min act as 0.4
     # note: 6000XP: rated high by user override, to publish it as on the 12000XP
     id: GenCoolTime
-    name: "Generator cool time"
+    name: "Generator cool-down time"
     icon: mdi:engine
     entity_category: config
     register_type: holding

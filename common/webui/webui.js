@@ -112,7 +112,7 @@ const note = html("p", { class: "note" });
 const table = html("div", { class: "scroll", hidden: "" });
 const tableButton = html("button", { type: "button", "aria-expanded": "false" }, "Show table");
 const panel = html("section", { class: "panel" },
-  html("div", { class: "top" }, html("h2", {}, "Input & Output Power, last 24 hours"), status, tableButton),
+  html("div", { class: "top" }, html("h2", {}, "Input & output power, last 24 hours"), status, tableButton),
   legend, chart, tip, note, table);
 const overview = html("section", { id: "overview" }, cards, panel);
 

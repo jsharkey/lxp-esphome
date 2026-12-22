@@ -243,7 +243,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
     # note: Other ESPHome projects may have labeled this FunctionEn2_OnGridAlwaysOn
     id: GridAlwaysOn
-    name: 'Smart load on-grid always on'
+    name: 'Smart load always on with grid'
     icon: mdi:transmission-tower
     entity_category: config
     register_type: holding

@@ -156,7 +156,7 @@ lxp_webui:
           names:
             - 'PV arc-fault alarm'
             - 'PV arc-fault protection'
-            - 'PV arc-fault clear'
+            - 'Clear PV arc fault'
             - 'PV isolation protection'
             - 'RSD disable'
             - 'RSD enable'
@@ -197,8 +197,8 @@ lxp_webui:
             - 'Battery protocol.*'
             - 'Battery shared'
             - 'Battery ECO'
-            - 'Battery warning SOC'
-            - 'Battery warning voltage'
+            - 'Battery low warning SOC'
+            - 'Battery low warning voltage'
         - title: Lead-acid
           names:
             - 'Battery capacity preset \(lead-acid\)'
@@ -215,7 +215,6 @@ lxp_webui:
             - 'Battery warning codes \(raw\)'
             - 'Battery status \(inverter summary\) \(raw\)'
             - 'Battery voltage \(inverter sample\)'
-            - 'Battery capacity mirror \(lead-acid\)'
     # Battery packs are sub-devices.  Each gets its own section, in this order.
     - sorting_group_id: topic_packs
       names:
@@ -248,11 +247,11 @@ lxp_webui:
         - title: Export
           names:
             - 'Export to grid'
-            - 'Export to grid limit'
+            - 'Export to grid power limit'
             - 'Zero export'
         - title: Setup
           names:
-            - 'Grid input power limit'
+            - 'Import from grid power limit'
             - 'AC input range'
             - 'Run without grid'
             - 'Micro-grid'
@@ -262,7 +261,7 @@ lxp_webui:
             - 'CT ratio'
             - 'CT direction reversed'
             - 'CT power offset'
-            - 'Grid CT connection'
+            - 'CT connected'
         - title: Details
           names:
             - 'Grid on-off count'
@@ -322,7 +321,7 @@ lxp_webui:
         - title: Load
           names:
             - 'Load power'
-            - 'Home load power'
+            - 'Load power without EPS'
             - 'Load energy today'
             - 'Load energy lifetime'
         - title: EPS
@@ -352,8 +351,8 @@ lxp_webui:
             - 'EPS L2-N energy lifetime'
         - title: Setup
           names:
-            - 'Off-grid output'
-            - 'Seamless switch'
+            - 'EPS output'
+            - 'EPS seamless switchover'
             - 'EPS nominal voltage'
             - 'EPS nominal frequency'
     - sorting_group_id: topic_generator
@@ -373,7 +372,7 @@ lxp_webui:
           names:
             - 'Generator input power limit'
             - 'Generator boost'
-            - 'Generator cool time'
+            - 'Generator cool-down time'
         - title: Charge
           names:
             - 'Generator charge based on'
@@ -396,7 +395,7 @@ lxp_webui:
             - 'AC charge based on'
             - 'AC charge power limit'
             - 'AC charge current limit'
-            - 'AC charge start threshold'
+            - 'AC charge wait for start threshold'
             - 'AC charge start SOC'
             - 'AC charge end SOC'
             - 'AC charge start voltage'
@@ -411,8 +410,8 @@ lxp_webui:
           names:
             - 'PV charge priority'
             - 'PV charge priority power limit'
-            - 'PV charge priority stop SOC'
-            - 'PV charge priority stop voltage'
+            - 'PV charge priority end SOC'
+            - 'PV charge priority end voltage'
             - 'PV charge priority P1 start'
             - 'PV charge priority P1 end'
             - 'PV charge priority P2 start'
@@ -434,7 +433,7 @@ lxp_webui:
           names:
             - 'Battery discharge control based on'
             - 'Battery discharge current limit'
-            - 'Battery discharge start power'
+            - 'Battery discharge start import power'
             - 'Battery discharge on-grid end SOC'
             - 'Battery discharge on-grid end voltage'
             - 'Battery discharge off-grid end SOC'
@@ -445,17 +444,17 @@ lxp_webui:
           names:
             - 'Forced discharge'
             - 'Forced discharge power limit'
-            - 'Forced discharge stop SOC'
-            - 'Forced discharge stop voltage'
+            - 'Forced discharge end SOC'
+            - 'Forced discharge end voltage'
             - 'Forced discharge P1 start'
             - 'Forced discharge P1 end'
             - 'Forced discharge P2 start'
             - 'Forced discharge P2 end'
             - 'Forced discharge P3 start'
             - 'Forced discharge P3 end'
-        - title: Grid peak-shaving
+        - title: Peak-shaving
           names:
-            - 'Grid peak-shaving'
+            - 'Peak-shaving'
             - 'Peak-shaving power limit 1'
             - 'Peak-shaving start SOC 1'
             - 'Peak-shaving start voltage 1'
@@ -463,10 +462,10 @@ lxp_webui:
             - 'Peak-shaving start SOC 2'
             - 'Peak-shaving start voltage 2'
             # Apart from the sets above, as nothing shows that T1 goes with set 1.
-            - 'Peak-shaving T1 start'
-            - 'Peak-shaving T1 end'
-            - 'Peak-shaving T2 start'
-            - 'Peak-shaving T2 end'
+            - 'Peak-shaving P1 start'
+            - 'Peak-shaving P1 end'
+            - 'Peak-shaving P2 start'
+            - 'Peak-shaving P2 end'
     - sorting_group_id: topic_ac_couple
       sections:
         - title: AC couple
@@ -485,7 +484,7 @@ lxp_webui:
             - 'Smart load active'
             - 'Smart load power'
             - 'Smart load'
-            - 'Smart load on-grid always on'
+            - 'Smart load always on with grid'
             - 'Smart load start PV power'
             - 'Smart load start SOC'
             - 'Smart load end SOC'
@@ -543,7 +542,7 @@ lxp_webui:
             - 'Fan 5 max speed'
         - title: Details
           names:
-            - 'OCP count'
+            - 'Over-current count'
     - sorting_group_id: topic_system
       sections:
         - title: Device

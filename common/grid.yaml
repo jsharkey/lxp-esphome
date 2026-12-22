@@ -1325,7 +1325,7 @@ number:
     # note: Published on the 18kPV. Internal by user override on the 12000XP and 6000XP (rated low),
     #       which can't export; the unit is another one there
     id: MaxBackFlow
-    name: "Export to grid limit"
+    name: "Export to grid power limit"
     internal: ${MaxBackFlow_internal}
     icon: mdi:transmission-tower-import
     entity_category: config
@@ -1366,7 +1366,7 @@ number:
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where the unit is not proven
     #       (medium)
     id: MaxGridInputPower
-    name: 'Grid input power limit'
+    name: 'Import from grid power limit'
     internal: ${MaxGridInputPower_internal}
     icon: mdi:transmission-tower-export
     entity_category: config
@@ -1570,7 +1570,7 @@ select:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#6000xp
     # note: HR 110 bits 5-6. Code 3 has no option (the 12000XP HMI renders `-`), so it shows nothing
-    # note: 12000XP: the HMI shows this row only while Grid CT connection (HR 226 bit 2) is on
+    # note: 12000XP: the HMI shows this row only while CT connected (HR 226 bit 2) is on
     # note: 6000XP: LCD setting 23 (`CT SET`) shows it as CT r 11000, 13000 or 12000
     id: FunctionEn1_CTSampleRatio
     name: 'CT ratio'
@@ -1689,7 +1689,7 @@ switch:
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which has no screen for it
     #       (low)
     id: GridCTConnection
-    name: 'Grid CT connection'
+    name: 'CT connected'
     internal: ${GridCTConnection_internal}
     icon: mdi:current-ac
     entity_category: config

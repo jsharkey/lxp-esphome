@@ -102,35 +102,6 @@ sensor:
 number:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: Selects how reactive power is commanded: 0 unity PF, 1 fixed PF, 2 default PF curve, 3
-    #       custom PF curve, 4/5 capacitive/inductive reactive %, 6 Q(V) curve, 7 Q(V) dynamic
-    #       (Modbus PDF meanings; no screen renders them). The 12000XP and 6000XP accept 0-6 (the
-    #       12000XP resets a stored 7 to 0); the 18kPV accepts 0-7. Default 0.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
-    # note: A number, not a select: no source rates the individual mode values on the 18kPV. The
-    #       Modbus PDF lists 0 unity PF, 1 fixed PF, 2 default PF curve, 3 custom PF curve, 4
-    #       capacitive Q %, 5 inductive Q %, 6 Q(V) curve, 7 Q(V) dynamic; those meanings are
-    #       unverified here
-    # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
-    #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
-    #       this range
-    id: ReactivePowerCMDType
-    name: 'Inverter reactive power mode'
-    icon: mdi:sine-wave
-    entity_category: config
-    register_type: holding
-    address: 59
-    value_type: U_WORD
-    mode: box
-    min_value: 0  # manual says 0, firmware enforces 0
-    max_value: 7  # manual says 7, firmware enforces 7
-    step: 1
-    write_lambda: |-
-      id(write_holding).execute(item->write_address(), lroundf(x));
-      item->publish_state(x);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
     # what: Cap on the inverter's active output power, in whole % of rated (0-100, default 100; a
     #       stored value above 100 loads as 100 on the 12000XP).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
@@ -237,7 +208,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
     # note: Other ESPHome projects may have labeled this forced_discharge_soc_limit
     id: ForcedDischgSOCLimit
-    name: 'Forced discharge stop SOC'
+    name: 'Forced discharge end SOC'
     icon: mdi:battery-arrow-down
     entity_category: config
     register_type: holding
@@ -258,7 +229,7 @@ number:
     #       V. Not served on the 12000XP or 6000XP. The stop behaviour is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: ForcedDischgStopVolt
-    name: 'Forced discharge stop voltage'
+    name: 'Forced discharge end voltage'
     icon: mdi:battery-arrow-down
     entity_category: config
     register_type: holding
@@ -306,7 +277,7 @@ number:
     #       traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     # note: Other ESPHome projects may have labeled this grid_peak_shaving_power
-    # note: Unit 0.1 kW. Writes are refused unless Grid peak-shaving (HR 179 bit 7) is on.
+    # note: Unit 0.1 kW. Writes are refused unless Peak-shaving (HR 179 bit 7) is on.
     id: PeakShavingPower1
     name: 'Peak-shaving power limit 1'
     icon: mdi:chart-bell-curve
@@ -418,7 +389,7 @@ number:
     # what: 18kPV only: grid peak-shaving power limit for set 2, 0.1 kW, 0-25.5 kW; writes need HR
     #       179 bit 7, as HR 206.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
-    # note: Unit 0.1 kW. Writes are refused unless Grid peak-shaving (HR 179 bit 7) is on.
+    # note: Unit 0.1 kW. Writes are refused unless Peak-shaving (HR 179 bit 7) is on.
     id: PeakShavingPower2
     name: 'Peak-shaving power limit 2'
     icon: mdi:chart-bell-curve
@@ -439,6 +410,40 @@ number:
       return {};
 
 select:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Selects how reactive power is commanded: 0 unity PF, 1 fixed PF, 2 default PF curve, 3
+    #       custom PF curve, 4/5 capacitive/inductive reactive %, 6 Q(V) curve, 7 Q(V) dynamic
+    #       (Modbus PDF meanings; no screen renders them). The 18kPV DSP acts on all of them but 3,
+    #       which it ignores. The 12000XP and 6000XP accept 0-6 (the 12000XP resets a stored 7 to
+    #       0); the 18kPV accepts 0-7. Default 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#hr-59-on-the-18kpv-what-the-dsp-does-with-each-mode
+    # note: The options are ours, named for what the 18kPV DSP was traced doing with each value.
+    #       Fixed power factor uses HR 62, and the capacitive and inductive modes use HR 61. The
+    #       watt-var curve follows output power, and the volt-var curve follows grid voltage
+    # note: Dynamic volt-var follows a moving average of the grid voltage, and does nothing unless
+    #       HR 1 bit 3 (US hardware) is set
+    # note: Value 3 (custom PF curve) has no option: the DSP has no code for it and holds the last
+    #       reactive power command. An inverter set to 3 shows nothing here
+    id: ReactivePowerCMDType
+    name: 'Inverter reactive power mode'
+    icon: mdi:sine-wave
+    entity_category: config
+    address: 59
+    value_type: U_WORD
+    optionsmap:
+      'Unity power factor': 0
+      'Fixed power factor': 1
+      'Watt-var curve': 2
+      'Capacitive reactive power': 4
+      'Inductive reactive power': 5
+      'Volt-var curve': 6
+      'Dynamic volt-var curve': 7
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Parallel role / system type, enum, with per-model value sets. 12000XP and 6000XP: 0 not
@@ -587,7 +592,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
     # note: Other ESPHome projects may have labeled this power_backup_enable or flag_eps_enable
     id: FuncEn_EPSEn
-    name: 'Off-grid output'
+    name: 'EPS output'
     icon: mdi:power-plug-battery
     entity_category: config
     register_type: holding
@@ -608,7 +613,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
     # note: Other ESPHome projects may have labeled this seamless_eps_switching
     id: FuncEn_SWSeamlesslyEn
-    name: 'Seamless switch'
+    name: 'EPS seamless switchover'
     icon: mdi:swap-horizontal
     entity_category: config
     register_type: holding
@@ -675,7 +680,7 @@ switch:
     # note: Turn this on before writing the peak-shaving powers (HR 206/232): the factory refuses
     #       them otherwise.
     id: GridPeakShavingEn
-    name: 'Grid peak-shaving'
+    name: 'Peak-shaving'
     icon: mdi:chart-bell-curve
     entity_category: config
     register_type: holding
@@ -727,7 +732,7 @@ switch:
     #       bit 9) does. Off ignores the start SOC/voltage: charging starts below the end SOC
     #       (HR 67), or 2.0 V below the end voltage (HR 159)
     id: stSysEnable_ACChargeType
-    name: "AC charge start threshold"
+    name: "AC charge wait for start threshold"
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
@@ -921,7 +926,7 @@ datetime:
     #       (HR 209 high byte); replaces the separate hour and minute numbers, which other configs
     #       may have labeled PeakShavingT1StartHour / PeakShavingT1StartMinute
     id: PeakShavingT1Start
-    name: "Peak-shaving T1 start"
+    name: "Peak-shaving P1 start"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -947,7 +952,7 @@ datetime:
     #       210 high byte); replaces the separate hour and minute numbers, which other configs may
     #       have labeled PeakShavingT1EndHour / PeakShavingT1EndMinute
     id: PeakShavingT1End
-    name: "Peak-shaving T1 end"
+    name: "Peak-shaving P1 end"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -973,7 +978,7 @@ datetime:
     #       (HR 211 high byte); replaces the separate hour and minute numbers, which other configs
     #       may have labeled PeakShavingT2StartHour / PeakShavingT2StartMinute
     id: PeakShavingT2Start
-    name: "Peak-shaving T2 start"
+    name: "Peak-shaving P2 start"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -999,7 +1004,7 @@ datetime:
     #       212 high byte); replaces the separate hour and minute numbers, which other configs may
     #       have labeled PeakShavingT2EndHour / PeakShavingT2EndMinute
     id: PeakShavingT2End
-    name: "Peak-shaving T2 end"
+    name: "Peak-shaving P2 end"
     icon: mdi:clock-outline
     entity_category: config
     type: time

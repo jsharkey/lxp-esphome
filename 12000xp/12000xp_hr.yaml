@@ -8,24 +8,6 @@ sensor:
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
   # note: Whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr178_internal, name: 'HR 178 internal', internal: true, register_type: holding, address: 178, value_type: U_WORD, accuracy_decimals: 0}
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Battery capacity in Ah (unit medium on the 12000XP). On the 12000XP and 6000XP it reads
-    #       the same RAM as HR 147 (12000XP `Lead-acid Capacity`); on the 18kPV it is a separate
-    #       store (`Lead capacity(Ah)`, writes 50-5000), HR 147 not being served there. 6000XP
-    #       writes 1-65535.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Other ESPHome projects may have labeled this LeadCapacity
-    # note: Mirrors HR 147 (same RAM), so it stays read-only; set the capacity with BatteryCapacity
-    id: BatCapacityMirror
-    name: "Battery capacity mirror (lead-acid)"
-    icon: mdi:car-battery
-    entity_category: diagnostic
-    register_type: holding
-    address: 204
-    value_type: U_WORD
-    unit_of_measurement: 'Ah'
-    accuracy_decimals: 0
   # what: Internal copy of the whole HR 246 word, for read-modify-write of its fields or as a
   #       template source (Fan3Slope, Fan3MaxSpeed, Fan4Slope, Fan4MaxSpeed).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
