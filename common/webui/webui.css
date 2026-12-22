@@ -106,12 +106,25 @@ input[type=range]::-moz-range-track { background: var(--accent); }
   font-family: inherit;
   font-size: 16px;
 }
-.entity-row select { max-width: 100%; }
+/* Every field starts at the same place: in a column of one width, at the right.  44vw is for phones. */
+.entity-row > :nth-child(3):has(> .range, > select, > input) {
+  --field: min(44vw, 230px);
+  flex: 0 0 var(--field);
+  max-width: none;
+}
+.entity-row select, .entity-row input[type=time] { width: 100%; margin: 4px 0; }
+.entity-row select { text-overflow: ellipsis; }
 /* A number: the field and its unit, with the limits below. */
-.entity-row > :nth-child(3):has(> .range) { justify-content: flex-end; gap: 6px; line-height: 44px; }
+.entity-row > :nth-child(3):has(> .range) {
+  display: grid;
+  grid-template-columns: 1fr 30px;
+  gap: 6px;
+  line-height: 44px;
+  text-align: left;
+}
 .entity-row > :nth-child(3) > .range { margin: 4px 0; }
 .range { display: grid; grid-template-columns: 1fr 1fr; }
-.range input { grid-area: 1 / 1 / 2 / 3; width: 104px; text-align: right; }
+.range input { grid-area: 1 / 1 / 2 / 3; width: 100%; text-align: right; }
 .range input:out-of-range { border-color: var(--fault); outline-color: var(--fault); }
 .range label { font-size: 12px; line-height: 1.25; color: var(--muted); white-space: pre; }
 .range label:first-child { text-align: right; }
@@ -137,6 +150,26 @@ input[type=range]::-moz-range-track { background: var(--accent); }
 }
 .entity-row.first-setting:first-child::before { content: none; }
 [hidden] { display: none !important; }
+
+/* ---- "Change from ... to ...?", added by webui.js ---- */
+
+dialog {
+  width: min(360px, 80vw);
+  padding: 20px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+dialog::backdrop { background: #0008; }
+dialog p { margin: 0 0 20px; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+dialog form { display: block; margin: 0; padding: 0; background: none; border: 0; }
+dialog div { display: flex; justify-content: flex-end; gap: 10px; }
+dialog button {
+  min-height: 40px; min-width: 90px; border: 1px solid var(--accent); border-radius: 4px;
+  font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+dialog button[value=""] { color: var(--text); background: none; border-color: var(--line); }
 
 /* ---- Tabs and topics, added by webui.js ---- */
 

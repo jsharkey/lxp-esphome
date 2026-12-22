@@ -153,7 +153,7 @@ side by side, since the includes are relative (`../common/...`).
 `common/common_webui.yaml` uses ESPHome's `web_server`, version 3, with these parts:
 
 * `common/webui/webui.css` (`css_include`): the color scheme, light and dark.
-* `common/webui/webui.js` (`js_include`): the overview and graph, and the tabs.  It also applies `webui.css` inside the
+* `common/webui/webui.js` (`js_include`): the overview and graph, the tabs, and the question before every change.  It also applies `webui.css` inside the
   v3 interface, whose parts a page's stylesheet can't reach.
 * `common/components/lxp_webui`: a small external component that records the history and serves the
   v3 interface itself.  When it builds, it takes the copy that ESPHome carries for `local: true`, and adds the

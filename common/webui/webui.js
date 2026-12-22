@@ -368,6 +368,104 @@ function startTabs(app) {
   drawTabs(app);
 }
 
+// ---- Confirming changes ----
+const unknown = value => value == null || ["", "NA", "nan"].includes(String(value));
+const sent = new Map(); // times just set, by entity: the device reports them up to a minute later
+
+function current(entity) {
+  if (entity.domain === "switch") return entity.state;
+  const time = sent.get(entity);
+  return time && time.before === entity.value ? time.value : entity.value;
+}
+
+function describe(entity, value) {
+  if (unknown(value)) return "unknown";
+  if (entity.domain === "switch") return value.toLowerCase();
+  if (entity.domain === "time") return value.slice(0, 5);
+  return entity.uom ? `${value} ${entity.uom}` : String(value);
+}
+
+function ask(question, yes) {
+  // Cancel comes first, so it has the focus.
+  const dialog = html("dialog", { "aria-label": question }, html("p", {}, question),
+    html("form", { method: "dialog" }, html("div", {},
+      html("button", { value: "" }, "Cancel"), html("button", { value: "yes" }, yes))));
+  return new Promise(resolve => {
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      resolve(dialog.returnValue === "yes");
+    });
+    overview.parentNode.append(dialog);
+    dialog.showModal();
+  });
+}
+
+function startConfirming(list) {
+  const root = list.shadowRoot;
+  let control = null; // used last
+  let edited = null; // a field with something typed that isn't sent yet
+  const typed = field => ["number", "time"].includes(field.type);
+
+  // Back to what the device has.  The list doesn't do it, because for it nothing changed.
+  const restore = (field, entity) => {
+    if (field?.localName === "esp-switch") {
+      field.shadowRoot.querySelector("input").checked = entity.state === "ON";
+    } else if (field && "value" in field) field.value = current(entity) ?? "";
+  };
+
+  // Every change goes through here: restAction is the list's only way to send one.
+  const send = list.restAction;
+  list.restAction = async (entity, action) => {
+    const field = control;
+    const [, key, value] = action.match(/^set\?(\w+)=(.*)$/s) ?? [];
+    const to = key ? decodeURIComponent(value) : { turn_on: "ON", turn_off: "OFF" }[action];
+    if (to === undefined) {
+      if (await ask(`${entity.name}: are you sure?`, "Yes")) send.call(list, entity, action);
+      return;
+    }
+    const from = current(entity);
+    const same = entity.domain === "number" ? Number(to) === Number(from) && !unknown(from)
+      : describe(entity, to) === describe(entity, from);
+    if (to === "" || same) return restore(field, entity);
+    const question =
+      `${entity.name}: change from ${describe(entity, from)} to ${describe(entity, to)}?`;
+    if (!await ask(question, "Change")) return restore(field, entity);
+    if (entity.domain === "time") sent.set(entity, { before: entity.value, value: to });
+    send.call(list, entity, action);
+  };
+
+  root.addEventListener("click", event => control = event.target, true);
+  root.addEventListener("input", event => {
+    if (typed(event.target)) edited = event.target;
+  }, true);
+  // Browsers report a change for every arrow key or part of a time.  Ask once, when leaving the
+  // field.  Not for Android's time picker, which keeps the field focused after it closes.
+  root.addEventListener("change", event => {
+    control = event.target;
+    const picker = control.type === "time" && /Android/.test(navigator.userAgent);
+    if (event.isTrusted && typed(control) && !picker) event.stopImmediatePropagation();
+    else edited = null;
+  }, true);
+  root.addEventListener("focusout", event => {
+    const field = event.target;
+    if (field !== edited) return;
+    edited = null;
+    // The device would refuse it: webui.css marks it red, above the limits.
+    if (field.validity.rangeUnderflow || field.validity.rangeOverflow) return;
+    field.dispatchEvent(new Event("change"));
+  });
+  root.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || !typed(event.target)) return;
+    event.preventDefault(); // or the same key press answers the question
+    event.target.blur();
+  });
+
+  // Once a drop-down has been used, browsers ignore the way the list updates it.
+  new MutationObserver(changes => {
+    for (const { target } of changes) if (target.hasAttribute("selected")) target.selected = true;
+  }).observe(root, { subtree: true, attributeFilter: ["selected"] });
+}
+
 // ---- Updates ----
 async function get(path) {
   const response = await fetch(path, { signal: AbortSignal.timeout(10000) });
@@ -409,7 +507,9 @@ await import("/webui/app.js"); // ESPHome's v3 interface
 const app = document.querySelector("esp-app");
 await app.updateComplete;
 app.shadowRoot.querySelector("main").before(tabs, overview, topics);
-await app.shadowRoot.querySelector("esp-entity-table").updateComplete;
+const list = app.shadowRoot.querySelector("esp-entity-table");
+await list.updateComplete;
+startConfirming(list);
 startTabs(app);
 new ResizeObserver(() => { if (chart.clientWidth) drawChart(); }).observe(panel);
 await refreshLive();
