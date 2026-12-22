@@ -108,6 +108,26 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 * HR 11 always reads 0 on the 6000XP, but its commands work in emulation, so *Reset all settings to default*
   and *Restart inverter* are there. Neither has been tried on a real 6000XP.
 
+## Read-only settings
+
+With `settings_read_only: true` in `dongle.yaml`, the only registers ever written are the
+inverter's clock (HR 12-14): the daily sync, the sync after a DST change and *Force sync time*.
+
+* The settings stay in Home Assistant as the same entities, so turning this on or off doesn't
+  break dashboards or automations.
+* An edit is logged as a warning, and the control snaps back in about 0.4 seconds.  Home Assistant
+  ignores an update that matches what it already has, so the dongle shows the edit for 250 ms
+  before it publishes the real value again.
+* So a rejected edit leaves a short blip in the entity's history, and an automation triggered by
+  that setting can fire on it.  An automation that repeats an edit until it sticks never stops.
+* *Restart inverter* and *Reset all settings to default* are hidden, as they have no value to snap
+  back.
+
+`components/settings_read_only/` does this when the config is built, to every setting on a
+`modbus_controller` and everything that calls the `write_holding` script, so a new setting needs
+nothing extra.  `write_holding` itself also refuses every register but the clock's.  Don't add a
+write that goes around both, such as a `modbus_client` action of its own.
+
 ## File layout
 
 `dongle.yaml` is the one you build, for every model.  It has your settings, and
@@ -136,6 +156,8 @@ The shared files:
 * `common/core.yaml`: the device's name, API, OTA, Wi-Fi, the Modbus bus and controllers, the
   settings-refresh scripts and the inverter clock (HR 12-14): its daily sync, a sync 5 minutes after
   a DST change, and *Force sync time*.  It includes all the files below.
+* `common/settings_read_only.yaml`: included only with `settings_read_only: true`; loads the
+  component described above.
 * `common/generator.yaml`, shared by every model: all the generator entities.
 * `common/grid.yaml`, shared by every model: the grid readings, CT and grid settings, the
   grid connect window and the trip table.

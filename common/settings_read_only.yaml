@@ -1,0 +1,9 @@
+# Makes every inverter setting read-only.  core.yaml includes this only when dongle.yaml has
+# settings_read_only: true.  What it does, and how, is in components/settings_read_only/.
+
+external_components:
+  # Relative to the file being built, so dongle.yaml has to stay at the top of the repo.
+  - source: {type: local, path: components}
+    components: [settings_read_only]
+
+settings_read_only:

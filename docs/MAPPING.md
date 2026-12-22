@@ -663,6 +663,9 @@ Neither do `datetime` entities (rule 14).
     a mirror of another register), or whose write range the
     analysis doesn't prove on that model, stays a read-only `diagnostic` sensor. Writes go through
     the edit queue (rule 15).
+    - **Every write must respect `settings_read_only`** (owner decision 2026-12). It covers
+      `modbus_controller` entities and anything that calls the `write_holding` script, so
+      write only in those two ways. The clock (HR 12-14) is the one exception.
     - **User overrides of the range** (owner decisions 2026-12): the manual's limit
       is used where the factory accepts far more than makes sense. Don't widen
       these back to the analysis range:

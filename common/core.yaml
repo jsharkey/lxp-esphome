@@ -15,6 +15,7 @@
 substitutions:
   # Set in dongle.yaml.
   modbus_address: 1
+  settings_read_only: false
 
 packages:
   eps: !include eps.yaml
@@ -27,6 +28,8 @@ packages:
   smart_load: !include smart_load.yaml
   # Only the models that have AC First windows (MAPPING.md rule 4a).
   ac_first: !include {file: ac_first.yaml, condition: "${supports_ac_first}"}
+  # Rejects every settings edit; only the clock is still written.
+  settings_read_only: !include {file: settings_read_only.yaml, condition: "${settings_read_only}"}
 
 esphome:
   # OTA encryption: {} taking the api key needs a recent ESPHome.
@@ -175,32 +178,44 @@ script:
       reg: int
       word: int
     then:
-      - modbus_client.write_single_register:
-          modbus_id: modbus_inverter_1
-          address: ${modbus_address}
-          start_address: !lambda 'return reg;'
-          value: !lambda 'return word;'
-          on_sent:
-            # Re-read everything, as on_command_sent does for entity writes.
-            - script.execute: full_refresh
-          on_response:
-            - lambda: 'id(write_retries) = 0;'
-          on_error:
-            - lambda: |-
-                id(write_retries) = 0;
-                ESP_LOGW("lxp", "HR %d write refused by the inverter: exception %d",
-                         (request[1] << 8) | request[2], (int) exception_code);
-          on_no_response: !lambda |-
-            // Up to 4 retries, the modbus_controller default.
-            if (id(write_retries) < 4) {
-              id(write_retries)++;
+      - if:
+          condition:
+            # With settings_read_only, only the inverter clock (HR 12-14) can be written.
+            lambda: |-
+              #ifdef USE_SETTINGS_READ_ONLY
+              return reg >= 12 && reg <= 14;
+              #else
               return true;
-            }
-            id(write_retries) = 0;
-            ESP_LOGW("lxp", "HR %d write got no reply", (request[1] << 8) | request[2]);
-            return false;
-          on_not_sent:
-            - lambda: 'ESP_LOGW("lxp", "HR %d write not sent", (request[1] << 8) | request[2]);'
+              #endif
+          then:
+            - modbus_client.write_single_register:
+                modbus_id: modbus_inverter_1
+                address: ${modbus_address}
+                start_address: !lambda 'return reg;'
+                value: !lambda 'return word;'
+                on_sent:
+                  # Re-read everything, as on_command_sent does for entity writes.
+                  - script.execute: full_refresh
+                on_response:
+                  - lambda: 'id(write_retries) = 0;'
+                on_error:
+                  - lambda: |-
+                      id(write_retries) = 0;
+                      ESP_LOGW("lxp", "HR %d write refused by the inverter: exception %d",
+                               (request[1] << 8) | request[2], (int) exception_code);
+                on_no_response: !lambda |-
+                  // Up to 4 retries, the modbus_controller default.
+                  if (id(write_retries) < 4) {
+                    id(write_retries)++;
+                    return true;
+                  }
+                  id(write_retries) = 0;
+                  ESP_LOGW("lxp", "HR %d write got no reply", (request[1] << 8) | request[2]);
+                  return false;
+                on_not_sent:
+                  - lambda: 'ESP_LOGW("lxp", "HR %d write not sent", (request[1] << 8) | request[2]);'
+          else:
+            - lambda: 'ESP_LOGW("lxp", "HR %d not written: settings are read-only", reg);'
 
 globals:
   # Retries used so far by write_holding.
