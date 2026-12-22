@@ -764,9 +764,11 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: Generator input-power cap. **Unit differs by model:** whole watts on the 12000XP
     #       (default 15000, max 15000 single / 65534 parallel) and 6000XP (0-7370 W); **0.1 kW** on
-    #       the 18kPV (default 12.0 kW), where any word is accepted and the ARM flags generator power
-    #       above the setting + 500 W. On the 12000XP it is pushed to the DSP. The "90 % of the
-    #       generator" behaviour the manuals describe is not traced.
+    #       the 18kPV (default 12.0 kW), where any word is accepted and the ARM raises warning bit 10
+    #       (`AC over load`) after 60 s of generator power above the setting + 500 W. The 12000XP
+    #       and 6000XP ARMs have no such check. All three push it to the DSP (the 18kPV only in
+    #       generator or Micro-grid mode). The "90 % of the generator" behaviour the manuals
+    #       describe is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
     id: GenRatePower
     name: 'Generator input power limit'

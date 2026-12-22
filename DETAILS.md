@@ -69,6 +69,8 @@ section, where its 18kPV rating is.  The rules above apply, plus:
 * *Generator input power limit* (HR 177) is in 0.1 kW on the 18kPV, but whole watts on the 12000XP and
   6000XP.  The 18kPV factory accepts any value, so its 21.6 kW top is the manual's limit for the
   generator input.
+  Generator power more than 500 W over it for about a minute raises the 18kPV's `AC over load`
+  warning (bit 10); the XPs have no such warning.
 
 ## EG4 6000XP
 

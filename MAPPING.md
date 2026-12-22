@@ -707,7 +707,7 @@ Neither do `datetime` entities (rule 14).
 The YAMLs were last brought in line with lxp-firmware `main` at:
 
     analysis-base: e80149a
-    ahead of base: d4806aa (18kPV HR 177 unit and writes)
+    ahead of base: 8cc7318 (HR 177: 18kPV unit and writes, over-limit warning)
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 An `ahead of base:` line lists later commits already applied out of turn, so
