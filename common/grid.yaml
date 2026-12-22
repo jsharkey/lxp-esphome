@@ -339,7 +339,7 @@ text_sensor:
     name: "AC input source"
     internal: ${ACInputType_human_internal}
     icon: mdi:transmission-tower
-    update_interval: 60s
+    update_interval: ${telemetry_interval}
     lambda: |-
       if (std::isnan(id(ACInputType).state)) return {};
       return std::string(id(ACInputType).state > 0.5 ? "Generator" : "Grid");

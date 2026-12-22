@@ -175,6 +175,7 @@ sensor:
     device_class: power
     unit_of_measurement: "W"
     accuracy_decimals: 0
+    update_interval: ${telemetry_interval}
     lambda: |-
       return id(Ppv1).state + id(Ppv2).state${" + id(Ppv3).state" if supports_pv3 else ""};
   - platform: modbus_controller
@@ -253,6 +254,7 @@ sensor:
     device_class: energy
     unit_of_measurement: "kWh"
     accuracy_decimals: 1
+    update_interval: ${telemetry_interval}
     lambda: |-
       return id(Epv1_day).state + id(Epv2_day).state${" + id(Epv3_day).state" if supports_pv3 else ""};
   - platform: modbus_controller
@@ -330,6 +332,7 @@ sensor:
     device_class: energy
     unit_of_measurement: "kWh"
     accuracy_decimals: 1
+    update_interval: ${telemetry_interval}
     lambda: |-
       return id(Epv1_all).state + id(Epv2_all).state${" + id(Epv3_all).state" if supports_pv3 else ""};
   # what: Internal copy of the whole HR 76 word, for read-modify-write of its fields or as a
