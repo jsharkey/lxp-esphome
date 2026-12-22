@@ -55,11 +55,11 @@ packages:
       # What the optional web interface shows as the load, which differs by model.
       webui_load_power: Pload
       webui_load_today: Eload_day
-      webui_load_total: Eload_all
+      webui_load_lifetime: Eload_all
       # Published here, internal on the other models.
       webui_export_power: Ptogrid
       webui_export_today: Etogrid_day
-      webui_export_total: Etogrid_all
+      webui_export_lifetime: Etogrid_all
       webui_generator_power: GenPower
   eps: !include ../common/common_eps.yaml
   battery: !include ../common/common_battery.yaml

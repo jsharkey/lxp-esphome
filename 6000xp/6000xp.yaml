@@ -53,7 +53,7 @@ packages:
       # What the optional web interface shows as the load, which differs by model.
       webui_load_power: Pload_calc
       webui_load_today: Eload_day_calc
-      webui_load_total: Eload_all_calc
+      webui_load_lifetime: Eload_all_calc
   eps: !include ../common/common_eps.yaml
   battery: !include ../common/common_battery.yaml
   generator: !include

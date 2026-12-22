@@ -21,10 +21,10 @@ Element.prototype.attachShadow = function (options) {
 // ---- Data ----
 // In the order of SERIES in components/lxp_webui/__init__.py; scale is to W, or to % for SOC.
 const SERIES = [
-  { key: "pv", name: "Solar PV", scale: 10 },
+  { key: "pv", name: "PV", scale: 10 },
   { key: "battery", name: "Battery", scale: 10, plus: "discharging", minus: "charging" },
   { key: "grid", name: "Grid", scale: 10, plus: "exporting", minus: "importing", dash: "6 4" },
-  { key: "load", name: "Consumption", scale: 10 },
+  { key: "load", name: "Load", scale: 10 },
   { key: "ac", name: "AC couple", scale: 10 },
   { key: "soc", name: "SOC", scale: 1 },
 ];
@@ -138,7 +138,8 @@ const legendItems = SERIES.map((series, s) => {
 });
 
 function drawCards() {
-  // rows: [label, key of today's kWh, key of the total kWh]
+  // Labels are the entity names (MAPPING.md rule 7), so a value has the same name everywhere.
+  // rows: [label, key of today's kWh, key of the lifetime kWh]
   const card = (title, icon, color, s, rows) => {
     const value = liveValues()[s];
     const energy = key => html("td", {}, known(live?.[key]) ? number(live[key], 1) : "–");
@@ -146,25 +147,28 @@ function drawCards() {
       html("iconify-icon", { icon, style: `color:var(--${color})` }),
       html("div", { class: "now" }, html("b", {}, format(s, value)), " ", html("span", {}, direction(s, value))),
       html("table", {},
-        html("tr", {}, html("th", {}, "kWh"), html("th", {}, "Today"), html("th", {}, "Total")),
+        html("tr", {}, html("th", {}, "kWh"), html("th", {}, "Today"), html("th", {}, "Lifetime")),
         ...rows.map(([label, today, total]) =>
           html("tr", {}, html("th", {}, label), energy(today), energy(total))))));
   };
   // Models that can't sell back have no export sensors.
   const exports = live && "export_today" in live;
   cards.replaceChildren(
-    card("Solar Yield", "mdi:solar-power-variant", "pv", 0, [["Yield", "pv_today", "pv_total"]]),
+    card("PV", "mdi:solar-power-variant", "pv", 0, [["Energy", "pv_today", "pv_lifetime"]]),
     card("Battery", "mdi:battery-high", "battery", 1, [
-      ["Discharged", "battery_discharged_today", "battery_discharged_total"],
-      ["Charged", "battery_charged_today", "battery_charged_total"]]),
-    card(exports ? "Feed-in Energy / Import" : "Grid Import", "mdi:transmission-tower", "grid", 2, [
-      ...(exports ? [["Exported", "export_today", "export_total"]] : []),
-      ["Imported", "import_today", "import_total"]]),
-    card("Consumption", "mdi:home-lightning-bolt", "load", 3, [["Used", "load_today", "load_total"]]));
+      ["Discharged", "battery_discharged_today", "battery_discharged_lifetime"],
+      ["Charged", "battery_charged_today", "battery_charged_lifetime"]]),
+    card("Grid", "mdi:transmission-tower", "grid", 2, [
+      ...(exports ? [["Export to grid", "export_today", "export_lifetime"]] : []),
+      ["Import from grid", "import_today", "import_lifetime"]]),
+    card("Load", "mdi:home-lightning-bolt", "load", 3, [["Energy", "load_today", "load_lifetime"]]));
 }
 
 function drawStatus() {
-  const state = !live?.online ? "Offline" : live.fault ? "Error" : live.warning ? "Notice" : "Normal";
+  // The inverter's codes and the battery's.  null: not read yet.
+  const flags = [live?.fault, live?.battery_fault, live?.warning, live?.battery_warning];
+  const state = !live?.online ? "Offline" : flags[0] || flags[1] ? "Fault" : flags[2] || flags[3] ? "Warning" :
+    flags.every(known) ? "Normal" : "Waiting for data";
   if (status.dataset.state === state) return;
   status.dataset.state = state;
   status.title = live && !live.online ? "The inverter isn't answering" : "";

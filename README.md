@@ -67,7 +67,7 @@ enter new Wi-Fi details, so there's no need to take it off the inverter to refla
 ### Web interface
 
 The device can also serve its own web page, with every entity and setting, and an overview in
-the style of the EG4 Monitor Center: PV, battery, grid and load, now, today and in total, and a
+the style of the EG4 Monitor Center: PV, battery, grid and load, now, today and lifetime, and a
 graph of the last 24 hours.  Everything comes from the device, so it works without internet.  It's off
 by default, and then none of it is in the firmware.  To turn it on:
 

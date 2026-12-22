@@ -10,7 +10,7 @@ defaults:
   # file would win over the vars the model YAML gives this one.)
   webui_export_power: ""
   webui_export_today: ""
-  webui_export_total: ""
+  webui_export_lifetime: ""
   webui_generator_power: ""
 
 esphome:

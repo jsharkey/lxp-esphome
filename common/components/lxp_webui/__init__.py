@@ -36,29 +36,29 @@ LxpWebUi = cg.esphome_ns.namespace("lxp_webui").class_("LxpWebUi", cg.PollingCom
 REQUIRED_SENSORS = (
     "pv_power",
     "pv_today",
-    "pv_total",
+    "pv_lifetime",
     "battery_charge_power",
     "battery_discharge_power",
     "battery_charged_today",
-    "battery_charged_total",
+    "battery_charged_lifetime",
     "battery_discharged_today",
-    "battery_discharged_total",
+    "battery_discharged_lifetime",
     "battery_soc",
     "import_power",
     "import_today",
-    "import_total",
+    "import_lifetime",
     "load_power",
     "load_today",
-    "load_total",
+    "load_lifetime",
 )
 OPTIONAL_SENSORS = (
     "export_power",
     "export_today",
-    "export_total",
+    "export_lifetime",
     "ac_couple_power",
     "generator_power",
 )
-BINARY_SENSORS = ("fault", "warning")
+BINARY_SENSORS = ("fault", "warning", "battery_fault", "battery_warning")
 
 # The charted series, in the order webui.js expects, as signed sums of the sensors above.
 # Signs follow the Monitor Center chart: battery + is discharging, grid + is exporting.

@@ -20,8 +20,8 @@
 
   /* Status dot */
   --normal: #0a9a50;
-  --notice: #cf7239;
-  --error: #e5546c;
+  --warning: #cf7239;
+  --fault: #e5546c;
   --offline: #9b9b9b;
 
   /* Graph lines: the Monitor Center's hues, with lightness spread so that they stay apart for
@@ -132,8 +132,8 @@ input[type=range]::-moz-range-track { background: var(--accent); }
 }
 #overview .status i { width: 11px; height: 11px; border-radius: 50%; background: var(--offline); }
 #overview .status[data-state=Normal] i { background: var(--normal); }
-#overview .status[data-state=Notice] i { background: var(--notice); }
-#overview .status[data-state=Error] i { background: var(--error); }
+#overview .status[data-state=Warning] i { background: var(--warning); }
+#overview .status[data-state=Fault] i { background: var(--fault); }
 #overview .top button { margin-left: auto; }
 
 #overview .legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
@@ -176,6 +176,7 @@ input[type=range]::-moz-range-track { background: var(--accent); }
 #overview th:first-child, #overview td:first-child { text-align: left; }
 #overview .card th { font-weight: 400; color: var(--muted); }
 #overview .card th, #overview .card td { border: 0; padding: 1px 0 1px 10px; }
+#overview .card th:first-child { padding-left: 0; white-space: nowrap; }
 #overview .card table { margin: 0; }
 #overview .scroll { overflow-x: auto; }
 #overview [hidden] { display: none; }
