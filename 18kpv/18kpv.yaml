@@ -35,6 +35,7 @@
 # ../common/common_generator.yaml has the generator entities, input and holding registers alike.
 # ../common/common_grid.yaml has the grid entities, input and holding registers alike.
 # ../common/common_eps.yaml has the EPS entities that are the same on every model.
+# ../common/common_pv.yaml has the PV entities, input and holding registers alike.
 
 esphome:
   name: 18kpv
@@ -123,6 +124,27 @@ packages:
       VgridL1N_address: 140
       VgridL2N_address: 141
       MaxGridInputPower_max: 24  # internal here; not a proven range
+  pv: !include
+    file: ../common/common_pv.yaml
+    vars:
+      # Published here; the other entities in the file that vary by model stay internal.
+      supports_pv_charge_priority: true
+      supports_pv3: true
+      StartPVVolt_internal: false
+      # Values for this model.
+      PVInputModel_options:
+        'No PV': 0
+        'PV1 only': 1
+        'PV2 only': 2
+        'PV3 only': 3
+        'PV1 and PV2, independent': 4
+        'PV1 and PV3, independent': 5
+        'PV2 and PV3, independent': 6
+        'PV1, PV2 and PV3, independent': 7
+      ChgFirstSOCLimit_min: 0
+      ChgFirstSOCLimit_max: 100
+      PVChgFirstStopVolt_min: 48.0
+      PVChgFirstStopVolt_max: 59.0
   ir: !include 18kpv_ir.yaml
   hr: !include 18kpv_hr.yaml
 

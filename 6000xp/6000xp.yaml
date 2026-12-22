@@ -33,6 +33,7 @@
 # ../common/common_generator.yaml has the generator entities, input and holding registers alike.
 # ../common/common_grid.yaml has the grid entities, input and holding registers alike.
 # ../common/common_eps.yaml has the EPS entities that are the same on every model.
+# ../common/common_pv.yaml has the PV entities, input and holding registers alike.
 
 esphome:
   name: 6000xp
@@ -84,6 +85,22 @@ packages:
       VgridL1N_address: 193
       VgridL2N_address: 194
       MaxGridInputPower_max: 8
+  pv: !include
+    file: ../common/common_pv.yaml
+    vars:
+      # Published here; the other entities in the file that vary by model stay internal.
+      AFCIFlag_ArcAlarm_internal: false
+      PVInputModel_internal: false
+      FuncEn_ISOEn_internal: false
+      # Values for this model.
+      PVInputModel_options:
+        'DC source': 0
+        'One string, both MPPTs': 3
+        'Two independent strings': 4
+      ChgFirstSOCLimit_min: 1
+      ChgFirstSOCLimit_max: 101
+      PVChgFirstStopVolt_min: 40.0
+      PVChgFirstStopVolt_max: 59.5
   ir: !include 6000xp_ir.yaml
   hr: !include 6000xp_hr.yaml
 

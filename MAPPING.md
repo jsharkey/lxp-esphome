@@ -128,7 +128,8 @@ Each rule is marked:
      from.
 
 4a. **A shared group keeps all its entities in one file** (current, owner decision
-   2026-12). `common/common_<group>.yaml` (`common_generator.yaml`, `common_grid.yaml`, `common_eps.yaml`) holds every
+   2026-12). `common/common_<group>.yaml` (`common_generator.yaml`, `common_grid.yaml`,
+   `common_eps.yaml`, `common_pv.yaml`) holds every
    entity of the group, for every model, including the ones only some models
    publish. What differs comes from the `vars:` of the package in each model YAML,
    named `<id>_<key>`:
@@ -138,6 +139,11 @@ Each rule is marked:
      where the field passes rule 3 there. So a new model, or a forgotten line,
      hides an entity and never publishes an unproven one. A `note:` says where it's
      published, and why it's internal elsewhere.
+   - `supports_<feature>` is one switch for entities that always come and go together,
+     used instead of an `<id>_internal` for each. It defaults to `false` in the shared
+     file, and each entity has `internal: ${not supports_<feature>}`. `common_pv.yaml`
+     has `supports_pv_charge_priority` (HR 21 bit 11, HR 74-81, HR 201; 18kPV) and
+     `supports_pv3` (the third PV input and its share of the PV sums; 18kPV).
    - A range, unit, step or the like (`GenChgStartVolt_max`,
      `GenRatePower_unit`) has no default, so a model never takes another model's
      value (rule 2). Leaving out a number fails the build, but a
@@ -444,8 +450,9 @@ Neither do `datetime` entities (rule 14).
      *Peak-shaving power limit 1/2*. One name covers
      each model's unit.
    - **PV charge priority** (the 6000XP manual's wording) names the HR 75 /
-     HR 201 stop thresholds on every model: *PV charge priority stop SOC* and
-     *… stop voltage*. The 18kPV's `Charge first(PV)` settings take it too: HR
+     HR 201 stop thresholds: *PV charge priority stop SOC* and *… stop voltage*. The
+     group is only published on the 18kPV (`supports_pv_charge_priority`, rule 4a),
+     whose `Charge first(PV)` settings take the name too: HR
      21 bit 11 *PV charge priority*, HR 74 *… power limit*, HR 76-81 *… P1
      begin* and so on.
    - **Switches don't end in *enable***: a switch already shows on or off
@@ -582,6 +589,12 @@ Neither do `datetime` entities (rule 14).
       the two leg voltages on the 6000XP. One value for all three
       keeps them out of the per-model `vars:` (rule 4a). It's not a mistake: don't
       change them back from the home column.
+    - **User override:** PV strings are `diagnostic`, PV sums are normal, on every
+      model (owner decision 2026-12). Each string's voltage, power and energy
+      (`Vpv1`-`3`, `Ppv1`-`3`, `Epv1`-`3_day` / `_all`) is `diagnostic`; the
+      calculated `Ppv_calc`, `Epv_day_calc` and `Epv_all_calc` (rule 21) have no
+      category. `fields.md` differs by model and shows most strings on the home
+      page. It's not a mistake: don't change them back from the home column.
     - **User override:** all the EPS telemetry in `common_eps.yaml` is `diagnostic` on
       every model too (owner decision 2026-12), although `fields.md` says *yes* for
       `VepsR`, `Feps` and `Peps` (IR 20, 23-24) on the 12000XP and 18kPV, and for
@@ -594,7 +607,7 @@ Neither do `datetime` entities (rule 14).
     - A field split by bits or bytes is judged per part (SOC is on the 12000XP
       home page, SOH, the other byte of IR 5, isn't).
     - A calculated entity takes the category of the value it stands for: normal
-      when every register it's built from is on the home page (`Ppv_calc`), else
+      when every register it's built from is on the home page, else
       `diagnostic` (`PFeps_calc` and its per-leg pair: Seps isn't shown).
       `Pload_calc` is normal: it stands for the 12000XP's area 7 house figure,
       which no register serves.
@@ -845,7 +858,7 @@ Neither do `datetime` entities (rule 14).
       `WarningCode_BMS_summary` (*Battery fault codes summary* / *Battery
       warning codes summary*), on when any bit is set.
     - Not every `problem` sensor is a `_summary`. One for a single flag bit
-      (12000XP `AFCIFlag_ArcAlarm` *PV arc-fault alarm*) is a rule 13 bit
+      (12000XP and 6000XP `AFCIFlag_ArcAlarm` *PV arc-fault alarm*) is a rule 13 bit
       entity, named for what it flags.
 
 ## Keeping up with the analysis
@@ -854,7 +867,8 @@ The YAMLs were last brought in line with lxp-firmware `main` at:
 
     analysis-base: e80149a
     ahead of base: 8cc7318, 2c982ab, be4810f (HR 177: 18kPV unit and writes, over-limit warning, XP DSP behaviour),
-                   159ae27 (generator boost, cool time, leg voltages, 18kPV generator charge selector)
+                   159ae27 (generator boost, cool time, leg voltages, 18kPV generator charge selector),
+                   e435a9a (6000XP arc alarm; HR 75/201 and AC First on the XPs)
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 An `ahead of base:` line lists later commits already applied out of turn, so
@@ -918,6 +932,12 @@ rating across high. For that commit, compare ratings and units, not text.
   user override on the 12000XP and 6000XP, and so is HR 110 bit 10 (hybrid
   mode), so none of them go in. The 6000XP never had them. The 18kPV keeps its
   two.
+- **PV charge priority hidden on the 12000XP and 6000XP** (2026-12, user
+  override): HR 75 and HR 201 act there only inside an AC First window (HR
+  152-157), and send PV to the loads only with hybrid mode on. Otherwise newer
+  firmware ignores them and older 6000XP firmware wastes the PV. This replaces
+  the override that published HR 201 on the 6000XP. The 18kPV keeps the whole
+  group (`supports_pv_charge_priority`).
 - **Export sensors internal on the 12000XP and 6000XP** (2026-12, user
   override): `Ptogrid`, `Etogrid_day` and `Etogrid_all` (IR 26, 36, 56-57) are
   low by user override there, as they read 0 unless AC couple and HR 21 bit 15

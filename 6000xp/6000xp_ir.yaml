@@ -296,47 +296,6 @@ text_sensor:
 
 sensor:
   - platform: template
-    # what: Ppv_calc = Ppv1 + Ppv2: the sum of the PV strings. The inverter serves no total PV power
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#6000xp
-    # note: Other ESPHome projects may have labeled this Ppv, pv_total_pow or
-    #       lux_current_solar_output
-    id: Ppv_calc
-    name: "PV power"
-    icon: mdi:solar-power
-    state_class: measurement
-    device_class: power
-    unit_of_measurement: "W"
-    accuracy_decimals: 0
-    lambda: |-
-      return id(Ppv1).state + id(Ppv2).state;
-  - platform: template
-    # what: Epv_day_calc = Epv1_day + Epv2_day: the sum of the PV string counters
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
-    # note: Other ESPHome projects may have labeled this Epv_day, pv_total_energy_today or
-    #       lux_daily_solar
-    id: Epv_day_calc
-    name: "PV energy today"
-    icon: mdi:solar-power
-    state_class: total_increasing
-    device_class: energy
-    unit_of_measurement: "kWh"
-    accuracy_decimals: 1
-    lambda: |-
-      return id(Epv1_day).state + id(Epv2_day).state;
-  - platform: template
-    # what: Epv_all_calc = Epv1_all + Epv2_all: the sum of the PV string counters
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
-    # note: Other ESPHome projects may have labeled this Epv_all or lux_total_solar
-    id: Epv_all_calc
-    name: "PV energy lifetime"
-    icon: mdi:solar-power
-    state_class: total_increasing
-    device_class: energy
-    unit_of_measurement: "kWh"
-    accuracy_decimals: 1
-    lambda: |-
-      return id(Epv1_all).state + id(Epv2_all).state;
-  - platform: template
     # what: Pload_calc = Peps + max(0, Pinv - Prec + Ptouser - Ptogrid - Paccouple), from IR 24, 16,
     #       17, 27, 26 and 153: the equation the 12000XP firmware uses for IR 170, and the 6000XP's
     #       too (rules 19, 21): its IR 170 serves the same value in 70/70 parity runs. IR 170 itself
@@ -425,42 +384,6 @@ sensor:
 
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    # what: PV input 1 (MPPT 1) voltage, 0.1 V per count, shown with 1 dp. On the 12000XP it is the
-    #       safety CPU's own sample relayed to the ARM, not the MPPT controller's reading. Served on
-    #       all three models.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#6000xp
-    # note: Other ESPHome projects may have labeled this pv1_volt, lux_current_solar_voltage_1 or
-    #       pv1_voltage
-    id: Vpv1
-    name: 'PV1 voltage'
-    icon: mdi:solar-power
-    register_type: read
-    address: 1
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: PV input 2 (MPPT 2) voltage, 0.1 V per count, 1 dp; same source and models as IR 1.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#6000xp
-    # note: Other ESPHome projects may have labeled this pv2_volt, lux_current_solar_voltage_2 or
-    #       pv2_voltage
-    id: Vpv2
-    name: 'PV2 voltage'
-    icon: mdi:solar-power
-    register_type: read
-    address: 2
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
     # what: Battery voltage, 0.1 V per count, 1 dp. On the 12000XP the source follows the battery
     #       type: lithium with BMS comms → the BMS pack voltage (rounded to 0.1 V); lead-acid → the
     #       inverter's own sample (the same value as IR 107); no battery → 0. A battery-sharing
@@ -512,41 +435,6 @@ sensor:
     bitmask: 0xFF00
     value_type: U_WORD
     unit_of_measurement: '%'
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: PV input 1 (MPPT 1) power, 1 W per count, 0 dp. The inverter keeps it internally at 0.1
-    #       W and the register is that value ÷ 10, truncated. The 12000XP ARM computes it from
-    #       voltage × current; the 18kPV receives it in a telemetry frame (a negative value serves
-    #       as `0xFFFF`).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#6000xp
-    # note: Other ESPHome projects may have labeled this pv1_pow, lux_current_solar_output_1 or
-    #       pv1_power
-    id: Ppv1
-    name: 'PV1 power'
-    icon: mdi:solar-power
-    register_type: read
-    address: 7
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: PV input 2 (MPPT 2) power, 1 W per count; same handling and models as IR 7.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#6000xp
-    # note: Other ESPHome projects may have labeled this pv2_pow, lux_current_solar_output_2 or
-    #       pv2_power
-    id: Ppv2
-    name: 'PV2 power'
-    icon: mdi:solar-power
-    register_type: read
-    address: 8
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
     state_class: measurement
     accuracy_decimals: 0
   - platform: modbus_controller
@@ -619,40 +507,6 @@ sensor:
     device_class: power
     state_class: measurement
     accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: PV input 1 energy today, 0.1 kWh per count. Served on all three models.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
-    # note: Other ESPHome projects may have labeled this pv_th_energy_today, lux_daily_solar_array_1
-    #       or pv1_energy_today
-    id: Epv1_day
-    name: 'PV1 energy today'
-    icon: mdi:solar-power
-    register_type: read
-    address: 28
-    value_type: U_WORD
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: PV input 2 energy today, 0.1 kWh per count. Served on all three models.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
-    # note: Other ESPHome projects may have labeled this pv_cp_energy_today, lux_daily_solar_array_2
-    #       or pv2_energy_today
-    id: Epv2_day
-    name: 'PV2 energy today'
-    icon: mdi:solar-power
-    register_type: read
-    address: 29
-    value_type: U_WORD
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Energy the inverter delivered on its AC side today, the running integral of Pinv (IR
@@ -762,40 +616,6 @@ sensor:
     unit_of_measurement: 'V'
     device_class: voltage
     state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: PV input 1 lifetime energy, u32 in 0.1 kWh (IR 40 low word, IR 41 high word). Served on
-    #       all three models.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
-    # note: Other ESPHome projects may have labeled this lux_total_solar_array_1, total_pv1_energy
-    #       or pv1_energy_total
-    id: Epv1_all
-    name: 'PV1 energy lifetime'
-    icon: mdi:solar-power
-    register_type: read
-    address: 40
-    value_type: U_DWORD_R
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: PV input 2 lifetime energy, u32 in 0.1 kWh (IR 42 low, IR 43 high).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
-    # note: Other ESPHome projects may have labeled this lux_total_solar_array_2 or total_pv2_energy
-    id: Epv2_all
-    name: 'PV2 energy lifetime'
-    icon: mdi:solar-power
-    register_type: read
-    address: 42
-    value_type: U_DWORD_R
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
     accuracy_decimals: 1
     filters: [{multiply: 0.1}]
   - platform: modbus_controller
