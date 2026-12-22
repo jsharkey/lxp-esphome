@@ -8,10 +8,11 @@
 # - <id>_internal: false publishes an entity that not every model publishes.  The default
 #   below is true: the register is read but the entity never reaches Home Assistant, so a
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
-# - <id>_category: '' (on that model's home page, MAPPING.md rule 11) or diagnostic.  No default.
 # - <id>_address and MaxGridInputPower_max have no default either, on purpose: a model that
 #   leaves one out fails to build instead of taking another model's.
 # - An entity that only the 18kPV publishes has the 18kPV's own range written in place.
+#
+# Each reading has one category on every model, by owner decision (MAPPING.md rule 11).
 #
 # Kept out on purpose: HR 91 EPSFreqSet (on the 18kPV also the rated grid frequency), grid
 # peak-shaving, AC charging from the grid, and HR 59-62; see MAPPING.md rule 4a.
@@ -78,9 +79,10 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#6000xp
     # note: Other ESPHome projects may have labeled this grid_volt, lux_grid_voltage_r,
     #       lux_grid_voltage_live or grid_voltage_r
+    # note: Normal on every model by owner decision, though the 6000XP home page shows only the
+    #       leg voltages (MAPPING.md rule 11). Not a mistake
     id: VacR
     name: 'Grid voltage'
-    entity_category: ${VacR_category}
     register_type: read
     address: 12
     value_type: U_WORD
@@ -200,9 +202,11 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_power_from_grid_daily or grid_today
+    # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
+    #       (MAPPING.md rule 11). Not a mistake
     id: Etouser_day
     name: 'Import from grid energy today'
-    entity_category: ${Etouser_day_category}
+    entity_category: diagnostic
     register_type: read
     address: 37
     value_type: U_WORD
@@ -238,9 +242,11 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_power_from_grid_total or total_imported
+    # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
+    #       (MAPPING.md rule 11). Not a mistake
     id: Etouser_all
     name: 'Import from grid energy lifetime'
-    entity_category: ${Etouser_all_category}
+    entity_category: diagnostic
     register_type: read
     address: 58
     value_type: U_DWORD_R
@@ -281,9 +287,11 @@ sensor:
     # note: 18kPV: read from IR 140, which the Modbus PDF calls AFCI_CurrCH1 (AFCI CH1 current, mA)
     #       and the 12000XP serves as that. The analysis field name there is AFCI_CurrCH1; the ID is
     #       shared because the reading is the same one (MAPPING.md rule 5)
+    # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
+    #       (MAPPING.md rule 11). Not a mistake
     id: VgridL1N
     name: 'Grid L1-N voltage'
-    entity_category: ${VgridL1N_category}
+    entity_category: diagnostic
     register_type: read
     address: ${VgridL1N_address}
     value_type: U_WORD
@@ -302,9 +310,11 @@ sensor:
     # note: 18kPV: read from IR 141, which the Modbus PDF calls AFCI_CurrCH2 (AFCI CH2 current, mA)
     #       and the 12000XP serves as that. The analysis field name there is AFCI_CurrCH2; the ID is
     #       shared because the reading is the same one (MAPPING.md rule 5)
+    # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
+    #       (MAPPING.md rule 11). Not a mistake
     id: VgridL2N
     name: 'Grid L2-N voltage'
-    entity_category: ${VgridL2N_category}
+    entity_category: diagnostic
     register_type: read
     address: ${VgridL2N_address}
     value_type: U_WORD

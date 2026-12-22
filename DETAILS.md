@@ -52,7 +52,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   `diagnostic` category.  So on the 12000XP the energy counters are diagnostic (its home screen
   shows none), while on the 18kPV the PV, charge, export and consumption energies are normal.
   The generator voltages (total, L1-N and L2-N) and *Generator frequency* are diagnostic on every
-  model, by choice, and so are all the EPS sensors.
+  model, by choice, and so are all the EPS sensors, the grid leg voltages and the grid import energies.
 
 ## EG4 18kPV
 
@@ -95,7 +95,7 @@ section, where its 6000XP rating is.  The rules above apply, plus:
   `Eload_all_calc`): the 6000XP's firmware computes IR 170 with the same equation (ARM parity).
   The AC-couple terms (`Paccouple`, `Eaccouple_day`, `Eaccouple_all`) are in by provisional user
   override, as on the 12000XP, pending a test on an AC-coupled unit.  The PV totals
-  (`Ppv_calc`, `Epv_day_calc`, `Epv_all_calc`) are there too, and the PV and grid-import energies
+  (`Ppv_calc`, `Epv_day_calc`, `Epv_all_calc`) are there too, and the PV energies
   are normal sensors, as on its home screen.
 * The fault and warning lists show codes only (`E016, W003`): the per-bit names aren't rated on
   the 6000XP, whose LCD shows just the number.

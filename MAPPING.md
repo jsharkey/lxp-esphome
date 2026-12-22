@@ -146,8 +146,6 @@ Each rule is marked:
    - The exception is an entity only one model publishes: that model's numbers are written
      in place, with no var, since the others never show it (the 18kPV's grid connect and
      trip settings in `common_grid.yaml`). A second model that publishes it needs a var first.
-   - `<id>_category` is the home column (rule 11) where models differ: `''` or
-     `diagnostic`. It has no default either.
    - `<id>_address` is for the same reading at another register on one model:
      `VgridL1N` / `VgridL2N` are IR 193/194 on the 12000XP and 6000XP, IR 140/141 on the
      18kPV (see rule 5).
@@ -588,6 +586,11 @@ Neither do `datetime` entities (rule 14).
       every model too (owner decision 2026-12), although `fields.md` says *yes* for
       `VepsR`, `Feps` and `Peps` (IR 20, 23-24) on the 12000XP and 18kPV, and for
       `Feps` and the per-leg voltages and powers (IR 127-130) on the 6000XP.
+    - **User override:** the grid readings in `common_grid.yaml` have one category on every
+      model (owner decision 2026-12), where the 6000XP's home column differs from the
+      other two. `VacR` (IR 12) is normal, though the 6000XP home page doesn't show it.
+      `VgridL1N` / `VgridL2N` and the import energies `Etouser_day` / `Etouser_all`
+      (IR 37, 58-59) are `diagnostic`, though the 6000XP's does.
     - A field split by bits or bytes is judged per part (SOC is on the 12000XP
       home page, SOH, the other byte of IR 5, isn't).
     - A calculated entity takes the category of the value it stands for: normal

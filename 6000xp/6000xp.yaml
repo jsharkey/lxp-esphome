@@ -81,11 +81,6 @@ packages:
       LineMode_internal: false
       GridCTConnection_internal: false
       # Values for this model.
-      VacR_category: diagnostic
-      Etouser_day_category: ''
-      Etouser_all_category: ''
-      VgridL1N_category: ''
-      VgridL2N_category: ''
       VgridL1N_address: 193
       VgridL2N_address: 194
       MaxGridInputPower_max: 8
