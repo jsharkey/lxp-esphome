@@ -168,9 +168,13 @@ and set `hardware` in `dongle.yaml` to its name.
 ### Connecting to the inverter
 
 1. Connect 12V/GND from the TAIL485 to 12V/GND quick-connectors on the inverter.
-1. Connect A/B from the TAIL485 to the inverter:
-    * If your inverter has RS485 quick-connectors, you can connect directly to them.
-    * Otherwise, find the 4-pin connector that routes out to the external HDMI dongle port, keeping track of the black and white wires.  Connect those black/white pins to A/B on the TAIL485.
+1. Connect A/B from the TAIL485 to the inverter's RS485 A/B:
+    * **18kPV:** use the clearly marked RS485 terminals.
+    * **12000XP:** find the 4-pin connector that routes out to the external HDMI dongle port, and unplug
+      it.  Its black and white wires go to A/B on the TAIL485.  Confirm the pinout on your own unit
+      before you connect anything, as the wire colors could differ.
+    * **6000XP:** use marked RS485 terminals if yours has them.  Otherwise, confirm the pinout
+      first, and don't rely on the 12000XP's wire colors.
 
 ## More details
 
