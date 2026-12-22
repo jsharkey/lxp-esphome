@@ -2386,28 +2386,6 @@ switch:
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: Battery-less off-grid enable: lets the unit supply its output from PV alone with no
-    #       battery. Served and writable on all three models; cold-boot/factory-restore default is
-    #       set (enabled).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#18kpv
-    # note: Other ESPHome projects may have labeled this FunctionEn1_PVGridOffEn, pv_grid_off or
-    #       flag_pv_grid_off
-    id: FunctionEn1_ubPVGridOffEn
-    name: 'PV off-grid without battery'
-    icon: mdi:battery-off-outline
-    entity_category: config
-    register_type: holding
-    address: 110
-    bitmask: 0x0001
-    write_lambda: |-
-      // HR 110 packs other settings: read-modify-write via hr110_internal.
-      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0001) | ((((uint16_t) (x ? 1 : 0)) << 0) & 0x0001);
-      item->write_single_register(item->write_address(), word);
-      id(hr110_internal).publish_state(word);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
     # what: Fast zero-export enable: tightens export control (18kPV LCD `Zero Export`). On the 18kPV
     #       only; the 12000XP and 6000XP store the bit but no screen shows it. The 5 s vs fast
     #       adjustment timing is not traced.

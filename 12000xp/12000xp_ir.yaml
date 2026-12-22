@@ -499,20 +499,6 @@ sensor:
       last = e;
       last_pos = pos;
       return e;
-  - platform: template
-    # what: PFeps_calc = Peps / Seps (IR 24 / IR 25). Unknown while the EPS output is off (0 VA)
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md
-    # note: Other ESPHome projects may have labeled this PFeps
-    id: PFeps_calc
-    name: "EPS power factor"
-    icon: mdi:angle-acute
-    state_class: measurement
-    device_class: power_factor
-    entity_category: diagnostic
-    accuracy_decimals: 2
-    lambda: |-
-      if (!(id(Seps).state > 0)) return NAN;
-      return id(Peps).state / id(Seps).state;
 
   - platform: modbus_controller
     modbus_controller_id: inverter_1
@@ -750,74 +736,6 @@ sensor:
     accuracy_decimals: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    # what: EPS (backup / UPS) output voltage, L1-L2, 0.1 V per count, 1 dp. It is the measured
-    #       output, not a setting. On-grid it reads a volt or two under the grid voltage; off-grid
-    #       it is the inverter's own output. The 6000XP serves it but shows only the per-leg IR
-    #       127/128.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md
-    # note: Other ESPHome projects may have labeled this eps_volt or eps_voltage_r
-    id: VepsR
-    name: 'EPS voltage'
-    register_type: read
-    address: 20
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: EPS output frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the
-    #       18kPV's 2 dp.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md
-    # note: Other ESPHome projects may have labeled this eps_freq or eps_frequency
-    id: Feps
-    name: 'EPS frequency'
-    register_type: read
-    address: 23
-    value_type: U_WORD
-    unit_of_measurement: 'Hz'
-    device_class: frequency
-    state_class: measurement
-    accuracy_decimals: 2
-    filters: [{multiply: 0.01}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: EPS output active power, 1 W per count, 0 dp (internal 0.1 W ÷ 10, truncated). On the
-    #       12000XP it is non-zero only off-grid; on-grid, power on the EPS port goes to IR 211
-    #       instead. It is one of the two terms of IR 170 (total load).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md
-    # note: Other ESPHome projects may have labeled this eps_power, lux_power_to_eps or
-    #       eps_active_power
-    id: Peps
-    name: 'EPS power'
-    icon: mdi:power-plug-battery
-    register_type: read
-    address: 24
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: EPS output apparent power, 1 VA per count. On the 12000XP, like IR 24, it carries the
-    #       load off-grid and reads 0 on-grid (monitoring log).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md
-    # note: Other ESPHome projects may have labeled this eps_apparent_power
-    id: Seps
-    name: 'EPS apparent power'
-    entity_category: diagnostic
-    register_type: read
-    address: 25
-    value_type: U_WORD
-    unit_of_measurement: 'VA'
-    device_class: apparent_power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
     # what: Power exported to the grid, 1 W per count, 0 dp, unsigned (internal 0.1 W ÷ 10,
     #       truncated). It is written only by the power calculation's export branch (12000XP
     #       `0x08019804`, 6000XP `0x08012798`): the surplus is served when HR 21 bit 15 FeedInGridEn
@@ -960,24 +878,6 @@ sensor:
     entity_category: diagnostic
     register_type: read
     address: 34
-    value_type: U_WORD
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: EPS (backup / UPS) output energy today, the integral of Peps (IR 24), 0.1 kWh per count;
-    #       counted only off-grid (12000XP primary modes `0x40`, `0x80`; 18kPV `0x40`, `0x80`,
-    #       `0x88`, `0xC0`).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    # note: Other ESPHome projects may have labeled this lux_power_to_eps_daily or eps_today
-    id: Eeps_day
-    name: 'EPS energy today'
-    entity_category: diagnostic
-    register_type: read
-    address: 35
     value_type: U_WORD
     unit_of_measurement: 'kWh'
     device_class: energy
@@ -1157,23 +1057,6 @@ sensor:
     entity_category: diagnostic
     register_type: read
     address: 52
-    value_type: U_DWORD_R
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Lifetime EPS output energy, u32 in 0.1 kWh (IR 54 low, IR 55 high); off-grid only, as IR
-    #       35.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    # note: Other ESPHome projects may have labeled this lux_power_to_eps_total or total_eps_energy
-    id: Eeps_all
-    name: 'EPS energy lifetime'
-    entity_category: diagnostic
-    register_type: read
-    address: 54
     value_type: U_DWORD_R
     unit_of_measurement: 'kWh'
     device_class: energy
@@ -1503,159 +1386,6 @@ sensor:
     unit_of_measurement: 'V'
     device_class: voltage
     state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Backup (EPS/UPS) output voltage, L1 to neutral, 0.1 V, at the load terminals.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md
-    # note: Other ESPHome projects may have labeled this lux_current_eps_L1_voltage or eps_L1_volt
-    id: EPSVoltL1N
-    name: 'EPS L1-N voltage'
-    entity_category: diagnostic
-    register_type: read
-    address: 127
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Backup output voltage, L2 to neutral, 0.1 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md
-    # note: Other ESPHome projects may have labeled this lux_current_eps_L2_voltage or eps_L2_volt
-    id: EPSVoltL2N
-    name: 'EPS L2-N voltage'
-    entity_category: diagnostic
-    register_type: read
-    address: 128
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Active power on the backup output's L1 leg, whole W (the 12000XP computes it in 0.1 W
-    #       and serves it ÷ 10, truncated).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md
-    # note: Other ESPHome projects may have labeled this lux_current_eps_L1_watt or eps_L1_watt
-    id: Peps_L1N
-    name: 'EPS L1-N power'
-    entity_category: diagnostic
-    register_type: read
-    address: 129
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Active power on the backup output's L2 leg, whole W.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md
-    # note: Other ESPHome projects may have labeled this lux_current_eps_L2_watt or eps_L2_watt
-    id: Peps_L2N
-    name: 'EPS L2-N power'
-    entity_category: diagnostic
-    register_type: read
-    address: 130
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Apparent power on the backup output's L1 leg, VA.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md
-    id: Seps_L1N
-    name: 'EPS L1-N apparent power'
-    entity_category: diagnostic
-    register_type: read
-    address: 131
-    value_type: U_WORD
-    unit_of_measurement: 'VA'
-    device_class: apparent_power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Apparent power on the backup output's L2 leg, VA.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md
-    id: Seps_L2N
-    name: 'EPS L2-N apparent power'
-    entity_category: diagnostic
-    register_type: read
-    address: 132
-    value_type: U_WORD
-    unit_of_measurement: 'VA'
-    device_class: apparent_power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Energy delivered on the backup output's L1 leg today, 0.1 kWh.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md
-    id: EepsL1N_day
-    name: 'EPS L1-N energy today'
-    entity_category: diagnostic
-    register_type: read
-    address: 133
-    value_type: U_WORD
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Energy delivered on the backup output's L2 leg today, 0.1 kWh.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md
-    id: EepsL2N_day
-    name: 'EPS L2-N energy today'
-    entity_category: diagnostic
-    register_type: read
-    address: 134
-    value_type: U_WORD
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Lifetime energy on the backup output's L1 leg, 0.1 kWh, u32 as low word (135) then high
-    #       word (136).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md
-    id: EepsL1N_all
-    name: 'EPS L1-N energy lifetime'
-    entity_category: diagnostic
-    register_type: read
-    address: 135
-    value_type: U_DWORD_R
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Lifetime energy on the backup output's L2 leg, 0.1 kWh, u32 as low word (137) then high
-    #       word (138).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md
-    id: EepsL2N_all
-    name: 'EPS L2-N energy lifetime'
-    entity_category: diagnostic
-    register_type: read
-    address: 137
-    value_type: U_DWORD_R
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
     accuracy_decimals: 1
     filters: [{multiply: 0.1}]
   - platform: modbus_controller
