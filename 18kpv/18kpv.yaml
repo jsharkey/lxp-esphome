@@ -49,36 +49,36 @@ substitutions:
   PtoUserStartdischg_internal: false
   VbatStartDerating_internal: false
   FunctionEn1_ubChgLastEn_internal: false
-  ChargeVoltRef_holding_min: 54
-  CutVoltForDischg_max: 56
-  ChargeCurr_max: 250
-  DischgCurr_min: 0
-  DischgCurr_max: 250
-  EOD_min: 0
-  EOD_max: 90
-  SOCLowLimitForEPSDischg_max: 90
-  FloatChargeVolt_min: 50
-  FloatChargeVolt_max: 55
-  BatteryCapacity_max: 10000  # internal here; not a proven range
-  OngridEOD_Voltage_max: 56
+  ChargeVoltRef_holding_min: 50  # manual silent, firmware enforces 50
+  ChargeVoltRef_holding_max: 59  # manual silent, firmware enforces 59
+  CutVoltForDischg_max: 52  # manual says 52, firmware enforces 56
+  ChargeCurr_max: 250  # manual says 250, firmware enforces 250
+  DischgCurr_min: 0  # manual says 0, firmware enforces 0
+  DischgCurr_max: 250  # manual says 250, firmware enforces 250
+  EOD_min: 0  # manual says 0, firmware enforces 0
+  EOD_max: 90  # manual says 90, firmware enforces 90
+  SOCLowLimitForEPSDischg_max: 90  # manual says 90, firmware enforces 90
+  FloatChargeVolt_min: 50  # manual silent, firmware enforces 50
+  FloatChargeVolt_max: 59  # manual silent, firmware enforces 59
+  OngridEOD_Voltage_max: 56  # manual says 56, firmware enforces 56
 
   # Generator (../common/generator.yaml).
   GenPower_internal: false
   Egen_day_internal: false
   Egen_all_internal: false
   GenRatePower_unit: 'kW'
-  GenRatePower_max: 21.6
+  GenRatePower_max: 21.6  # manual says 21.6, firmware enforces nothing
   GenRatePower_step: 0.1
   GenRatePower_multiply: 10
-  GenChgStartVolt_min: 40
-  GenChgStartVolt_max: 54
-  GenChgEndVolt_min: 42
-  GenChgStartSOC_min: 0
-  GenChgStartSOC_max: 99
-  GenChgEndSOC_min: 11
-  MaxGenChgBatCurr_min: 0
-  MaxGenChgBatCurr_max: 250
-  GenCoolTime_min: 0.1
+  GenChgStartVolt_min: 40  # manual says 40, firmware enforces 40
+  GenChgStartVolt_max: 57  # manual says 57, firmware enforces 57
+  GenChgEndVolt_min: 42  # manual says 42, firmware enforces 42
+  GenChgStartSOC_min: 0  # manual says 0, firmware enforces 0
+  GenChgStartSOC_max: 99  # manual says 100, firmware enforces 99
+  GenChgEndSOC_min: 1  # manual says 0, firmware enforces 1
+  MaxGenChgBatCurr_min: 0  # manual says 0, firmware enforces 0
+  MaxGenChgBatCurr_max: 250  # manual says 250, firmware enforces 4000
+  GenCoolTime_min: 0.1  # manual says 0.1, firmware enforces 0.1
 
   # Grid (../common/grid.yaml).
   VacT_internal: false
@@ -145,33 +145,24 @@ substitutions:
     'PV1 and PV3, independent': 5
     'PV2 and PV3, independent': 6
     'PV1, PV2 and PV3, independent': 7
-  ChgFirstSOCLimit_min: 0
-  ChgFirstSOCLimit_max: 100
-  PVChgFirstStopVolt_min: 48.0
-  PVChgFirstStopVolt_max: 59.0
 
   # AC charge (../common/ac_charge.yaml).
   FuncEn_ACChargeEn_internal: false
   ACChgPowerCMD_internal: false
   ACChgSOCLimit_internal: false
-  ACChgStartVolt_min: 40
-  ACChgStartVolt_max: 54
-  ACChgEndVolt_min: 42
-  ACChgStartSOC_min: 0
+  ACChgStartVolt_min: 40  # manual says 40, firmware enforces 40
+  ACChgStartVolt_max: 57  # manual says 57, firmware enforces 57
+  ACChgEndVolt_min: 42  # manual says 42, firmware enforces 42
+  ACChgStartSOC_min: 0  # manual says 0, firmware enforces 0
   ACChgBatCurrent_max: 250  # internal here; not a proven range
 
   # AC couple (../common/ac_couple.yaml).
-  ACCoupleStartSOC_max: 100
-  ACCoupleEndSOC_max: 255
-  ACCoupleStartVolt_max: 59.5
-  ACCoupleEndVolt_min: 61.5
-  ACCoupleEndVolt_max: 80
-
-  # Smart load (../common/smart_load.yaml).
-  SmartLoadStartVolt_min: 50
-  SmartLoadEndVolt_max: 52
-  SmartLoadStartSOC_min: 65
-  SmartLoadEndSOC_max: 85
+  ACCoupleStartSOC_max: 99  # manual says 99, firmware enforces 100
+  ACCoupleEndSOC_min: 1  # manual says 0, firmware enforces 1
+  ACCoupleEndSOC_max: 100  # manual says 100, firmware enforces 255
+  ACCoupleStartVolt_max: 52  # manual says 52, firmware enforces 59.5
+  ACCoupleEndVolt_min: 42  # manual says 40, firmware enforces 42
+  ACCoupleEndVolt_max: 56  # manual says 56, firmware enforces 80
 
 packages:
   ir: !include 18kpv_ir.yaml

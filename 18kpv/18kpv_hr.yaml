@@ -217,8 +217,8 @@ number:
     address: 15
     value_type: U_WORD
     mode: box
-    min_value: 0
-    max_value: 150
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 150  # manual says 150, firmware enforces 150
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -242,8 +242,8 @@ number:
     address: 59
     value_type: U_WORD
     mode: box
-    min_value: 0
-    max_value: 7
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 7  # manual says 7, firmware enforces 7
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -260,8 +260,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 0
-    max_value: 100
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -280,8 +280,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 0
-    max_value: 80
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 60  # manual says 60, firmware enforces 80
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -303,8 +303,8 @@ number:
     value_type: U_WORD
     device_class: power_factor
     mode: box
-    min_value: 0.75
-    max_value: 1
+    min_value: 0.75  # manual says 0.75, firmware enforces 0.75
+    max_value: 1  # manual says 1, firmware enforces 1
     step: 0.001
     multiply: 1000
   - platform: modbus_controller
@@ -325,8 +325,8 @@ number:
     unit_of_measurement: 'kW'
     device_class: power
     mode: box
-    min_value: 0
-    max_value: 12
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 12  # manual says 25.5, firmware enforces 12
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -344,8 +344,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 0
-    max_value: 100
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -361,8 +361,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40
-    max_value: 56
+    min_value: 40  # manual says 40, firmware enforces 40
+    max_value: 56  # manual says 56, firmware enforces 56
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -382,8 +382,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: 'Ah'
     mode: box
-    min_value: 50
-    max_value: 5000
+    min_value: 50  # manual silent, firmware enforces 50
+    max_value: 5000  # manual silent, firmware enforces 5000
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -402,8 +402,8 @@ number:
     unit_of_measurement: 'kW'
     device_class: power
     mode: box
-    min_value: 0
-    max_value: 25.5
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 25.5  # manual says 25.5, firmware enforces 25.5
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -419,8 +419,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 11
-    max_value: 100
+    min_value: 1  # manual says 0, firmware enforces 1
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -436,8 +436,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40.1
-    max_value: 59
+    min_value: 48  # manual says 48, firmware enforces 40.1
+    max_value: 59  # manual says 59, firmware enforces 59
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -455,8 +455,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 11
-    max_value: 100
+    min_value: 1  # manual says 0, firmware enforces 1
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -472,8 +472,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40.1
-    max_value: 59
+    min_value: 48  # manual says 48, firmware enforces 40.1
+    max_value: 59  # manual says 59, firmware enforces 59
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -491,8 +491,8 @@ number:
     unit_of_measurement: 'kW'
     device_class: power
     mode: box
-    min_value: 0
-    max_value: 25.5
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 25.5  # manual says 25.5, firmware enforces 25.5
     step: 0.1
     multiply: 10
 

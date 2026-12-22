@@ -212,8 +212,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 20
-    max_value: 100
+    min_value: 20  # manual says 20, firmware enforces 20
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
     write_lambda: |-
       // HR 178 packs other settings: read-modify-write via hr178_internal.
@@ -238,8 +238,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 20
-    max_value: 100
+    min_value: 20  # manual says 20, firmware enforces 20
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
     write_lambda: |-
       // HR 178 packs other settings: read-modify-write via hr178_internal.
@@ -271,8 +271,8 @@ number:
     bitmask: 0x7C00
     value_type: U_WORD
     mode: box
-    min_value: 0
-    max_value: 31
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 31  # manual silent, firmware enforces 31
     step: 1
     write_lambda: |-
       // HR 0 packs other settings: read-modify-write via hr000_internal.

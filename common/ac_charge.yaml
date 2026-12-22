@@ -99,8 +99,8 @@ number:
     unit_of_measurement: 'kW'
     device_class: power
     mode: box
-    min_value: 0
-    max_value: 12
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 12  # manual says 25.5, firmware enforces 12
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -122,8 +122,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 0
-    max_value: 100
+    min_value: 1  # manual says 0, firmware enforces 1
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -135,9 +135,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#18kpv
     # note: Other ESPHome projects may have labeled this ac_charge_start_voltage
-    # note: 12000XP: Modbus bounds untested; the PDF caps this at 52.0 V
-    # note: 6000XP: the factory accepts 38.4 V up to HR 159, at most 57.0 V (the manual says 35.4-52
-    #       V)
+    # note: The factory accepts nothing above HR 159 on the 12000XP and 6000XP
     id: ACChgStartVolt
     name: 'AC charge start voltage'
     entity_category: config
@@ -170,7 +168,7 @@ number:
     device_class: voltage
     mode: box
     min_value: ${ACChgEndVolt_min}
-    max_value: 59
+    max_value: 59  # manual says 59, firmware enforces 59
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -182,8 +180,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md#18kpv
     # note: Other ESPHome projects may have labeled this ac_charge_start_soc
-    # note: 6000XP: the factory accepts 1 % up to HR 161; 90 % is the manual's top and the default
-    #       stop SOC
+    # note: 6000XP: the factory accepts 1 % up to HR 161
     id: ACChgStartSOC
     name: 'AC charge start SOC'
     icon: mdi:battery-charging-high
@@ -194,7 +191,7 @@ number:
     unit_of_measurement: '%'
     mode: box
     min_value: ${ACChgStartSOC_min}
-    max_value: 90
+    max_value: 90  # manual says 90, firmware enforces 90
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -216,8 +213,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 20
-    max_value: 100
+    min_value: 20  # manual says 20, firmware enforces 20
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -228,7 +225,8 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md#6000xp
     # note: Other ESPHome projects may have labeled this ac_charge_battery_current
-    # note: 6000XP: range 0-110 A, what the factory accepts (the manual's 125 A is refused)
+    # note: 12000XP: the manual gives 0-250 A in its HMI section and portal screenshot, but 0-100 A
+    #       in its portal text (p.65)
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which does not serve HR 168
     #       (it reads 0)
     id: ACChgBatCurrent
@@ -241,7 +239,7 @@ number:
     unit_of_measurement: 'A'
     device_class: current
     mode: box
-    min_value: 0
+    min_value: 0  # manual says 0, firmware enforces 0
     max_value: ${ACChgBatCurrent_max}
     step: 1
 

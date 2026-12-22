@@ -55,36 +55,36 @@ substitutions:
   RecoveryThresholdVolt_internal: false
   LeadAcidCapacity_internal: false
   FunctionEn1_b15_internal: false
-  ChargeVoltRef_holding_min: 48
-  CutVoltForDischg_max: 56
-  ChargeCurr_max: 110
-  DischgCurr_min: 0
-  DischgCurr_max: 110
-  EOD_min: 10
-  EOD_max: 100
-  SOCLowLimitForEPSDischg_max: 100
-  FloatChargeVolt_min: 48
-  FloatChargeVolt_max: 59
-  BatteryCapacity_max: 65535
-  OngridEOD_Voltage_max: 58
+  ChargeVoltRef_holding_min: 50  # manual says 50, firmware enforces 48
+  ChargeVoltRef_holding_max: 59  # manual says 59, firmware enforces 59
+  CutVoltForDischg_max: 56  # manual says 56, firmware enforces 56
+  ChargeCurr_max: 110  # manual says 125, firmware enforces 110
+  DischgCurr_min: 10  # manual says 10, firmware enforces 0
+  DischgCurr_max: 110  # manual says 140, firmware enforces 110
+  EOD_min: 10  # manual says 0, firmware enforces 10
+  EOD_max: 90  # manual says 90, firmware enforces 100
+  SOCLowLimitForEPSDischg_max: 90  # manual says 90, firmware enforces 100
+  FloatChargeVolt_min: 50  # manual says 50, firmware enforces 48
+  FloatChargeVolt_max: 56  # manual says 56, firmware enforces 58
+  OngridEOD_Voltage_max: 58  # manual says 58, firmware enforces 58
 
   # Generator (../common/generator.yaml).
   GenVoltL1N_internal: false
   GenVoltL2N_internal: false
   stSysEnable_GenChargeType_internal: false
   GenRatePower_unit: 'W'
-  GenRatePower_max: 7370
+  GenRatePower_max: 7369  # manual says 7369, firmware enforces 7370
   GenRatePower_step: 1
   GenRatePower_multiply: 1
-  GenChgStartVolt_min: 38.4
-  GenChgStartVolt_max: 52
-  GenChgEndVolt_min: 48
-  GenChgStartSOC_min: 1
-  GenChgStartSOC_max: 90
-  GenChgEndSOC_min: 20
-  MaxGenChgBatCurr_min: 1
-  MaxGenChgBatCurr_max: 110
-  GenCoolTime_min: 0
+  GenChgStartVolt_min: 38.4  # manual says 38.4, firmware enforces 38.4
+  GenChgStartVolt_max: 52  # manual says 52, firmware enforces 57
+  GenChgEndVolt_min: 48  # manual says 48, firmware enforces 48
+  GenChgStartSOC_min: 1  # manual says 1, firmware enforces 1
+  GenChgStartSOC_max: 90  # manual says 90, firmware enforces 90
+  GenChgEndSOC_min: 20  # manual says 20, firmware enforces 20
+  MaxGenChgBatCurr_min: 1  # manual says 0, firmware enforces 1
+  MaxGenChgBatCurr_max: 110  # manual says 110, firmware enforces 110
+  GenCoolTime_min: 0  # manual silent, firmware enforces 0
 
   # Grid (../common/grid.yaml).
   ACInputType_human_internal: false
@@ -95,7 +95,7 @@ substitutions:
   GridCTConnection_internal: false
   VgridL1N_address: 193
   VgridL2N_address: 194
-  MaxGridInputPower_max: 8
+  MaxGridInputPower_max: 8  # manual says 9, firmware enforces 8
 
   # PV (../common/pv.yaml).
   AFCIFlag_ArcAlarm_internal: false
@@ -105,37 +105,30 @@ substitutions:
     'DC source': 0
     'One string, both MPPTs': 3
     'Two independent strings': 4
-  ChgFirstSOCLimit_min: 1
-  ChgFirstSOCLimit_max: 101
-  PVChgFirstStopVolt_min: 40.0
-  PVChgFirstStopVolt_max: 59.5
 
   # AC charge (../common/ac_charge.yaml).
   ACChgEndSOC_internal: false
   ACChgBatCurrent_internal: false
-  ACChgStartVolt_min: 38.4
-  ACChgStartVolt_max: 57
-  ACChgEndVolt_min: 48
-  ACChgStartSOC_min: 1
-  ACChgBatCurrent_max: 110
+  ACChgStartVolt_min: 38.4  # manual says 35.4, firmware enforces 38.4
+  ACChgStartVolt_max: 52  # manual says 52, firmware enforces 57
+  ACChgEndVolt_min: 48  # manual says 48, firmware enforces 48
+  ACChgStartSOC_min: 1  # manual says 1, firmware enforces 1
+  ACChgBatCurrent_max: 110  # manual says 125, firmware enforces 110
 
   # AC couple (../common/ac_couple.yaml).
   ACInputType_b2_internal: false
   Eaccouple_day_internal: false
   Eaccouple_all_internal: false
-  ACCoupleStartSOC_max: 101
-  ACCoupleEndSOC_max: 101
-  ACCoupleStartVolt_max: 59
-  ACCoupleEndVolt_min: 40
-  ACCoupleEndVolt_max: 59
+  ACCoupleStartSOC_max: 101  # manual says 101, firmware enforces 101
+  ACCoupleEndSOC_min: 0  # manual says 0, firmware enforces 0
+  ACCoupleEndSOC_max: 101  # manual says 101, firmware enforces 101
+  ACCoupleStartVolt_max: 59  # manual says 59, firmware enforces 59
+  ACCoupleEndVolt_min: 40  # manual says 40, firmware enforces 40
+  ACCoupleEndVolt_max: 59  # manual says 59, firmware enforces 59
 
   # Smart load (../common/smart_load.yaml).
   ACInputType_b4_internal: false
   Psmart_internal: false
-  SmartLoadStartVolt_min: 42
-  SmartLoadEndVolt_max: 57
-  SmartLoadStartSOC_min: 5
-  SmartLoadEndSOC_max: 95
 
 packages:
   ir: !include 6000xp_ir.yaml

@@ -12,8 +12,9 @@
 # - <id>_internal: false publishes one entity that not every model publishes.
 #   These all default to hidden below, so a model has to say what it has proven (MAPPING.md
 #   rules 3 and 18).
-# - The rest (ranges, options) have no default, on purpose: a model that leaves one out fails
-#   to build instead of taking another model's.
+# - PVInputModel_options has no default, on purpose: a model that leaves it out fails to build
+#   instead of taking another model's.
+# - Each range is written in place: only the 18kPV publishes those entities.
 #
 # Each string's voltage, power and energy is diagnostic and the sums are normal, on every model,
 # by owner decision (MAPPING.md rule 11).  Not a mistake.
@@ -407,8 +408,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 140
-    max_value: 450
+    min_value: 140  # manual silent, firmware enforces 140
+    max_value: 450  # manual silent, firmware enforces 450
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -431,8 +432,8 @@ number:
     unit_of_measurement: 'kW'
     device_class: power
     mode: box
-    min_value: 0
-    max_value: 12
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 12  # manual says 25.5, firmware enforces 12
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -459,8 +460,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: ${ChgFirstSOCLimit_min}
-    max_value: ${ChgFirstSOCLimit_max}
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -484,8 +485,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: ${PVChgFirstStopVolt_min}
-    max_value: ${PVChgFirstStopVolt_max}
+    min_value: 48  # manual says 48, firmware enforces 48
+    max_value: 59  # manual says 59, firmware enforces 59
     step: 0.1
     multiply: 10
 

@@ -723,7 +723,7 @@ number:
     device_class: voltage
     mode: box
     min_value: ${ChargeVoltRef_holding_min}
-    max_value: 59
+    max_value: ${ChargeVoltRef_holding_max}
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -736,12 +736,8 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp
     # note: Other ESPHome projects may have labeled this discharge_cutoff_voltage; one project also
     #       uses that ID for IR 84 (DischgCutVolt)
-    # note: 12000XP: the factory accepts 40.0-49.9 V over Modbus (the HMI allows up to 56 V)
-    # note: 18kPV: in emulation the factory accepted only its default (40.0 V); what widens the
-    #       range is not known
-    # note: 6000XP: the factory accepts 40.0 V up to the lower of Battery discharge on-grid end
-    #       voltage (HR 169) and Battery warning voltage (HR 162), so 42.0 V with their defaults;
-    #       56.0 V is the most it can reach
+    # note: The factory accepts 40.0 V up to the on-grid end voltage (HR 169; on the 12000XP and
+    #       6000XP also HR 162), so raise that first to go higher
     id: CutVoltForDischg
     name: 'Battery discharge off-grid end voltage'
     entity_category: config
@@ -751,7 +747,7 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40
+    min_value: 40  # manual says 40, firmware enforces 40
     max_value: ${CutVoltForDischg_max}
     step: 0.1
     multiply: 10
@@ -765,8 +761,6 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp
     # note: Other ESPHome projects may have labeled this charge_current_limit
-    # note: 12000XP: the factory sets no upper bound, 250 A is the manual maximum
-    # note: 6000XP: range 0-110 A, what the factory accepts (the 6000XP manual's 125 A is refused)
     id: ChargeCurr
     name: 'Battery charge current limit'
     entity_category: config
@@ -776,7 +770,7 @@ number:
     unit_of_measurement: 'A'
     device_class: current
     mode: box
-    min_value: 0
+    min_value: 0  # manual says 0, firmware enforces 0
     max_value: ${ChargeCurr_max}
     step: 1
   - platform: modbus_controller
@@ -787,8 +781,8 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp
     # note: Other ESPHome projects may have labeled this discharge_current_limit
-    # note: 6000XP: range 0-110 A, what the factory accepts (the 6000XP manual's 10-140 A is a noted
-    #       manual error; the Lux manual and the writes agree on 0-110 A)
+    # note: 6000XP: the 10 A minimum is the v1.7.3 manual's. Its 140 A top is above what the
+    #       inverter takes, and v1.6.3 and the Lux manual give 110 A
     id: DischgCurr
     name: 'Battery discharge current limit'
     entity_category: config
@@ -814,8 +808,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR105-EOD.md#6000xp
     # note: Other ESPHome projects may have labeled this on_grid_eod_soc or discharge_cutoff_soc;
     #       another project uses discharge_cutoff_soc for HR 125 (SOCLowLimitForEPSDischg)
-    # note: 12000XP, 6000XP: the factory accepts from the higher of 10 % and HR 125 up to 100 % (the
-    #       6000XP manual's top is 90 %)
+    # note: 12000XP, 6000XP: the factory accepts from the higher of 10 % and HR 125
     id: EOD
     name: 'Battery discharge on-grid end SOC'
     icon: mdi:battery-alert-variant-outline
@@ -844,8 +837,8 @@ number:
     unit_of_measurement: 'W'
     device_class: power
     mode: box
-    min_value: 0
-    max_value: 65535
+    min_value: 50  # manual says 50, firmware enforces 0
+    max_value: 100  # manual says 100, firmware enforces nothing
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -865,8 +858,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40
-    max_value: 52.9
+    min_value: 40  # manual silent, firmware enforces 40
+    max_value: 56.9  # manual silent, firmware enforces 56.9
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -890,7 +883,7 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 0
+    min_value: 0  # manual says 0, firmware enforces 0
     max_value: ${SOCLowLimitForEPSDischg_max}
     step: 1
   - platform: modbus_controller
@@ -902,10 +895,8 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp
     # note: Other ESPHome projects may have labeled this hold_floating_voltage
-    # note: 12000XP: the factory refused every write in a bare-boot test (likely needs battery type
-    #       lead-acid)
-    # note: 6000XP: the factory refuses every write unless Battery type is Lead-Acid; then 48.0 V up
-    #       to the charge voltage (HR 99). The 6000XP manual gives 50.0-56.0 V
+    # note: 12000XP, 6000XP: the factory refuses every write unless Battery type is Lead-Acid; then
+    #       at most the charge voltage (HR 99)
     id: FloatChargeVolt
     name: 'Battery float voltage (lead-acid)'
     icon: mdi:car-battery
@@ -936,9 +927,7 @@ number:
     # note: Lead-acid only (rule 8). 12000XP: the HMI shows it as Lead-acid Capacity only with
     #       Battery Type Lead-acid. 6000XP: the LCD shows it only on a lead-acid battery with
     #       Battery capacity preset (lead-acid) set to Custom
-    # note: 12000XP: range 1-10000. The factory accepts 1-65535 and the 12000XP manual gives 0-10000
-    #       (range rated medium), so only the part both allow
-    # note: 6000XP: range 1-65535, what the factory accepts (no upper limit)
+    # note: The 10000 Ah top is the Modbus PDF's; the manuals give no range
     id: BatteryCapacity
     name: "Battery capacity (lead-acid)"
     internal: ${BatteryCapacity_internal}
@@ -949,8 +938,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: 'Ah'
     mode: box
-    min_value: 1
-    max_value: ${BatteryCapacity_max}
+    min_value: 1  # manual silent, firmware enforces 1
+    max_value: 10000  # manual silent (Modbus PDF says 10000), firmware enforces 65535
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -963,8 +952,6 @@ number:
     #       hold_equalization_voltage
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     # note: Lead-acid only (12000XP manual p.68, 6000XP manual v1.6.3 p.29, rule 8)
-    # note: Range 50.0-59.0 V: the factory accepts 48.0-59.0 V and the manual gives 50-59 V (range
-    #       conflict), so only the part both allow
     id: EqualizationVolt
     name: "Battery equalization voltage (lead-acid)"
     internal: ${EqualizationVolt_internal}
@@ -976,8 +963,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 50.0
-    max_value: 59.0
+    min_value: 50  # manual says 50, firmware enforces 48
+    max_value: 59  # manual says 59, firmware enforces 59
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -1003,8 +990,8 @@ number:
     unit_of_measurement: 'd'
     device_class: duration
     mode: box
-    min_value: 0
-    max_value: 365
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 365  # manual says 365, firmware enforces 365
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1029,8 +1016,8 @@ number:
     unit_of_measurement: 'h'
     device_class: duration
     mode: box
-    min_value: 0
-    max_value: 24
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 24  # manual says 24, firmware enforces 24
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1053,8 +1040,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40
-    max_value: 56
+    min_value: 40  # manual says 40, firmware enforces 40
+    max_value: 56  # manual says 56, firmware enforces 56
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -1067,7 +1054,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR162_165-BatLow-discharge-cutoff.md#6000xp
     # note: Other ESPHome projects may have labeled this battery_warning_soc
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
-    # note: The factory accepts HR 125 up to 100 % (6000XP: the Lux manual says 0-90 %)
+    # note: The factory accepts no less than HR 125
     id: BatLowSOC
     name: 'Battery warning SOC'
     internal: ${BatLowSOC_internal}
@@ -1078,8 +1065,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 0
-    max_value: 100
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 90  # manual says 90, firmware enforces 100
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1103,7 +1090,7 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40
+    min_value: 40  # manual says 40, firmware enforces 40
     max_value: ${OngridEOD_Voltage_max}
     step: 0.1
     multiply: 10
@@ -1115,8 +1102,6 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which rates it low
-    # note: 12000XP: range 10-101 from the HMI editor; the Modbus write bounds aren't characterised.
-    #       6000XP: range 10-101, what the factory accepts
     # note: 101 (the default) means no limit. How the cap is enforced isn't traced
     id: SystemChargeSOCLimit
     name: "System charge SOC limit"
@@ -1128,8 +1113,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 10
-    max_value: 101
+    min_value: 10  # manual silent, firmware enforces 10
+    max_value: 101  # manual silent, firmware enforces 101
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1138,8 +1123,6 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which rates it low
-    # note: 12000XP: range 40.0-59.5 V from the HMI editor; the Modbus write bounds aren't
-    #       characterised. 6000XP: range 40.0-59.5 V, what the factory accepts
     # note: The default is 59.5 V. How the cap is enforced isn't traced
     id: SystemChargeVoltLimit
     name: "System charge voltage limit"
@@ -1152,8 +1135,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40
-    max_value: 59.5
+    min_value: 40  # manual silent, firmware enforces 40
+    max_value: 59.5  # manual silent, firmware enforces 59.5
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -1167,9 +1150,7 @@ number:
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     # note: A margin above the discharge cut-off SOC that must be regained before discharge resumes,
     #       not an absolute level (not HR 163/165)
-    # note: 12000XP: range 2-100 % from the HMI editor, which shows it in SOC discharge mode; the
-    #       Modbus write bounds aren't characterised. 6000XP: range 2-100 %, what the factory
-    #       accepts
+    # note: 12000XP: the HMI shows it in SOC discharge mode
     id: RecoveryThresholdSOC
     name: "Battery discharge recovery margin SOC"
     internal: ${RecoveryThresholdSOC_internal}
@@ -1180,8 +1161,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 2
-    max_value: 100
+    min_value: 2  # manual silent, firmware enforces 2
+    max_value: 100  # manual silent, firmware enforces 100
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1193,9 +1174,7 @@ number:
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     # note: A margin above the discharge cut-off voltage before discharge resumes, not an absolute
     #       level
-    # note: 12000XP: range 1.0-25.0 V from the HMI editor, which shows it in voltage discharge mode;
-    #       the Modbus write bounds aren't characterised. 6000XP: range 1.0-25.0 V, what the factory
-    #       accepts
+    # note: 12000XP: the HMI shows it in voltage discharge mode
     id: RecoveryThresholdVolt
     name: "Battery discharge recovery margin voltage"
     internal: ${RecoveryThresholdVolt_internal}
@@ -1207,8 +1186,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 1.0
-    max_value: 25.0
+    min_value: 1  # manual silent, firmware enforces 1
+    max_value: 25  # manual silent, firmware enforces 25
     step: 0.1
     multiply: 10
 
