@@ -1,7 +1,7 @@
 # Register mapping rules
 
-How the AI-generated model configs (`12000xp.yaml`, `18kpv.yaml`, `6000xp.yaml`, each with its
-`_ir.yaml` and `_hr.yaml` package) turn the
+How the AI-generated model configs (`12000xp/12000xp.yaml`, `18kpv/18kpv.yaml`,
+`6000xp/6000xp.yaml`, each with its `_ir.yaml` and `_hr.yaml` package beside it) turn the
 [lxp-firmware](https://github.com/jsharkey/lxp-firmware) register analysis into
 ESPHome entities. Follow these when you add, change or regenerate a register entity.
 If a rule doesn't fit, raise it and change this file before you break it in a YAML.
@@ -83,7 +83,7 @@ Each rule is marked:
      point at the doc's 18kPV section, and in the 6000XP files
      `#6000xp`. If a field draws on several docs, give
      one `via:` line for each.
-   - Entities several models share live in a shared file: `common.yaml` (the
+   - Entities several models share live in a shared file in `common/`: `common.yaml` (the
      clock sync, which only writes HR 12-14) or one `common_<group>.yaml` per
      group (rule 4a). They give one `via:` line for each model that publishes
      them: the plain path for the 12000XP, then the `#18kpv` and `#6000xp`
@@ -105,7 +105,7 @@ Each rule is marked:
      from.
 
 4a. **A shared group keeps all its entities in one file** (current, owner decision
-   2026-12). `common_<group>.yaml` (today `common_generator.yaml`) holds every
+   2026-12). `common/common_<group>.yaml` (today `common/common_generator.yaml`) holds every
    entity of the group, for every model, including the ones only some models
    publish. What differs comes from the `vars:` of the package in each model YAML,
    named `<id>_<key>`:

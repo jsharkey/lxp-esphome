@@ -1,5 +1,5 @@
 # Network, security and the inverter clock, shared by every model YAML.  Needs
-# the keys listed in secrets.yaml.example in a secrets.yaml next to the model YAML.
+# the keys listed in secrets.yaml.example in a secrets.yaml next to this file.
 #
 # Setting the clock uses the same registers (HR 12-14) on every model, so it lives
 # here.  It expects the model YAML to define the modbus id modbus_inverter_1 and
