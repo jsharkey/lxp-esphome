@@ -908,7 +908,7 @@ The YAMLs were last brought in line with lxp-firmware `main` at:
                    592096a (IR 126 bit 8 on the XPs),
                    bf607c0 (IR 77 bit 2 on the 6000XP),
                    9d70490, 5eb576a (18kPV IR 0 codes),
-                   6eab951, 8675c0a (IR 77 bit 4 and IR 232 on the XPs; on a branch, not yet on `main`)
+                   6eab951, 8675c0a (IR 77 bit 4 and IR 232 on the XPs)
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 An `ahead of base:` line lists later commits already applied out of turn, so
