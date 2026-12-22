@@ -26,7 +26,7 @@ text_sensor:
     name: 'ID'
     icon: mdi:identifier
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: ${telemetry_interval}
     lambda: |-
       auto &regs = id(pack_regs)[${n} - 1];
       if (!regs[8]) return {};
@@ -48,7 +48,7 @@ sensor:
     device_id: battery_pack_${n}
     name: 'Total voltage'
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: ${telemetry_interval}
     lambda: |-
       auto &regs = id(pack_regs)[${n} - 1];
       return regs[8] ? regs[8] * 0.01f : NAN;
@@ -66,7 +66,7 @@ sensor:
     device_id: battery_pack_${n}
     name: 'SOC'
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: ${telemetry_interval}
     lambda: |-
       auto &regs = id(pack_regs)[${n} - 1];
       return regs[8] ? regs[10] & 0xFF : NAN;
@@ -85,7 +85,7 @@ sensor:
     name: 'SOH'
     icon: mdi:battery-heart-variant
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: ${telemetry_interval}
     lambda: |-
       auto &regs = id(pack_regs)[${n} - 1];
       return regs[8] ? regs[10] >> 8 : NAN;
@@ -103,7 +103,7 @@ sensor:
     name: 'Cycle count'
     icon: mdi:battery-sync
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: ${telemetry_interval}
     lambda: |-
       auto &regs = id(pack_regs)[${n} - 1];
       return regs[8] ? regs[11] : NAN;
@@ -120,7 +120,7 @@ sensor:
     device_id: battery_pack_${n}
     name: 'Cell temperature maximum'
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: ${telemetry_interval}
     lambda: |-
       auto &regs = id(pack_regs)[${n} - 1];
       return regs[8] ? (int16_t) regs[12] * 0.1f : NAN;
@@ -139,7 +139,7 @@ sensor:
     device_id: battery_pack_${n}
     name: 'Cell temperature minimum'
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: ${telemetry_interval}
     lambda: |-
       auto &regs = id(pack_regs)[${n} - 1];
       return regs[8] ? (int16_t) regs[13] * 0.1f : NAN;
@@ -156,7 +156,7 @@ sensor:
     device_id: battery_pack_${n}
     name: 'Cell voltage maximum'
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: ${telemetry_interval}
     lambda: |-
       auto &regs = id(pack_regs)[${n} - 1];
       return regs[8] ? regs[14] * 0.001f : NAN;
@@ -173,7 +173,7 @@ sensor:
     device_id: battery_pack_${n}
     name: 'Cell voltage minimum'
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: ${telemetry_interval}
     lambda: |-
       auto &regs = id(pack_regs)[${n} - 1];
       return regs[8] ? regs[15] * 0.001f : NAN;

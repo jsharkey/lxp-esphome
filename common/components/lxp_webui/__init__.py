@@ -29,7 +29,6 @@ from esphome.components.web_server_base import CONF_WEB_SERVER_BASE_ID
 import esphome.config_validation as cv
 from esphome.const import (
     CONF_ADDRESS,
-    CONF_ENTITY_CATEGORY,
     CONF_ICON,
     CONF_ID,
     CONF_INTERNAL,
@@ -63,8 +62,6 @@ ENTITY_DOMAINS = (
     "text_sensor",
 )
 NAMES = cv.ensure_list(cv.string_strict)  # regular expressions, in order
-# Within a topic without sections: the readings, then the diagnostic ones, then the settings.
-CATEGORY_WEIGHTS = {"": 0, "diagnostic": 1, "config": 2}
 
 LxpWebUi = cg.esphome_ns.namespace("lxp_webui").class_("LxpWebUi", cg.PollingComponent)
 
@@ -265,11 +262,6 @@ async def _assign_topics(topics) -> str:
             weight += 1000 * int(re.search(r"\d+$", device)[0])
         elif title:
             titles[name] = title
-        else:
-            category = str(entity.get(CONF_ENTITY_CATEGORY, ""))
-            weight = CATEGORY_WEIGHTS.get(category, 0)
-            if category == "config":
-                titles[name] = "Settings"
         await web_server.add_entity_config(
             await cg.get_variable(entity[CONF_ID]),
             {CONF_SORTING_GROUP_ID: topic[CONF_SORTING_GROUP_ID], CONF_SORTING_WEIGHT: weight},

@@ -240,7 +240,7 @@ text_sensor:
     id: MasterOrSlave_human
     name: "Parallel role"
     icon: mdi:account-supervisor
-    update_interval: 60s
+    update_interval: ${telemetry_interval}
     lambda: |-
       if (std::isnan(id(MasterOrSlave).state)) return {};
       switch ((int) id(MasterOrSlave).state) {
@@ -259,7 +259,7 @@ text_sensor:
     id: SingleOrThreePhase_human
     name: "Parallel phase"
     icon: mdi:sine-wave
-    update_interval: 60s
+    update_interval: ${telemetry_interval}
     lambda: |-
       if (std::isnan(id(SingleOrThreePhase).state)) return {};
       switch ((int) id(SingleOrThreePhase).state) {

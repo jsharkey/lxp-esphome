@@ -53,7 +53,23 @@ esphome run dongle.yaml
 
 To never change a setting on the inverter, set `settings_read_only: true` in `dongle.yaml`.  An
 edit in Home Assistant then snaps back to the real value, and only the inverter's clock is still
-written.  [DETAILS.md](docs/DETAILS.md#read-only-settings) has more.
+written.  Set `sync_inverter_clock: false` as well to write nothing at all.
+[DETAILS.md](docs/DETAILS.md#read-only-settings) has more.
+
+`dongle.yaml` also sets how often live values are read (`telemetry_interval`) and which time server
+to use (`ntp_server`).  Any other [ESPHome setting](https://esphome.io/components/) can go at the
+end of it, such as a fixed IP address:
+
+```yaml
+wifi:
+  manual_ip:
+    static_ip: 192.168.1.50
+    gateway: 192.168.1.1
+    subnet: 255.255.255.0
+    dns1: 192.168.1.1  # without this, the dongle can't look up the time servers
+```
+
+A hidden Wi-Fi network needs no extra settings.
 
 ### Web interface
 

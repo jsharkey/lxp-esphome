@@ -91,24 +91,37 @@ lxp_webui:
   # What goes where, by entity name.  Each name is a regular expression for the whole name, and the
   # first one that matches takes the entity.  A build warns about names that none does.
   #
-  # A topic with sections shows its entities in exactly the order written here, under the
+  # A topic shows its entities in exactly the order written here, under the
   # section titles.  Within a section: power, voltage, current, frequency, energy today, energy lifetime; or
   # for settings on/off, based on, limits, SOC, voltage, times.  Names that a model doesn't
   # publish are skipped, and so are sections left empty.  Entities that one pattern matches sort by name.
   #
-  # A topic with just names shows its readings, then its diagnostics, then its settings.
+  # The battery packs need no titles here: each pack becomes a section.
   topics:
     - sorting_group_id: topic_status
-      names:
-        - 'Operating mode.*'
-        - '(Fault|Warning) codes.*'
-        - 'Battery (fault|warning) codes summary'
-        - 'Exit reason .*'
-        - 'Run trace .*'
-        - 'Status pre .*'
-        - 'Sub status .*'
-        - 'No discharge .*'
-        - '.* limit reason .*'
+      sections:
+        - title: Now
+          names:
+            - 'Operating mode'
+            - 'Fault codes summary'
+            - 'Fault codes'
+            - 'Warning codes summary'
+            - 'Warning codes'
+            - 'Battery fault codes summary'
+            - 'Battery warning codes summary'
+        - title: Details
+          names:
+            - 'Operating mode \(raw\)'
+            - 'Status pre \(raw\)'
+            - 'Sub status \(raw\)'
+            - 'Run trace and next status \(raw\)'
+            - 'Fault codes \(raw\)'
+            - 'Warning codes \(raw\)'
+            - 'Exit reason 1 \(raw\)'
+            - 'Exit reason 2 \(raw\)'
+            - 'No discharge or charge reason \(raw\)'
+            - 'Battery discharge or charge limit reason \(raw\)'
+            - 'Inverter or rectifier limit reason \(raw\)'
     - sorting_group_id: topic_pv
       sections:
         - title: Now
@@ -251,7 +264,55 @@ lxp_webui:
             - 'Grid on-off count'
             - 'AC input source \(raw\)'
     - sorting_group_id: topic_grid_connect
-      names: ['Grid (connect|nominal|reconnect|regulation|trip) .*', 'Inverter (active|reactive|power factor) .*']
+      sections:
+        - title: Profile
+          names:
+            - 'Grid regulation profile'
+            - 'Grid nominal voltage'
+            - 'Grid nominal frequency'
+        - title: Connect
+          names:
+            - 'Grid connect delay'
+            - 'Grid reconnect delay'
+            - 'Grid connect voltage low'
+            - 'Grid connect voltage high'
+            - 'Grid connect frequency low'
+            - 'Grid connect frequency high'
+        - title: Voltage trip
+          names:
+            - 'Grid trip under-voltage 1 \(LV1\)'
+            - 'Grid trip under-voltage 1 time \(LV1\)'
+            - 'Grid trip under-voltage 2 \(LV2\)'
+            - 'Grid trip under-voltage 2 time \(LV2\)'
+            - 'Grid trip under-voltage 3 \(LV3\)'
+            - 'Grid trip under-voltage 3 time \(LV3\)'
+            - 'Grid trip over-voltage 1 \(HV1\)'
+            - 'Grid trip over-voltage 1 time \(HV1\)'
+            - 'Grid trip over-voltage 2 \(HV2\)'
+            - 'Grid trip over-voltage 2 time \(HV2\)'
+            - 'Grid trip over-voltage 3 \(HV3\)'
+            - 'Grid trip over-voltage 3 time \(HV3\)'
+            - 'Grid trip over-voltage, moving average'
+        - title: Frequency trip
+          names:
+            - 'Grid trip under-frequency 1 \(LF1\)'
+            - 'Grid trip under-frequency 1 time \(LF1\)'
+            - 'Grid trip under-frequency 2 \(LF2\)'
+            - 'Grid trip under-frequency 2 time \(LF2\)'
+            - 'Grid trip under-frequency 3 \(LF3\)'
+            - 'Grid trip under-frequency 3 time \(LF3\)'
+            - 'Grid trip over-frequency 1 \(HF1\)'
+            - 'Grid trip over-frequency 1 time \(HF1\)'
+            - 'Grid trip over-frequency 2 \(HF2\)'
+            - 'Grid trip over-frequency 2 time \(HF2\)'
+            - 'Grid trip over-frequency 3 \(HF3\)'
+            - 'Grid trip over-frequency 3 time \(HF3\)'
+        - title: Power control
+          names:
+            - 'Inverter active power limit'
+            - 'Inverter reactive power mode'
+            - 'Inverter power factor setpoint'
+            - 'Inverter reactive power setpoint'
     - sorting_group_id: topic_load
       sections:
         - title: Load
@@ -292,7 +353,31 @@ lxp_webui:
             - 'EPS nominal voltage'
             - 'EPS nominal frequency'
     - sorting_group_id: topic_generator
-      names: ['Generator .*']
+      sections:
+        - title: Now
+          names:
+            - 'Generator power'
+            - 'Generator voltage'
+            - 'Generator L1-N voltage'
+            - 'Generator L2-N voltage'
+            - 'Generator frequency'
+        - title: Energy
+          names:
+            - 'Generator energy today'
+            - 'Generator energy lifetime'
+        - title: Setup
+          names:
+            - 'Generator input power limit'
+            - 'Generator boost'
+            - 'Generator cool time'
+        - title: Charge
+          names:
+            - 'Generator charge based on'
+            - 'Generator charge current limit'
+            - 'Generator charge start SOC'
+            - 'Generator charge end SOC'
+            - 'Generator charge start voltage'
+            - 'Generator charge end voltage'
     - sorting_group_id: topic_charge
       sections:
         - title: Limits
@@ -305,9 +390,9 @@ lxp_webui:
           names:
             - 'AC charge'
             - 'AC charge based on'
-            - 'AC charge according to SOC or voltage'
             - 'AC charge power limit'
             - 'AC charge current limit'
+            - 'AC charge start threshold'
             - 'AC charge start SOC'
             - 'AC charge end SOC'
             - 'AC charge start voltage'
@@ -379,21 +464,98 @@ lxp_webui:
             - 'Peak-shaving T2 start'
             - 'Peak-shaving T2 end'
     - sorting_group_id: topic_ac_couple
-      names: ['AC couple.*', 'Smart load.*']
+      sections:
+        - title: AC couple
+          names:
+            - 'AC couple active'
+            - 'AC couple power'
+            - 'AC couple energy today'
+            - 'AC couple energy lifetime'
+            - 'AC couple'
+            - 'AC couple start SOC'
+            - 'AC couple end SOC'
+            - 'AC couple start voltage'
+            - 'AC couple end voltage'
+        - title: Smart load
+          names:
+            - 'Smart load active'
+            - 'Smart load power'
+            - 'Smart load'
+            - 'Smart load on-grid always on'
+            - 'Smart load start PV power'
+            - 'Smart load start SOC'
+            - 'Smart load end SOC'
+            - 'Smart load start voltage'
+            - 'Smart load end voltage'
     - sorting_group_id: topic_parallel
-      names: ['Parallel .*']
+      sections:
+        - title: Now
+          names:
+            - 'Parallel inverter count'
+            - 'Parallel role'
+            - 'Parallel phase'
+        - title: Setup
+          names:
+            - 'Parallel system type'
+            - 'Parallel composed phase'
+        - title: Details
+          names:
+            - 'Parallel role \(raw\)'
+            - 'Parallel phase \(raw\)'
+            - 'Parallel composed phase \(raw\)'
     - sorting_group_id: topic_inverter
-      names: ['Inverter .*', 'Rectifier .*', 'DC bus .*', 'Temperature .*', 'OCP count', 'Fan .*']
+      sections:
+        - title: Now
+          names:
+            - 'Inverter power'
+            - 'Rectifier power'
+        - title: Energy
+          names:
+            - 'Inverter energy today'
+            - 'Rectifier energy today'
+            - 'Inverter energy lifetime'
+            - 'Rectifier energy lifetime'
+        - title: DC bus
+          names:
+            - 'DC bus 1 voltage'
+            - 'DC bus 2 voltage'
+            - 'DC bus positive voltage'
+            - 'DC bus negative voltage'
+        - title: Temperature
+          names:
+            - 'Temperature \(T0\)'
+            - 'Temperature \(T1\)'
+            - 'Temperature \(T2\)'
+            - 'Temperature \(T3\)'
+        - title: Fans
+          names:
+            - 'Fan 1 slope'
+            - 'Fan 1 max speed'
+            - 'Fan 2 slope'
+            - 'Fan 2 max speed'
+            - 'Fan 4 slope'
+            - 'Fan 4 max speed'
+            - 'Fan 5 slope'
+            - 'Fan 5 max speed'
+        - title: Details
+          names:
+            - 'OCP count'
     - sorting_group_id: topic_system
-      names:
-        - 'Model'
-        - 'Serial number'
-        - 'Firmware version'
-        - 'Standby'
-        - 'Restart inverter'
-        - 'Reset all settings to default'
-        - 'Force sync time'
-        - 'Buzzer'
-        - 'Green function'
-        - 'Neutral-ground bond'
-        - 'Wi-Fi signal'
+      sections:
+        - title: Device
+          names:
+            - 'Model'
+            - 'Serial number'
+            - 'Firmware version'
+            - 'Wi-Fi signal'
+        - title: Setup
+          names:
+            - 'Standby'
+            - 'Buzzer'
+            - 'Green function'
+            - 'Neutral-ground bond'
+        - title: Actions
+          names:
+            - 'Force sync time'
+            - 'Restart inverter'
+            - 'Reset all settings to default'
