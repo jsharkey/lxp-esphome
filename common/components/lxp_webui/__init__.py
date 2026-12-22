@@ -47,6 +47,7 @@ DEPENDENCIES = ["web_server", "modbus_controller"]
 CONF_BITMASK = "bitmask"
 CONF_MODBUS_CONTROLLER_ID = "modbus_controller_id"
 CONF_NAMES = "names"
+CONF_READ_ONLY = "read_only"
 CONF_SECTIONS = "sections"
 CONF_TITLE = "title"
 CONF_TOPICS = "topics"
@@ -123,6 +124,8 @@ CONFIG_SCHEMA = cv.All(_drop_empty, cv.Schema(
         **{cv.Required(key): cv.use_id(sensor.Sensor) for key in REQUIRED_SENSORS},
         **{cv.Optional(key): cv.use_id(sensor.Sensor) for key in OPTIONAL_SENSORS},
         **{cv.Required(key): cv.use_id(binary_sensor.BinarySensor) for key in BINARY_SENSORS},
+        # Anything but false is read-only, as in the write_holding script.
+        cv.Required(CONF_READ_ONLY): lambda value: str(value).lower() != "false",
         cv.Required(CONF_TOPICS): cv.ensure_list(
             cv.All(
                 {
@@ -297,6 +300,9 @@ async def to_code(config):
 
     sections = await _assign_topics(config[CONF_TOPICS])
 
-    app = gzip.compress((_icon_preload() + _registers() + sections + _v3_app()).encode("utf-8"), mtime=0)
+    read_only = f"window.LXP_READ_ONLY={json.dumps(config[CONF_READ_ONLY])};\n"
+
+    script = _icon_preload() + _registers() + sections + read_only + _v3_app()
+    app = gzip.compress(script.encode("utf-8"), mtime=0)
     cg.extern_progmem_array("LXP_WEBUI_APP", cg.uint8, list(app))
     cg.add_global(cg.RawExpression(f"constexpr size_t LXP_WEBUI_APP_SIZE = {len(app)}"))

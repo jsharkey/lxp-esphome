@@ -1,6 +1,8 @@
 {
  "about": "Material Design Icons by Pictogrammers, Apache License 2.0. Written by update_icons.py.",
  "interface": [
+  "battery-arrow-down",
+  "battery-arrow-up",
   "battery-high",
   "checkbox-blank-circle-outline",
   "checkbox-marked-circle",

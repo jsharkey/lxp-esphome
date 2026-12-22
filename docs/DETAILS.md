@@ -221,7 +221,8 @@ name, so the entities themselves need no `web_server:` block.  To move something
 build warns about a name that fits no topic, such as a new or renamed entity.  The IR/HR numbers are also worked
 out when it builds: from the entity's own `address`, or for a template, from the entities its code reads.
 
-With `settings_read_only: true` the page still offers the settings, and a change snaps back as in Home Assistant.
+With `settings_read_only: true` the page shows the settings as plain values that can't be edited.  That is only for
+convenience: `write_holding` is still what refuses a write.
 
 On the 18kPV it all adds about 75 KB of flash and 4 KB of static RAM, plus what the web server uses while a page is open.
 

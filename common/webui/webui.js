@@ -140,24 +140,28 @@ const legendItems = SERIES.map((series, s) => {
 function drawCards() {
   // Labels are the entity names (MAPPING.md rule 7), so a value has the same name everywhere.
   // rows: [label, key of today's kWh, key of the lifetime kWh]
-  const card = (title, icon, color, s, rows) => {
+  // way: said by the icon, instead of in words.
+  const card = (title, icon, color, s, rows, way = "") => {
     const value = liveValues()[s];
     const energy = key => html("td", {}, known(live?.[key]) ? number(live[key], 1) : "–");
     return html("article", { class: "card" }, html("h2", {}, title), html("div", { class: "body" },
-      html("iconify-icon", { icon, style: `color:var(--${color})` }),
-      html("div", { class: "now" }, html("span", {}, direction(s, value)), " ", html("b", {}, format(s, value))),
+      html("iconify-icon", { icon, style: `color:var(--${color})`, role: "img", title: way, "aria-label": way || title }),
+      html("div", { class: "now" }, html("span", {}, way ? "" : direction(s, value)), " ", html("b", {}, format(s, value))),
       html("table", {},
         html("tr", {}, html("th", {}, "kWh"), html("th", {}, "Today"), html("th", {}, "Lifetime")),
         ...rows.map(([label, today, total]) =>
           html("tr", {}, html("th", {}, label), energy(today), energy(total))))));
   };
+  const battery = direction(1, liveValues()[1]);
+  const batteryIcon =
+    { charging: "mdi:battery-arrow-up", discharging: "mdi:battery-arrow-down" }[battery] ?? "mdi:battery-high";
   // Models that can't sell back have no export sensors.
   const exports = live && "export_today" in live;
   cards.replaceChildren(
     card("PV", "mdi:solar-power-variant", "pv", 0, [["Energy", "pv_today", "pv_lifetime"]]),
-    card("Battery", "mdi:battery-high", "battery", 1, [
+    card("Battery", batteryIcon, "battery", 1, [
       ["Discharged", "battery_discharged_today", "battery_discharged_lifetime"],
-      ["Charged", "battery_charged_today", "battery_charged_lifetime"]]),
+      ["Charged", "battery_charged_today", "battery_charged_lifetime"]], battery),
     card("Grid", "mdi:transmission-tower", "grid", 2, [
       ...(exports ? [["Export to grid", "export_today", "export_lifetime"]] : []),
       ["Import from grid", "import_today", "import_lifetime"]]),
@@ -309,6 +313,11 @@ const tabs = html("nav", { class: "tabs", "aria-label": "Views" });
 const topics = html("nav", { class: "topics", "aria-label": "Topics" });
 const chosen = () => decodeURIComponent(location.hash.slice(1));
 let lastTopic = null; // where Advanced opens again
+const entityOf = new WeakMap(); // by row
+// The settings, when built with settings_read_only.  The one button left, for the clock, still works.
+const locked = entity => Boolean(globalThis.LXP_READ_ONLY) && !["button", "binary_sensor"].includes(entity.domain);
+const readOnly = html("p", { class: "read-only" },
+  "Settings are read-only here. To change them, set settings_read_only to false in dongle.yaml and flash again.");
 
 function link(name, target, current) {
   const element = html("a", { href: `#${encodeURIComponent(target)}` }, name);
@@ -327,10 +336,17 @@ function drawTabs(app) {
   if (current) lastTopic = current;
   overview.hidden = Boolean(current);
   main.hidden = topics.hidden = !current;
+  readOnly.hidden = !current || !globalThis.LXP_READ_ONLY;
   tabs.replaceChildren(
     link("Overview", "", !current), link("Advanced", lastTopic ?? names[0] ?? ALL, Boolean(current)));
   topics.replaceChildren(...[...names, ALL].map(name => link(name, name, name === current)));
 
+  for (const entity of list.entities) {
+    if (entity.has_action && locked(entity)) {
+      entity.has_action = false; // shown as a value, not as a field
+      list.requestUpdate();
+    }
+  }
   const entities = new Map(list.entities.map(e => [`${e.device ? `[${e.device}] ` : ""}${e.name}`, e]));
   headers.forEach((header, i) => {
     const box = header.nextElementSibling;
@@ -338,12 +354,18 @@ function drawTabs(app) {
     let section = "";
     for (const row of box.querySelectorAll(".entity-row")) {
       const label = row.children[1];
-      const entity = entities.get(label.textContent.trim());
+      const entity = entityOf.get(row) ?? entities.get(label.textContent.trim());
       if (!entity) continue;
+      entityOf.set(row, entity);
+      const name = entity.device ? `[${entity.device}] ${entity.name}` : entity.name;
+      if (entity.device) {
+        // Only on the screen: the section title already says it.
+        for (const node of label.childNodes) if (node.data === `[${entity.device}] `) node.data = "";
+      }
       // Shown by webui.css.  Attributes, because the list redraws its own content.
       const registers = entity.device ? null : globalThis.LXP_REGISTERS?.[entity.name];
       if (registers) label.dataset.registers = registers;
-      label.title = [label.textContent.trim(), registers].filter(Boolean).join(": ");
+      label.title = [name, registers].filter(Boolean).join(": ");
       // A heading where a new section starts.
       const title = entity.device ?? globalThis.LXP_SECTIONS?.[entity.name] ?? "";
       if (title && title !== section) row.dataset.section = title;
@@ -419,6 +441,7 @@ function startConfirming(list) {
   const send = list.restAction;
   list.restAction = async (entity, action) => {
     const field = control;
+    if (locked(entity)) return restore(field, entity);
     const [, key, value] = action.match(/^set\?(\w+)=(.*)$/s) ?? [];
     const to = key ? decodeURIComponent(value) : { turn_on: "ON", turn_off: "OFF" }[action];
     if (to === undefined) {
@@ -508,7 +531,7 @@ const every = (ms, refresh) => {
 await import("/webui/app.js"); // ESPHome's v3 interface
 const app = document.querySelector("esp-app");
 await app.updateComplete;
-app.shadowRoot.querySelector("main").before(tabs, overview, topics);
+app.shadowRoot.querySelector("main").before(tabs, overview, topics, readOnly);
 const list = app.shadowRoot.querySelector("esp-entity-table");
 await list.updateComplete;
 startConfirming(list);

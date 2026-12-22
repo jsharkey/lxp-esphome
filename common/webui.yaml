@@ -62,6 +62,7 @@ web_server:
 
 lxp_webui:
   modbus_controller_id: inverter_1
+  read_only: ${settings_read_only}   # shows the settings, but not as fields to edit
   pv_power: Ppv_calc
   pv_today: Epv_day_calc
   pv_lifetime: Epv_all_calc
@@ -91,7 +92,7 @@ lxp_webui:
   # first one that matches takes the entity.  A build warns about names that none does.
   #
   # A topic with sections shows its entities in exactly the order written here, under the
-  # section titles.  Within a section: power, voltage, current, energy today, energy lifetime; or
+  # section titles.  Within a section: power, voltage, current, frequency, energy today, energy lifetime; or
   # for settings on/off, based on, limits, SOC, voltage, times.  Names that a model doesn't
   # publish are skipped, and so are sections left empty.  Entities that one pattern matches sort by name.
   #
@@ -109,7 +110,40 @@ lxp_webui:
         - 'No discharge .*'
         - '.* limit reason .*'
     - sorting_group_id: topic_pv
-      names: ['PV(?! charge priority).*']
+      sections:
+        - title: Now
+          names:
+            - 'PV power'
+            - 'PV1 power'
+            - 'PV1 voltage'
+            - 'PV2 power'
+            - 'PV2 voltage'
+            - 'PV3 power'
+            - 'PV3 voltage'
+        - title: Energy
+          names:
+            - 'PV energy today'
+            - 'PV1 energy today'
+            - 'PV2 energy today'
+            - 'PV3 energy today'
+            - 'PV energy lifetime'
+            - 'PV1 energy lifetime'
+            - 'PV2 energy lifetime'
+            - 'PV3 energy lifetime'
+        - title: Setup
+          names:
+            - 'PV input mode'
+            - 'PV start voltage'
+            - 'PV off-grid without battery'
+        - title: Protection
+          names:
+            - 'PV arc-fault alarm'
+            - 'PV arc-fault protection'
+            - 'PV arc-fault clear'
+            - 'PV isolation protection'
+            - 'RSD disable'
+            - 'RSD enable'
+            - 'RSD function'
     - sorting_group_id: topic_battery
       sections:
         - title: Now
@@ -178,20 +212,85 @@ lxp_webui:
         - '\[pack\] Cell temperature minimum'
         - '\[pack\] .*'
     - sorting_group_id: topic_grid
-      names:
-        - 'Grid (voltage|frequency|on-off count|L[12]-N voltage|input power limit|CT connection)'
-        - 'Import from grid .*'
-        - 'Export to grid.*'
-        - 'AC input .*'
-        - 'CT .*'
-        - 'Meter or CT'
-        - 'Zero export'
-        - 'Micro-grid'
-        - 'Run without grid'
+      sections:
+        - title: Now
+          names:
+            - 'Import from grid power'
+            - 'Export to grid power'
+            - 'Grid voltage'
+            - 'Grid L1-N voltage'
+            - 'Grid L2-N voltage'
+            - 'Grid frequency'
+            - 'AC input source'
+        - title: Energy
+          names:
+            - 'Import from grid energy today'
+            - 'Export to grid energy today'
+            - 'Import from grid energy lifetime'
+            - 'Export to grid energy lifetime'
+        - title: Export
+          names:
+            - 'Export to grid'
+            - 'Export to grid limit'
+            - 'Zero export'
+        - title: Setup
+          names:
+            - 'Grid input power limit'
+            - 'AC input range'
+            - 'Run without grid'
+            - 'Micro-grid'
+        - title: CT and meter
+          names:
+            - 'Meter or CT'
+            - 'CT ratio'
+            - 'CT direction reversed'
+            - 'CT power offset'
+            - 'Grid CT connection'
+        - title: Details
+          names:
+            - 'Grid on-off count'
+            - 'AC input source \(raw\)'
     - sorting_group_id: topic_grid_connect
       names: ['Grid (connect|nominal|reconnect|regulation|trip) .*', 'Inverter (active|reactive|power factor) .*']
     - sorting_group_id: topic_load
-      names: ['Load .*', 'Home load .*', 'EPS .*', 'Off-grid output', 'Seamless switch']
+      sections:
+        - title: Load
+          names:
+            - 'Load power'
+            - 'Home load power'
+            - 'Load energy today'
+            - 'Load energy lifetime'
+        - title: EPS
+          names:
+            - 'EPS power'
+            - 'EPS apparent power'
+            - 'EPS power factor'
+            - 'EPS voltage'
+            - 'EPS frequency'
+            - 'EPS energy today'
+            - 'EPS energy lifetime'
+        - title: EPS L1-N
+          names:
+            - 'EPS L1-N power'
+            - 'EPS L1-N apparent power'
+            - 'EPS L1-N power factor'
+            - 'EPS L1-N voltage'
+            - 'EPS L1-N energy today'
+            - 'EPS L1-N energy lifetime'
+        - title: EPS L2-N
+          names:
+            - 'EPS L2-N power'
+            - 'EPS L2-N apparent power'
+            - 'EPS L2-N power factor'
+            - 'EPS L2-N voltage'
+            - 'EPS L2-N energy today'
+            - 'EPS L2-N energy lifetime'
+        - title: Setup
+          names:
+            - 'Off-grid output'
+            - 'Seamless switch'
+            - 'EPS nominal voltage'
+            - 'EPS nominal frequency'
     - sorting_group_id: topic_generator
       names: ['Generator .*']
     - sorting_group_id: topic_charge
@@ -296,6 +395,5 @@ lxp_webui:
         - 'Force sync time'
         - 'Buzzer'
         - 'Green function'
-        - 'RSD .*'
         - 'Neutral-ground bond'
         - 'Wi-Fi signal'
