@@ -39,8 +39,8 @@ The most user-friendly way to get started is using M5Stack ATOM and TAIL485 modu
   (DigiKey [2221-T002-ND](https://www.digikey.com/en/products/result?keywords=2221-T002-ND))
 
 First copy `common/secrets.yaml.example` to `common/secrets.yaml` (git ignores it; every model
-shares it) and fill it in: the API/OTA key (`openssl rand -base64 32`), your Wi-Fi and your
-timezone.  Then build and flash the config for your inverter:
+shares it) and fill it in: the API/OTA key (`openssl rand -base64 32`), your Wi-Fi, your
+timezone, and how many battery packs to show (`total_battery_packs`, 0 to 28).  Then build and flash the config for your inverter:
 
 **EG4 18kPV**
 
@@ -66,7 +66,8 @@ enter new Wi-Fi details, so there's no need to take it off the inverter to refla
 
 Each model has its own directory, and `common/` holds the packages they share:
 `common.yaml` (API, OTA, Wi-Fi, and the inverter clock, which is HR 12-14 on every
-model), `common_generator.yaml` (the generator entities), `common_eps.yaml` (the EPS entities) and `m5stack-atom-tail485.yaml` (board, logger and RS485 UART pins).
+model), `common_generator.yaml` (the generator entities), `common_eps.yaml` (the EPS entities), `common_battery.yaml` and `common_battery_pack.yaml`
+(a Home Assistant sub-device per battery pack) and `m5stack-atom-tail485.yaml` (board, logger and RS485 UART pins).
 For other hardware, replace the `hardware:` package with your own that provides the same `uart_modbus_inverter_1` id.
 
 Then to connect to the inverter:

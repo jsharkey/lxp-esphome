@@ -46,13 +46,23 @@ Each rule is marked:
    - If some enum values are proven and others aren't, map only the proven ones.
      Anything else shows the raw value (see rule 9).
 
-3a. **No per-pack battery registers** (current, owner decision 2026-12). The
-   per-pack BMS bank (IR 5000 + 30 × slot + field: *Battery pack 1 SOC* and so
-   on) stays out of every model's YAML, whatever its rating. That includes
-   internal copies.
-   - These files describe the inverter. Its own battery readings (IR 4, 5,
-     81-107 and so on), which cover the whole bank, stay in.
-   - Per-pack values may come back later as ESPHome sub-devices, one per pack.
+3a. **Per-pack battery readings are sub-devices, on every model** (current, user
+   override 2026-12). `common/common_battery.yaml` reads the per-pack BMS bank
+   (IR 5000 + 30 × slot + field) and `common/common_battery_pack.yaml` holds the
+   entities of one pack, as an ESPHome sub-device. It's included once per pack:
+   `total_battery_packs` in `secrets.yaml`, 0 (the default) to 28.
+   - **Override of rule 3:** the fields published are those rated high on the
+     12000XP. They're published on the 18kPV and 6000XP too, where they are rated
+     low. The file header says so instead of a `note:` on each entity.
+   - File a slot by the pack number in the high byte of its register 26 (IR 5026,
+     5056, 5086, 5116), never by its position: with more than four packs the slots
+     rotate. Read all 120 registers at once, never part of the range.
+   - 28 is the most the 12000XP and 6000XP ever show, so it's the limit on every
+     model.
+   - IDs are the analysis field names plus `_<pack>`, counting from 1
+     (`PP_S2_W0_1`). Names leave out the pack, since the sub-device carries it.
+   - The inverter's own battery readings (IR 4, 5, 81-107 and so on), which cover
+     the whole bank, stay in each model's file.
 
 4. **Every entity carries its description and doc** (current, owner decision
    2026-12). Put a comment block **directly above the entity's `id:`** line,
@@ -664,8 +674,8 @@ Neither do `datetime` entities (rule 14).
 16. **Never read where the inverter answers with an exception** (current). An
     exception fails the whole read, so the good registers next to it are lost
     too. This holds for internal entities as well. The 18kPV answers IR 500-4999
-    with an exception, so nothing reads there. The per-pack BMS bank at IR 5000+
-    isn't read on any model (rule 3a). The 18kPV answers IR 186-499 with zeros:
+    with an exception, so nothing reads there. The per-pack BMS bank at IR 5000-5126
+    is served on every model (rule 3a). The 18kPV answers IR 186-499 with zeros:
     nothing is published from there, but an internal entity may read it.
 
 17. **A read is at most 125 registers** (current). That's ESPHome's limit. The
@@ -895,7 +905,8 @@ rating across high. For that commit, compare ratings and units, not text.
   `disabled_by_default` whole-register views (*HR 21 FuncEn (raw)* and so on)
   are gone from all three models, and rule 5 retires the suffix.
 - **Per-pack battery entities removed** (2026-12, owner decision): the nine
-  *Battery pack 1 …* entities (IR 5008-5026) left the 12000XP; see rule 3a.
+  *Battery pack 1 …* entities (IR 5008-5026) left the 12000XP. They came back the same month as
+  sub-devices on every model, by user override; see rule 3a.
 
 - **Owner naming round** (2026-12): *Battery discharge cut-off …* became
   *Battery discharge on-grid / off-grid end …* (HR 100, 105, 125, 169) and
