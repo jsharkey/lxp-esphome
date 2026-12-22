@@ -130,6 +130,11 @@ substitutions:
   ACInputType_b4_internal: false
   Psmart_internal: false
 
+  # Web interface (../common/webui.yaml).
+  webui_load_power: Pload_calc
+  webui_load_today: Eload_day_calc
+  webui_load_lifetime: Eload_all_calc
+
 packages:
   ir: !include 12000xp_ir.yaml
   hr: !include 12000xp_hr.yaml

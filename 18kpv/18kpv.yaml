@@ -164,6 +164,15 @@ substitutions:
   ACCoupleEndVolt_min: 42  # manual says 40, firmware enforces 42
   ACCoupleEndVolt_max: 56  # manual says 56, firmware enforces 80
 
+  # Web interface (../common/webui.yaml).
+  webui_load_power: Pload
+  webui_load_today: Eload_day
+  webui_load_lifetime: Eload_all
+  webui_export_power: Ptogrid
+  webui_export_today: Etogrid_day
+  webui_export_lifetime: Etogrid_all
+  webui_generator_power: GenPower
+
 packages:
   ir: !include 18kpv_ir.yaml
   hr: !include 18kpv_hr.yaml

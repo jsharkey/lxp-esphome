@@ -18,6 +18,7 @@ substitutions:
   # Set in dongle.yaml.
   modbus_address: 1
   settings_read_only: false
+  web_interface: false
   # Everything read or calculated from the input registers follows this, so a template entity
   # built from them has to say update_interval: ${telemetry_interval} (MAPPING.md rule 10).
   telemetry_interval: 60s
@@ -40,6 +41,7 @@ packages:
   smart_load: !include smart_load.yaml
   # Only the models that have AC First windows (MAPPING.md rule 4a).
   ac_first: !include {file: ac_first.yaml, condition: "${supports_ac_first}"}
+  webui: !include {file: webui.yaml, condition: "${web_interface}"}
 
 esphome:
   # OTA encryption: {} taking the api key needs a recent ESPHome.

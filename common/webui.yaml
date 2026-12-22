@@ -1,0 +1,561 @@
+# Optional web interface, served by the device itself at http://<name>.local.  Only part of
+# the build when web_interface is true (dongle.yaml): otherwise ESPHome never loads this file,
+# and nothing of it is compiled in.
+#
+# It is ESPHome's version 3 interface, plus a Monitor Center style overview with a 24-hour
+# power graph, and an Advanced tab with every entity by topic.  Everything comes from the device,
+# so it works without internet:
+# - css_include: webui/webui.css, the color scheme.  This is the file to edit for other colors.
+# - js_include: webui/webui.js draws the overview, applies the color scheme inside the interface
+#   (whose parts a page's own CSS can't reach) and loads the interface itself.
+# - lxp_webui (components/lxp_webui) serves the interface's script and icons, and records the
+#   history.  Not local: true, which embeds a page that ignores the two includes above and
+#   downloads its icons from the internet.
+#
+# The webui_* substitutions name the entities that differ by model, and are set in the model YAML.
+# Only published ones (MAPPING.md rule 3): webui_export_* and webui_generator_power stay empty on
+# models that keep those sensors internal.
+
+substitutions:
+  # The directory with this file, relative to the YAML being built.
+  webui_common_dir: common
+  webui_export_power: ""
+  webui_export_today: ""
+  webui_export_lifetime: ""
+  webui_generator_power: ""
+
+external_components:
+  - source:
+      type: local
+      path: ${webui_common_dir}/components
+    components: [lxp_webui]
+
+web_server:
+  version: 3
+  css_include: ${webui_common_dir}/webui/webui.css
+  js_include: ${webui_common_dir}/webui/webui.js
+  js_url: ""   # nothing from the internet; webui.js loads the interface from the device
+  # The topics of the Advanced tab, along the lines of the Monitor Center's own groups.  topics:
+  # under lxp_webui below says what goes in each.
+  sorting_groups:
+    - {id: topic_status, name: "Status", sorting_weight: 1}
+    - {id: topic_pv, name: "PV", sorting_weight: 2}
+    - {id: topic_battery, name: "Battery", sorting_weight: 3}
+    - {id: topic_packs, name: "Battery packs", sorting_weight: 4}
+    - {id: topic_charge, name: "Charge", sorting_weight: 5}
+    - {id: topic_discharge, name: "Discharge", sorting_weight: 6}
+    - {id: topic_grid, name: "Grid", sorting_weight: 7}
+    - {id: topic_grid_connect, name: "Grid connect and trip", sorting_weight: 8}
+    - {id: topic_load, name: "Load and EPS", sorting_weight: 9}
+    - {id: topic_generator, name: "Generator", sorting_weight: 10}
+    - {id: topic_ac_couple, name: "AC couple and smart load", sorting_weight: 11}
+    - {id: topic_parallel, name: "Parallel", sorting_weight: 12}
+    - {id: topic_inverter, name: "Inverter internals", sorting_weight: 13}
+    - {id: topic_system, name: "System", sorting_weight: 14}
+  # No firmware uploads from the page: updates stay on the encrypted ota: in core.yaml.
+  ota: false
+  # The page can change every inverter setting, so it always asks for a login.
+  auth:
+    type: digest
+    username: admin
+    password: !secret web_password
+
+lxp_webui:
+  modbus_controller_id: inverter_1
+  read_only: ${settings_read_only}   # shows the settings, but not as fields to edit
+  pv_power: Ppv_calc
+  pv_today: Epv_day_calc
+  pv_lifetime: Epv_all_calc
+  battery_charge_power: Pcharge
+  battery_discharge_power: Pdischarge
+  battery_charged_today: Echg_day
+  battery_charged_lifetime: Echg_all
+  battery_discharged_today: Edischg_day
+  battery_discharged_lifetime: Edischg_all
+  battery_soc: SOC
+  import_power: Ptouser
+  import_today: Etouser_day
+  import_lifetime: Etouser_all
+  load_power: ${webui_load_power}
+  load_today: ${webui_load_today}
+  load_lifetime: ${webui_load_lifetime}
+  export_power: ${webui_export_power}
+  export_today: ${webui_export_today}
+  export_lifetime: ${webui_export_lifetime}
+  ac_couple_power: Paccouple
+  generator_power: ${webui_generator_power}
+  fault: FaultCode_summary
+  warning: WarningCode_summary
+  battery_fault: FaultCode_BMS_summary
+  battery_warning: WarningCode_BMS_summary
+  # What goes where, by entity name.  Each name is a regular expression for the whole name, and the
+  # first one that matches takes the entity.  A build warns about names that none does.
+  #
+  # A topic shows its entities in exactly the order written here, under the
+  # section titles.  Within a section: power, voltage, current, frequency, energy today, energy lifetime; or
+  # for settings on/off, based on, limits, SOC, voltage, times.  Names that a model doesn't
+  # publish are skipped, and so are sections left empty.  Entities that one pattern matches sort by name.
+  #
+  # The battery packs need no titles here: each pack becomes a section.
+  topics:
+    - sorting_group_id: topic_status
+      sections:
+        - title: Now
+          names:
+            - 'Operating mode'
+            - 'Fault codes summary'
+            - 'Fault codes'
+            - 'Warning codes summary'
+            - 'Warning codes'
+            - 'Battery fault codes summary'
+            - 'Battery warning codes summary'
+        - title: Details
+          names:
+            - 'Operating mode \(raw\)'
+            - 'Status pre \(raw\)'
+            - 'Sub status \(raw\)'
+            - 'Run trace and next status \(raw\)'
+            - 'Fault codes \(raw\)'
+            - 'Warning codes \(raw\)'
+            - 'Exit reason 1 \(raw\)'
+            - 'Exit reason 2 \(raw\)'
+            - 'No discharge or charge reason \(raw\)'
+            - 'Battery discharge or charge limit reason \(raw\)'
+            - 'Inverter or rectifier limit reason \(raw\)'
+    - sorting_group_id: topic_pv
+      sections:
+        - title: Now
+          names:
+            - 'PV power'
+            - 'PV1 power'
+            - 'PV1 voltage'
+            - 'PV2 power'
+            - 'PV2 voltage'
+            - 'PV3 power'
+            - 'PV3 voltage'
+        - title: Energy
+          names:
+            - 'PV energy today'
+            - 'PV1 energy today'
+            - 'PV2 energy today'
+            - 'PV3 energy today'
+            - 'PV energy lifetime'
+            - 'PV1 energy lifetime'
+            - 'PV2 energy lifetime'
+            - 'PV3 energy lifetime'
+        - title: Setup
+          names:
+            - 'PV input mode'
+            - 'PV start voltage'
+            - 'PV off-grid without battery'
+        - title: Protection
+          names:
+            - 'PV arc-fault alarm'
+            - 'PV arc-fault protection'
+            - 'PV arc-fault clear'
+            - 'PV isolation protection'
+            - 'RSD disable'
+            - 'RSD enable'
+            - 'RSD function'
+    - sorting_group_id: topic_battery
+      sections:
+        - title: Now
+          names:
+            - 'Battery SOC'
+            - 'Battery charge power'
+            - 'Battery discharge power'
+            - 'Battery voltage'
+            - 'Battery current'
+        - title: Energy
+          names:
+            - 'Battery charged energy today'
+            - 'Battery discharged energy today'
+            - 'Battery charged energy lifetime'
+            - 'Battery discharged energy lifetime'
+        - title: Health
+          names:
+            - 'Battery SOH'
+            - 'Battery cycle count'
+            - 'Battery capacity'
+            - 'Battery cell voltage maximum'
+            - 'Battery cell voltage minimum'
+            - 'Battery cell temperature maximum'
+            - 'Battery cell temperature minimum'
+        - title: Limits from the battery
+          names:
+            - 'Battery maximum charge current'
+            - 'Battery maximum discharge current'
+            - 'Battery charge voltage reference'
+            - 'Battery discharge end voltage'
+        - title: Setup
+          names:
+            - 'Battery type'
+            - 'Battery protocol.*'
+            - 'Battery shared'
+            - 'Battery ECO'
+            - 'Battery warning SOC'
+            - 'Battery warning voltage'
+        - title: Lead-acid
+          names:
+            - 'Battery capacity preset \(lead-acid\)'
+            - 'Battery capacity \(lead-acid\)'
+            - 'Battery absorb voltage \(lead-acid\)'
+            - 'Battery float voltage \(lead-acid\)'
+            - 'Battery equalization voltage \(lead-acid\)'
+            - 'Battery equalization period \(lead-acid\)'
+            - 'Battery equalization time \(lead-acid\)'
+            - 'Battery discharge derate start voltage \(lead-acid\)'
+        - title: Details
+          names:
+            - 'Battery fault codes \(raw\)'
+            - 'Battery warning codes \(raw\)'
+            - 'Battery status \(inverter summary\) \(raw\)'
+            - 'Battery voltage \(inverter sample\)'
+            - 'Battery capacity mirror \(lead-acid\)'
+    # Battery packs are sub-devices.  Each gets its own section, in this order.
+    - sorting_group_id: topic_packs
+      names:
+        - '\[pack\] SOC'
+        - '\[pack\] Total voltage'
+        - '\[pack\] SOH'
+        - '\[pack\] Cycle count'
+        - '\[pack\] Cell voltage maximum'
+        - '\[pack\] Cell voltage minimum'
+        - '\[pack\] Cell temperature maximum'
+        - '\[pack\] Cell temperature minimum'
+        - '\[pack\] .*'
+    - sorting_group_id: topic_grid
+      sections:
+        - title: Now
+          names:
+            - 'Import from grid power'
+            - 'Export to grid power'
+            - 'Grid voltage'
+            - 'Grid L1-N voltage'
+            - 'Grid L2-N voltage'
+            - 'Grid frequency'
+            - 'AC input source'
+        - title: Energy
+          names:
+            - 'Import from grid energy today'
+            - 'Export to grid energy today'
+            - 'Import from grid energy lifetime'
+            - 'Export to grid energy lifetime'
+        - title: Export
+          names:
+            - 'Export to grid'
+            - 'Export to grid limit'
+            - 'Zero export'
+        - title: Setup
+          names:
+            - 'Grid input power limit'
+            - 'AC input range'
+            - 'Run without grid'
+            - 'Micro-grid'
+        - title: CT and meter
+          names:
+            - 'Meter or CT'
+            - 'CT ratio'
+            - 'CT direction reversed'
+            - 'CT power offset'
+            - 'Grid CT connection'
+        - title: Details
+          names:
+            - 'Grid on-off count'
+            - 'AC input source \(raw\)'
+    - sorting_group_id: topic_grid_connect
+      sections:
+        - title: Profile
+          names:
+            - 'Grid regulation profile'
+            - 'Grid nominal voltage'
+            - 'Grid nominal frequency'
+        - title: Connect
+          names:
+            - 'Grid connect delay'
+            - 'Grid reconnect delay'
+            - 'Grid connect voltage low'
+            - 'Grid connect voltage high'
+            - 'Grid connect frequency low'
+            - 'Grid connect frequency high'
+        - title: Voltage trip
+          names:
+            - 'Grid trip under-voltage 1 \(LV1\)'
+            - 'Grid trip under-voltage 1 time \(LV1\)'
+            - 'Grid trip under-voltage 2 \(LV2\)'
+            - 'Grid trip under-voltage 2 time \(LV2\)'
+            - 'Grid trip under-voltage 3 \(LV3\)'
+            - 'Grid trip under-voltage 3 time \(LV3\)'
+            - 'Grid trip over-voltage 1 \(HV1\)'
+            - 'Grid trip over-voltage 1 time \(HV1\)'
+            - 'Grid trip over-voltage 2 \(HV2\)'
+            - 'Grid trip over-voltage 2 time \(HV2\)'
+            - 'Grid trip over-voltage 3 \(HV3\)'
+            - 'Grid trip over-voltage 3 time \(HV3\)'
+            - 'Grid trip over-voltage, moving average'
+        - title: Frequency trip
+          names:
+            - 'Grid trip under-frequency 1 \(LF1\)'
+            - 'Grid trip under-frequency 1 time \(LF1\)'
+            - 'Grid trip under-frequency 2 \(LF2\)'
+            - 'Grid trip under-frequency 2 time \(LF2\)'
+            - 'Grid trip under-frequency 3 \(LF3\)'
+            - 'Grid trip under-frequency 3 time \(LF3\)'
+            - 'Grid trip over-frequency 1 \(HF1\)'
+            - 'Grid trip over-frequency 1 time \(HF1\)'
+            - 'Grid trip over-frequency 2 \(HF2\)'
+            - 'Grid trip over-frequency 2 time \(HF2\)'
+            - 'Grid trip over-frequency 3 \(HF3\)'
+            - 'Grid trip over-frequency 3 time \(HF3\)'
+        - title: Power control
+          names:
+            - 'Inverter active power limit'
+            - 'Inverter reactive power mode'
+            - 'Inverter power factor setpoint'
+            - 'Inverter reactive power setpoint'
+    - sorting_group_id: topic_load
+      sections:
+        - title: Load
+          names:
+            - 'Load power'
+            - 'Home load power'
+            - 'Load energy today'
+            - 'Load energy lifetime'
+        - title: EPS
+          names:
+            - 'EPS power'
+            - 'EPS apparent power'
+            - 'EPS power factor'
+            - 'EPS voltage'
+            - 'EPS frequency'
+            - 'EPS energy today'
+            - 'EPS energy lifetime'
+        - title: EPS L1-N
+          names:
+            - 'EPS L1-N power'
+            - 'EPS L1-N apparent power'
+            - 'EPS L1-N power factor'
+            - 'EPS L1-N voltage'
+            - 'EPS L1-N energy today'
+            - 'EPS L1-N energy lifetime'
+        - title: EPS L2-N
+          names:
+            - 'EPS L2-N power'
+            - 'EPS L2-N apparent power'
+            - 'EPS L2-N power factor'
+            - 'EPS L2-N voltage'
+            - 'EPS L2-N energy today'
+            - 'EPS L2-N energy lifetime'
+        - title: Setup
+          names:
+            - 'Off-grid output'
+            - 'Seamless switch'
+            - 'EPS nominal voltage'
+            - 'EPS nominal frequency'
+    - sorting_group_id: topic_generator
+      sections:
+        - title: Now
+          names:
+            - 'Generator power'
+            - 'Generator voltage'
+            - 'Generator L1-N voltage'
+            - 'Generator L2-N voltage'
+            - 'Generator frequency'
+        - title: Energy
+          names:
+            - 'Generator energy today'
+            - 'Generator energy lifetime'
+        - title: Setup
+          names:
+            - 'Generator input power limit'
+            - 'Generator boost'
+            - 'Generator cool time'
+        - title: Charge
+          names:
+            - 'Generator charge based on'
+            - 'Generator charge current limit'
+            - 'Generator charge start SOC'
+            - 'Generator charge end SOC'
+            - 'Generator charge start voltage'
+            - 'Generator charge end voltage'
+    - sorting_group_id: topic_charge
+      sections:
+        - title: Limits
+          names:
+            - 'Battery charge current limit'
+            - 'System charge SOC limit'
+            - 'System charge voltage limit'
+            - 'Battery charge last'
+        - title: AC charge
+          names:
+            - 'AC charge'
+            - 'AC charge based on'
+            - 'AC charge power limit'
+            - 'AC charge current limit'
+            - 'AC charge start threshold'
+            - 'AC charge start SOC'
+            - 'AC charge end SOC'
+            - 'AC charge start voltage'
+            - 'AC charge end voltage'
+            - 'AC charge P1 start'
+            - 'AC charge P1 end'
+            - 'AC charge P2 start'
+            - 'AC charge P2 end'
+            - 'AC charge P3 start'
+            - 'AC charge P3 end'
+        - title: PV charge priority
+          names:
+            - 'PV charge priority'
+            - 'PV charge priority power limit'
+            - 'PV charge priority stop SOC'
+            - 'PV charge priority stop voltage'
+            - 'PV charge priority P1 start'
+            - 'PV charge priority P1 end'
+            - 'PV charge priority P2 start'
+            - 'PV charge priority P2 end'
+            - 'PV charge priority P3 start'
+            - 'PV charge priority P3 end'
+        - title: AC first
+          names:
+            - 'AC first window active'
+            - 'AC first P1 start'
+            - 'AC first P1 end'
+            - 'AC first P2 start'
+            - 'AC first P2 end'
+            - 'AC first P3 start'
+            - 'AC first P3 end'
+    - sorting_group_id: topic_discharge
+      sections:
+        - title: Limits
+          names:
+            - 'Battery discharge control based on'
+            - 'Battery discharge current limit'
+            - 'Battery discharge start power'
+            - 'Battery discharge on-grid end SOC'
+            - 'Battery discharge on-grid end voltage'
+            - 'Battery discharge off-grid end SOC'
+            - 'Battery discharge off-grid end voltage'
+            - 'Battery discharge recovery margin SOC'
+            - 'Battery discharge recovery margin voltage'
+        - title: Forced discharge
+          names:
+            - 'Forced discharge'
+            - 'Forced discharge power limit'
+            - 'Forced discharge stop SOC'
+            - 'Forced discharge stop voltage'
+            - 'Forced discharge P1 start'
+            - 'Forced discharge P1 end'
+            - 'Forced discharge P2 start'
+            - 'Forced discharge P2 end'
+            - 'Forced discharge P3 start'
+            - 'Forced discharge P3 end'
+        - title: Grid peak-shaving
+          names:
+            - 'Grid peak-shaving'
+            - 'Peak-shaving power limit 1'
+            - 'Peak-shaving start SOC 1'
+            - 'Peak-shaving start voltage 1'
+            - 'Peak-shaving power limit 2'
+            - 'Peak-shaving start SOC 2'
+            - 'Peak-shaving start voltage 2'
+            # Apart from the sets above, as nothing shows that T1 goes with set 1.
+            - 'Peak-shaving T1 start'
+            - 'Peak-shaving T1 end'
+            - 'Peak-shaving T2 start'
+            - 'Peak-shaving T2 end'
+    - sorting_group_id: topic_ac_couple
+      sections:
+        - title: AC couple
+          names:
+            - 'AC couple active'
+            - 'AC couple power'
+            - 'AC couple energy today'
+            - 'AC couple energy lifetime'
+            - 'AC couple'
+            - 'AC couple start SOC'
+            - 'AC couple end SOC'
+            - 'AC couple start voltage'
+            - 'AC couple end voltage'
+        - title: Smart load
+          names:
+            - 'Smart load active'
+            - 'Smart load power'
+            - 'Smart load'
+            - 'Smart load on-grid always on'
+            - 'Smart load start PV power'
+            - 'Smart load start SOC'
+            - 'Smart load end SOC'
+            - 'Smart load start voltage'
+            - 'Smart load end voltage'
+    - sorting_group_id: topic_parallel
+      sections:
+        - title: Now
+          names:
+            - 'Parallel inverter count'
+            - 'Parallel role'
+            - 'Parallel phase'
+        - title: Setup
+          names:
+            - 'Parallel system type'
+            - 'Parallel composed phase'
+        - title: Details
+          names:
+            - 'Parallel role \(raw\)'
+            - 'Parallel phase \(raw\)'
+            - 'Parallel composed phase \(raw\)'
+    - sorting_group_id: topic_inverter
+      sections:
+        - title: Now
+          names:
+            - 'Inverter power'
+            - 'Rectifier power'
+        - title: Energy
+          names:
+            - 'Inverter energy today'
+            - 'Rectifier energy today'
+            - 'Inverter energy lifetime'
+            - 'Rectifier energy lifetime'
+        - title: DC bus
+          names:
+            - 'DC bus 1 voltage'
+            - 'DC bus 2 voltage'
+            - 'DC bus positive voltage'
+            - 'DC bus negative voltage'
+        - title: Temperature
+          names:
+            - 'Temperature \(T0\)'
+            - 'Temperature \(T1\)'
+            - 'Temperature \(T2\)'
+            - 'Temperature \(T3\)'
+        - title: Fans
+          names:
+            - 'Fan 1 slope'
+            - 'Fan 1 max speed'
+            - 'Fan 2 slope'
+            - 'Fan 2 max speed'
+            - 'Fan 4 slope'
+            - 'Fan 4 max speed'
+            - 'Fan 5 slope'
+            - 'Fan 5 max speed'
+        - title: Details
+          names:
+            - 'OCP count'
+    - sorting_group_id: topic_system
+      sections:
+        - title: Device
+          names:
+            - 'Model'
+            - 'Serial number'
+            - 'Firmware version'
+            - 'Wi-Fi signal'
+        - title: Setup
+          names:
+            - 'Standby'
+            - 'Buzzer'
+            - 'Green function'
+            - 'Neutral-ground bond'
+        - title: Actions
+          names:
+            - 'Force sync time'
+            - 'Restart inverter'
+            - 'Reset all settings to default'

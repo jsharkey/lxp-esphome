@@ -378,7 +378,7 @@ switch:
     # note: HR 226 bit 15 is a runtime quick-charge flag; this write preserves it as last read.
     id: NPEConnectInner
     name: 'Neutral-ground bond'
-    icon: mdi:ground
+    icon: mdi:electric-switch-closed
     entity_category: config
     register_type: holding
     address: 226

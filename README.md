@@ -71,6 +71,24 @@ wifi:
 
 A hidden Wi-Fi network needs no extra settings.
 
+### Web interface
+
+The device can also serve its own web page, in the style of the EG4 Monitor Center.  Its Overview
+tab has PV, battery, grid and load, now, today and lifetime, and a graph of the last 24 hours.  Its
+Advanced tab has every entity and setting by topic (PV, Battery, Grid, Charge, ...), each with the IR or HR
+number it comes from, and asks before it changes anything.  Everything comes from the device, so it works
+without internet.  It's off by default, and then none of it is in the firmware.  To turn it on:
+
+1. Set `web_password` in `secrets.yaml`.  The page can change every inverter setting, so it asks for
+   a login: user `admin` and this password.
+1. Set `web_interface: true` in `dongle.yaml`, and flash again.
+
+Then open the device's address, for example `http://18kpv.local`.  To change the colors, edit the
+variables at the top of `common/webui/webui.css`.  The graph's history is kept in RAM, so it starts over
+when the device restarts.  More in [DETAILS.md](docs/DETAILS.md#web-interface).
+
+### More than one inverter
+
 If you have more than one inverter, set up `dongle.yaml` for the first.  Add a file for each of
 the others, such as `dongle-garage.yaml` (git ignores these), with only what differs, and build that:
 

@@ -198,7 +198,39 @@ The shared files:
   `total_battery_packs` in `dongle.yaml` sets how many; changing it means flashing again.  A pack
   that hasn't been found for five reads in a row (about 5 minutes, at the default
   `telemetry_interval`) goes to unknown, and its device stays.
+* `common/webui.yaml`, shared by every model: the optional web interface, which `core.yaml` includes only when
+  `web_interface` is true.  Its page is in `common/webui/` and its component in `common/components/`.
 
 `18kpv/` and `6000xp/` are split the same way.  Ids are shared across all the files, so a template in
 one can read an entity in another.  Keep the directories side by side, as they are here, since the
 includes are relative.
+
+## Web interface
+
+`common/webui.yaml` uses ESPHome's `web_server`, version 3, with these parts:
+
+* `common/webui/webui.css` (`css_include`): the color scheme, light and dark.
+* `common/webui/webui.js` (`js_include`): the overview and graph, the tabs, and the question before every change.  It also applies `webui.css` inside the
+  v3 interface, whose parts a page's stylesheet can't reach.
+* `common/components/lxp_webui`: a small external component that records the history and serves the
+  v3 interface itself.  When it builds, it takes the copy that ESPHome carries for `local: true`, and adds the
+  icons the config uses.  `local: true` itself isn't used: that page ignores `css_include` and `js_include`, and
+  downloads its icons from the internet.
+
+The history is 288 samples, each a 5-minute average, for PV, battery, grid, load, AC couple (plus generator on
+the 18kPV) and SOC.  Time when the inverter didn't answer shows as a gap.  As in the Monitor Center's graph, battery
+is positive when discharging and grid when exporting.  The 12000XP and 6000XP show no export, which they don't publish.
+
+The Advanced tab is the v3 interface's own list, one sorting group (topic) at a time.  `topics:` in
+`common/webui.yaml` says which entities go in each, in which order and under which section titles, all by entity
+name, so the entities themselves need no `web_server:` block.  To move something, move its line there.  A
+build warns about a name that fits no topic, such as a new or renamed entity.  The IR/HR numbers are also worked
+out when it builds: from the entity's own `address`, or for a template, from the entities its code reads.
+
+With `settings_read_only: true` the page shows the settings as plain values that can't be edited.  That is only for
+convenience: `write_holding` is still what refuses a write.
+
+On the 18kPV it all adds about 75 KB of flash and 4 KB of static RAM, plus what the web server uses while a page is open.
+
+If a build warns that an icon isn't in `icons.json`, run `common/components/lxp_webui/update_icons.py`.  If you build
+a file that isn't next to `dongle.yaml`, set the `webui_common_dir` substitution to the path of `common/` from there.

@@ -1,0 +1,152 @@
+#include "lxp_webui.h"
+
+#include <algorithm>
+#include <string>
+
+#include "esphome/core/hal.h"
+#include "esphome/core/log.h"
+
+namespace esphome::lxp_webui {
+
+static const char *const TAG = "lxp_webui";
+
+void LxpWebUi::setup() {
+  this->last_sample_ms_ = millis();
+  this->base_->init();
+  // add_handler() puts the login of web_server's auth: in front of this handler too.
+  this->base_->add_handler(this);
+}
+
+float LxpWebUi::get_setup_priority() const { return setup_priority::WIFI - 1.0f; }
+
+void LxpWebUi::dump_config() {
+  ESP_LOGCONFIG(TAG,
+                "LXP web interface:\n"
+                "  History: %u samples of %u s\n"
+                "  App: %u bytes",
+                (unsigned) SAMPLE_COUNT, (unsigned) SAMPLE_SECONDS, (unsigned) LXP_WEBUI_APP_SIZE);
+}
+
+void LxpWebUi::update() {
+  this->accumulate_();
+  if (millis() - this->last_sample_ms_ >= SAMPLE_SECONDS * 1000)
+    this->store_sample_();
+}
+
+void LxpWebUi::accumulate_() {
+  // The sensors keep their last values when the inverter stops answering.  Leave a gap instead.
+  if (this->controller_->get_module_offline())
+    return;
+  std::array<float, SERIES_COUNT> now{};
+  std::array<bool, SERIES_COUNT> used{};
+  for (const Term &term : this->terms_) {
+    now[term.series] += term.sign * term.sensor->state;  // NAN, "no value yet", carries through
+    used[term.series] = true;
+  }
+  for (size_t i = 0; i < SERIES_COUNT; i++) {
+    if (used[i] && !std::isnan(now[i])) {
+      this->sums_[i] += now[i];
+      this->counts_[i]++;
+    }
+  }
+}
+
+void LxpWebUi::store_sample_() {
+  Sample sample;
+  for (size_t i = 0; i < SERIES_COUNT; i++) {
+    if (this->counts_[i] == 0) {
+      sample[i] = NO_DATA;
+    } else {
+      float mean = this->sums_[i] / this->counts_[i] / (i == SOC_SERIES ? 1.0f : 10.0f);
+      sample[i] = static_cast<int16_t>(std::lround(std::clamp(mean, -32767.0f, 32767.0f)));
+    }
+  }
+  this->sums_ = {};
+  this->counts_ = {};
+
+  LockGuard guard(this->lock_);
+  this->samples_[this->next_] = sample;
+  this->next_ = (this->next_ + 1) % SAMPLE_COUNT;
+  this->stored_ = std::min(this->stored_ + 1, SAMPLE_COUNT);
+  // Step by the exact interval, so the times of older samples don't drift.
+  this->last_sample_ms_ += SAMPLE_SECONDS * 1000;
+}
+
+bool LxpWebUi::canHandle(AsyncWebServerRequest *request) const {
+  if (request->method() != HTTP_GET)
+    return false;
+  char buffer[AsyncWebServerRequest::URL_BUF_SIZE];
+  StringRef url = request->url_to(buffer);
+  return url == "/webui/app.js" || url == "/webui/live" || url == "/webui/history";
+}
+
+void LxpWebUi::handleRequest(AsyncWebServerRequest *request) {
+  char buffer[AsyncWebServerRequest::URL_BUF_SIZE];
+  StringRef url = request->url_to(buffer);
+  if (url == "/webui/app.js") {
+    this->send_app_(request);
+  } else if (url == "/webui/live") {
+    this->send_live_(request);
+  } else {
+    this->send_history_(request);
+  }
+}
+
+void LxpWebUi::send_app_(AsyncWebServerRequest *request) {
+  auto *response = request->beginResponse(200, "text/javascript", LXP_WEBUI_APP, LXP_WEBUI_APP_SIZE);
+  response->addHeader("Content-Encoding", "gzip");
+  request->send(response);
+}
+
+// {"online":true,"fault":false,...,"pv_power":1234,...}, with null for a value not read yet.
+void LxpWebUi::send_live_(AsyncWebServerRequest *request) {
+  std::string json;
+  json.reserve(1024);
+  json += this->controller_->get_module_offline() ? "{\"online\":false" : "{\"online\":true";
+  char item[64];
+  for (const Flag &flag : this->flags_) {
+    snprintf(item, sizeof(item), ",\"%s\":%s", flag.key,
+             !flag.sensor->has_state() ? "null" : (flag.sensor->state ? "true" : "false"));
+    json += item;
+  }
+  for (const Value &value : this->values_) {
+    float state = value.sensor->state;
+    if (std::isfinite(state)) {
+      snprintf(item, sizeof(item), ",\"%s\":%.1f", value.key, state);
+    } else {
+      snprintf(item, sizeof(item), ",\"%s\":null", value.key);
+    }
+    json += item;
+  }
+  json += '}';
+  auto *response = request->beginResponse(200, "application/json", json);
+  response->addHeader("Cache-Control", "no-store");
+  request->send(response);
+}
+
+// Little-endian: uint32 seconds since the newest sample, uint16 seconds per sample, uint16 number of
+// samples, then the samples, oldest first.  No clock is needed: the browser counts back from now.
+void LxpWebUi::send_history_(AsyncWebServerRequest *request) {
+  struct {
+    uint32_t age;
+    uint16_t interval;
+    uint16_t count;
+  } header{};
+  std::string body;
+  body.reserve(sizeof(header) + sizeof(this->samples_));
+  {
+    LockGuard guard(this->lock_);
+    header = {(millis() - this->last_sample_ms_) / 1000, SAMPLE_SECONDS, static_cast<uint16_t>(this->stored_)};
+    body.append(reinterpret_cast<const char *>(&header), sizeof(header));
+    size_t first = (this->next_ + SAMPLE_COUNT - this->stored_) % SAMPLE_COUNT;
+    for (size_t i = 0; i < this->stored_; i++) {
+      const Sample &sample = this->samples_[(first + i) % SAMPLE_COUNT];
+      body.append(reinterpret_cast<const char *>(sample.data()), sizeof(Sample));
+    }
+  }
+  auto *response = request->beginResponse(200, "application/octet-stream", body);
+  response->addHeader("Cache-Control", "no-store");
+  request->send(response);
+}
+
+}  // namespace esphome::lxp_webui
