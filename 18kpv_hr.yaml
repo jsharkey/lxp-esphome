@@ -1263,130 +1263,6 @@ number:
     multiply: 10
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: Generator input-power cap. **Unit differs by model:** whole watts on the 12000XP
-    #       (default 15000, max 15000 single / 65534 parallel) and 6000XP (0-7370 W); **0.1 kW** on
-    #       the 18kPV (default 12.0 kW), where any word is accepted and the ARM raises warning bit
-    #       10 (`AC over load`) after 60 s of generator power above the setting + 500 W. The
-    #       12000XP and 6000XP give no warning: their DSPs hold AC charging to 95 % of the setting
-    #       minus the load, and with Generator Boost on (HR 179 bit 8) add battery/PV power to hold
-    #       the generator at the setting. With boost off, load above the setting is not limited.
-    #       The 18kPV's DSP is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
-    # note: Unit 0.1 kW, proven by the firmware's own arithmetic, not only the LCD. The factory
-    #       accepts any word, so the 21.6 kW top is ours: the manual's limit for the generator input
-    #       (v2.4.2 PDF p.26 and p.28, 90 A at 240 V)
-    id: GenRatePower
-    name: 'Generator input power limit'
-    icon: mdi:engine
-    entity_category: config
-    register_type: holding
-    address: 177
-    value_type: U_WORD
-    unit_of_measurement: 'kW'
-    device_class: power
-    mode: box
-    min_value: 0
-    max_value: 21.6
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Generator-charge start voltage, 0.1 V, used when generator charge is by voltage (HR 120
-    #       bit 7 = 0): the ARM gate starts generator charging when the battery drops below it.
-    #       12000XP Modbus writes 38.4-51.9 V (HMI to 57.0 V); 18kPV 40.0-54.0 V; 6000XP 38.4 V up
-    #       to HR 195. Defaults 46.4 V (12000XP, 6000XP), 40.0 V (18kPV). Whether this drives the
-    #       dry-contact generator start (and the warm-up) is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
-    id: GenChgStartVolt
-    name: 'Generator charge begin voltage'
-    entity_category: config
-    register_type: holding
-    address: 194
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 40
-    max_value: 54
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Generator-charge end voltage, 0.1 V: charging stops once the battery is at or above it
-    #       **and** the DSP confirms (two status bits), so it can run past it. 12000XP and 6000XP
-    #       48.0-59.0 V; 18kPV 42.0-59.0 V. Defaults 48.0 V (12000XP, 6000XP), 56.0 V (18kPV). The
-    #       dry-contact stop and cool-down are not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
-    id: GenChgEndVolt
-    name: 'Generator charge end voltage'
-    entity_category: config
-    register_type: holding
-    address: 195
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 42
-    max_value: 59
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Generator-charge start SOC, integer %, used when generator charge is by SOC (HR 120 bit
-    #       7 = 1): charging starts when SOC drops below it. Must stay below HR 197; 12000XP writes
-    #       1-90 (0 refused); 18kPV 0-99; 6000XP 1 % up to HR 197. Defaults 20 % (12000XP, 6000XP),
-    #       10 % (18kPV).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
-    id: GenChgStartSOC
-    name: 'Generator charge begin SOC'
-    icon: mdi:engine
-    entity_category: config
-    register_type: holding
-    address: 196
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 0
-    max_value: 99
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Generator-charge end SOC, integer %: charging stops at or above it once the DSP
-    #       confirms. 20-100 % (12000XP, 6000XP); 18kPV 11-100 above HR 196. Default 100 %.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
-    id: GenChgEndSOC
-    name: 'Generator charge end SOC'
-    icon: mdi:engine
-    entity_category: config
-    register_type: holding
-    address: 197
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 11
-    max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Battery charge-current limit while charging from the generator, in whole amps (stored as
-    #       0.1 A on the 12000XP and 6000XP, served ÷ 10). Default 30 A (12000XP, 6000XP), 60 A
-    #       (18kPV). Writes: 12000XP ≥ 1 A, HMI to its runtime limit (250 A seen); 6000XP 1-110 A;
-    #       18kPV 0-4000. Pushed to the DSP on the 12000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
-    id: MaxGenChgBatCurr
-    name: 'Generator charge current limit'
-    entity_category: config
-    register_type: holding
-    address: 198
-    value_type: U_WORD
-    unit_of_measurement: 'A'
-    device_class: current
-    mode: box
-    min_value: 0
-    max_value: 4000
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
     # what: 18kPV only: the battery voltage at which forced discharge stops, 0.1 V, writes 40.0-56.0
     #       V. Not served on the 12000XP or 6000XP. The stop behaviour is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
@@ -2225,9 +2101,13 @@ select:
       return value;
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: 18kPV: AC-charge threshold type, 0 = SOC, 1 = battery voltage. The 12000XP and 6000XP
-    #       store the bit but no screen shows it.
+    # what: 18kPV: AC-charge threshold type, 0 = SOC, 1 = battery voltage. Generator charging
+    #       start/stop follows it too (HR 194-197). The 12000XP and 6000XP store the bit but no
+    #       screen shows it.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
+    # note: This one bit controls both grid and generator charging, which is specific to the 18kPV,
+    #       so it stays in this file and not in common_generator.yaml. The 12000XP and 6000XP choose
+    #       separately, with HR 120 bits 1-3 (grid) and HR 120 bit 7 (generator)
     id: ACChgOperatingMode
     name: 'AC charge based on'
     icon: mdi:battery-charging-high

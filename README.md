@@ -19,7 +19,7 @@ thorough, evidence-first study of each inverter:
   same value, with its unit, scale and option text.
 * **Each field rated per model.**  Every field gets a confidence rating on each model from that
   evidence (very high, high, medium, low, conflict).  One model's rating is never evidence for
-  another.  Only fields rated **high** or **very high** on a model make it into its config.
+  another.  Only fields rated **high** or **very high** on a model are published to Home Assistant.
 
 Every register entity carries a `via:` link to its doc in
 [`docs/wiring/ARM-UART5-dongle/`](https://github.com/jsharkey/lxp-firmware/tree/main/docs/wiring/ARM-UART5-dongle),
@@ -51,9 +51,9 @@ hotspot named after itself.  Join it with the old Wi-Fi password and a captive p
 enter new Wi-Fi details, so there's no need to take it off the inverter to reflash.
 
 The configs are split into packages: `common.yaml` (API, OTA, Wi-Fi, and the inverter clock,
-which is HR 12-14 on every model) and `m5stack-atom-tail485.yaml` (board, logger and RS485 UART
-pins).  For other hardware, replace the `hardware:` package with your own that provides the
-same `uart_modbus_inverter_1` id.
+which is HR 12-14 on every model), `common_generator.yaml` (the generator entities) and
+`m5stack-atom-tail485.yaml` (board, logger and RS485 UART pins).  For other hardware, replace
+the `hardware:` package with your own that provides the same `uart_modbus_inverter_1` id.
 
 Then to connect to the inverter:
 

@@ -762,33 +762,6 @@ number:
     multiply: 10
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: Generator input-power cap. **Unit differs by model:** whole watts on the 12000XP
-    #       (default 15000, max 15000 single / 65534 parallel) and 6000XP (0-7370 W); **0.1 kW** on
-    #       the 18kPV (default 12.0 kW), where any word is accepted and the ARM raises warning bit
-    #       10 (`AC over load`) after 60 s of generator power above the setting + 500 W. The
-    #       12000XP and 6000XP give no warning: their DSPs hold AC charging to 95 % of the setting
-    #       minus the load, and with Generator Boost on (HR 179 bit 8) add battery/PV power to hold
-    #       the generator at the setting. With boost off, load above the setting is not limited.
-    #       The 18kPV's DSP is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    # note: Step 1 W: the register takes any whole watt from 0 to 15000 and nothing rounds it. The
-    #       inverter's own screen moves in 500 W steps from whatever value is set. A write above the
-    #       maximum is refused and the old value kept
-    id: GenRatePower
-    name: 'Generator input power limit'
-    icon: mdi:engine
-    entity_category: config
-    register_type: holding
-    address: 177
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    mode: box
-    min_value: 0
-    max_value: 15000
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
     # what: Fan 1 maximum speed, integer % (`byte >> 1`). 12000XP: 10-100 % on HMI and Modbus (HMI
     #       in 5 % steps); a boot below 11 % resets to 70 %. 6000XP writes accept 20-100 %, default
     #       70 %. Not served on the 18kPV.
@@ -837,105 +810,6 @@ number:
       item->write_single_register(item->write_address(), word);
       id(hr178_internal).publish_state(word);
       return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Generator-charge start voltage, 0.1 V, used when generator charge is by voltage (HR 120
-    #       bit 7 = 0): the ARM gate starts generator charging when the battery drops below it.
-    #       12000XP Modbus writes 38.4-51.9 V (HMI to 57.0 V); 18kPV 40.0-54.0 V; 6000XP 38.4 V up
-    #       to HR 195. Defaults 46.4 V (12000XP, 6000XP), 40.0 V (18kPV). Whether this drives the
-    #       dry-contact generator start (and the warm-up) is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
-    # note: factory accepts 38.4-51.9 V over Modbus (HMI allows up to 57.0 V).
-    id: GenChgStartVolt
-    name: 'Generator charge begin voltage'
-    entity_category: config
-    register_type: holding
-    address: 194
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 38.4
-    max_value: 51.9
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Generator-charge end voltage, 0.1 V: charging stops once the battery is at or above it
-    #       **and** the DSP confirms (two status bits), so it can run past it. 12000XP and 6000XP
-    #       48.0-59.0 V; 18kPV 42.0-59.0 V. Defaults 48.0 V (12000XP, 6000XP), 56.0 V (18kPV). The
-    #       dry-contact stop and cool-down are not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
-    id: GenChgEndVolt
-    name: 'Generator charge end voltage'
-    entity_category: config
-    register_type: holding
-    address: 195
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 48
-    max_value: 59
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Generator-charge start SOC, integer %, used when generator charge is by SOC (HR 120 bit
-    #       7 = 1): charging starts when SOC drops below it. Must stay below HR 197; 12000XP writes
-    #       1-90 (0 refused); 18kPV 0-99; 6000XP 1 % up to HR 197. Defaults 20 % (12000XP, 6000XP),
-    #       10 % (18kPV).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
-    # note: factory rejects 0.
-    id: GenChgStartSOC
-    name: 'Generator charge begin SOC'
-    icon: mdi:engine
-    entity_category: config
-    register_type: holding
-    address: 196
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 1
-    max_value: 90
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Generator-charge end SOC, integer %: charging stops at or above it once the DSP
-    #       confirms. 20-100 % (12000XP, 6000XP); 18kPV 11-100 above HR 196. Default 100 %.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
-    id: GenChgEndSOC
-    name: 'Generator charge end SOC'
-    icon: mdi:engine
-    entity_category: config
-    register_type: holding
-    address: 197
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 20
-    max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Battery charge-current limit while charging from the generator, in whole amps (stored as
-    #       0.1 A on the 12000XP and 6000XP, served ÷ 10). Default 30 A (12000XP, 6000XP), 60 A
-    #       (18kPV). Writes: 12000XP ≥ 1 A, HMI to its runtime limit (250 A seen); 6000XP 1-110 A;
-    #       18kPV 0-4000. Pushed to the DSP on the 12000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
-    # note: factory rejects 0 and sets no upper bound; 250 A is the manual maximum.
-    id: MaxGenChgBatCurr
-    name: 'Generator charge current limit'
-    entity_category: config
-    register_type: holding
-    address: 198
-    value_type: U_WORD
-    unit_of_measurement: 'A'
-    device_class: current
-    mode: box
-    min_value: 1
-    max_value: 250
-    step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Battery voltage that ends PV-charge-first (charge priority), 0.1 V. 12000XP editor
@@ -1174,29 +1048,6 @@ number:
     mode: box
     min_value: 40.0
     max_value: 59.5
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Generator cool-down time, in 0.1 min (12000XP renders `4.2Min` from 42; editor 0-99.9
-    #       min). The 18kPV stores a byte (default 4, writes 1-255) and the 6000XP 0-255, both with
-    #       no screen. Which cool-down meaning applies is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: 0.1 min. Range 0-25.5 min: the HMI editor allows 0-99.9 min, but the inverter stores
-    #       (and HR 237 serves) one byte, so only the part a byte holds. Modbus write bounds aren't
-    #       characterised. Which cool-down meaning applies isn't traced
-    id: GenCoolTime
-    name: "Generator cool time"
-    icon: mdi:engine
-    entity_category: config
-    register_type: holding
-    address: 237
-    value_type: U_WORD
-    unit_of_measurement: 'min'
-    device_class: duration
-    mode: box
-    min_value: 0
-    max_value: 25.5
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -1828,36 +1679,6 @@ select:
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: Whether generator charging starts and stops on battery voltage (0) or SOC (1), switching
-    #       the start/end limits between their voltage and SOC forms (Modbus PDF HR 194-197). Shown
-    #       on the 12000XP and 6000XP; stored but not shown on the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md
-    # note: Other ESPHome projects may have labeled this GenChargeType
-    id: stSysEnable_GenChargeType
-    name: 'Generator charge based on'
-    icon: mdi:engine
-    entity_category: config
-    address: 120
-    value_type: U_WORD
-    optionsmap:
-      'Voltage': 0
-      'SOC': 1
-    lambda: |-
-      // The field is bits 7-7 of HR 120: map it here (select has no bitmask).
-      switch ((x & 0x0080) >> 7) {
-        case 0: return std::string("Voltage");
-        case 1: return std::string("SOC");
-      }
-      return {};
-    write_lambda: |-
-      // HR 120 packs other settings: read-modify-write via hr120_internal.
-      if (std::isnan(id(hr120_internal).state)) { ESP_LOGW("lxp", "HR 120 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr120_internal).state & ~0x0080) | ((((uint16_t) (value)) << 7) & 0x0080);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
-      id(hr120_internal).publish_state(word);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
     # what: AC input voltage window / line mode: 0 = APL (wide, 90-280 V), 1 = UPS (narrow, 170-280
     #       V, faster transfer). 12000XP and 6000XP store one bit, so only 0-1 are writable (the
     #       Modbus PDF's 2 = GEN can't be stored); default APL. The 18kPV doesn't serve it (reads
@@ -2052,27 +1873,6 @@ switch:
       uint16_t word = ((uint16_t) id(hr178_internal).state & ~0x0100) | ((((uint16_t) (x ? 1 : 0)) << 8) & 0x0100);
       item->write_single_register(item->write_address(), word);
       id(hr178_internal).publish_state(word);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Generator boost enable: lets PV and battery supplement the generator. 12000XP and
-    #       6000XP (bit 8); the 18kPV stores it but no LCD field shows it. On the 12000XP and
-    #       6000XP, the DSP then adds inverter power whenever the generator would exceed HR 177.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    # note: Other ESPHome projects may have labeled this FunctionEn2_GenPeakShaving
-    id: GenBoostEn
-    name: 'Generator boost'
-    icon: mdi:engine
-    entity_category: config
-    register_type: holding
-    address: 179
-    bitmask: 0x0100
-    write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
-      if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0100) | ((((uint16_t) (x ? 1 : 0)) << 8) & 0x0100);
-      item->write_single_register(item->write_address(), word);
-      id(hr179_internal).publish_state(word);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
