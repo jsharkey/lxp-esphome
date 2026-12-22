@@ -193,9 +193,13 @@ Each rule is marked:
      6000XP but a switch on the 18kPV, and HR 179 bit 9 (above) is the 18kPV's alone. They
      stay in each model's `_hr.yaml`. The rectifier readings (IR 17, 32, 48-49) aren't
      settings, and stay in each model's `_ir.yaml`.
-   - **Not in `ac_couple.yaml` or `smart_load.yaml`**: `hr179_internal`, which
-     other settings use too, and the selector of SOC or voltage thresholds, which is the
-     discharge-control one above. The two groups share a port, but each has its own file.
+   - **Not in `ac_couple.yaml` or `smart_load.yaml`**: the selector of SOC or voltage
+     thresholds, which is the discharge-control one above. The two groups share a port, but
+     each has its own file.
+   - **`hrNNN_internal` copies**: a register whose fields are in several groups (HR 0, 1, 21,
+     110, 120, 179, 226) has its one copy in `core.yaml`, so no shared file depends on a model
+     YAML for it. A register that only one group uses has its copy in that group's file, or in
+     the model's `_hr.yaml` if its settings are there.
    - **EPS exceptions** (owner decision 2026-12): `eps.yaml` holds only what is
      the same on every model, so it takes no substitutions. HR 90 `EPSVoltageSet` stays in
      each model's `_hr.yaml`, where its option list is easier to manage. HR 21 bits 0

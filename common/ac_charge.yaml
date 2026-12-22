@@ -14,8 +14,8 @@
 # (ACChgSOCLimit) on the 18kPV.  Both are named AC charge end SOC, so a model must publish only
 # one of them.
 #
-# Expects the model YAML to define hr021_internal, the whole-register copy that the AC charge
-# switch is written from, and the write_holding script.
+# hr021_internal, the whole-register copy that the AC charge switch is written from, and the
+# write_holding script are in core.yaml.
 #
 # Per model, in their own _hr.yaml, are the selectors of what AC charging is based on:
 # - HR 120 bits 1-3 (stSysEnable_ACChargeType): six options on the 12000XP and 6000XP, but an

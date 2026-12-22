@@ -106,47 +106,11 @@ sensor:
     bitmask: 0x00FF
     value_type: U_WORD
     accuracy_decimals: 0
-  # what: Internal copy of the whole HR 0 word, for read-modify-write of its fields or as a template
-  #       source (GridDefaultSel, PowerRatingCode, BatteryType, LithiumType, LeadAcidCapacity).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
-  # note: Whole-register copy for read-modify-write and the Model text
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr000_internal, name: 'HR 0 internal', internal: true, register_type: holding, address: 0, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 1 word, for read-modify-write of its fields or as a template
-  #       source (AFCIPollEn).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
-  # note: Whole-register copy, source of the Model text
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr001_internal, name: 'HR 1 internal', internal: true, register_type: holding, address: 1, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 21 word, for read-modify-write of its fields or as a
-  #       template source (EPSEn, OVFLoadDerateEn, DRMSEn, LVRTEn, AntiIslandEn, NeutralDetectEn,
-  #       GridOnPowerSSEn, ACChargeEn, SWSeamlesslyEn, SetToStandby, ForcedDischgEn, ForcedChgEn,
-  #       ISOEn, GFCIEn, DCIEn, FeedInGridEn).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr021_internal, name: 'HR 21 internal', internal: true, register_type: holding, address: 21, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 110 word, for read-modify-write of its fields or as a
-  #       template source (ubPVGridOffEn, ubFastZeroExport, ubMicroGridEn, ubBatShared, ubChgLastEn,
-  #       CTSampleRatio, PVCTSampleRatio).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr110_internal, name: 'HR 110 internal', internal: true, register_type: holding, address: 110, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 120 word, for read-modify-write of its fields or as a
-  #       template source (HalfHourACChrStartEn, ACChargeType, DischgCtrlType, OnGridEODType,
-  #       GenChargeType).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr120_internal, name: 'HR 120 internal', internal: true, register_type: holding, address: 120, value_type: U_WORD, accuracy_decimals: 0}
   # what: Internal copy of the whole HR 178 word, for read-modify-write of its fields or as a
   #       template source (Fan1Slope, Fan1MaxSpeed, Fan2Slope, Fan2MaxSpeed).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
   # note: Whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr178_internal, name: 'HR 178 internal', internal: true, register_type: holding, address: 178, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 179 word, for read-modify-write of its fields or as a
-  #       template source (ACCTDirection, PVCTDirection, AFCIAlarmClr, BatWakeupEn, VoltWattEn,
-  #       TriptimeUnit, ActPowerCMDEn, GridPeakShavingEn, GenBoostEn, ACChgOperatingMode,
-  #       DischgOperatingMode, ACCoupleEn, PVArcEn, SmartLoadEn, RSDDisable, GridAlwaysOn).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr179_internal, name: 'HR 179 internal', internal: true, register_type: holding, address: 179, value_type: U_WORD, accuracy_decimals: 0}
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Battery capacity in Ah (unit medium on the 12000XP). On the 12000XP and 6000XP it reads
@@ -165,11 +129,6 @@ sensor:
     value_type: U_WORD
     unit_of_measurement: 'Ah'
     accuracy_decimals: 0
-  # what: Internal copy of the whole HR 226 word, for read-modify-write of its fields or as a
-  #       template source (GridCTConnection, RunWithoutGrid, NPEConnectInner, GenQuickChargeStart).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr226_internal, name: 'HR 226 internal', internal: true, register_type: holding, address: 226, value_type: U_WORD, accuracy_decimals: 0}
   # what: Internal copy of the whole HR 246 word, for read-modify-write of its fields or as a
   #       template source (Fan3Slope, Fan3MaxSpeed, Fan4Slope, Fan4MaxSpeed).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
