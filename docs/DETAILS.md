@@ -175,8 +175,11 @@ The shared files:
   battery*, which is in `eps.yaml`.  It has two switches for whole groups:
   `supports_pv_charge_priority` and `supports_pv3`, both on for the 18kPV only.
 * `common/ac_charge.yaml`, shared by every model: the settings for charging the battery from
-  the grid.  *AC charge based on* and the 18kPV's *AC charge according to SOC or voltage* differ too
-  much and are in the model's own `_hr.yaml`.
+  the grid.  *AC charge based on* and the 18kPV's *AC charge start threshold* differ too much and
+  are in the model's own `_hr.yaml`.  On the 18kPV, *AC charge based on* chooses SOC or voltage for
+  generator charging too.  *AC charge start threshold* on means charging waits for *AC charge start
+  SOC* or *AC charge start voltage*; off, it starts whenever the battery is below the end SOC, or
+  2.0 V below the end voltage.
 * `common/ac_couple.yaml`, shared by every model: the AC couple readings and settings.  *AC
   couple active* (IR 77 bit 2) means enabled and engaged, on the 12000XP and 6000XP.  It's hidden on
   the 18kPV, where it only repeats the *AC couple* switch.

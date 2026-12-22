@@ -437,6 +437,10 @@ Neither do `datetime` entities (rule 14).
      couple (HR 220-223) have no selector of their own: on the 12000XP they
      follow *Battery discharge control based on* (traced), so there is no *Smart
      load based on*. Don't publish a second select for the same bits.
+     The 18kPV's HR 120 bits 1-3 are not a selector but a switch, *AC charge
+     start threshold* (owner decision 2026-12): on, charging waits for the
+     start SOC or voltage; off, the start level is ignored. The LCD's
+     `According to SOC/Volt` reads like *AC charge based on*, so it isn't used.
    - **Options say *SOC* or *Voltage*.** A select's options name the quantity
      plainly, not as the screen abbreviates it (`Use Vol`, `Use Bat V`,
      `Voltage (VOL)`, `Use SOC %`, `According to Bat SOC`): *SOC*, *Voltage*,

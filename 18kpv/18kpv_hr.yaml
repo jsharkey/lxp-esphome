@@ -716,8 +716,12 @@ switch:
     #       hold_ac_charge_type
     # note: On is value 1 (charge by SOC/voltage, HR 160 / HR 158), off is value 0; the LCD offers
     #       only these two. Values 2-7 are rated low and read as off
+    # note: The LCD's `According to SOC/Volt` checkbox, and named "AC charge according to SOC or
+    #       voltage" here before. It doesn't choose SOC or voltage: AC charge based on (HR 179
+    #       bit 9) does. Off ignores the start SOC/voltage: charging starts below the end SOC
+    #       (HR 67), or 2.0 V below the end voltage (HR 159)
     id: stSysEnable_ACChargeType
-    name: "AC charge according to SOC or voltage"
+    name: "AC charge start threshold"
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
