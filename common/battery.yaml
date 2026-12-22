@@ -192,7 +192,7 @@ text_sensor:
     #       owner decision)
     id: FaultCode_BMS
     name: "Battery fault codes (raw)"
-    icon: mdi:alert-octagon
+    icon: mdi:battery-alert
     entity_category: diagnostic
     register_type: read
     address: 99
@@ -218,7 +218,7 @@ text_sensor:
     #       owner decision)
     id: WarningCode_BMS
     name: "Battery warning codes (raw)"
-    icon: mdi:alert
+    icon: mdi:battery-alert-variant-outline
     entity_category: diagnostic
     register_type: read
     address: 100
@@ -266,7 +266,6 @@ sensor:
     # note: Other ESPHome projects may have labeled this bat_soc, lux_battery_percent or battery_soc
     id: SOC
     name: 'Battery SOC'
-    icon: mdi:battery-high
     register_type: read
     address: 5
     bitmask: 0x00FF
@@ -696,7 +695,6 @@ binary_sensor:
     # note: On when any bit of FaultCode_BMS is set
     id: FaultCode_BMS_summary
     name: "Battery fault codes summary"
-    icon: mdi:alert-octagon
     entity_category: diagnostic
     device_class: problem
     lambda: |-
@@ -712,7 +710,6 @@ binary_sensor:
     # note: On when any bit of WarningCode_BMS is set
     id: WarningCode_BMS_summary
     name: "Battery warning codes summary"
-    icon: mdi:alert
     entity_category: diagnostic
     device_class: problem
     lambda: |-

@@ -382,7 +382,6 @@ binary_sensor:
     #       limit-reason codes, not an arc alarm (AFCIFlag_lo and AFCIFlag_hi in 18kpv_ir.yaml)
     id: AFCIFlag_ArcAlarm
     name: "PV arc-fault alarm"
-    icon: mdi:flash-alert
     internal: ${AFCIFlag_ArcAlarm_internal}
     device_class: problem
     entity_category: diagnostic

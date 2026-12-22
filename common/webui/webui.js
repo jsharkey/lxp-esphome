@@ -140,15 +140,9 @@ const legendItems = SERIES.map((series, s) => {
 const BATTERY_ICONS = {
   charging: "mdi:battery-arrow-up", discharging: "mdi:battery-arrow-down", "": "mdi:battery-high",
 };
-// The mdi: towers with an arrow point sideways.  This is the tower of transmission-tower-export
-// with the arrows of the battery icons.
-const tower = arrow => JSON.stringify({ width: 24, height: 24, body: '<path fill="currentColor" d="m5.18 5.45' +
-  "l-1.78-.9L4.66 2h8.47l1.27 2.55l-1.78.89L11.9 4h-6zM15.5 8H11l-.8-3H7.6l-.79 3H2.28L1 10.55l1.79.89L3.5 10" +
-  "h10.78l.72 1.45l1.79-.89zm-.83 14H12.6l-.24-.9l-3.46-5.2l-3.47 5.2l-.23.9H3.13L6 11h2.09l-.36 1.35L8.9 14.1" +
-  `l1.16-1.75L9.71 11h2.07zM8.3 15l-.9-1.35l-1.18 4.48zm3.28 3.12l-1.18-4.48L9.5 15z${arrow}"/>` });
+// Named from the tower's side: -import has the arrow into the tower, -export out of it.
 const GRID_ICONS = {
-  exporting: tower("M22.94 17.5l-3-3l-3 3h2v4h2v-4z"), importing: tower("M16.94 18.5l3 3l3-3h-2v-4h-2v4z"),
-  "": "mdi:transmission-tower",
+  exporting: "mdi:transmission-tower-import", importing: "mdi:transmission-tower-export", "": "mdi:transmission-tower",
 };
 
 function drawCards() {

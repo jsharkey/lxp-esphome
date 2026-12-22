@@ -921,7 +921,9 @@ Neither do `datetime` entities (rule 14).
 
 22. **Pick icons that fit** (current). Each entity gets an `mdi:` icon chosen
     for what it means, `device_class` or not: the web interface has no default
-    icons. Home Assistant shows ours instead of its own default. Icons already in the YAMLs needn't be kept. Use the same icon for
+    icons. The exception is `device_class: battery` and `problem`, which get no
+    `icon:`: Home Assistant's own changes with the state (the charge level, or OK
+    / problem), and ours would replace it. Icons already in the YAMLs needn't be kept. Use the same icon for
     the same field in both YAMLs. `mdi:car-battery` is only for lead-acid
     fields (rule 8). An entity shares the icon of its family:
     - `mdi:solar-power`: PV telemetry, i.e. every string and total voltage,
@@ -931,21 +933,24 @@ Neither do `datetime` entities (rule 14).
       voltage*);
     - `mdi:battery-arrow-up`: *PV charge priority*, which is about charging the
       battery (its times keep the clock icon);
-    - `mdi:flash-alert`: the PV arc-fault switches and alarm;
+    - `mdi:flash-alert`: the PV arc-fault switches;
     - `mdi:battery-arrow-up` / `mdi:battery-arrow-down`: battery charging /
       discharging, readings and limits;
     - `mdi:battery-alert-variant-outline`: the SOC and voltage where discharging
       ends or a warning starts;
     - `mdi:battery-charging-high`: AC charge;
-    - `mdi:transmission-tower`: grid readings and settings, with `-import` /
-      `-export` for one direction and `-off` for the trip limits (times keep the
-      timer icon);
+    - `mdi:transmission-tower`: grid readings and settings, with `-off` for
+      the trip limits (times keep the timer icon). For one direction the arrow
+      shows where the energy goes, so the names read backwards, as in Home
+      Assistant's energy dashboard: `-import` (into the tower) is our export to
+      the grid, `-export` (out of the tower) our import from it;
     - `mdi:power-plug-battery`: EPS; `mdi:engine`: generator;
       `mdi:home-lightning-bolt`: load;
     - `mdi:current-ac` / `mdi:current-dc`: inverter / rectifier output, and
       `mdi:current-dc` for the DC bus;
-    - `mdi:alert-octagon` / `mdi:alert`: every fault / warning word, the
-      battery's included, with its list and its summary (rule 23).
+    - `mdi:alert-octagon` / `mdi:alert`: every fault / warning word and its
+      list (rule 23); `mdi:battery-alert` / `mdi:battery-alert-variant-outline`:
+      the battery's.
 
 ## Faults and warnings
 

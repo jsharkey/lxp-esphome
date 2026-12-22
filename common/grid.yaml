@@ -148,7 +148,7 @@ sensor:
     #       couple and HR 21 bit 15 are both on. Read there only as a term of Pload_calc
     id: Ptogrid
     name: 'Export to grid power'
-    icon: mdi:transmission-tower-export
+    icon: mdi:transmission-tower-import
     internal: ${Ptogrid_internal}
     register_type: read
     address: 26
@@ -169,7 +169,7 @@ sensor:
     #       power_from_grid; our Pinv is IR 16
     id: Ptouser
     name: 'Import from grid power'
-    icon: mdi:transmission-tower-import
+    icon: mdi:transmission-tower-export
     register_type: read
     address: 27
     value_type: U_WORD
@@ -188,7 +188,7 @@ sensor:
     #       couple and HR 21 bit 15 are both on. Read there only as a term of Eload_day_calc
     id: Etogrid_day
     name: 'Export to grid energy today'
-    icon: mdi:transmission-tower-export
+    icon: mdi:transmission-tower-import
     internal: ${Etogrid_day_internal}
     register_type: read
     address: 36
@@ -210,7 +210,7 @@ sensor:
     #       (MAPPING.md rule 11). Not a mistake
     id: Etouser_day
     name: 'Import from grid energy today'
-    icon: mdi:transmission-tower-import
+    icon: mdi:transmission-tower-export
     entity_category: diagnostic
     register_type: read
     address: 37
@@ -230,7 +230,7 @@ sensor:
     #       couple and HR 21 bit 15 are both on. Read there only as a term of Eload_all_calc
     id: Etogrid_all
     name: 'Export to grid energy lifetime'
-    icon: mdi:transmission-tower-export
+    icon: mdi:transmission-tower-import
     internal: ${Etogrid_all_internal}
     register_type: read
     address: 56
@@ -252,7 +252,7 @@ sensor:
     #       (MAPPING.md rule 11). Not a mistake
     id: Etouser_all
     name: 'Import from grid energy lifetime'
-    icon: mdi:transmission-tower-import
+    icon: mdi:transmission-tower-export
     entity_category: diagnostic
     register_type: read
     address: 58
@@ -1321,7 +1321,7 @@ number:
     id: MaxBackFlow
     name: "Export to grid limit"
     internal: ${MaxBackFlow_internal}
-    icon: mdi:transmission-tower-export
+    icon: mdi:transmission-tower-import
     entity_category: config
     register_type: holding
     address: 103
@@ -1358,7 +1358,7 @@ number:
     id: MaxGridInputPower
     name: 'Grid input power limit'
     internal: ${MaxGridInputPower_internal}
-    icon: mdi:transmission-tower-import
+    icon: mdi:transmission-tower-export
     entity_category: config
     register_type: holding
     address: 176
@@ -1453,7 +1453,7 @@ select:
     id: LineMode
     name: 'AC input range'
     internal: ${LineMode_internal}
-    icon: mdi:transmission-tower-import
+    icon: mdi:transmission-tower-export
     entity_category: config
     address: 146
     value_type: U_WORD
@@ -1595,7 +1595,7 @@ switch:
     id: FuncEn_FeedInGridEn
     name: 'Export to grid'
     internal: ${FuncEn_FeedInGridEn_internal}
-    icon: mdi:transmission-tower-export
+    icon: mdi:transmission-tower-import
     entity_category: config
     register_type: holding
     address: 21
@@ -1621,7 +1621,7 @@ switch:
     id: FunctionEn1_ubFastZeroExport
     name: 'Zero export'
     internal: ${FunctionEn1_ubFastZeroExport_internal}
-    icon: mdi:transmission-tower-export
+    icon: mdi:transmission-tower-import
     entity_category: config
     register_type: holding
     address: 110
