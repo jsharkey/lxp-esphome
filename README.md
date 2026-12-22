@@ -102,9 +102,9 @@ setting by topic (PV, Battery, Grid, Charge, ...), each with the IR or HR number
 
 The page can change every inverter setting, so it always asks for a login: user `admin`, and the
 `web_password` from your `secrets.yaml`.  To leave the page out of the firmware, set
-`web_interface: false`.  To change the colors, edit the variables at the top of
-`common/webui/webui.css`.  The graph's history is kept in RAM, so it starts over when the device
-restarts.  More in [DETAILS.md](docs/DETAILS.md#web-interface).
+`web_interface: false`.  `color_scheme` picks its colors: `eg4`, like the EG4 Monitor
+Center, or `lux`, like LuxpowerTek's page.  The graph's history is kept in RAM, so it starts over when
+the device restarts.  More in [DETAILS.md](docs/DETAILS.md#web-interface).
 
 ### Read-only
 

@@ -48,6 +48,9 @@ substitutions:
   # to leave it out of the firmware.
   web_interface: true
 
+  # The colors of that web page: eg4, like the EG4 Monitor Center, or lux, like LuxpowerTek's.
+  color_scheme: eg4
+
   # What to call the device: the name on your network (lowercase letters, digits and hyphens)
   # and the name in Home Assistant.  Left out, both are the model's, such as 18kpv and 18kPV.
   # Best chosen before the first flash, since a new name changes the device's address.
