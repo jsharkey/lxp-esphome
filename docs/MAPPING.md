@@ -304,7 +304,7 @@ Neither do `datetime` entities (rule 14).
      don't say what the words hold to a Home Assistant user.
    - **Values the battery's BMS reports are named *Battery …*** (owner
      decision, 2026-12), whatever the screen calls them: the IR 81-106 block,
-     *Battery maximum charge current* (IR 81 `MaxChgCurr`), *Battery maximum
+     *Battery charge current maximum* (IR 81 `MaxChgCurr`), *Battery maximum
      discharge current* (IR 82), *Battery charge voltage reference* (IR 83),
      *Battery discharge end voltage* (IR 84), *Battery current* (IR 98
      `BatCurrent_BMS`), *Battery cell voltage maximum* (IR 101) and so on. Not
@@ -1173,6 +1173,9 @@ In `fields.md`, a unit, scale or decimals that differs by model reads
   charge wait for start threshold* says what the switch does, *EPS* is used rather than
   *off-grid* for the backup output, and *Clear PV arc fault* is a button. It clears its
   own bit after 30 s, as the 18kPV would keep it set until a restart.
+- **HR 203 option names** (2026-12, owner decision): the *Grid regulation profile* options
+  spell out the firmware's names and add the place (*California Rule 21*, not
+  *USA(rule21)*). The places are general knowledge, not from the firmware.
 - **18kPV HR 59 is a select** (2026-12): the mode values were traced in the 18kPV's DSP.
   Value 3 has no option, as the DSP has no code for it.
 - **18kPV fields with a medium unit:** settled in the analysis (lxp-firmware

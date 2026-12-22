@@ -187,8 +187,8 @@ lxp_webui:
             - 'Battery cell temperature minimum'
         - title: Limits from the battery
           names:
-            - 'Battery maximum charge current'
-            - 'Battery maximum discharge current'
+            - 'Battery charge current maximum'
+            - 'Battery discharge current maximum'
             - 'Battery charge voltage reference'
             - 'Battery discharge end voltage'
         - title: Setup

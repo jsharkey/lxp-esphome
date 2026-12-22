@@ -1515,6 +1515,8 @@ select:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     # note: Writes depend on factory flag HR 1 bit 3: set (US hardware) accepts only 0, 1, 2, 5, 6;
     #       clear accepts 3, 4, 7-31.
+    # note: The option names are ours (owner decision 2026-12): the firmware's, spelled out, with
+    #       the place added where that helps
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which don't serve it (they
     #       read 0)
     id: GridRegulation
@@ -1525,38 +1527,38 @@ select:
     address: 203
     value_type: U_WORD
     optionsmap:
-      'UL1741&IEEE1547': 0
-      'HECO': 1
-      'USA(rule21)': 2
+      'UL 1741 & IEEE 1547': 0
+      'HECO (Hawaii)': 1
+      'California Rule 21': 2
       'South Africa': 3
       'General': 4
-      'PR-LUMA': 5
-      'KIUC': 6
-      'VDE0126': 7
-      'AS4777': 8
+      'LUMA (Puerto Rico)': 5
+      'KIUC (Kauai)': 6
+      'VDE 0126': 7
+      'AS 4777 (Australia)': 8
       'New Zealand': 9
-      'CGC': 10
-      'G99': 11
-      'G98': 12
-      'N4105': 13
-      'CEI0-021': 14
-      'EN50438': 15
-      'EN50438(Finland)': 16
+      'CGC (China)': 10
+      'G99 (UK)': 11
+      'G98 (UK)': 12
+      'VDE-AR-N 4105 (Germany)': 13
+      'CEI 0-21 (Italy)': 14
+      'EN 50438': 15
+      'EN 50438 (Finland)': 16
       'Japan': 17
-      'PEA': 18
-      'MEA': 19
-      'EN50438(Ireland)': 20
-      'Czech': 21
+      'PEA (Thailand)': 18
+      'MEA (Thailand)': 19
+      'EN 50438 (Ireland)': 20
+      'Czech Republic': 21
       'Barbados': 22
-      'CEI021ARETI': 23
-      'EN50549': 24
+      'CEI 0-21 Areti (Italy)': 23
+      'EN 50549': 24
       'Denmark': 25
-      'Regulation1': 26
-      'Regulation2': 27
-      'Regulation3': 28
-      'Regulation4': 29
-      'Regulation5': 30
-      'Regulation6': 31
+      'Regulation 1': 26
+      'Regulation 2': 27
+      'Regulation 3': 28
+      'Regulation 4': 29
+      'Regulation 5': 30
+      'Regulation 6': 31
     write_lambda: |-
       id(write_holding).execute(item->write_address(), value);
       item->publish_state(x);
