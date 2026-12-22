@@ -66,6 +66,9 @@ section, where its 18kPV rating is.  The rules above apply, plus:
   (US split-phase units: the US standards and 240/120 V or 208/120 V).  The re-read after the write shows what it kept.
 * The power settings (AC charge, PV charge priority, forced discharge, peak-shaving, max export) are
   in 0.1 kW on the 18kPV, not the PDF's percent.
+* *Generator input power limit* (HR 177) is in 0.1 kW on the 18kPV, but whole watts on the 12000XP and
+  6000XP.  The 18kPV factory accepts any value, so its 21.6 kW top is the manual's limit for the
+  generator input.
 
 ## EG4 6000XP
 

@@ -313,25 +313,6 @@ sensor:
     address: 113
     value_type: U_WORD
     accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Generator input-power cap. **Unit differs by model:** whole watts on the 12000XP
-    #       (default 15000, max 15000 single / 65534 parallel) and 6000XP (0-7370 W); **0.1 kW** on
-    #       the 18kPV (default 12.0 kW). On the 12000XP it is pushed to the DSP. The "90 % of the
-    #       generator" behaviour the manuals describe is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
-    # note: Read-only here: the analysis proves the unit (0.1 kW) but no write range on the 18kPV
-    id: GenRatePower
-    name: "Generator input power limit"
-    icon: mdi:engine
-    entity_category: diagnostic
-    register_type: holding
-    address: 177
-    value_type: U_WORD
-    unit_of_measurement: 'kW'
-    device_class: power
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
   # what: Internal copy of the whole HR 179 word, for read-modify-write of its fields or as a
   #       template source (ACCTDirection, PVCTDirection, AFCIAlarmClr, BatWakeupEn, VoltWattEn,
   #       TriptimeUnit, ActPowerCMDEn, GridPeakShavingEn, GenBoostEn, ACChgOperatingMode,
@@ -1278,6 +1259,31 @@ number:
     mode: box
     min_value: 40
     max_value: 56
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Generator input-power cap. **Unit differs by model:** whole watts on the 12000XP
+    #       (default 15000, max 15000 single / 65534 parallel) and 6000XP (0-7370 W); **0.1 kW** on
+    #       the 18kPV (default 12.0 kW), where any word is accepted and the ARM flags generator power
+    #       above the setting + 500 W. On the 12000XP it is pushed to the DSP. The "90 % of the
+    #       generator" behaviour the manuals describe is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
+    # note: Unit 0.1 kW, proven by the firmware's own arithmetic, not only the LCD. The factory
+    #       accepts any word, so the 21.6 kW top is ours: the manual's limit for the generator input
+    #       (v2.4.2 PDF p.26 and p.28, 90 A at 240 V)
+    id: GenRatePower
+    name: 'Generator input power limit'
+    icon: mdi:engine
+    entity_category: config
+    register_type: holding
+    address: 177
+    value_type: U_WORD
+    unit_of_measurement: 'kW'
+    device_class: power
+    mode: box
+    min_value: 0
+    max_value: 21.6
     step: 0.1
     multiply: 10
   - platform: modbus_controller

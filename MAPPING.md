@@ -707,6 +707,7 @@ Neither do `datetime` entities (rule 14).
 The YAMLs were last brought in line with lxp-firmware `main` at:
 
     analysis-base: e80149a
+    ahead of base: d4806aa (18kPV HR 177 unit and writes)
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 An `ahead of base:` line lists later commits already applied out of turn, so
@@ -825,6 +826,9 @@ rating across high. For that commit, compare ratings and units, not text.
   equation (rule 21, owner decision 2026-12).
 - **IR 0 mode parts:** not published. Status codes stay `State` plus
   `State_human`, with no bit decoding (rule 9, owner decision 2026-12).
+- **18kPV HR 177 range:** the factory accepts any word, so there is no firmware
+  maximum to use. It is writable, 0-21.6 kW, the manual's generator-input limit
+  (rule 12, owner decision 2026-12).
 - **18kPV fields with a medium unit:** settled in the analysis (lxp-firmware
   `27c5494`, `e745dde`): the 18kPV LCD Menu Map glossary and the Monitor Center
   rule (owner decision 2026-12) lift those units to high or very high, so IR
