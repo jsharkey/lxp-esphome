@@ -233,6 +233,22 @@ sensor:
     device_class: apparent_power
     state_class: measurement
     accuracy_decimals: 0
+  - platform: template
+    # what: PFeps_L1N_calc = Peps_L1N / Seps_L1N (IR 129 / IR 131). Unknown while that leg
+    #       reads 0 VA
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
+    id: PFeps_L1N_calc
+    name: 'EPS L1-N power factor'
+    icon: mdi:angle-acute
+    state_class: measurement
+    device_class: power_factor
+    entity_category: diagnostic
+    accuracy_decimals: 2
+    lambda: |-
+      if (!(id(Seps_L1N).state > 0)) return NAN;
+      return id(Peps_L1N).state / id(Seps_L1N).state;
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Apparent power on the backup output's L2 leg, VA.
@@ -249,6 +265,22 @@ sensor:
     device_class: apparent_power
     state_class: measurement
     accuracy_decimals: 0
+  - platform: template
+    # what: PFeps_L2N_calc = Peps_L2N / Seps_L2N (IR 130 / IR 132). Unknown while that leg
+    #       reads 0 VA
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
+    id: PFeps_L2N_calc
+    name: 'EPS L2-N power factor'
+    icon: mdi:angle-acute
+    state_class: measurement
+    device_class: power_factor
+    entity_category: diagnostic
+    accuracy_decimals: 2
+    lambda: |-
+      if (!(id(Seps_L2N).state > 0)) return NAN;
+      return id(Peps_L2N).state / id(Seps_L2N).state;
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Energy delivered on the backup output's L1 leg today, 0.1 kWh.

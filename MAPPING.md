@@ -581,8 +581,9 @@ Neither do `datetime` entities (rule 14).
       home page, SOH, the other byte of IR 5, isn't).
     - A calculated entity takes the category of the value it stands for: normal
       when every register it's built from is on the home page (`Ppv_calc`), else
-      `diagnostic` (`PFeps_calc`: Seps isn't shown). `Pload_calc` is normal: it
-      stands for the 12000XP's area 7 house figure, which no register serves.
+      `diagnostic` (`PFeps_calc` and its per-leg pair: Seps isn't shown).
+      `Pload_calc` is normal: it stands for the 12000XP's area 7 house figure,
+      which no register serves.
     - For a coded register, the readable entities follow the home column
       (`State_human`, `FaultCode_human` and `FaultCode_summary`). The raw register stays `diagnostic`, as rules 9 and 23
       say.
