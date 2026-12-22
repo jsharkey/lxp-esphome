@@ -344,28 +344,6 @@ number:
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: Export (feed-in) power cap, active only while export is enabled (HR 21 bit 15; clearing
-    #       it zeroes HR 103 on the 12000XP). Unit differs per model: 12000XP whole % (HMI 0-100;
-    #       the Modbus write accepts 0-255), 18kPV 0.1 kW (default 120 = 12.0 kW). 6000XP serves it
-    #       (0-255 accepted) but no screen or manual shows it, so its unit isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR103-MaxBackFlow.md
-    # note: Whole % on the 12000XP, not the 18kPV's 0.1 kW. Range 0-100: the HMI clamps to 100 while
-    #       the Modbus write takes 0-255 (range conflict), so only the part both allow
-    # note: Active only with Export to grid (HR 21 bit 15) on; turning that off sets this to 0
-    id: MaxBackFlow
-    name: "Export to grid limit"
-    icon: mdi:transmission-tower-export
-    entity_category: config
-    register_type: holding
-    address: 103
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 0
-    max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
     # what: On-grid end-of-discharge SOC, whole %: while the grid is present the battery stops
     #       discharging at this SOC. The floor is the off-grid cut-off HR 125 (at least 10 %); the
     #       top is 100 % on the 12000XP and 6000XP firmware and 90 % on the 18kPV (the Modbus PDF
@@ -1763,26 +1741,6 @@ switch:
       // HR 21 packs other settings: read-modify-write via hr021_internal.
       if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x1000) | ((((uint16_t) (x ? 1 : 0)) << 12) & 0x1000);
-      item->write_single_register(item->write_address(), word);
-      id(hr021_internal).publish_state(word);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Export-to-grid enable, the `Export to Grid` checkbox on the 12000XP HMI and 18kPV LCD: 1
-    #       allows export. On the 12000XP it is cleared by the regional defaults.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md
-    # note: Turning it off sets Export to grid limit (HR 103) to 0. The regional defaults clear it
-    id: FuncEn_FeedInGridEn
-    name: 'Export to grid'
-    icon: mdi:transmission-tower-export
-    entity_category: config
-    register_type: holding
-    address: 21
-    bitmask: 0x8000
-    write_lambda: |-
-      // HR 21 packs other settings: read-modify-write via hr021_internal.
-      if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x8000) | ((((uint16_t) (x ? 1 : 0)) << 15) & 0x8000);
       item->write_single_register(item->write_address(), word);
       id(hr021_internal).publish_state(word);
       return {};

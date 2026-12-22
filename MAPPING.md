@@ -374,7 +374,7 @@ Neither do `datetime` entities (rule 14).
      current limit*, 18kPV HR 66 *AC charge power limit*, HR 74 *PV charge
      priority power limit*, HR 82 *Forced discharge power limit* and HR 206/232
      *Peak-shaving power limit 1/2*. One name covers
-     each model's unit (HR 103 is % on the 12000XP, kW on the 18kPV).
+     each model's unit.
    - **PV charge priority** (the 6000XP manual's wording) names the HR 75 /
      HR 201 stop thresholds on every model: *PV charge priority stop SOC* and
      *… stop voltage*. The 18kPV's `Charge first(PV)` settings take it too: HR
@@ -422,8 +422,7 @@ Neither do `datetime` entities (rule 14).
      the analysis or the screen. Differences are only for a different
      underlying concept (rule 7a's HR 91 *EPS nominal …* vs *Grid nominal …*,
      IR 21 *Run trace and next status (raw)* vs the 18kPV's *Exit reason 1
-     (raw)*). A different unit or scale alone keeps the name (HR 103 is % on
-     the 12000XP, kW on the 18kPV).
+     (raw)*). A different unit or scale alone keeps the name.
    - **Ask before renaming.** A pass proposes a rename, and doesn't commit
      one, until the owner confirms it. That covers renaming an entity or an
      option, changing a switch's polarity, and changing which concept an
@@ -801,6 +800,11 @@ rating across high. For that commit, compare ratings and units, not text.
 
 ### Settled since the first draft
 
+- **Export settings removed from the 12000XP** (2026-12, user override): HR 21
+  bit 15 *Export to grid* and HR 103 *Export to grid limit* are rated low by
+  user override on the 12000XP and 6000XP, and so is HR 110 bit 10 (hybrid
+  mode), so none of them go in. The 6000XP never had them. The 18kPV keeps its
+  two, and the export sensors (IR 26, 36, 56-57) stay on every model.
 - **`_hex` debug sensors removed** (2026-12, owner decision): the 17
   `disabled_by_default` whole-register views (*HR 21 FuncEn (raw)* and so on)
   are gone from all three models, and rule 5 retires the suffix.
