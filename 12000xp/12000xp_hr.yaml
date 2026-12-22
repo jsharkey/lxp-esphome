@@ -14,6 +14,7 @@ button:
     name: "Reset all settings to default"
     icon: mdi:backup-restore
     entity_category: config
+    internal: ${settings_read_only}
     on_press:
       - lambda: |-
           id(write_holding).execute(11, 0x0002);
@@ -27,6 +28,7 @@ button:
     name: "Restart inverter"
     device_class: restart
     entity_category: config
+    internal: ${settings_read_only}
     on_press:
       - lambda: |-
           id(write_holding).execute(11, 0x0080);
@@ -164,8 +166,9 @@ number:
       // HR 178 packs other settings: read-modify-write via hr178_internal.
       if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr178_internal).state & ~0x00FE) | ((((uint16_t) (x)) << 1) & 0x00FE);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr178_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -188,8 +191,9 @@ number:
       // HR 178 packs other settings: read-modify-write via hr178_internal.
       if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr178_internal).state & ~0xFE00) | ((((uint16_t) (x)) << 9) & 0xFE00);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr178_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -212,8 +216,9 @@ number:
       // HR 246 packs other settings: read-modify-write via hr246_internal.
       if (std::isnan(id(hr246_internal).state)) { ESP_LOGW("lxp", "HR 246 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr246_internal).state & ~0xFE00) | ((((uint16_t) (x)) << 9) & 0xFE00);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr246_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -236,8 +241,9 @@ number:
       // HR 247 packs other settings: read-modify-write via hr247_internal.
       if (std::isnan(id(hr247_internal).state)) { ESP_LOGW("lxp", "HR 247 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr247_internal).state & ~0x00FE) | ((((uint16_t) (x)) << 1) & 0x00FE);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr247_internal).publish_state(word);
+      item->publish_state(x);
       return {};
 
 select:
@@ -323,8 +329,9 @@ select:
       if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
       if ((((uint16_t) id(hr000_internal).state & 0x0300) >> 8) != 2) { ESP_LOGW("lxp", "Lithium type refused: Battery type is not Lithium"); return {}; }
       uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x7C00) | ((((uint16_t) (value)) << 10) & 0x7C00);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr000_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -354,8 +361,9 @@ select:
       // HR 21 packs other settings: read-modify-write via hr021_internal.
       if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0200) | ((((uint16_t) (value)) << 9) & 0x0200);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr021_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -379,6 +387,10 @@ select:
       '240/120 V': 240
       '200/100 V': 200
       '220/127 V': 127
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Off-grid output frequency, 50 or 60 Hz; other values are refused. On the 18kPV the same
@@ -396,6 +408,10 @@ select:
     optionsmap:
       '50 Hz': 50
       '60 Hz': 60
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Parallel role / system type, enum, with per-model value sets. 12000XP and 6000XP: 0 not
@@ -415,6 +431,10 @@ select:
       'Not parallel': 0
       'Single phase': 1
       'Three phase': 3
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: This unit's output phase in a three-phase parallel system, enum 1 = U (R), 2 = V (S), 3
@@ -434,6 +454,10 @@ select:
       'U phase': 1
       'V phase': 2
       'W phase': 3
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: What decides grid (AC) charging: 0 off, 1 time windows HR 68-73, 2 battery voltage HR
@@ -472,8 +496,9 @@ select:
       // HR 120 packs other settings: read-modify-write via hr120_internal.
       if (std::isnan(id(hr120_internal).state)) { ESP_LOGW("lxp", "HR 120 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr120_internal).state & ~0x000E) | ((((uint16_t) (value)) << 1) & 0x000E);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr120_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -506,8 +531,9 @@ select:
       // HR 120 packs other settings: read-modify-write via hr120_internal.
       if (std::isnan(id(hr120_internal).state)) { ESP_LOGW("lxp", "HR 120 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr120_internal).state & ~0x0030) | ((((uint16_t) (value)) << 4) & 0x0030);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr120_internal).publish_state(word);
+      item->publish_state(x);
       return {};
 
 switch:
@@ -529,8 +555,9 @@ switch:
       // HR 110 packs other settings: read-modify-write via hr110_internal.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0080) | ((((uint16_t) (x ? 1 : 0)) << 7) & 0x0080);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr110_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -550,8 +577,9 @@ switch:
       // HR 110 packs other settings: read-modify-write via hr110_internal.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x4000) | ((((uint16_t) (x ? 1 : 0)) << 14) & 0x4000);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr110_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -569,8 +597,9 @@ switch:
       // HR 178 packs other settings: read-modify-write via hr178_internal.
       if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr178_internal).state & ~0x0001) | ((((uint16_t) (x ? 1 : 0)) << 0) & 0x0001);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr178_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -587,8 +616,9 @@ switch:
       // HR 178 packs other settings: read-modify-write via hr178_internal.
       if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr178_internal).state & ~0x0100) | ((((uint16_t) (x ? 1 : 0)) << 8) & 0x0100);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr178_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -611,8 +641,9 @@ switch:
       // HR 179 packs other settings: read-modify-write via hr179_internal.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x4000) | ((((uint16_t) (x ? 0 : 1)) << 14) & 0x4000);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr179_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -634,8 +665,9 @@ switch:
       // HR 226 packs other settings: read-modify-write via hr226_internal.
       if (std::isnan(id(hr226_internal).state)) { ESP_LOGW("lxp", "HR 226 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr226_internal).state & ~0x0010) | ((((uint16_t) (x ? 1 : 0)) << 4) & 0x0010);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr226_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -653,8 +685,9 @@ switch:
       // HR 246 packs other settings: read-modify-write via hr246_internal.
       if (std::isnan(id(hr246_internal).state)) { ESP_LOGW("lxp", "HR 246 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr246_internal).state & ~0x0100) | ((((uint16_t) (x ? 1 : 0)) << 8) & 0x0100);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr246_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -672,6 +705,7 @@ switch:
       // HR 247 packs other settings: read-modify-write via hr247_internal.
       if (std::isnan(id(hr247_internal).state)) { ESP_LOGW("lxp", "HR 247 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr247_internal).state & ~0x0001) | ((((uint16_t) (x ? 1 : 0)) << 0) & 0x0001);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr247_internal).publish_state(word);
+      item->publish_state(x);
       return {};

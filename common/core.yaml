@@ -30,8 +30,6 @@ packages:
   smart_load: !include smart_load.yaml
   # Only the models that have AC First windows (MAPPING.md rule 4a).
   ac_first: !include {file: ac_first.yaml, condition: "${supports_ac_first}"}
-  # Rejects every settings edit; only the clock is still written.
-  settings_read_only: !include {file: settings_read_only.yaml, condition: "${settings_read_only}"}
 
 esphome:
   # OTA encryption: {} taking the api key needs a recent ESPHome.
@@ -125,16 +123,6 @@ modbus_controller:
     modbus_id: modbus_inverter_1
     address: ${modbus_address}
     update_interval: 300s
-    on_command_sent:
-      # After a settings write, re-read everything (settings and telemetry) at once instead
-      # of waiting for the next poll: the factory refuses some writes with an exception (out
-      # of range, or gated), and the re-read puts the real values and the hrNNN_internal
-      # copies back.
-      - if:
-          condition:
-            lambda: 'return function_code == 6 || function_code == 16;'
-          then:
-            - script.execute: full_refresh
 
 script:
   # mode: restart collapses back-to-back requests into one read.
@@ -171,10 +159,19 @@ script:
           id(write_holding).execute(12, monthYear);
           id(write_holding).execute(13, hourDay);
           id(write_holding).execute(14, secondMinute);
-  # Write one holding register (function 6).  Every write that isn't made by a
-  # modbus_controller entity goes through here.  modbus_client talks to the bus
-  # directly, so the controllers' on_command_sent, retries and logs don't cover it:
-  # the handlers below do the same job.
+  # A quick settings read after settings_read_only refuses an edit, which puts the real
+  # values back.  The delay has to be longer than the API's batch_delay (100ms by default):
+  # Home Assistant ignores a value it already has, so it has to see the edit first.
+  - id: refused_refresh
+    mode: restart
+    then:
+      - delay: 500ms
+      - component.update: inverter_1_hold
+  # Write one holding register (function 6).  Every write goes through here, so this is the one
+  # place that settings_read_only has to be enforced (MAPPING.md rule 12).  A settings entity's
+  # write_lambda calls this, publishes the new value and returns {}, so that ESPHome doesn't write
+  # it too.  modbus_client talks to the bus directly, so the controllers' retries and logs
+  # don't cover it: the handlers below do the same job.
   - id: write_holding
     parameters:
       reg: int
@@ -183,12 +180,10 @@ script:
       - if:
           condition:
             # With settings_read_only, only the inverter clock (HR 12-14) can be written.
+            # Anything but false counts as read-only.
             lambda: |-
-              #ifdef USE_SETTINGS_READ_ONLY
-              return reg >= 12 && reg <= 14;
-              #else
-              return true;
-              #endif
+              const bool read_only = strcasecmp("${settings_read_only}", "false") != 0;
+              return !read_only || (reg >= 12 && reg <= 14);
           then:
             - modbus_client.write_single_register:
                 modbus_id: modbus_inverter_1
@@ -196,7 +191,10 @@ script:
                 start_address: !lambda 'return reg;'
                 value: !lambda 'return word;'
                 on_sent:
-                  # Re-read everything, as on_command_sent does for entity writes.
+                  # Re-read everything (settings and telemetry) at once instead of waiting for
+                  # the next poll: the factory refuses some writes with an exception (out of
+                  # range, or gated), and the re-read puts the real values and the
+                  # hrNNN_internal copies back.
                   - script.execute: full_refresh
                 on_response:
                   - lambda: 'id(write_retries) = 0;'
@@ -218,6 +216,7 @@ script:
                   - lambda: 'ESP_LOGW("lxp", "HR %d write not sent", (request[1] << 8) | request[2]);'
           else:
             - lambda: 'ESP_LOGW("lxp", "HR %d not written: settings are read-only", reg);'
+            - script.execute: refused_refresh
 
 globals:
   # Retries used so far by write_holding.

@@ -13,6 +13,7 @@ button:
     name: "Restart inverter"
     device_class: restart
     entity_category: config
+    internal: ${settings_read_only}
     on_press:
       - lambda: |-
           id(write_holding).execute(11, 0x0080);
@@ -27,6 +28,7 @@ button:
     name: "Reset all settings to default"
     icon: mdi:backup-restore
     entity_category: config
+    internal: ${settings_read_only}
     on_press:
       - lambda: |-
           id(write_holding).execute(11, 0x0002);
@@ -134,32 +136,32 @@ sensor:
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr084_internal, name: 'HR 84 internal', internal: true, register_type: holding, address: 84, value_type: U_WORD, accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr084_internal, name: 'HR 84 internal', internal: true, register_type: holding, address: 84, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgStart}}
   # what: Internal copy of the whole HR 85 word, for read-modify-write of its fields or as a
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr085_internal, name: 'HR 85 internal', internal: true, register_type: holding, address: 85, value_type: U_WORD, accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr085_internal, name: 'HR 85 internal', internal: true, register_type: holding, address: 85, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgEnd}}
   # what: Internal copy of the whole HR 86 word, for read-modify-write of its fields or as a
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr086_internal, name: 'HR 86 internal', internal: true, register_type: holding, address: 86, value_type: U_WORD, accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr086_internal, name: 'HR 86 internal', internal: true, register_type: holding, address: 86, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgStart1}}
   # what: Internal copy of the whole HR 87 word, for read-modify-write of its fields or as a
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr087_internal, name: 'HR 87 internal', internal: true, register_type: holding, address: 87, value_type: U_WORD, accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr087_internal, name: 'HR 87 internal', internal: true, register_type: holding, address: 87, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgEnd1}}
   # what: Internal copy of the whole HR 88 word, for read-modify-write of its fields or as a
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr088_internal, name: 'HR 88 internal', internal: true, register_type: holding, address: 88, value_type: U_WORD, accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr088_internal, name: 'HR 88 internal', internal: true, register_type: holding, address: 88, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgStart2}}
   # what: Internal copy of the whole HR 89 word, for read-modify-write of its fields or as a
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr089_internal, name: 'HR 89 internal', internal: true, register_type: holding, address: 89, value_type: U_WORD, accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr089_internal, name: 'HR 89 internal', internal: true, register_type: holding, address: 89, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgEnd2}}
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: This unit's output phase in a three-phase parallel system, enum 1 = U (R), 2 = V (S), 3
@@ -183,22 +185,22 @@ sensor:
   #       template source (PeakShavingT1Start).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr209_internal, name: 'HR 209 internal', internal: true, register_type: holding, address: 209, value_type: U_WORD, accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr209_internal, name: 'HR 209 internal', internal: true, register_type: holding, address: 209, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: PeakShavingT1Start}}
   # what: Internal copy of the whole HR 210 word, for read-modify-write of its fields or as a
   #       template source (PeakShavingT1End).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr210_internal, name: 'HR 210 internal', internal: true, register_type: holding, address: 210, value_type: U_WORD, accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr210_internal, name: 'HR 210 internal', internal: true, register_type: holding, address: 210, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: PeakShavingT1End}}
   # what: Internal copy of the whole HR 211 word, for read-modify-write of its fields or as a
   #       template source (PeakShavingT2Start).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr211_internal, name: 'HR 211 internal', internal: true, register_type: holding, address: 211, value_type: U_WORD, accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr211_internal, name: 'HR 211 internal', internal: true, register_type: holding, address: 211, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: PeakShavingT2Start}}
   # what: Internal copy of the whole HR 212 word, for read-modify-write of its fields or as a
   #       template source (PeakShavingT2End).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr212_internal, name: 'HR 212 internal', internal: true, register_type: holding, address: 212, value_type: U_WORD, accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr212_internal, name: 'HR 212 internal', internal: true, register_type: holding, address: 212, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: PeakShavingT2End}}
 
 number:
   - platform: modbus_controller
@@ -220,6 +222,10 @@ number:
     min_value: 0
     max_value: 150
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Selects how reactive power is commanded: 0 unity PF, 1 fixed PF, 2 default PF curve, 3
@@ -245,6 +251,10 @@ number:
     min_value: 0
     max_value: 7
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Cap on the inverter's active output power, in whole % of rated (0-100, default 100; a
@@ -263,6 +273,10 @@ number:
     min_value: 0
     max_value: 100
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Reactive-power setpoint in whole % (Lux: of nameplate apparent power). Writes: 12000XP
@@ -283,6 +297,10 @@ number:
     min_value: 0
     max_value: 80
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Power-factor setpoint at 0.001: 750-1000 one way, 1750-2000 the other (the Modbus PDF
@@ -307,6 +325,10 @@ number:
     max_value: 1
     step: 0.001
     multiply: 1000
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 1000));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: forced-discharge power limit, 0.1 kW, capped at the rated power. Not served
@@ -329,6 +351,10 @@ number:
     max_value: 12
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: the SOC, whole %, at which forced discharge stops; writes 0-100. Not served
@@ -347,6 +373,10 @@ number:
     min_value: 0
     max_value: 100
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: the battery voltage at which forced discharge stops, 0.1 V, writes 40.0-56.0
@@ -365,6 +395,10 @@ number:
     max_value: 56
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Battery capacity in Ah (unit medium on the 12000XP). On the 12000XP and 6000XP it reads
@@ -385,6 +419,10 @@ number:
     min_value: 50
     max_value: 5000
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: grid peak-shaving power limit for set 1, 0.1 kW, 0-25.5 kW. Writes are
@@ -406,6 +444,10 @@ number:
     max_value: 25.5
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: battery SOC that starts peak-shaving for set 1, 1 %, writes 11-100.
@@ -422,6 +464,10 @@ number:
     min_value: 11
     max_value: 100
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: battery voltage that starts peak-shaving for set 1, 0.1 V, writes 40.1-59.0
@@ -440,6 +486,10 @@ number:
     max_value: 59
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: peak-shaving SOC for set 2, 1 %, writes 11-100. Sources differ on its role
@@ -458,6 +508,10 @@ number:
     min_value: 11
     max_value: 100
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: peak-shaving voltage for set 2, 0.1 V, writes 40.1-59.0 V; role as for HR
@@ -476,6 +530,10 @@ number:
     max_value: 59
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: grid peak-shaving power limit for set 2, 0.1 kW, 0-25.5 kW; writes need HR
@@ -495,6 +553,10 @@ number:
     max_value: 25.5
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
 
 select:
   - platform: modbus_controller
@@ -510,7 +572,6 @@ select:
     entity_category: config
     address: 21
     value_type: U_WORD
-    optimistic: true
     optionsmap:
       'Standby': 0
       'Normal': 1
@@ -525,8 +586,9 @@ select:
       // HR 21 packs other settings: read-modify-write via hr021_internal.
       if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0200) | ((((uint16_t) (value)) << 9) & 0x0200);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr021_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -552,7 +614,9 @@ select:
     write_lambda: |-
       // The factory refuses a write of 0 (docs/31 Q18): don't send it.
       if (value == 0) { ESP_LOGW("lxp", "HR 112: 2 x 208 master can't be set over Modbus"); return {}; }
-      return value;
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV: AC-charge threshold type, 0 = SOC, 1 = battery voltage. Generator charging
@@ -568,7 +632,6 @@ select:
     entity_category: config
     address: 179
     value_type: U_WORD
-    optimistic: true
     optionsmap:
       'SOC': 0
       'Voltage': 1
@@ -583,8 +646,9 @@ select:
       // HR 179 packs other settings: read-modify-write via hr179_internal.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0200) | ((((uint16_t) (value)) << 9) & 0x0200);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr179_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -597,7 +661,6 @@ select:
     entity_category: config
     address: 179
     value_type: U_WORD
-    optimistic: true
     optionsmap:
       'SOC': 0
       'Voltage': 1
@@ -612,8 +675,9 @@ select:
       // HR 179 packs other settings: read-modify-write via hr179_internal.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0400) | ((((uint16_t) (value)) << 10) & 0x0400);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr179_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -638,6 +702,10 @@ select:
       '220 V': 220
       '230 V': 230
       '240 V': 240
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Off-grid output frequency, 50 or 60 Hz; other values are refused. On the 18kPV the same
@@ -656,6 +724,10 @@ select:
     optionsmap:
       '50 Hz': 50
       '60 Hz': 60
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
 
 switch:
   - platform: modbus_controller
@@ -676,8 +748,9 @@ switch:
       // HR 21 packs other settings: read-modify-write via hr021_internal.
       if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0001) | ((((uint16_t) (x ? 1 : 0)) << 0) & 0x0001);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr021_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -696,8 +769,9 @@ switch:
       // HR 21 packs other settings: read-modify-write via hr021_internal.
       if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0100) | ((((uint16_t) (x ? 1 : 0)) << 8) & 0x0100);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr021_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -718,8 +792,9 @@ switch:
       // HR 21 packs other settings: read-modify-write via hr021_internal.
       if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0400) | ((((uint16_t) (x ? 1 : 0)) << 10) & 0x0400);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr021_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -738,8 +813,9 @@ switch:
       // HR 110 packs other settings: read-modify-write via hr110_internal.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0004) | ((((uint16_t) (x ? 1 : 0)) << 2) & 0x0004);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr110_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -760,8 +836,9 @@ switch:
       // HR 179 packs other settings: read-modify-write via hr179_internal.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0080) | ((((uint16_t) (x ? 1 : 0)) << 7) & 0x0080);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr179_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -780,8 +857,9 @@ switch:
       // HR 179 packs other settings: read-modify-write via hr179_internal.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x4000) | ((((uint16_t) (x ? 1 : 0)) << 14) & 0x4000);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr179_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -808,8 +886,9 @@ switch:
       // HR 120 packs other settings: read-modify-write via hr120_internal.
       if (std::isnan(id(hr120_internal).state)) { ESP_LOGW("lxp", "HR 120 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr120_internal).state & ~0x000E) | (x ? 0x0002 : 0);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr120_internal).publish_state(word);
+      item->publish_state(x);
       return {};
 
 datetime:
@@ -826,7 +905,7 @@ datetime:
     icon: mdi:clock-outline
     entity_category: config
     type: time
-    update_interval: 60s
+    update_interval: never
     lambda: |-
       if (std::isnan(id(hr084_internal).state)) return {};
       uint16_t w = (uint16_t) id(hr084_internal).state;
@@ -854,7 +933,7 @@ datetime:
     icon: mdi:clock-outline
     entity_category: config
     type: time
-    update_interval: 60s
+    update_interval: never
     lambda: |-
       if (std::isnan(id(hr085_internal).state)) return {};
       uint16_t w = (uint16_t) id(hr085_internal).state;
@@ -882,7 +961,7 @@ datetime:
     icon: mdi:clock-outline
     entity_category: config
     type: time
-    update_interval: 60s
+    update_interval: never
     lambda: |-
       if (std::isnan(id(hr086_internal).state)) return {};
       uint16_t w = (uint16_t) id(hr086_internal).state;
@@ -910,7 +989,7 @@ datetime:
     icon: mdi:clock-outline
     entity_category: config
     type: time
-    update_interval: 60s
+    update_interval: never
     lambda: |-
       if (std::isnan(id(hr087_internal).state)) return {};
       uint16_t w = (uint16_t) id(hr087_internal).state;
@@ -938,7 +1017,7 @@ datetime:
     icon: mdi:clock-outline
     entity_category: config
     type: time
-    update_interval: 60s
+    update_interval: never
     lambda: |-
       if (std::isnan(id(hr088_internal).state)) return {};
       uint16_t w = (uint16_t) id(hr088_internal).state;
@@ -966,7 +1045,7 @@ datetime:
     icon: mdi:clock-outline
     entity_category: config
     type: time
-    update_interval: 60s
+    update_interval: never
     lambda: |-
       if (std::isnan(id(hr089_internal).state)) return {};
       uint16_t w = (uint16_t) id(hr089_internal).state;
@@ -993,7 +1072,7 @@ datetime:
     icon: mdi:clock-outline
     entity_category: config
     type: time
-    update_interval: 60s
+    update_interval: never
     lambda: |-
       if (std::isnan(id(hr209_internal).state)) return {};
       uint16_t w = (uint16_t) id(hr209_internal).state;
@@ -1019,7 +1098,7 @@ datetime:
     icon: mdi:clock-outline
     entity_category: config
     type: time
-    update_interval: 60s
+    update_interval: never
     lambda: |-
       if (std::isnan(id(hr210_internal).state)) return {};
       uint16_t w = (uint16_t) id(hr210_internal).state;
@@ -1045,7 +1124,7 @@ datetime:
     icon: mdi:clock-outline
     entity_category: config
     type: time
-    update_interval: 60s
+    update_interval: never
     lambda: |-
       if (std::isnan(id(hr211_internal).state)) return {};
       uint16_t w = (uint16_t) id(hr211_internal).state;
@@ -1071,7 +1150,7 @@ datetime:
     icon: mdi:clock-outline
     entity_category: config
     type: time
-    update_interval: 60s
+    update_interval: never
     lambda: |-
       if (std::isnan(id(hr212_internal).state)) return {};
       uint16_t w = (uint16_t) id(hr212_internal).state;
