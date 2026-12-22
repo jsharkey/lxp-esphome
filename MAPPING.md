@@ -167,6 +167,10 @@ Each rule is marked:
      `note:` on the one we keep: IR 13 `VacS` on the 12000XP and 6000XP is the
      same RAM as IR 121 `GenVolt`. Where only one model repeats it, it's internal
      on that model: IR 77 bit 2 (`ACInputType_b2`) on the 18kPV, a copy of HR 179 bit 11.
+   - **IR 77 bit 3 (smart load power present) is never published** (owner decision
+     2026-12): it only says that bit 4 is on and IR 232 `Psmart` isn't zero, so IR 232
+     already tells you. Bit 4 (smart load active) is different: it tells a port that is on
+     with nothing drawing from one that is held off, which both read 0 W.
    - A field that also controls something outside the group on one model stays in
      that model's own file, with a `note:` in both files: the 18kPV's HR 179 bit 9
      (`ACChgOperatingMode`) selects for grid and generator charging alike, so it's
