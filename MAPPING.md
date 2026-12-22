@@ -118,7 +118,7 @@ Each rule is marked:
      from.
 
 4a. **A shared group keeps all its entities in one file** (current, owner decision
-   2026-12). `common/common_<group>.yaml` (today `common/common_generator.yaml`) holds every
+   2026-12). `common/common_<group>.yaml` (`common_generator.yaml`, `common_eps.yaml`) holds every
    entity of the group, for every model, including the ones only some models
    publish. What differs comes from the `vars:` of the package in each model YAML,
    named `<id>_<key>`:
@@ -142,7 +142,13 @@ Each rule is marked:
    - A field that also controls something outside the group on one model stays in
      that model's own file, with a `note:` in both files: the 18kPV's HR 179 bit 9
      (`ACChgOperatingMode`) selects for grid and generator charging alike, so it's
-     in `18kpv_hr.yaml`, not `common_generator.yaml`.
+     in `18kpv_hr.yaml`, not `common_generator.yaml`. HR 91 `EPSFreqSet` is per-model
+     for the same reason: on the 18kPV it's also the rated grid frequency.
+   - **EPS exceptions** (owner decision 2026-12): `common_eps.yaml` holds only what is
+     the same on every model, so it takes no `vars:`. HR 90 `EPSVoltageSet` stays in
+     each model's `_hr.yaml`, where its option list is easier to manage. HR 21 bits 0
+     and 8 (`FuncEn_EPSEn`, `FuncEn_SWSeamlesslyEn`) stay in `18kpv_hr.yaml`: the
+     12000XP and 6000XP store them, but nothing in their firmware was found to use them.
 
 ## Naming
 
@@ -557,6 +563,10 @@ Neither do `datetime` entities (rule 14).
       the two leg voltages on the 6000XP. One value for all three
       keeps them out of the per-model `vars:` (rule 4a). It's not a mistake: don't
       change them back from the home column.
+    - **User override:** all the EPS telemetry in `common_eps.yaml` is `diagnostic` on
+      every model too (owner decision 2026-12), although `fields.md` says *yes* for
+      `VepsR`, `Feps` and `Peps` (IR 20, 23-24) on the 12000XP and 18kPV, and for
+      `Feps` and the per-leg voltages and powers (IR 127-130) on the 6000XP.
     - A field split by bits or bytes is judged per part (SOC is on the 12000XP
       home page, SOH, the other byte of IR 5, isn't).
     - A calculated entity takes the category of the value it stands for: normal
