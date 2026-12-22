@@ -131,7 +131,7 @@ Each rule is marked:
 4a. **A shared group keeps all its entities in one file** (current, owner decision
    2026-12). `common/common_<group>.yaml` (`common_generator.yaml`, `common_grid.yaml`,
    `common_eps.yaml`, `common_pv.yaml`, `common_battery.yaml`, `common_ac_first.yaml`,
-   `common_ac_charge.yaml`, `common_ac_couple.yaml`) holds every
+   `common_ac_charge.yaml`, `common_ac_couple.yaml`, `common_smart_load.yaml`) holds every
    entity of the group, for every model, including the ones only some models
    publish. What differs comes from the `vars:` of the package in each model YAML,
    named `<id>_<key>`:
@@ -189,8 +189,9 @@ Each rule is marked:
      6000XP but a switch on the 18kPV, and HR 179 bit 9 (above) is the 18kPV's alone. They
      stay in each model's `_hr.yaml`. The rectifier readings (IR 17, 32, 48-49) aren't
      settings, and stay in each model's `_ir.yaml`.
-   - **Not in `common_ac_couple.yaml`**: smart load (HR 213-217, HR 179 bits 13 and 15), which
-     shares the port but is a group of its own, and `hr179_internal`, which other settings use too.
+   - **Not in `common_ac_couple.yaml` or `common_smart_load.yaml`**: `hr179_internal`, which
+     other settings use too, and the selector of SOC or voltage thresholds, which is the
+     discharge-control one above. The two groups share a port, but each has its own file.
    - **EPS exceptions** (owner decision 2026-12): `common_eps.yaml` holds only what is
      the same on every model, so it takes no `vars:`. HR 90 `EPSVoltageSet` stays in
      each model's `_hr.yaml`, where its option list is easier to manage. HR 21 bits 0
@@ -492,6 +493,8 @@ Neither do `datetime` entities (rule 14).
    - **IR 77 bit 2** is *AC couple active* (enabled and engaged) on the 12000XP and 6000XP.
      It's internal on the 18kPV, where it only mirrors the HR 179 bit 11 enable (owner
      decision 2026-12).
+   - **IR 77 bit 4** is *Smart load active* (enabled and engaged) on the 12000XP and 6000XP,
+     internal on the 18kPV, where it isn't traced.
    - **Numbered parts take a space**: *Fan 1 max speed*, *Fan 4 slope*, *DC
      bus 1 voltage*. *PV1*, *PV2*, *PV3* keep the screen's spelling.
    - **Temperatures are named by the LCD's code**, *Temperature (T1)* and
@@ -903,7 +906,8 @@ The YAMLs were last brought in line with lxp-firmware `main` at:
                    e435a9a (6000XP arc alarm; HR 75/201 and AC First on the XPs),
                    527d90f (IR 81/82/84 on the 6000XP, IR 98 on the XPs),
                    592096a (IR 126 bit 8 on the XPs),
-                   bf607c0 (IR 77 bit 2 on the 6000XP)
+                   bf607c0 (IR 77 bit 2 on the 6000XP),
+                   6eab951, 8675c0a (IR 77 bit 4 and IR 232 on the XPs; on a branch, not yet on `main`)
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 An `ahead of base:` line lists later commits already applied out of turn, so
