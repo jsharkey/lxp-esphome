@@ -50,7 +50,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
 
 `18kpv.yaml` is built the same way, from the lxp-firmware 18kPV pass: the factory firmware
 FAAB-1Bxx (display FAAB-1B1C) traced through its DWIN LCD and cross-checked against the
-protocol PDF and the 18kPV manual.  Each register entity links to its doc's `### 18kPV`
+protocol PDF and the 18kPV manual.  Each register entity links to its doc's `## 18kPV`
 section, where its 18kPV rating is.  The rules above apply, plus:
 
 * The 18kPV answers IR 186-499 with zeros and IR 500+ with an exception, so nothing reads there.
@@ -71,8 +71,8 @@ section, where its 18kPV rating is.  The rules above apply, plus:
 
 `6000xp.yaml` is built the same way, from the lxp-firmware 6000XP pass: the factory firmware
 ccaa-xx12xx traced through its segment LCD and cross-checked against the protocol PDF, the
-6000XP manual and the Monitor Center.  Each register entity links to its doc's `### 6000XP
-serving (ccaa-xx12xx)` section, where its 6000XP rating is.  The rules above apply, plus:
+6000XP manual and the Monitor Center.  Each register entity links to its doc's `## 6000XP`
+section, where its 6000XP rating is.  The rules above apply, plus:
 
 * Names follow the 6000XP manual and LCD where the field differs from the 12000XP's, e.g.
   *RSD function*.  A field that means the same on both models has the same

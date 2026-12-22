@@ -26,8 +26,9 @@ Each rule is marked:
 
 2. **Each model is rated on its own** (current). `12000xp.yaml` uses the
    *12000XP confidence* column, `18kpv.yaml` the *18kPV confidence* column
-   (the doc's `### 18kPV` section) and `6000xp.yaml` the *6000XP confidence*
-   column (the doc's `### 6000XP serving (ccaa-xx12xx)` section). One model's
+   and `6000xp.yaml` the *6000XP confidence* column. In a register's own doc they
+   are the tables in its `## 12000XP`, `## 18kPV` and `## 6000XP` sections, each with
+   that model's unit, scale and decimals too. One model's
    rating is never evidence for another, and neither is its manual
    ([provenance.md](https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/provenance.md)).
 
@@ -59,11 +60,11 @@ Each rule is marked:
    ```
 
    - `what:` is the description the analysis chose for the field: the
-     `| field | description |` table of the doc's `### Labels & descriptions`
-     section, which reconciles every source (Modbus PDF, each model's HMI/LCD and
-     manual, the LuxPower twins, the Monitor Center). Copy it as written, per-model
-     remarks included; don't write our own. A field split into hour and minute
-     bytes (rule 14) takes both rows' descriptions; a 32-bit pair takes its low
+     `description` column of the table in the doc's `## Fields` section, which
+     reconciles every source (Modbus PDF, each model's HMI/LCD and manual, the
+     LuxPower twins, the Monitor Center). Copy it as written, per-model remarks
+     included; don't write our own. A field split into hour and minute bytes
+     (rule 14) takes both rows' descriptions; a 32-bit pair takes its low
      word's.
    - Where no row describes the entity (a `_calc`, a `_human` built from several
      registers, the clock), `what:` says in our words what it shows, and for a
@@ -71,18 +72,18 @@ Each rule is marked:
      sensor says so and lists the register's fields.
    - `via:` is the doc's path in lxp-firmware. In the 18kPV files, add `#18kpv` to
      point at the doc's 18kPV section, and in the 6000XP files
-     `#6000xp-serving-ccaa-xx12xx`. If a field draws on several docs, give
+     `#6000xp`. If a field draws on several docs, give
      one `via:` line for each.
    - An entity every model shares lives in `common.yaml` (today only the
      inverter clock, HR 12-14), and gives one `via:` line per model: the plain
-     path for the 12000XP, then the `#18kpv` and `#6000xp-serving-ccaa-xx12xx`
+     path for the 12000XP, then the `#18kpv` and `#6000xp`
      ones. It has to pass rule 3 on each model that includes it, or carry a
      comment saying where it doesn't.
-   - The rating isn't repeated in the comment: rule 3 decides whether the
-     entity is in the file at all, and `via:` leads to the doc's Summary, where
-     the rating and its evidence are. A user override is the exception: say
-     *Published by user override (<rating>): <why>* in a `note:`, and say
-     "provisional" if the override is.
+   - The rating isn't repeated in the comment: rule 3 decides whether the entity
+     is in the file at all, and `via:` leads to the doc's section for that
+     model, where the rating and its reasons are. A user override is the
+     exception: say *Published by user override (<rating>): <why>* in a `note:`,
+     and say "provisional" if the override is.
    - `note:` is optional and can repeat. Use it for anything that changes how
      the field is mapped: a partial enum, an inferred bit split, a provisional
      override, a gated write. Also use it for the ID another ESPHome config used
@@ -96,14 +97,15 @@ Each rule is marked:
 ## Naming
 
 5. **IDs are the analysis field names** (current). Use the field name the
-   analysis gives in the doc's Summary and `### Labels & descriptions` tables
-   (`fields.md`'s `field` column), with `.` written as `_`, e.g.
-   `FunctionEn1_ubPVGridOffEn`, `VgridL1N`, `Einv_day`, `Einv_all`. Keep the
-   field name even where a model gives the register another meaning: on the
-   18kPV, IR 14 is `VacT` (*Grid on-off count*), IR 21/22 `VepsS`/`VepsT` (*Exit
-   reason 1/2*), IR 67 `Tbat` (*OCP count*) and IR 140/141 `AFCI_CurrCH1`/`2`
-   (the grid L1-N/L2-N voltages). The name (rule 6) says what it is there. Analysis names that already end in `_day`, `_all`, `_BMS`, `_L1N`
-   and so on keep those endings. Add our own suffix only in these cases:
+   analysis gives in the doc's `## Fields` table (`fields.md`'s `field` column),
+   with `.` written as `_`, e.g. `FunctionEn1_ubPVGridOffEn`, `VgridL1N`,
+   `Einv_day`, `Einv_all`. Keep the field name even where a model gives the
+   register another meaning: on the 18kPV, IR 14 is `VacT` (*Grid on-off
+   count*), IR 21/22 `VepsS`/`VepsT` (*Exit reason 1/2*), IR 67 `Tbat` (*OCP
+   count*) and IR 140/141 `AFCI_CurrCH1`/`2` (the grid L1-N/L2-N voltages). The
+   name (rule 6) says what it is there. Analysis names that already end in
+   `_day`, `_all`, `_BMS`, `_L1N` and so on keep those endings. Add our own
+   suffix only in these cases:
 
    | suffix | when to use it | example |
    |---|---|---|
@@ -396,7 +398,7 @@ Neither do `datetime` entities (rule 14).
    YAMLs have been refined on purpose: by rules 6-8, by owner decisions, and
    by passes that make the same register read the same on every model. They
    take precedence over the labels the analysis uses. A label that changes in
-   lxp-firmware (in `fields.md`, a doc's `### Labels & descriptions` table, or
+   lxp-firmware (in `fields.md`, a doc's `## Fields` table, or
    a newly cited HMI/LCD label) is not a reason to rename an entity.
    - **What a pass does change:** the `what:` line (rule 4 copies the
      analysis's description as written) and the ID if the analysis renames the
@@ -724,9 +726,16 @@ field name changes its ID (rule 5) and a changed description its `what:` line
 label doesn't rename the entity: names are ours (rule 7c). If a change looks
 like it needs a rename (the field's concept, scope or polarity changed), list
 it and ask the owner before committing it. Edits to a doc's prose with
-no change to its Summary row normally need nothing, but read the commit
+no change to its `fields.md` row normally need nothing, but read the commit
 messages: an owner decision can land in prose first (`provenance.md`, User
 overrides).
+
+In `fields.md`, a unit, scale or decimals that differs by model reads
+`%; 18kPV: kW`: the 12000XP's value, then each model that differs.
+
+The 2026-12 move of every register doc to that layout (one section per model) is a
+large diff but changes no description and no name an entity here uses, and moves no
+rating across high. For that commit, compare ratings and units, not text.
 
 ## Open questions
 

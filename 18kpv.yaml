@@ -8,7 +8,7 @@
 # in emulation, down to the RAM it is served from and the DWIN LCD page that shows it.
 # Every register entity carries a what/via comment: what is the description the
 # analysis chose for the field, and via links its doc in
-# lxp-firmware/docs/wiring/ARM-UART5-dongle/ (the doc's "### 18kPV" section), which
+# lxp-firmware/docs/wiring/ARM-UART5-dongle/ (the doc's "## 18kPV" section), which
 # cites every source, the firmware trace and the field's 18kPV rating.
 # The lxp-firmware commit it matches is MAPPING.md's analysis-base.
 #

@@ -12,7 +12,7 @@ text_sensor:
     #       fault does not change it. 18kPV: copied from a telemetry frame, set to `0x01` on DSP
     #       link loss and `0x02` during an update; it also sends `0x60`, which no document names.
     #       The 18kPV LCD shows the number only; the 6000XP shows it in hex.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#6000xp
     # note: Texts for the twelve codes of the 6000XP manual's status table (p.54 §13.1), which the
     #       LCD shows as `STA nn`: 0x00, 0x02, 0x08, 0x10, 0x11, 0x14, 0x19, 0x20, 0x40, 0x80, 0x88,
     #       0xC0. The 12000XP's 0x01, 0x04, 0x0C and 0x28 aren't in it, so they show as raw hex, as
@@ -45,7 +45,7 @@ text_sensor:
     #       The whole word carries other flags (it reads `0x20` at boot on the 12000XP), so mask bit
     #       0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a
     #       live generator input isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#6000xp
     # note: The 6000XP LCD shows the source as an icon, GRIDA (utility) or GRIDB (generator)
     id: ACInputType_human
     name: "AC input source"
@@ -61,7 +61,7 @@ text_sensor:
     #       follows). The word comes mostly from another processor over a serial link; on the
     #       12000XP bits 0 and 17 are set by the ARM itself. Per-bit names and model differences are
     #       in the bit tables below.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp
     # note: IR 60 is bits 0-15 and IR 61 bits 16-31. Published as 0xHHHHLLLL text, not a number: a
     #       32-bit word doesn't fit a float sensor exactly
     id: FaultCode
@@ -87,7 +87,7 @@ text_sensor:
     #       follows). The word comes mostly from another processor over a serial link; on the
     #       12000XP bits 0 and 17 are set by the ARM itself. Per-bit names and model differences are
     #       in the bit tables below.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp
     # note: Codes only: the doc's per-bit table rates the names on the 12000XP and 18kPV, not on the
     #       6000XP, whose LCD shows just the two-digit code. So every set bit shows its code alone
     #       (rule 23), e.g. E016 is the manual's code 16
@@ -123,7 +123,7 @@ text_sensor:
     #       call `AlarmCode`: bit n set = the warning with that number (bit 8 = W008). On the
     #       12000XP bits 0-9 are computed by the ARM (e.g. W008, firmware-version mismatch) and the
     #       rest relayed.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp
     # note: IR 62 is bits 0-15 and IR 63 bits 16-31. Published as 0xHHHHLLLL text, not a number: a
     #       32-bit word doesn't fit a float sensor exactly
     id: WarningCode
@@ -148,7 +148,7 @@ text_sensor:
     #       call `AlarmCode`: bit n set = the warning with that number (bit 8 = W008). On the
     #       12000XP bits 0-9 are computed by the ARM (e.g. W008, firmware-version mismatch) and the
     #       rest relayed.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp
     # note: Codes only: the doc's per-bit table rates the names on the 12000XP and 18kPV, not on the
     #       6000XP, whose LCD shows just the two-digit code. So every set bit shows its code alone
     #       (rule 23), e.g. W016 is the manual's code 16
@@ -183,7 +183,7 @@ text_sensor:
     # what: The BMS's fault/protection word, passed through raw (screens call it `BMSEvent1` and
     #       show it as a decimal number); on the 12000XP its bits are the `0x359` protection bits
     #       (black-box only).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
     # note: The bits are the battery's own CAN 0x359 protection/alarm flags, which depend on the
     #       battery, so there's no _human list (rule 23). Published as 0xNNNN text, like FaultCode
     #       and WarningCode
@@ -206,7 +206,7 @@ text_sensor:
     modbus_controller_id: inverter_1
     # what: The BMS's warning/alarm word, raw (`BMSEvent2`); on the 12000XP the `0x359` alarm bits
     #       (black-box only).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
     # note: The bits are the battery's own CAN 0x359 protection/alarm flags, which depend on the
     #       battery, so there's no _human list (rule 23). Published as 0xNNNN text, like FaultCode
     #       and WarningCode
@@ -230,7 +230,7 @@ text_sensor:
     # what: Read-only copy of the 10-character inverter serial number, the same bytes as HR 2-6: 2
     #       ASCII characters per register, low byte first (IR 115 = SN[0] \| SN[1]<<8 … IR 119 =
     #       SN[8] \| SN[9]<<8).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR068_139-reserved-gaps.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR068_139-reserved-gaps.md#6000xp
     # note: Same RAM as the HR 2-6 serial number (SN), so it is disabled by default
     id: SN_IR
     name: "Serial number (IR 115-119)"
@@ -248,7 +248,7 @@ text_sensor:
   - platform: template
     # what: The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T).
     #       Despite the name it isn't single-vs-three-phase.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#6000xp
     # note: Codes 1/2/3 as U/V/W, the words the other models use (the 6000XP LCD and manual write
     #       P1/P2/P3, p.27 and setting 21); any other value shows as raw hex
     id: SingleOrThreePhase_human
@@ -277,7 +277,7 @@ sensor:
     #       fault does not change it. 18kPV: copied from a telemetry frame, set to `0x01` on DSP
     #       link loss and `0x02` during an update; it also sends `0x60`, which no document names.
     #       The 18kPV LCD shows the number only; the 6000XP shows it in hex.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#6000xp
     # note: Other ESPHome projects may have labeled this State_code or the raw-hex State
     id: State
     name: "Operating mode (raw)"
@@ -292,7 +292,7 @@ sensor:
       - component.update: State_human
   - platform: template
     # what: Ppv_calc = Ppv1 + Ppv2: the sum of the PV strings. The inverter serves no total PV power
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#6000xp
     # note: Other ESPHome projects may have labeled this Ppv
     id: Ppv_calc
     name: "PV power"
@@ -305,7 +305,7 @@ sensor:
       return id(Ppv1).state + id(Ppv2).state;
   - platform: template
     # what: Epv_day_calc = Epv1_day + Epv2_day: the sum of the PV string counters
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     # note: Other ESPHome projects may have labeled this Epv_day
     id: Epv_day_calc
     name: "PV energy today"
@@ -318,7 +318,7 @@ sensor:
       return id(Epv1_day).state + id(Epv2_day).state;
   - platform: template
     # what: Epv_all_calc = Epv1_all + Epv2_all: the sum of the PV string counters
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     # note: Other ESPHome projects may have labeled this Epv_all
     id: Epv_all_calc
     name: "PV energy lifetime"
@@ -417,7 +417,7 @@ sensor:
       return e;
   - platform: template
     # what: PFeps_calc = Peps / Seps (IR 24 / IR 25). Unknown while the EPS output is off (0 VA)
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp
     # note: Other ESPHome projects may have labeled this PFeps
     id: PFeps_calc
     name: "EPS power factor"
@@ -435,7 +435,7 @@ sensor:
     # what: PV input 1 (MPPT 1) voltage, 0.1 V per count, shown with 1 dp. On the 12000XP it is the
     #       safety CPU's own sample relayed to the ARM, not the MPPT controller's reading. Served on
     #       all three models.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#6000xp
     id: Vpv1
     name: 'PV1 voltage'
     register_type: read
@@ -449,7 +449,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: PV input 2 (MPPT 2) voltage, 0.1 V per count, 1 dp; same source and models as IR 1.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#6000xp
     id: Vpv2
     name: 'PV2 voltage'
     register_type: read
@@ -467,7 +467,7 @@ sensor:
     #       inverter's own sample (the same value as IR 107); no battery → 0. A battery-sharing
     #       parallel slave serves the master's value. The 18kPV LCD Menu Map describes the same BMS
     #       / lead-acid split; on the 18kPV and 6000XP the switch isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR004-Vbat.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR004-Vbat.md#6000xp
     id: Vbat
     name: 'Battery voltage'
     register_type: read
@@ -484,7 +484,7 @@ sensor:
     #       lithium battery with BMS comms it is the BMS's value from CAN; on lead-acid the 12000XP
     #       estimates it from the battery voltage; with no battery it is 0 (12000XP trace; the other
     #       models' lead-acid path isn't traced).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md#6000xp
     id: SOC
     name: 'Battery SOC'
     register_type: read
@@ -500,7 +500,7 @@ sensor:
     # what: Battery state of health, whole %, from the BMS (CAN), in the high byte. On the 12000XP
     #       it is refreshed only on lithium with BMS comms; on lead-acid or no battery it keeps its
     #       last value.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md#6000xp
     id: SOH
     name: 'Battery SOH'
     icon: mdi:battery-heart-variant
@@ -518,7 +518,7 @@ sensor:
     #       W and the register is that value ÷ 10, truncated. The 12000XP ARM computes it from
     #       voltage × current; the 18kPV receives it in a telemetry frame (a negative value serves
     #       as `0xFFFF`).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#6000xp
     id: Ppv1
     name: 'PV1 power'
     register_type: read
@@ -531,7 +531,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: PV input 2 (MPPT 2) power, 1 W per count; same handling and models as IR 7.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#6000xp
     id: Ppv2
     name: 'PV2 power'
     register_type: read
@@ -547,7 +547,7 @@ sensor:
     #       inverter holds it at 0.1 W and the register is that ÷ 10, truncated. Which current it is
     #       computed from on the 12000XP (BMS or the inverter's sample) isn't traced; on the 18kPV
     #       it is published only in modes that charge (see IR 0).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md#6000xp
     id: Pcharge
     name: 'Battery charge power'
     register_type: read
@@ -561,7 +561,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Battery discharging power, 1 W per count, 0 dp, unsigned (0 while charging); same
     #       handling as IR 10. On the 18kPV it is published only in battery-discharge modes.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md#6000xp
     id: Pdischarge
     name: 'Battery discharge power'
     register_type: read
@@ -576,7 +576,7 @@ sensor:
     # what: Grid voltage (L1-L2 on these split-phase units), 0.1 V per count, 1 dp. On the 12000XP
     #       it is the safety CPU's own grid sample; the 6000XP serves the same value (its LCD shows
     #       only the per-leg IR 193/194).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#6000xp
     id: VacR
     name: 'Grid voltage'
     entity_category: diagnostic
@@ -594,7 +594,7 @@ sensor:
     #       0.1 V, 1 dp (the same RAM as IR 121). 18kPV: a packed byte pair; the low byte is the
     #       no-discharge / no-charge reason shown as two digits on the LCD (codes not decoded), the
     #       high byte reaches no screen.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#6000xp
     id: VacS
     name: 'Generator voltage (IR 13 copy)'
     entity_category: diagnostic
@@ -611,7 +611,7 @@ sensor:
     # what: Grid frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the 18kPV's
     #       2 dp; the register always carries 0.01 Hz. On the 12000XP it is the safety CPU's own
     #       grid sample.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR015-Fac.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR015-Fac.md#6000xp
     id: Fac
     name: 'Grid frequency'
     register_type: read
@@ -628,7 +628,7 @@ sensor:
     #       internally at 0.1 W, register = ÷ 10 truncated. On the 12000XP it is the positive half
     #       of one signed safety-CPU power word, so it is 0 whenever IR 17 is non-zero; the 18kPV
     #       publishes it only in modes that invert (see IR 0).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#6000xp
     id: Pinv
     name: 'Inverter power'
     entity_category: diagnostic
@@ -644,7 +644,7 @@ sensor:
     # what: Power the inverter draws from the AC side to charge the battery (AC → DC, rectifying), 1
     #       W per count, 0 dp. On the 12000XP it is the negative half of the same signed word as IR
     #       16, so never non-zero together with IR 16; the 18kPV publishes it in AC-charge modes.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#6000xp
     id: Prec
     name: 'Rectifier power'
     entity_category: diagnostic
@@ -661,7 +661,7 @@ sensor:
     #       output, not a setting. On-grid it reads a volt or two under the grid voltage; off-grid
     #       it is the inverter's own output. The 6000XP serves it but shows only the per-leg IR
     #       127/128.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp
     id: VepsR
     name: 'EPS voltage'
     entity_category: diagnostic
@@ -678,7 +678,7 @@ sensor:
     # what: Not an EPS voltage on these models. 12000XP (and 6000XP, same parsing): high byte
     #       `Run_Trace`, low byte `NextStatus`, two debug codes. 18kPV: `ExitReason1`, a raw debug
     #       code. No source lists the values.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp
     id: VepsS
     name: 'Run trace and next status (raw)'
     icon: mdi:information-outline
@@ -691,7 +691,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: EPS output frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the
     #       18kPV's 2 dp.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp
     id: Feps
     name: 'EPS frequency'
     register_type: read
@@ -707,7 +707,7 @@ sensor:
     # what: EPS output active power, 1 W per count, 0 dp (internal 0.1 W ÷ 10, truncated). On the
     #       12000XP it is non-zero only off-grid; on-grid, power on the EPS port goes to IR 211
     #       instead. It is one of the two terms of IR 170 (total load).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp
     id: Peps
     name: 'EPS power'
     icon: mdi:power-plug-battery
@@ -723,7 +723,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: EPS output apparent power, 1 VA per count. On the 12000XP, like IR 24, it carries the
     #       load off-grid and reads 0 on-grid (monitoring log).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp
     id: Seps
     name: 'EPS apparent power'
     entity_category: diagnostic
@@ -743,7 +743,7 @@ sensor:
     #       100 W, or while AC couple is engaged (IR 77 bit 2), or with HR 17 bit 0 set. With none
     #       of those it reads 0, as in every earlier emulated case (see Trace evidence). Import and
     #       export never show together.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md#6000xp
     id: Ptogrid
     name: 'Export to grid power'
     register_type: read
@@ -758,7 +758,7 @@ sensor:
     # what: Power imported from the grid, 1 W per count, 0 dp, unsigned; on the 12000XP the positive
     #       half of one signed grid-power word. With a generator on the AC input (IR 77 bit 0 = 1)
     #       the 12000XP reports generator draw here too.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md#6000xp
     id: Ptouser
     name: 'Import from grid power'
     register_type: read
@@ -771,7 +771,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: PV input 1 energy today, 0.1 kWh per count. Served on all three models.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Epv1_day
     name: 'PV1 energy today'
     register_type: read
@@ -785,7 +785,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: PV input 2 energy today, 0.1 kWh per count. Served on all three models.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Epv2_day
     name: 'PV2 energy today'
     register_type: read
@@ -801,7 +801,7 @@ sensor:
     # what: Energy the inverter delivered on its AC side today, the running integral of Pinv (IR
     #       16), 0.1 kWh per count. It counts only in some states: 12000XP primary modes `0x04` and
     #       `0x10`; 18kPV states `0x04`, `0x0C`, `0x10`, `0x14`.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Einv_day
     name: 'Inverter energy today'
     entity_category: diagnostic
@@ -818,7 +818,7 @@ sensor:
     # what: Energy drawn from the AC side to charge the battery today, the integral of Prec (IR 17),
     #       0.1 kWh per count. The 12000XP counts it only in primary mode `0x10`, not in `0x20` (AC
     #       charge); the 18kPV in `0x20` and `0x28`.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Erec_day
     name: 'Rectifier energy today'
     entity_category: diagnostic
@@ -835,7 +835,7 @@ sensor:
     # what: Battery charge energy today, the integral of the charge power (IR 10), 0.1 kWh per
     #       count; counted only in certain states (12000XP primary modes `0x08`, `0x10`, `0x19`,
     #       `0x40`; 18kPV: the charging states).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Echg_day
     name: 'Battery charged energy today'
     entity_category: diagnostic
@@ -852,7 +852,7 @@ sensor:
     # what: Battery discharge energy today, the integral of the discharge power (IR 11), 0.1 kWh per
     #       count; counted only in certain states (12000XP primary modes `0x08`, `0x10`, `0x19`,
     #       `0x40`; 18kPV: `0x10`, `0x14`, `0x40`, `0xC0`).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Edischg_day
     name: 'Battery discharged energy today'
     entity_category: diagnostic
@@ -869,7 +869,7 @@ sensor:
     # what: EPS (backup / UPS) output energy today, the integral of Peps (IR 24), 0.1 kWh per count;
     #       counted only off-grid (12000XP primary modes `0x40`, `0x80`; 18kPV `0x40`, `0x80`,
     #       `0x88`, `0xC0`).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Eeps_day
     name: 'EPS energy today'
     entity_category: diagnostic
@@ -886,7 +886,7 @@ sensor:
     # what: Energy exported to the grid today, the integral of Ptogrid (IR 26), 0.1 kWh per count.
     #       12000XP: counted in primary modes `0x04`, `0x10`, `0x11`, `0x19`; 18kPV: in any state
     #       while the export power is over 100 W.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Etogrid_day
     name: 'Export to grid energy today'
     entity_category: diagnostic
@@ -902,7 +902,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Energy imported from the grid today, the integral of Ptouser (IR 27), 0.1 kWh per count.
     #       Same gating as IR 36 on each model.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Etouser_day
     name: 'Import from grid energy today'
     register_type: read
@@ -919,7 +919,7 @@ sensor:
     #       it comes from the safety CPU's bank (the 6000XP parses it the same way). Which physical
     #       bus "1" is, no source says. On the 18kPV, in the state the emulator boots in, the same
     #       RAM also feeds the LCD's `VbusN` value.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#6000xp
     id: Vbus1
     name: 'DC bus 1 voltage'
     entity_category: diagnostic
@@ -935,7 +935,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Internal DC bus 2 voltage, 0.1 V per count, 1 dp; same source as IR 38. The half-bus
     #       voltage is IR 120.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#6000xp
     id: Vbus2
     name: 'DC bus 2 voltage'
     entity_category: diagnostic
@@ -951,7 +951,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: PV input 1 lifetime energy, u32 in 0.1 kWh (IR 40 low word, IR 41 high word). Served on
     #       all three models.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Epv1_all
     name: 'PV1 energy lifetime'
     register_type: read
@@ -965,7 +965,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: PV input 2 lifetime energy, u32 in 0.1 kWh (IR 42 low, IR 43 high).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Epv2_all
     name: 'PV2 energy lifetime'
     register_type: read
@@ -980,7 +980,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Inverter AC-side output energy over the unit's life, u32 in 0.1 kWh (IR 46 low, IR 47
     #       high); same gating as IR 31.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Einv_all
     name: 'Inverter energy lifetime'
     entity_category: diagnostic
@@ -996,7 +996,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lifetime AC-charging (rectifier) energy, u32 in 0.1 kWh (IR 48 low, IR 49 high); same
     #       gating as IR 32.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Erec_all
     name: 'Rectifier energy lifetime'
     entity_category: diagnostic
@@ -1012,7 +1012,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lifetime battery charge energy, u32 in 0.1 kWh (IR 50 low, IR 51 high); same gating as
     #       IR 33.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Echg_all
     name: 'Battery charged energy lifetime'
     entity_category: diagnostic
@@ -1028,7 +1028,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lifetime battery discharge energy, u32 in 0.1 kWh (IR 52 low, IR 53 high); same gating
     #       as IR 34.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Edischg_all
     name: 'Battery discharged energy lifetime'
     entity_category: diagnostic
@@ -1044,7 +1044,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lifetime EPS output energy, u32 in 0.1 kWh (IR 54 low, IR 55 high); off-grid only, as IR
     #       35.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Eeps_all
     name: 'EPS energy lifetime'
     entity_category: diagnostic
@@ -1060,7 +1060,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lifetime grid export energy, u32 in 0.1 kWh (IR 56 low, IR 57 high); same gating as IR
     #       36.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Etogrid_all
     name: 'Export to grid energy lifetime'
     entity_category: diagnostic
@@ -1076,7 +1076,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lifetime grid import energy, u32 in 0.1 kWh (IR 58 low, IR 59 high); same gating as IR
     #       37.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
     id: Etouser_all
     name: 'Import from grid energy lifetime'
     register_type: read
@@ -1094,7 +1094,7 @@ sensor:
     #       in the same role as the 12000XP's (physical sensor not proven). The manual's
     #       warning/fault limits aren't checked on the ARM: the over-temperature bits come in
     #       already set from another processor.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#6000xp
     id: Tradiator1
     name: 'Temperature (T1)'
     entity_category: diagnostic
@@ -1110,7 +1110,7 @@ sensor:
     # what: Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T2`, the
     #       motherboard; 18kPV: LCD `T2`, the inverter board; 6000XP: the same role as the 12000XP's
     #       channel (physical sensor not proven). Limits not checked on the ARM, as for IR 65.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#6000xp
     id: Tradiator2
     name: 'Temperature (T2)'
     entity_category: diagnostic
@@ -1127,7 +1127,7 @@ sensor:
     #       The whole word carries other flags (it reads `0x20` at boot on the 12000XP), so mask bit
     #       0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a
     #       live generator input isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#6000xp
     # note: ACInputType_human shows it as Grid / Generator
     id: ACInputType
     name: "AC input source (raw)"
@@ -1143,7 +1143,7 @@ sensor:
     # what: Working charge voltage, 0.1 V: on the 12000XP (and the 6000XP, by parity) it's the lower
     #       of the BMS's charge-voltage limit and the HR 99 setting, not the raw BMS recommendation.
     #       With lead-acid on the 12000XP it follows HR 99 / HR 144 / HR 149 by charge stage.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
     id: ChargeVoltRef
     name: 'Battery charge voltage reference'
     entity_category: diagnostic
@@ -1159,7 +1159,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Battery-bank capacity in whole Ah (12000XP live: 560 for two 280 Ah packs). With
     #       lead-acid it's the HR 147 setting (12000XP; 18kPV's lead-acid source not traced).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
     id: BatCapacity
     name: 'Battery capacity'
     icon: mdi:battery-high
@@ -1173,7 +1173,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Highest cell voltage across the bank, in mV (0.001 V); the 12000XP HMI truncates it to
     #       0.1 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
     id: MaxCellVolt_BMS
     name: 'Battery cell voltage maximum'
     entity_category: diagnostic
@@ -1188,7 +1188,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Lowest cell voltage across the bank, in mV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
     id: MinCellVolt_BMS
     name: 'Battery cell voltage minimum'
     entity_category: diagnostic
@@ -1203,7 +1203,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Highest cell temperature across the bank, 0.1 °C, signed.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
     id: MaxCellTemp_BMS
     name: 'Battery cell temperature maximum'
     entity_category: diagnostic
@@ -1219,7 +1219,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lowest cell temperature across the bank, 0.1 °C, signed (negative values proven on the
     #       12000XP HMI).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
     id: MinCellTemp_BMS
     name: 'Battery cell temperature minimum'
     entity_category: diagnostic
@@ -1235,7 +1235,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Battery charge/discharge cycle count from the BMS; on the 12000XP live capture it's the
     #       largest of the packs' counts.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
     id: CycleCnt_BMS
     name: 'Battery cycle count'
     entity_category: diagnostic
@@ -1250,7 +1250,7 @@ sensor:
     # what: Pack voltage as measured by the inverter itself (not the BMS figure), in 0.1 V. The
     #       register is the USART2 bank word (0.01 V) divided by 10; on lead-acid systems IR 4 Vbat
     #       serves the same value.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR107-BatVoltSample_INV.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR107-BatVoltSample_INV.md#6000xp
     id: BatVoltSample_INV
     name: 'Battery voltage (inverter sample)'
     entity_category: diagnostic
@@ -1266,7 +1266,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T).
     #       Despite the name it isn't single-vs-three-phase.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#6000xp
     id: SingleOrThreePhase
     name: 'Parallel phase (raw)'
     icon: mdi:sine-wave
@@ -1280,7 +1280,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Number of inverters in the parallel system, a plain count in the high byte (bits 8-15).
     #       The 18kPV manual allows 1-10 units, the 6000XP up to 16.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#6000xp
     id: ParallelNum
     name: 'Parallel inverter count'
     icon: mdi:counter
@@ -1295,7 +1295,7 @@ sensor:
     # what: Positive half of the inverter's split DC bus, in 0.1 V, relayed from the USART2 bank and
     #       served raw. The negative half (`VbusN`) is not in IR 0-199 (12000XP serves it as IR
     #       554).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR120-VBusP.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR120-VBusP.md#6000xp
     id: VBusP
     name: 'DC bus positive voltage'
     entity_category: diagnostic
@@ -1311,7 +1311,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Generator-port voltage, 0.1 V. On the 12000XP it is the same word as IR 13 (VacS): the
     #       generator input shares the S-phase sense.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#6000xp
     # note: Not what the 6000XP LCD shows: its Gen1/Gen2 voltage pages read IR 195/196
     #       (GenVoltL1N, GenVoltL2N)
     id: GenVolt
@@ -1329,7 +1329,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Generator frequency, 0.01 Hz (served raw; LCDs show it at 0.1 Hz or 0.01 Hz).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#6000xp
     id: GenFreq
     name: 'Generator frequency'
     icon: mdi:engine
@@ -1344,7 +1344,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Backup (EPS/UPS) output voltage, L1 to neutral, 0.1 V, at the load terminals.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: EPSVoltL1N
     name: 'EPS L1-N voltage'
     register_type: read
@@ -1358,7 +1358,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Backup output voltage, L2 to neutral, 0.1 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: EPSVoltL2N
     name: 'EPS L2-N voltage'
     register_type: read
@@ -1373,7 +1373,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Active power on the backup output's L1 leg, whole W (the 12000XP computes it in 0.1 W
     #       and serves it ÷ 10, truncated).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: Peps_L1N
     name: 'EPS L1-N power'
     register_type: read
@@ -1386,7 +1386,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Active power on the backup output's L2 leg, whole W.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: Peps_L2N
     name: 'EPS L2-N power'
     register_type: read
@@ -1399,7 +1399,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Apparent power on the backup output's L1 leg, VA.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: Seps_L1N
     name: 'EPS L1-N apparent power'
     entity_category: diagnostic
@@ -1413,7 +1413,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Apparent power on the backup output's L2 leg, VA.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: Seps_L2N
     name: 'EPS L2-N apparent power'
     entity_category: diagnostic
@@ -1427,7 +1427,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Energy delivered on the backup output's L1 leg today, 0.1 kWh.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: EepsL1N_day
     name: 'EPS L1-N energy today'
     entity_category: diagnostic
@@ -1442,7 +1442,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Energy delivered on the backup output's L2 leg today, 0.1 kWh.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: EepsL2N_day
     name: 'EPS L2-N energy today'
     entity_category: diagnostic
@@ -1458,7 +1458,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lifetime energy on the backup output's L1 leg, 0.1 kWh, u32 as low word (135) then high
     #       word (136).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: EepsL1N_all
     name: 'EPS L1-N energy lifetime'
     entity_category: diagnostic
@@ -1474,7 +1474,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lifetime energy on the backup output's L2 leg, 0.1 kWh, u32 as low word (137) then high
     #       word (138).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: EepsL2N_all
     name: 'EPS L2-N energy lifetime'
     entity_category: diagnostic
@@ -1493,7 +1493,7 @@ sensor:
     #       enabled and engaged (IR 77 bit 2). 18kPV: the GEN-port power (IR 123's RAM) while the
     #       `AC couple` setting is on, zeroed below 135 W. 6000XP: as the 12000XP; its ARM filters
     #       the positive part of the same DSP field, which its DSP sends with the opposite sign.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
     # note: Other ESPHome projects may have labeled this Pac_couple
     # note: Provisional user override in the analysis
     id: Paccouple
@@ -1509,7 +1509,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Split-phase grid L1-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves
     #       this at IR 140 and reads 0 here.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
     # note: Other ESPHome projects may have labeled this PF_T
     id: VgridL1N
     name: 'Grid L1-N voltage'
@@ -1525,7 +1525,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Split-phase grid L2-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves
     #       this at IR 141 and reads 0 here.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
     id: VgridL2N
     name: 'Grid L2-N voltage'
     register_type: read
@@ -1541,7 +1541,7 @@ sensor:
     # what: On the 6000XP, the generator leg-1 voltage, 0.1 V (the LCD page the manual calls `Gen1
     #       Voltage`). On the 12000XP a raw split-phase word whose meaning is not traced. Reads 0 on
     #       the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
     # note: The analysis names no field here (the Modbus PDF leaves the row blank), so the ID is ours,
     #       after the LCD page and the VgridL1N pattern; the scale is the 6000XP LCD trace's
     id: GenVoltL1N
@@ -1559,7 +1559,7 @@ sensor:
     # what: On the 6000XP, the generator leg-2 voltage, 0.1 V (the LCD page the manual calls `Gen2
     #       Voltage`). On the 12000XP a raw split-phase word whose meaning is not traced. Reads 0 on
     #       the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
     # note: The analysis names no field here (the Modbus PDF leaves the row blank), so the ID is ours,
     #       after the LCD page and the VgridL2N pattern; the scale is the 6000XP LCD trace's
     id: GenVoltL2N
@@ -1576,7 +1576,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: 12000XP: AC-couple energy today, 0.1 kWh, the inverter's own integral of IR 153; the
     #       same on the 6000XP. Not on the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
     # note: Provisional user override in the analysis
     id: Eaccouple_day
     name: 'AC couple energy today'
@@ -1593,7 +1593,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: 12000XP: lifetime AC-couple energy, 0.1 kWh, u32 (IR 234 low word, IR 235 high), same
     #       integral as IR 233; the same on the 6000XP. Not on the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
     # note: Provisional user override in the analysis
     id: Eaccouple_all
     name: 'AC couple energy lifetime'
@@ -1610,7 +1610,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Negative-half DC bus voltage, 0.1 V raw (the HMI's `VbusN` row reads the same RAM).
     #       Served by the 12000XP and 6000XP only; the 18kPV refuses IR 500-4999.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR521_598-extended-block.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR521_598-extended-block.md#6000xp
     id: VbusN
     name: 'DC bus negative voltage'
     entity_category: diagnostic
@@ -1630,7 +1630,7 @@ binary_sensor:
     #       follows). The word comes mostly from another processor over a serial link; on the
     #       12000XP bits 0 and 17 are set by the ARM itself. Per-bit names and model differences are
     #       in the bit tables below.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp
     # note: On when any bit of the 32-bit FaultCode word is set, named or not
     id: FaultCode_summary
     name: "Fault codes summary"
@@ -1644,7 +1644,7 @@ binary_sensor:
     #       call `AlarmCode`: bit n set = the warning with that number (bit 8 = W008). On the
     #       12000XP bits 0-9 are computed by the ARM (e.g. W008, firmware-version mismatch) and the
     #       rest relayed.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp
     # note: On when any bit of the 32-bit WarningCode word is set, named or not
     id: WarningCode_summary
     name: "Warning codes summary"
@@ -1657,7 +1657,7 @@ binary_sensor:
     # what: The BMS's fault/protection word, passed through raw (screens call it `BMSEvent1` and
     #       show it as a decimal number); on the 12000XP its bits are the `0x359` protection bits
     #       (black-box only).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
     # note: On when any bit of FaultCode_BMS is set
     id: FaultCode_BMS_summary
     name: "Battery fault codes summary"
@@ -1670,7 +1670,7 @@ binary_sensor:
   - platform: template
     # what: The BMS's warning/alarm word, raw (`BMSEvent2`); on the 12000XP the `0x359` alarm bits
     #       (black-box only).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp-serving-ccaa-xx12xx
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
     # note: On when any bit of WarningCode_BMS is set
     id: WarningCode_BMS_summary
     name: "Battery warning codes summary"

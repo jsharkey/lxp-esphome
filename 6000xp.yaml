@@ -7,8 +7,8 @@
 # down to the RAM it is served from and the segment LCD field that shows it.
 # Every register entity carries a what/via comment: what is the description the
 # analysis chose for the field, and via links its doc in
-# lxp-firmware/docs/wiring/ARM-UART5-dongle/ (the doc's "### 6000XP serving
-# (ccaa-xx12xx)" section), which cites every source, the firmware trace and the
+# lxp-firmware/docs/wiring/ARM-UART5-dongle/ (the doc's "## 6000XP"
+# section), which cites every source, the firmware trace and the
 # field's 6000XP rating.
 # The lxp-firmware commit it matches is MAPPING.md's 6000XP analysis-base.
 #
