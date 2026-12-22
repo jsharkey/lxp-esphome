@@ -234,108 +234,6 @@ number:
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: Smart load turns on when battery voltage is at or above this (Volt mode, HR 120), 0.1 V.
-    #       Default 54.0 V on all three models; 12000XP editor ≥ max(HR 214 + 2.0 V, 40.0 V), ≤ 59.0
-    #       V; 18kPV writes 50.0-59.0 V; 6000XP writes HR 214 + 2.0 V to 59.0 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Other ESPHome projects may have labeled this SmartLoadOnVolt
-    # note: HMI min = Smart Load End Volt + 2.0 V.
-    id: SmartLoadStartVolt
-    name: 'Smart load begin voltage'
-    icon: mdi:power-socket
-    entity_category: config
-    register_type: holding
-    address: 213
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 40
-    max_value: 59
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Smart load turns off when battery voltage drops below this (stays on at exactly the
-    #       value), 0.1 V. Default 48.0 V; 18kPV writes 40.0-52.0 V; 6000XP writes 40.0 V to HR 213
-    #       − 2.0 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Other ESPHome projects may have labeled this SmartLoadOffVolt
-    id: SmartLoadEndVolt
-    name: 'Smart load end voltage'
-    icon: mdi:power-socket
-    entity_category: config
-    register_type: holding
-    address: 214
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 40
-    max_value: 59
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Smart load on-threshold in SOC mode, 1 %, default 90. 12000XP editor ≥ HR 216 + 5, ≤
-    #       100; 18kPV writes 65-100; 6000XP writes HR 216 + 5 to 100.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Other ESPHome projects may have labeled this SmartLoadOnSOC
-    # note: HMI min = Smart Load End SOC + 5.
-    id: SmartLoadStartSOC
-    name: 'Smart load begin SOC'
-    icon: mdi:power-socket
-    entity_category: config
-    register_type: holding
-    address: 215
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 0
-    max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Smart load off-threshold in SOC mode (off below it), 1 %, default 60. 18kPV writes 0-85;
-    #       6000XP writes 0 to HR 215 − 5.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Other ESPHome projects may have labeled this SmartLoadOffSOC
-    id: SmartLoadEndSOC
-    name: 'Smart load end SOC'
-    icon: mdi:power-socket
-    entity_category: config
-    register_type: holding
-    address: 216
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 0
-    max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Least PV power for smart load, 0.1 kW, 0-25.5 kW, default 0.5 kW. On the 12000XP the
-    #       load stays engaged while ⌊PV / 100 W⌋ > HR 217 (600 W on, 599 W off at the default), not
-    #       checked in Battery or PV off-grid. The 6000XP manual's `.05kW` default is a misprint for
-    #       0.5 kW.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Other ESPHome projects may have labeled this StartPVPower
-    id: SmartLoadStartPVPower
-    name: 'Smart load begin PV power'
-    icon: mdi:power-socket
-    entity_category: config
-    register_type: holding
-    address: 217
-    value_type: U_WORD
-    unit_of_measurement: 'kW'
-    device_class: power
-    mode: box
-    min_value: 0
-    max_value: 25.5
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
     # what: Fan 4 max speed, 1 %, 10-100, 12000XP only.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     id: Fan4MaxSpeed
@@ -735,26 +633,6 @@ switch:
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: Smart-load enable: GEN port used as a smart-load output; on the 12000XP it turns on the
-    #       smart-load controller (IR 77 b4, IR 232). Exclusive with b11.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    # note: Other ESPHome projects may have labeled this FunctionEn2_SmartLoadEn
-    id: SmartLoadEn
-    name: 'Smart load'
-    icon: mdi:power-socket
-    entity_category: config
-    register_type: holding
-    address: 179
-    bitmask: 0x2000
-    write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
-      if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x2000) | ((((uint16_t) (x ? 1 : 0)) << 13) & 0x2000);
-      item->write_single_register(item->write_address(), word);
-      id(hr179_internal).publish_state(word);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
     # what: Rapid shutdown **disable**: 1 = RSD off, 0 = RSD on (default). A switch labelled "RSD
     #       Enable" must invert it.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
@@ -774,26 +652,6 @@ switch:
       // HR 179 packs other settings: read-modify-write via hr179_internal.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x4000) | ((((uint16_t) (x ? 0 : 1)) << 14) & 0x4000);
-      item->write_single_register(item->write_address(), word);
-      id(hr179_internal).publish_state(word);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Smart-load port stays powered whenever the grid is present (12000XP dynamic test:
-    #       engages the port on-grid).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    # note: Other ESPHome projects may have labeled this FunctionEn2_OnGridAlwaysOn
-    id: GridAlwaysOn
-    name: 'Smart load on-grid always on'
-    icon: mdi:transmission-tower
-    entity_category: config
-    register_type: holding
-    address: 179
-    bitmask: 0x8000
-    write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
-      if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x8000) | ((((uint16_t) (x ? 1 : 0)) << 15) & 0x8000);
       item->write_single_register(item->write_address(), word);
       id(hr179_internal).publish_state(word);
       return {};

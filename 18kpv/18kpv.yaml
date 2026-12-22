@@ -40,6 +40,7 @@
 # ../common/common_pv.yaml has the PV entities, input and holding registers alike.
 # ../common/common_ac_charge.yaml has the AC charge settings.
 # ../common/common_ac_couple.yaml has the AC couple entities, input and holding registers alike.
+# ../common/common_smart_load.yaml has the smart load entities, input and holding registers alike.
 # ../common/common_ac_first.yaml is left out on purpose: the 18kPV has no AC First windows.
 
 esphome:
@@ -191,6 +192,14 @@ packages:
       ACCoupleStartVolt_max: 59.5
       ACCoupleEndVolt_min: 61.5
       ACCoupleEndVolt_max: 80
+  smart_load: !include
+    file: ../common/common_smart_load.yaml
+    vars:
+      # Values for this model.
+      SmartLoadStartVolt_min: 50
+      SmartLoadEndVolt_max: 52
+      SmartLoadStartSOC_min: 65
+      SmartLoadEndSOC_max: 85
   ir: !include 18kpv_ir.yaml
   hr: !include 18kpv_hr.yaml
 
