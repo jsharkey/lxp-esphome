@@ -6,6 +6,7 @@ Used by common_webui.yaml, which has the overview of how the pieces fit together
   plus the icons this config uses.  web_server's local: true would embed the same interface,
   but as a finished page that ignores css_include and js_include, and that downloads its
   icons from the internet.
+- The topics of the Advanced tab, and the IR/HR numbers it shows, both worked out from the config.
 - /webui/live: current values, as JSON.
 - /webui/history: the last 24 hours, as int16 samples (see lxp_webui.h).
 """
@@ -17,17 +18,49 @@ from pathlib import Path
 import re
 
 import esphome.codegen as cg
-from esphome.components import binary_sensor, modbus_controller, sensor, web_server_base
+from esphome.components import (
+    binary_sensor,
+    modbus_controller,
+    sensor,
+    web_server,
+    web_server_base,
+)
 from esphome.components.web_server_base import CONF_WEB_SERVER_BASE_ID
 import esphome.config_validation as cv
-from esphome.const import CONF_ICON, CONF_ID
-from esphome.core import CORE, EsphomeError
+from esphome.const import (
+    CONF_ADDRESS,
+    CONF_ENTITY_CATEGORY,
+    CONF_ICON,
+    CONF_ID,
+    CONF_INTERNAL,
+    CONF_NAME,
+    CONF_PLATFORM,
+    CONF_SORTING_GROUP_ID,
+    CONF_SORTING_WEIGHT,
+)
+from esphome.core import CORE, EsphomeError, Lambda
 
 _LOGGER = logging.getLogger(__name__)
 
 DEPENDENCIES = ["web_server", "modbus_controller"]
 
+CONF_BITMASK = "bitmask"
 CONF_MODBUS_CONTROLLER_ID = "modbus_controller_id"
+CONF_NAMES = "names"
+CONF_TOPICS = "topics"
+
+ENTITY_DOMAINS = (
+    "binary_sensor",
+    "button",
+    "datetime",
+    "number",
+    "select",
+    "sensor",
+    "switch",
+    "text_sensor",
+)
+# Within a topic: the readings, then the diagnostic ones, then the settings.
+CATEGORY_WEIGHTS = {"": 0, "diagnostic": 1, "config": 2}
 
 LxpWebUi = cg.esphome_ns.namespace("lxp_webui").class_("LxpWebUi", cg.PollingComponent)
 
@@ -87,14 +120,19 @@ CONFIG_SCHEMA = cv.All(_drop_empty, cv.Schema(
         **{cv.Required(key): cv.use_id(sensor.Sensor) for key in REQUIRED_SENSORS},
         **{cv.Optional(key): cv.use_id(sensor.Sensor) for key in OPTIONAL_SENSORS},
         **{cv.Required(key): cv.use_id(binary_sensor.BinarySensor) for key in BINARY_SENSORS},
+        # The first topic with a name (a regex, from the start) that matches takes the entity.
+        cv.Required(CONF_TOPICS): cv.ensure_list(
+            {
+                cv.Required(CONF_SORTING_GROUP_ID): cv.use_id(cg.int_),
+                cv.Required(CONF_NAMES): cv.ensure_list(cv.string_strict),
+            }
+        ),
     }
 ).extend(cv.polling_component_schema("30s")))
 
 
 def _v3_app() -> str:
     """The script of the v3 page that ESPHome embeds for web_server's local: true."""
-    from esphome.components import web_server
-
     header = Path(web_server.__file__).parent / "server_index_v3.h"
     try:
         array = re.search(r"INDEX_GZ\[\][^{]*\{([^}]*)\}", header.read_text("utf-8"))
@@ -135,6 +173,84 @@ def _icon_preload() -> str:
     return f"window.IconifyPreload={json.dumps(collection, separators=(',', ':'))};\n"
 
 
+def _published_entities():
+    for domain in ENTITY_DOMAINS:
+        for entity in CORE.config.get(domain, []):
+            if entity.get(CONF_NAME) and not entity.get(CONF_INTERNAL):
+                yield entity
+
+
+def _code_in(config) -> str:
+    """All the lambda code in an entity's config."""
+    if isinstance(config, dict):
+        return "\n".join(_code_in(value) for value in config.values())
+    if isinstance(config, list):
+        return "\n".join(_code_in(value) for value in config)
+    return config.value if isinstance(config, Lambda) else ""
+
+
+def _registers_of(entity, by_id, seen=()) -> set[tuple[str, int, str]]:
+    """The registers behind an entity, as (IR or HR, number, the rest of the text)."""
+    if entity[CONF_PLATFORM] == "modbus_controller":
+        kind = "IR" if str(entity.get("register_type")) == "read" else "HR"
+        address = entity[CONF_ADDRESS]
+        words = 2 if "DWORD" in str(entity.get("value_type")) else 1
+        words = max(words, entity.get("response_size", 0) // 2)
+        rest = f"-{address + words - 1}" if words > 1 else ""
+        mask = entity.get(CONF_BITMASK, 0xFFFFFFFF)
+        if mask < 0xFFFF:
+            low, high = (mask & -mask).bit_length() - 1, mask.bit_length() - 1
+            rest += f" bit {low}" if low == high else f" bits {low}-{high}"
+        return {(kind, address, rest)}
+    # A template: the registers of the entities its code reads, or the ones it writes itself.
+    code = _code_in(entity)
+    found = set()
+    for name in set(re.findall(r"\bid\((\w+)\)", code)) - set(seen):
+        if name in by_id:
+            found |= _registers_of(by_id[name], by_id, (*seen, name))
+    written = {int(n) for n in re.findall(r"id\(write_holding\)\.execute\((\d+),", code)}
+    return found | {("HR", n, "") for n in written - {n for kind, n, _ in found if kind == "HR"}}
+
+
+def _registers() -> str:
+    """A script line with the registers behind each entity, by name."""
+    by_id = {
+        str(entity[CONF_ID]): entity
+        for domain in ENTITY_DOMAINS
+        for entity in CORE.config.get(domain, [])
+    }
+    registers = {}
+    for entity in _published_entities():
+        if found := sorted(_registers_of(entity, by_id)):
+            registers[entity[CONF_NAME]] = ", ".join(f"{k} {n}{rest}" for k, n, rest in found)
+    return f"window.LXP_REGISTERS={json.dumps(registers, separators=(',', ':'))};\n"
+
+
+async def _assign_topics(topics) -> None:
+    """Give every entity its web_server sorting group, as a web_server: block on each would."""
+    unsorted = []
+    for entity in _published_entities():
+        name = entity[CONF_NAME]
+        # The battery packs are sub-devices, with names that only make sense together.
+        name = f"[pack] {name}" if entity.get("device_id") else name
+        for topic in topics:
+            if any(re.match(pattern, name) for pattern in topic[CONF_NAMES]):
+                break
+        else:
+            unsorted.append(name)
+            continue
+        weight = CATEGORY_WEIGHTS.get(str(entity.get(CONF_ENTITY_CATEGORY, "")), 0)
+        await web_server.add_entity_config(
+            await cg.get_variable(entity[CONF_ID]),
+            {CONF_SORTING_GROUP_ID: topic[CONF_SORTING_GROUP_ID], CONF_SORTING_WEIGHT: weight},
+        )
+    if unsorted:
+        _LOGGER.warning(
+            "No topic in common_webui.yaml for: %s.  The web interface lists them last.",
+            ", ".join(sorted(unsorted)),
+        )
+
+
 async def to_code(config):
     base = await cg.get_variable(config[CONF_WEB_SERVER_BASE_ID])
     controller = await cg.get_variable(config[CONF_MODBUS_CONTROLLER_ID])
@@ -151,6 +267,8 @@ async def to_code(config):
             if key in config:
                 cg.add(var.add_term(index, await cg.get_variable(config[key]), sign))
 
-    app = gzip.compress((_icon_preload() + _v3_app()).encode("utf-8"), mtime=0)
+    await _assign_topics(config[CONF_TOPICS])
+
+    app = gzip.compress((_icon_preload() + _registers() + _v3_app()).encode("utf-8"), mtime=0)
     cg.extern_progmem_array("LXP_WEBUI_APP", cg.uint8, list(app))
     cg.add_global(cg.RawExpression(f"constexpr size_t LXP_WEBUI_APP_SIZE = {len(app)}"))

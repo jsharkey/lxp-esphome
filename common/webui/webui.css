@@ -90,6 +90,45 @@ input[type=range]::-moz-range-track { background: var(--accent); }
 .range-value span { background: var(--bar); }
 .range-value span:before { border-top-color: var(--bar); }
 
+/* Long names wrap, instead of being cut off. */
+.entity-row > :nth-child(2) { text-wrap: wrap; line-height: 1.25; padding: 4px 0; }
+.entity-row > [data-registers]::after {
+  content: attr(data-registers);
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+/* A heading between a topic's readings and its settings. */
+.entity-row.first-setting:not(:first-child) { margin-top: 34px; }
+.entity-row.first-setting::before {
+  content: "Settings";
+  position: absolute;
+  left: 0; right: 0; top: -34px;
+  height: 34px;
+  line-height: 34px;
+  padding-left: 14px;
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+}
+.entity-row.first-setting:first-child::before { content: none; }
+[hidden] { display: none !important; }
+
+/* ---- Tabs and topics, added by webui.js ---- */
+
+.tabs { display: flex; gap: 4px; background: var(--bar); padding: 0 12px; }
+.tabs a { color: #ffffffc0; padding: 9px 18px; text-decoration: none; border-radius: 6px 6px 0 0; }
+.tabs a:hover { color: #fff; }
+.tabs a[aria-current] { background: var(--page); color: var(--text); font-weight: 600; }
+.topics { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 8px 0; }
+.topics a {
+  color: var(--text); background: var(--card); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 12px; font-size: 14px; text-decoration: none;
+}
+.topics a:hover { background: var(--row); }
+.topics a[aria-current] {
+  background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600;
+}
+
 /* ---- Overview, added by webui.js ---- */
 
 #overview { padding: 12px 8px 0; color: var(--text); }
@@ -179,4 +218,3 @@ input[type=range]::-moz-range-track { background: var(--accent); }
 #overview .card th:first-child { padding-left: 0; white-space: nowrap; }
 #overview .card table { margin: 0; }
 #overview .scroll { overflow-x: auto; }
-#overview [hidden] { display: none; }

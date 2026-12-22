@@ -153,7 +153,7 @@ side by side, since the includes are relative (`../common/...`).
 `common/common_webui.yaml` uses ESPHome's `web_server`, version 3, with these parts:
 
 * `common/webui/webui.css` (`css_include`): the color scheme, light and dark.
-* `common/webui/webui.js` (`js_include`): the overview and graph.  It also applies `webui.css` inside the
+* `common/webui/webui.js` (`js_include`): the overview and graph, and the tabs.  It also applies `webui.css` inside the
   v3 interface, whose parts a page's stylesheet can't reach.
 * `common/components/lxp_webui`: a small external component that records the history and serves the
   v3 interface itself.  When it builds, it takes the copy that ESPHome carries for `local: true`, and adds the
@@ -164,7 +164,13 @@ The history is 288 samples, each a 5-minute average, for PV, battery, grid, load
 the 18kPV) and SOC.  Time when the inverter didn't answer shows as a gap.  As in the Monitor Center's graph, battery
 is positive when discharging and grid when exporting.  The 12000XP and 6000XP show no export, which they don't publish.
 
-On the 18kPV it all adds about 65 KB of flash and 4 KB of static RAM, plus what the web server uses while a page is open.
+The Advanced tab is the v3 interface's own list, split into sorting groups that follow the Monitor Center's
+sections (PV, battery, grid, generator, charge and discharge settings, ...).  `topics:` in
+`common/common_webui.yaml` assigns entities to them by name when it builds, so the entities themselves need no
+`web_server:` block.  A build warns about a name that fits no topic.  The IR/HR numbers are also
+worked out when it builds: from the entity's own `address`, or for a template, from the entities its code reads.
+
+On the 18kPV it all adds about 75 KB of flash and 4 KB of static RAM, plus what the web server uses while a page is open.
 
 If a build warns that an icon isn't in `icons.json`, run `common/components/lxp_webui/update_icons.py`.  If your
 own YAML includes a model's YAML from another directory, set the `webui_common_dir` substitution to the path of `common/`

@@ -3,7 +3,7 @@
 # and nothing of it is compiled in.
 #
 # It is ESPHome's version 3 interface, plus a Monitor Center style overview with a 24-hour
-# power graph.  Everything comes from the device, so it works without internet:
+# power graph, and an Advanced tab with every entity by topic.  Everything comes from the device, so it works without internet:
 # - css_include: webui/webui.css, the color scheme.  This is the file to edit for other colors.
 # - js_include: webui/webui.js draws the overview, applies the color scheme inside the interface
 #   (whose parts a page's own CSS can't reach) and loads the interface itself.
@@ -30,6 +30,23 @@ web_server:
   css_include: ${webui_common_dir}/webui/webui.css
   js_include: ${webui_common_dir}/webui/webui.js
   js_url: ""   # nothing from the internet; webui.js loads the interface from the device
+  # The topics of the Advanced tab, along the lines of the Monitor Center's own groups.  topics:
+  # under lxp_webui below says what goes in each.
+  sorting_groups:
+    - {id: topic_status, name: "Status", sorting_weight: 1}
+    - {id: topic_pv, name: "PV", sorting_weight: 2}
+    - {id: topic_battery, name: "Battery", sorting_weight: 3}
+    - {id: topic_packs, name: "Battery packs", sorting_weight: 4}
+    - {id: topic_grid, name: "Grid", sorting_weight: 5}
+    - {id: topic_grid_connect, name: "Grid connect and trip", sorting_weight: 6}
+    - {id: topic_load, name: "Load and EPS", sorting_weight: 7}
+    - {id: topic_generator, name: "Generator", sorting_weight: 8}
+    - {id: topic_charge, name: "Charge", sorting_weight: 9}
+    - {id: topic_discharge, name: "Discharge", sorting_weight: 10}
+    - {id: topic_ac_couple, name: "AC couple and smart load", sorting_weight: 11}
+    - {id: topic_parallel, name: "Parallel", sorting_weight: 12}
+    - {id: topic_inverter, name: "Inverter internals", sorting_weight: 13}
+    - {id: topic_system, name: "System", sorting_weight: 14}
   # No firmware uploads from the page: updates stay on the encrypted ota: in common.yaml.
   ota: false
   # The page can change every inverter setting, so it always asks for a login.
@@ -65,3 +82,34 @@ lxp_webui:
   warning: WarningCode_summary
   battery_fault: FaultCode_BMS_summary
   battery_warning: WarningCode_BMS_summary
+  # By entity name (MAPPING.md rule 7b keeps related names alike): the first topic with a pattern
+  # that matches the start of the name takes it.  A build warns about names that none does.
+  topics:
+    - sorting_group_id: topic_status
+      names: ['Operating mode', 'Fault codes', 'Warning codes', 'Battery (fault|warning) codes', 'Exit reason', 'Run trace', 'Status pre', 'Sub status', 'No discharge', '.* limit reason']
+    - sorting_group_id: topic_pv
+      names: ['PV(?! charge priority)']
+    - sorting_group_id: topic_battery
+      names: ['Battery (?!absorb|charge current|discharge (?!power)|equalization|float|shared)']
+    - sorting_group_id: topic_packs
+      names: ['\[pack\]']
+    - sorting_group_id: topic_grid
+      names: ['Grid (?!connect (?!ion)|nominal|peak|reconnect|regulation|trip|CT)', 'Import from grid', 'Export to grid', 'AC input', 'CT ', 'Grid CT', 'Meter or CT', 'Zero export', 'Micro-grid', 'Run without grid']
+    - sorting_group_id: topic_grid_connect
+      names: ['Grid (connect|nominal|reconnect|regulation|trip)', 'Inverter (active|reactive|power factor)']
+    - sorting_group_id: topic_load
+      names: ['Load', 'Home load', 'EPS', 'Off-grid output', 'Seamless switch']
+    - sorting_group_id: topic_generator
+      names: ['Generator']
+    - sorting_group_id: topic_charge
+      names: ['AC charge', 'AC first', 'PV charge priority', 'Battery (absorb|charge current|equalization|float)', 'Charge last', 'System charge']
+    - sorting_group_id: topic_discharge
+      names: ['Battery discharge ', 'Forced discharge', '(Grid )?[Pp]eak-shaving']
+    - sorting_group_id: topic_ac_couple
+      names: ['AC couple', 'Smart load']
+    - sorting_group_id: topic_parallel
+      names: ['Parallel', 'Battery shared']
+    - sorting_group_id: topic_inverter
+      names: ['Inverter ', 'Rectifier', 'DC bus', 'Temperature', 'OCP count', 'Fan ']
+    - sorting_group_id: topic_system
+      names: ['Model', 'Serial number', '.*firmware version', 'Modbus address', 'Normal or standby', 'Restart inverter', 'Reset all settings', 'Force sync time', 'Buzzer', 'Green function', 'RSD', 'Neutral-ground', 'Wi-Fi']

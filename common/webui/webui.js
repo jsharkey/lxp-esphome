@@ -145,7 +145,7 @@ function drawCards() {
     const energy = key => html("td", {}, known(live?.[key]) ? number(live[key], 1) : "–");
     return html("article", { class: "card" }, html("h2", {}, title), html("div", { class: "body" },
       html("iconify-icon", { icon, style: `color:var(--${color})` }),
-      html("div", { class: "now" }, html("b", {}, format(s, value)), " ", html("span", {}, direction(s, value))),
+      html("div", { class: "now" }, html("span", {}, direction(s, value)), " ", html("b", {}, format(s, value))),
       html("table", {},
         html("tr", {}, html("th", {}, "kWh"), html("th", {}, "Today"), html("th", {}, "Lifetime")),
         ...rows.map(([label, today, total]) =>
@@ -301,6 +301,73 @@ chart.addEventListener("keydown", event => {
   showTip(points[Math.min(points.length - 1, Math.max(0, from + move))]);
 });
 
+// ---- Tabs ----
+// Overview is this file's part.  Advanced is ESPHome's list of every entity, one topic (sorting
+// group) at a time.  The address keeps the choice: nothing or "#" is Overview, "#PV" a topic.
+const ALL = "All";
+const tabs = html("nav", { class: "tabs", "aria-label": "Views" });
+const topics = html("nav", { class: "topics", "aria-label": "Topics" });
+const chosen = () => decodeURIComponent(location.hash.slice(1));
+let lastTopic = null; // where Advanced opens again
+
+function link(name, target, current) {
+  const element = html("a", { href: `#${encodeURIComponent(target)}` }, name);
+  if (current) element.setAttribute("aria-current", "page");
+  return element;
+}
+
+function drawTabs(app) {
+  const main = app.shadowRoot.querySelector("main");
+  const list = main.querySelector("esp-entity-table");
+  const headers = [...list.shadowRoot.querySelectorAll(".tab-header")];
+  const names = headers.map(header => header.textContent.trim());
+  const topic = chosen();
+  // An unknown topic, such as an old bookmark, shows everything.
+  const current = topic && (names.includes(topic) || !names.length ? topic : ALL);
+  if (current) lastTopic = current;
+  overview.hidden = Boolean(current);
+  main.hidden = topics.hidden = !current;
+  tabs.replaceChildren(
+    link("Overview", "", !current), link("Advanced", lastTopic ?? names[0] ?? ALL, Boolean(current)));
+  topics.replaceChildren(...[...names, ALL].map(name => link(name, name, name === current)));
+
+  const entities = new Map(list.entities.map(e => [`${e.device ? `[${e.device}] ` : ""}${e.name}`, e]));
+  headers.forEach((header, i) => {
+    const box = header.nextElementSibling;
+    header.hidden = box.hidden = current !== ALL && names[i] !== current;
+    let settings = false;
+    for (const row of box.querySelectorAll(".entity-row")) {
+      const label = row.children[1];
+      const entity = entities.get(label.textContent.trim());
+      if (!entity) continue;
+      // Shown by webui.css.  Attributes, because the list redraws its own content.
+      const registers = entity.device ? null : globalThis.LXP_REGISTERS?.[entity.name];
+      if (registers) label.dataset.registers = registers;
+      label.title = [label.textContent.trim(), registers].filter(Boolean).join(": ");
+      const first = Number(entity.entity_category) === 1 && !settings;
+      row.classList.toggle("first-setting", first);
+      settings ||= first;
+    }
+  });
+}
+
+function startTabs(app) {
+  let queued = false;
+  const draw = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      drawTabs(app);
+    });
+  };
+  addEventListener("hashchange", draw);
+  // Entities arrive one by one.
+  new MutationObserver(draw).observe(
+    app.shadowRoot.querySelector("esp-entity-table").shadowRoot, { childList: true, subtree: true });
+  drawTabs(app);
+}
+
 // ---- Updates ----
 async function get(path) {
   const response = await fetch(path, { signal: AbortSignal.timeout(10000) });
@@ -341,7 +408,9 @@ const every = (ms, refresh) => {
 await import("/webui/app.js"); // ESPHome's v3 interface
 const app = document.querySelector("esp-app");
 await app.updateComplete;
-app.shadowRoot.querySelector("main").before(overview);
+app.shadowRoot.querySelector("main").before(tabs, overview, topics);
+await app.shadowRoot.querySelector("esp-entity-table").updateComplete;
+startTabs(app);
 new ResizeObserver(() => { if (chart.clientWidth) drawChart(); }).observe(panel);
 await refreshLive();
 await refreshHistory();

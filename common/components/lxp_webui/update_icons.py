@@ -16,7 +16,13 @@ import sys
 HERE = Path(__file__).parent
 REPO = HERE.parents[2]
 # Used by ESPHome's v3 interface itself.
-V3_ICONS = {"circle", "circle-off-outline", "theme-light-dark"}
+V3_ICONS = {
+    "checkbox-blank-circle-outline",
+    "checkbox-marked-circle",
+    "circle",
+    "circle-off-outline",
+    "theme-light-dark",
+}
 
 
 def icons_in(paths) -> set[str]:

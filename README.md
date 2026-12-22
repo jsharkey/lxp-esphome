@@ -66,9 +66,10 @@ enter new Wi-Fi details, so there's no need to take it off the inverter to refla
 
 ### Web interface
 
-The device can also serve its own web page, with every entity and setting, and an overview in
-the style of the EG4 Monitor Center: PV, battery, grid and load, now, today and lifetime, and a
-graph of the last 24 hours.  Everything comes from the device, so it works without internet.  It's off
+The device can also serve its own web page, in the style of the EG4 Monitor Center.  Its Overview
+tab has PV, battery, grid and load, now, today and lifetime, and a graph of the last 24 hours.  Its
+Advanced tab has every entity and setting by topic (PV, Battery, Grid, Charge, ...), each with the IR or HR
+number it comes from.  Everything comes from the device, so it works without internet.  It's off
 by default, and then none of it is in the firmware.  To turn it on:
 
 1. Set `web_password` in `common/secrets.yaml`.  The page can change every inverter setting, so it
