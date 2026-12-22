@@ -9,9 +9,8 @@
 # - <id>_internal: false publishes an entity that not every model publishes.  The default
 #   below is true: the register is read but the entity never reaches Home Assistant, so a
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
-# - The ranges and the name have no default, on purpose: a model that leaves out a range fails
-#   to build instead of taking another model's.  A missing name only prints an "is undefined"
-#   warning, so read the esphome output.
+# - The ranges have no default, on purpose: a model that leaves one out fails to build
+#   instead of taking another model's.
 #
 # Expects the model YAML to define hr179_internal, the whole-register copy that the AC couple
 # switch is written from.
@@ -103,11 +102,11 @@ binary_sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#6000xp
     # note: Other ESPHome projects may have labeled this ac_couple_enabled
     # note: The analysis names the register (ACInputType) but not this bit, hence _b2
-    # note: The name comes from a var, as the meaning differs: AC couple active on the 12000XP and
-    #       6000XP, AC couple enabled on the 18kPV, where it only repeats the ACCoupleEn switch.
-    #       Published there anyway by owner decision (MAPPING.md rule 4a)
+    # note: One name on every model by owner decision, though on the 18kPV it only repeats the
+    #       ACCoupleEn switch, so it's on there even when AC couple hasn't engaged. Published
+    #       there anyway by owner decision (MAPPING.md rule 4a)
     id: ACInputType_b2
-    name: "${ACInputType_b2_name}"
+    name: "AC couple active"
     icon: mdi:solar-power-variant
     register_type: read
     address: 77

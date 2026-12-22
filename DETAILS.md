@@ -138,9 +138,8 @@ one you build; its `packages:` block folds in the other two, plus the shared `co
   switches for whole groups: `supports_pv_charge_priority` and `supports_pv3`, both on for the 18kPV
   only.
 * `common/common_ac_couple.yaml`, shared by every model: the AC couple readings and settings.  The
-  `ac_couple:` package works like `generator:`.  It also names IR 77 bit 2: *AC couple active* on the
-  12000XP and 6000XP (enabled and engaged), *AC couple enabled* on the 18kPV, where it only repeats the
-  *AC couple* switch.
+  `ac_couple:` package works like `generator:`.  *AC couple active* (IR 77 bit 2) means enabled and
+  engaged on the 12000XP and 6000XP, but on the 18kPV it only repeats the *AC couple* switch.
 * `common/common_ac_first.yaml`, shared by the 12000XP and 6000XP: the three AC First windows (HR 152-157)
   and *AC first window active* (IR 126 bit 8).  The 18kPV has no AC First, so `18kpv.yaml` leaves it out.
 * `common/common_battery.yaml`, shared by every model: the battery readings and settings.  The `battery:`

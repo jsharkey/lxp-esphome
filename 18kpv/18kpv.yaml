@@ -172,7 +172,6 @@ packages:
     file: ../common/common_ac_couple.yaml
     vars:
       # Values for this model.
-      ACInputType_b2_name: 'AC couple enabled'
       ACCoupleStartSOC_max: 100
       ACCoupleEndSOC_max: 255
       ACCoupleStartVolt_max: 59.5

@@ -141,7 +141,6 @@ packages:
       Eaccouple_day_internal: false
       Eaccouple_all_internal: false
       # Values for this model.
-      ACInputType_b2_name: 'AC couple active'
       ACCoupleStartSOC_max: 101
       ACCoupleEndSOC_max: 100
       ACCoupleStartVolt_max: 59

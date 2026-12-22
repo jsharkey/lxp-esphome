@@ -167,8 +167,7 @@ Each rule is marked:
      `note:` on the one we keep: IR 13 `VacS` on the 12000XP and 6000XP is the
      same RAM as IR 121 `GenVolt`. **Exception** (owner decision 2026-12): IR 77 bit 2
      (`ACInputType_b2`) is published on the 18kPV, though it only repeats HR 179 bit 11
-     there. It stays in `common_ac_couple.yaml` with the other models', and
-     `ACInputType_b2_name` gives it the 18kPV's own name.
+     there.
    - A field that also controls something outside the group on one model stays in
      that model's own file, with a `note:` in both files: the 18kPV's HR 179 bit 9
      (`ACChgOperatingMode`) selects for grid and generator charging alike, so it's
@@ -482,9 +481,9 @@ Neither do `datetime` entities (rule 14).
      *RSD disable*, on = disabled.
    - **HR 179 bit 15** `GridAlwaysOn` is *Smart load on-grid always on* on
      every model: it's the smart-load port that stays on.
-   - **IR 77 bit 2** is *AC couple active* on the 12000XP and 6000XP (enabled and
-     engaged) but *AC couple enabled* on the 18kPV, where it only mirrors the
-     HR 179 bit 11 enable.
+   - **IR 77 bit 2** is *AC couple active* on every model (owner decision 2026-12). On the
+     12000XP and 6000XP that means enabled and engaged; on the 18kPV it only mirrors
+     the HR 179 bit 11 enable.
    - **Numbered parts take a space**: *Fan 1 max speed*, *Fan 4 slope*, *DC
      bus 1 voltage*. *PV1*, *PV2*, *PV3* keep the screen's spelling.
    - **Temperatures are named by the LCD's code**, *Temperature (T1)* and
