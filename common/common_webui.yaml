@@ -1,0 +1,65 @@
+# Optional web interface, served by the device itself at http://<name>.local.  Only part of
+# the build when web_interface is true (common.yaml): otherwise ESPHome never loads this file,
+# and nothing of it is compiled in.
+#
+# It is ESPHome's version 3 interface, plus a Monitor Center style overview with a 24-hour
+# power graph.  Everything comes from the device, so it works without internet:
+# - css_include: webui/webui.css, the color scheme.  This is the file to edit for other colors.
+# - js_include: webui/webui.js draws the overview, applies the color scheme inside the interface
+#   (whose parts a page's own CSS can't reach) and loads the interface itself.
+# - lxp_webui (components/lxp_webui) serves the interface's script and icons, and records the
+#   history.  Not local: true, which embeds a page that ignores the two includes above and
+#   downloads its icons from the internet.
+#
+# The webui_* vars of the model YAML's common: package name the entities that differ by model.
+# Only published ones (MAPPING.md rule 3): webui_export_* and webui_generator_power are left out
+# on models that keep those sensors internal.
+
+substitutions:
+  # The directory with this file, relative to the YAML being built.
+  webui_common_dir: ../common
+
+external_components:
+  - source:
+      type: local
+      path: ${webui_common_dir}/components
+    components: [lxp_webui]
+
+web_server:
+  version: 3
+  css_include: ${webui_common_dir}/webui/webui.css
+  js_include: ${webui_common_dir}/webui/webui.js
+  js_url: ""   # nothing from the internet; webui.js loads the interface from the device
+  # No firmware uploads from the page: updates stay on the encrypted ota: in common.yaml.
+  ota: false
+  # The page can change every inverter setting, so it always asks for a login.
+  auth:
+    type: digest
+    username: admin
+    password: !secret web_password
+
+lxp_webui:
+  modbus_controller_id: inverter_1
+  pv_power: Ppv_calc
+  pv_today: Epv_day_calc
+  pv_total: Epv_all_calc
+  battery_charge_power: Pcharge
+  battery_discharge_power: Pdischarge
+  battery_charged_today: Echg_day
+  battery_charged_total: Echg_all
+  battery_discharged_today: Edischg_day
+  battery_discharged_total: Edischg_all
+  battery_soc: SOC
+  import_power: Ptouser
+  import_today: Etouser_day
+  import_total: Etouser_all
+  load_power: ${webui_load_power}
+  load_today: ${webui_load_today}
+  load_total: ${webui_load_total}
+  export_power: ${webui_export_power}
+  export_today: ${webui_export_today}
+  export_total: ${webui_export_total}
+  ac_couple_power: Paccouple
+  generator_power: ${webui_generator_power}
+  fault: FaultCode_summary
+  warning: WarningCode_summary

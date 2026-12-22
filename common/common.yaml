@@ -5,6 +5,14 @@
 # here.  It expects the model YAML to define the modbus id modbus_inverter_1 and
 # the script full_refresh.
 
+defaults:
+  # For common_webui.yaml: sensors only some models publish.  (Here because defaults: in that
+  # file would win over the vars the model YAML gives this one.)
+  webui_export_power: ""
+  webui_export_today: ""
+  webui_export_total: ""
+  webui_generator_power: ""
+
 esphome:
   # OTA encryption: {} taking the api key needs a recent ESPHome.
   min_version: 2026.12.0
@@ -13,6 +21,12 @@ substitutions:
   # Set in secrets.yaml; override here in the model YAML (or the one that
   # includes it) to change it for a single device.
   timezone: !secret timezone
+  # true builds in a web interface (common_webui.yaml) at http://<name>.local, with a login:
+  # user admin, and web_password from secrets.yaml.  false leaves it out of the firmware.
+  web_interface: false
+
+packages:
+  webui: !include {file: common_webui.yaml, condition: "${web_interface}"}
 
 api:
   encryption:

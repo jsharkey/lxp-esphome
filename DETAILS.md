@@ -145,3 +145,27 @@ one you build; its `packages:` block folds in the other two, plus the shared `co
 `18kpv/` and `6000xp/` are split the same way.  Ids are shared across the three files, so a template in
 one can read an entity in another.  Take the model's directory and `common/` together,
 side by side, since the includes are relative (`../common/...`).
+* `common/common_webui.yaml`, shared by every model: the optional web interface.  `common/common.yaml`
+  includes it only when `web_interface` is true.
+
+## Web interface
+
+`common/common_webui.yaml` uses ESPHome's `web_server`, version 3, with these parts:
+
+* `common/webui/webui.css` (`css_include`): the color scheme, light and dark.
+* `common/webui/webui.js` (`js_include`): the overview and graph.  It also applies `webui.css` inside the
+  v3 interface, whose parts a page's stylesheet can't reach.
+* `common/components/lxp_webui`: a small external component that records the history and serves the
+  v3 interface itself.  When it builds, it takes the copy that ESPHome carries for `local: true`, and adds the
+  icons the config uses.  `local: true` itself isn't used: that page ignores `css_include` and `js_include`, and
+  downloads its icons from the internet.
+
+The history is 288 samples, each a 5-minute average, for PV, battery, grid, load, AC couple (plus generator on
+the 18kPV) and SOC.  Time when the inverter didn't answer shows as a gap.  As in the Monitor Center's graph, battery
+is positive when discharging and grid when exporting.  The 12000XP and 6000XP show no export, which they don't publish.
+
+On the 18kPV it all adds about 65 KB of flash and 4 KB of static RAM, plus what the web server uses while a page is open.
+
+If a build warns that an icon isn't in `icons.json`, run `common/components/lxp_webui/update_icons.py`.  If your
+own YAML includes a model's YAML from another directory, set the `webui_common_dir` substitution to the path of `common/`
+from there.

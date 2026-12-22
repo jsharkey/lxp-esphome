@@ -1,0 +1,345 @@
+// The web interface's own part: the color scheme, the overview cards and the 24-hour graph.
+// ESPHome serves this file as /0.js (js_include) and webui.css as /0.css (css_include).
+
+// ---- Color scheme ----
+// The v3 interface keeps its parts in shadow roots, which a page's stylesheet can't reach, so
+// add webui.css to each one as it's created.  This has to happen before the interface loads.
+const theme = new CSSStyleSheet();
+try {
+  theme.replaceSync(await (await fetch("/0.css")).text());
+} catch (error) {
+  console.error("No color scheme:", error);
+}
+const attachShadow = Element.prototype.attachShadow;
+Element.prototype.attachShadow = function (options) {
+  const root = attachShadow.call(this, options);
+  // Afterwards, because the interface replaces the list right after creating the root.
+  queueMicrotask(() => root.adoptedStyleSheets = [...root.adoptedStyleSheets, theme]);
+  return root;
+};
+
+// ---- Data ----
+// In the order of SERIES in components/lxp_webui/__init__.py; scale is to W, or to % for SOC.
+const SERIES = [
+  { key: "pv", name: "Solar PV", scale: 10 },
+  { key: "battery", name: "Battery", scale: 10, plus: "discharging", minus: "charging" },
+  { key: "grid", name: "Grid", scale: 10, plus: "exporting", minus: "importing", dash: "6 4" },
+  { key: "load", name: "Consumption", scale: 10 },
+  { key: "ac", name: "AC couple", scale: 10 },
+  { key: "soc", name: "SOC", scale: 1 },
+];
+const SOC = 5;
+const DAY = 24 * 3600 * 1000;
+const NO_DATA = -32768;
+
+let live = null;      // the last /webui/live, or null when the device doesn't answer
+let points = [];      // [{ time, values: [W, W, W, W, W, %] }], null where there's no data
+let interval = 300e3; // between points, in ms
+const hidden = new Set();
+
+function parseHistory(buffer) {
+  const view = new DataView(buffer);
+  const newest = Date.now() - view.getUint32(0, true) * 1000;
+  interval = view.getUint16(4, true) * 1000;
+  const count = view.getUint16(6, true);
+  points = Array.from({ length: count }, (_, i) => ({
+    // A point is the average of the interval that ended then, so put it in the middle.
+    time: newest - (count - 1 - i) * interval - interval / 2,
+    values: SERIES.map((series, s) => {
+      const raw = view.getInt16(8 + (i * SERIES.length + s) * 2, true);
+      return raw === NO_DATA ? null : raw * series.scale;
+    }),
+  }));
+}
+
+// The current values, in the same order and with the same signs as the history.
+function liveValues() {
+  if (!live?.online) return SERIES.map(() => null);
+  const sum = (plus, minus) => {
+    const terms = [live[plus], minus && live[minus] !== undefined ? -live[minus] : 0];
+    return live[plus] === null || (minus && live[minus] === null) ? null : (terms[0] ?? 0) + terms[1];
+  };
+  const ac = live.ac_couple_power === null || live.generator_power === null
+    ? null : (live.ac_couple_power ?? 0) + (live.generator_power ?? 0);
+  return [
+    live.pv_power,
+    sum("battery_discharge_power", "battery_charge_power"),
+    sum("export_power", "import_power"),
+    live.load_power,
+    ac,
+    live.battery_soc,
+  ];
+}
+
+// ---- Formatting ----
+const number = (value, digits = 0) =>
+  value.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const known = value => value !== null && value !== undefined;
+const clock = (time, options = { hour: "numeric", minute: "2-digit" }) =>
+  new Date(time).toLocaleTimeString(undefined, options);
+
+function format(s, value) {
+  if (!known(value)) return "–";
+  if (s === SOC) return `${number(value)} %`;
+  return `${number(Math.abs(value))} W`;
+}
+const direction = (s, value) =>
+  known(value) && Math.round(value) ? (value > 0 ? SERIES[s].plus : SERIES[s].minus) ?? "" : "";
+
+// ---- Page ----
+function html(tag, attributes = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  element.append(...children);
+  return element;
+}
+function svg(tag, attributes = {}, ...children) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  element.append(...children);
+  return element;
+}
+const swatch = s => svg("svg", { viewBox: "0 0 18 4" }, svg("line", {
+  class: `s-${SERIES[s].key}`, x1: 1, x2: 17, y1: 2, y2: 2, "stroke-dasharray": SERIES[s].dash ?? "none",
+}));
+
+const cards = html("div", { class: "cards" });
+const status = html("span", { class: "status", role: "status" });
+const legend = html("div", { class: "legend" });
+const chart = svg("svg", { class: "chart", role: "img", "aria-label": "Power and battery SOC over the last 24 hours", tabindex: 0 });
+const tip = html("div", { class: "tip", hidden: "" });
+const note = html("p", { class: "note" });
+const table = html("div", { class: "scroll", hidden: "" });
+const tableButton = html("button", { type: "button", "aria-expanded": "false" }, "Show table");
+const panel = html("section", { class: "panel" },
+  html("div", { class: "top" }, html("h2", {}, "Input & Output Power, last 24 hours"), status, tableButton),
+  legend, chart, tip, note, table);
+const overview = html("section", { id: "overview" }, cards, panel);
+
+tableButton.onclick = () => {
+  table.hidden = !table.hidden;
+  tableButton.textContent = table.hidden ? "Show table" : "Hide table";
+  tableButton.setAttribute("aria-expanded", String(!table.hidden));
+  drawTable();
+};
+
+const legendItems = SERIES.map((series, s) => {
+  const name = html("span");
+  const value = html("b");
+  const way = html("small");
+  const button = html("button", { type: "button", "aria-pressed": "true" }, swatch(s), name, value, way);
+  button.onclick = () => {
+    hidden.has(s) ? hidden.delete(s) : hidden.add(s);
+    button.setAttribute("aria-pressed", String(!hidden.has(s)));
+    drawChart();
+  };
+  legend.append(button);
+  return { name, value, way };
+});
+
+function drawCards() {
+  // rows: [label, key of today's kWh, key of the total kWh]
+  const card = (title, icon, color, s, rows) => {
+    const value = liveValues()[s];
+    const energy = key => html("td", {}, known(live?.[key]) ? number(live[key], 1) : "–");
+    return html("article", { class: "card" }, html("h2", {}, title), html("div", { class: "body" },
+      html("iconify-icon", { icon, style: `color:var(--${color})` }),
+      html("div", { class: "now" }, html("b", {}, format(s, value)), " ", html("span", {}, direction(s, value))),
+      html("table", {},
+        html("tr", {}, html("th", {}, "kWh"), html("th", {}, "Today"), html("th", {}, "Total")),
+        ...rows.map(([label, today, total]) =>
+          html("tr", {}, html("th", {}, label), energy(today), energy(total))))));
+  };
+  // Models that can't sell back have no export sensors.
+  const exports = live && "export_today" in live;
+  cards.replaceChildren(
+    card("Solar Yield", "mdi:solar-power-variant", "pv", 0, [["Yield", "pv_today", "pv_total"]]),
+    card("Battery", "mdi:battery-high", "battery", 1, [
+      ["Discharged", "battery_discharged_today", "battery_discharged_total"],
+      ["Charged", "battery_charged_today", "battery_charged_total"]]),
+    card(exports ? "Feed-in Energy / Import" : "Grid Import", "mdi:transmission-tower", "grid", 2, [
+      ...(exports ? [["Exported", "export_today", "export_total"]] : []),
+      ["Imported", "import_today", "import_total"]]),
+    card("Consumption", "mdi:home-lightning-bolt", "load", 3, [["Used", "load_today", "load_total"]]));
+}
+
+function drawStatus() {
+  const state = !live?.online ? "Offline" : live.fault ? "Error" : live.warning ? "Notice" : "Normal";
+  if (status.dataset.state === state) return;
+  status.dataset.state = state;
+  status.title = live && !live.online ? "The inverter isn't answering" : "";
+  status.replaceChildren(html("i"), state);
+}
+
+function drawLegend() {
+  SERIES[4].name = live && "generator_power" in live ? "AC couple/Generator" : "AC couple";
+  liveValues().forEach((value, s) => {
+    legendItems[s].name.textContent = SERIES[s].name;
+    legendItems[s].value.textContent = format(s, value);
+    legendItems[s].way.textContent = direction(s, value);
+  });
+}
+
+// ---- Graph ----
+// Power on top and SOC in its own strip below, sharing one time axis.
+const LEFT = 46, RIGHT = 12, POWER_TOP = 14, POWER_HEIGHT = 230, SOC_TOP = 278, SOC_HEIGHT = 70, HEIGHT = 372;
+let scale = null; // set by drawChart: { start, x, y: one function per series }
+
+function drawChart() {
+  const width = Math.max(chart.clientWidth, 300);
+  const end = Date.now(), start = end - DAY;
+  const x = time => LEFT + (time - start) / DAY * (width - LEFT - RIGHT);
+  const shown = SERIES.map((_, s) => s).filter(s => !hidden.has(s));
+
+  // Power range: round steps, always with 0 in it.
+  const all = points.flatMap(p => shown.filter(s => s !== SOC).map(s => p.values[s])).filter(known);
+  const low = Math.min(0, ...all), high = Math.max(1000, ...all);
+  const step = [250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 50000, 100000].find(n => (high - low) / n <= 6) ?? 200000;
+  const bottom = Math.floor(low / step) * step, top = Math.ceil(high / step) * step;
+  const yPower = w => POWER_TOP + (top - w) / (top - bottom) * POWER_HEIGHT;
+  const ySoc = percent => SOC_TOP + (100 - percent) / 100 * SOC_HEIGHT;
+  scale = { x, y: SERIES.map((_, s) => s === SOC ? ySoc : yPower) };
+
+  const grid = svg("g");
+  const label = (text, px, py, anchor) => grid.append(svg("text", { x: px, y: py, "text-anchor": anchor }, text));
+  const rule = (y, zero) => grid.append(svg("line", { class: zero ? "zero" : "tick", x1: LEFT, x2: width - RIGHT, y1: y, y2: y }));
+  for (let w = bottom; w <= top; w += step) {
+    rule(yPower(w), w === 0);
+    label(`${number(w / 1000, step % 1000 ? (step % 500 ? 2 : 1) : 0)} kW`, LEFT - 6, yPower(w) + 4, "end");
+  }
+  for (const percent of [0, 50, 100]) {
+    rule(ySoc(percent), percent === 0);
+    label(`${percent} %`, LEFT - 6, ySoc(percent) + 4, "end");
+  }
+  // Local clock hours, further apart on a narrow screen.
+  const hours = width < 520 ? 6 : 3;
+  const tick = new Date(start);
+  tick.setMinutes(0, 0, 0);
+  for (tick.setHours(tick.getHours() + 1); tick <= end; tick.setHours(tick.getHours() + 1)) {
+    if (tick.getHours() % hours) continue;
+    const px = x(tick.getTime());
+    grid.append(svg("line", { class: "tick", x1: px, x2: px, y1: SOC_TOP + SOC_HEIGHT, y2: SOC_TOP + SOC_HEIGHT + 4 }));
+    if (px > LEFT + 14 && px < width - RIGHT - 14) label(clock(tick, { hour: "numeric" }), px, HEIGHT - 6, "middle");
+  }
+
+  const lines = shown.map(s => {
+    let d = "", pen = false;
+    for (const point of points) {
+      const value = point.values[s];
+      if (!known(value) || point.time < start) { pen = false; continue; }
+      const at = `${x(point.time).toFixed(1)} ${scale.y[s](value).toFixed(1)}`;
+      // "h0" after a move draws a dot, so a lone point between two gaps still shows.
+      d += pen ? `L${at}` : `M${at}h0`;
+      pen = true;
+    }
+    return svg("path", { class: `s-${SERIES[s].key}`, d, "stroke-dasharray": SERIES[s].dash ?? "none" });
+  });
+  const cross = svg("line", { class: "cross", y1: POWER_TOP, y2: SOC_TOP + SOC_HEIGHT, visibility: "hidden" });
+  chart.setAttribute("viewBox", `0 0 ${width} ${HEIGHT}`);
+  chart.setAttribute("height", HEIGHT);
+  chart.replaceChildren(grid, ...lines, cross);
+  if (focused) showTip(focused);
+}
+
+function drawNote() {
+  const text = [];
+  if (points.length < Math.floor(DAY / interval)) {
+    text.push(points.length ? "History starts when the device last restarted." :
+      `The first point appears about ${interval / 60000} minutes after the device starts.`);
+  }
+  text.push("Battery is above zero when discharging.",
+    live && "export_power" in live ? "Grid is above zero when exporting." : "Grid is below zero when importing.");
+  note.textContent = text.join(" ");
+}
+
+function drawTable() {
+  if (table.hidden) return;
+  const rows = points.filter((_, i) => (points.length - 1 - i) % Math.round(3600e3 / interval) === 0).reverse();
+  table.replaceChildren(html("table", {},
+    html("thead", {}, html("tr", {}, html("th", {}, "Time"), ...SERIES.map((series, s) =>
+      html("th", {}, `${series.name} (${s === SOC ? "%" : "W"})`)))),
+    html("tbody", {}, ...rows.map(point => html("tr", {}, html("td", {}, clock(point.time)),
+      ...point.values.map(value => html("td", {}, known(value) ? number(value) : "–")))))));
+}
+
+// Crosshair and tooltip: the nearest point to the mouse, or the arrow keys.
+let focused = null;
+function showTip(point) {
+  const cross = chart.querySelector(".cross");
+  focused = point && scale ? point : null;
+  tip.hidden = !focused;
+  cross?.setAttribute("visibility", focused ? "visible" : "hidden");
+  if (!focused) return;
+  const px = scale.x(point.time);
+  cross.setAttribute("x1", px);
+  cross.setAttribute("x2", px);
+  tip.replaceChildren(html("b", {}, clock(point.time)), ...SERIES.map((_, s) => s).filter(s => !hidden.has(s)).map(s =>
+    html("div", {}, swatch(s), html("b", {}, format(s, point.values[s])),
+      html("span", {}, [SERIES[s].name, direction(s, point.values[s])].filter(Boolean).join(", ")))));
+  const inPanel = chart.getBoundingClientRect(), outer = panel.getBoundingClientRect();
+  const left = inPanel.left - outer.left + px;
+  const flip = left + tip.offsetWidth + 24 > panel.clientWidth;
+  tip.style.left = `${Math.max(4, flip ? left - tip.offsetWidth - 12 : left + 12)}px`;
+  tip.style.top = `${inPanel.top - outer.top + POWER_TOP}px`;
+}
+chart.addEventListener("pointermove", event => {
+  if (!scale || !points.length) return;
+  const px = event.clientX - chart.getBoundingClientRect().left;
+  showTip(points.reduce((a, b) => Math.abs(scale.x(b.time) - px) < Math.abs(scale.x(a.time) - px) ? b : a));
+});
+chart.addEventListener("pointerleave", () => showTip(null));
+chart.addEventListener("blur", () => showTip(null));
+chart.addEventListener("keydown", event => {
+  const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (!move || !points.length) return;
+  event.preventDefault();
+  const from = focused ? points.indexOf(focused) : points.length - (move < 0 ? 0 : 1);
+  showTip(points[Math.min(points.length - 1, Math.max(0, from + move))]);
+});
+
+// ---- Updates ----
+async function get(path) {
+  const response = await fetch(path, { signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw Error(`${path}: ${response.status}`);
+  return response;
+}
+async function refreshLive() {
+  try {
+    live = await (await get("/webui/live")).json();
+  } catch {
+    live = null;
+  }
+  drawCards();
+  drawStatus();
+  drawLegend();
+  drawNote();
+}
+async function refreshHistory() {
+  try {
+    const time = focused?.time;
+    parseHistory(await (await get("/webui/history")).arrayBuffer());
+    // Keep the tooltip on the same moment.
+    if (time) focused = points.find(p => Math.abs(p.time - time) < interval / 2) ?? null;
+  } catch (error) {
+    console.error("No history:", error);
+  }
+  drawChart();
+  drawNote();
+  drawTable();
+}
+// Not while the page is in a background tab, and again as soon as it's back.
+const every = (ms, refresh) => {
+  setInterval(() => document.hidden || refresh(), ms);
+  document.addEventListener("visibilitychange", () => document.hidden || refresh());
+};
+
+// ---- Start ----
+await import("/webui/app.js"); // ESPHome's v3 interface
+const app = document.querySelector("esp-app");
+await app.updateComplete;
+app.shadowRoot.querySelector("main").before(overview);
+new ResizeObserver(() => { if (chart.clientWidth) drawChart(); }).observe(panel);
+await refreshLive();
+await refreshHistory();
+every(15e3, refreshLive);
+every(60e3, refreshHistory);

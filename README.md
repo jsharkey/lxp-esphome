@@ -64,6 +64,25 @@ If the device can't join your Wi-Fi (for example after the password changes), it
 hotspot named after itself.  Join it with the old Wi-Fi password and a captive portal lets you
 enter new Wi-Fi details, so there's no need to take it off the inverter to reflash.
 
+### Web interface
+
+The device can also serve its own web page, with every entity and setting, and an overview in
+the style of the EG4 Monitor Center: PV, battery, grid and load, now, today and in total, and a
+graph of the last 24 hours.  Everything comes from the device, so it works without internet.  It's off
+by default, and then none of it is in the firmware.  To turn it on:
+
+1. Set `web_password` in `common/secrets.yaml`.  The page can change every inverter setting, so it
+   asks for a login: user `admin` and this password.
+1. Set `web_interface: true` in `common/common.yaml`, or for one build only:
+
+   ```
+   esphome -s web_interface true run 18kpv/18kpv.yaml
+   ```
+
+Then open the device's address, for example `http://18kpv.local`.  To change the colors, edit the
+variables at the top of `common/webui/webui.css` and flash again.  The graph's history is kept in RAM, so
+it starts over when the device restarts.  More in [DETAILS.md](DETAILS.md#web-interface).
+
 Each model has its own directory, and `common/` holds the packages they share:
 `common.yaml` (API, OTA, Wi-Fi, and the inverter clock, which is HR 12-14 on every
 model), `common_generator.yaml` (the generator entities), `common_grid.yaml` (the grid entities), `common_eps.yaml` (the EPS entities), `common_pv.yaml` (the PV entities), `common_battery.yaml` and `common_battery_pack.yaml`

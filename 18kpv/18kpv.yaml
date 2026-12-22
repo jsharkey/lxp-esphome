@@ -49,7 +49,18 @@ esphome:
 
 packages:
   hardware: !include ../common/m5stack-atom-tail485.yaml
-  common: !include ../common/common.yaml
+  common: !include
+    file: ../common/common.yaml
+    vars:
+      # What the optional web interface shows as the load, which differs by model.
+      webui_load_power: Pload
+      webui_load_today: Eload_day
+      webui_load_total: Eload_all
+      # Published here, internal on the other models.
+      webui_export_power: Ptogrid
+      webui_export_today: Etogrid_day
+      webui_export_total: Etogrid_all
+      webui_generator_power: GenPower
   eps: !include ../common/common_eps.yaml
   battery: !include ../common/common_battery.yaml
   generator: !include
