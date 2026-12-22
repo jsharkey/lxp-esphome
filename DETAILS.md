@@ -111,7 +111,7 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 Each model has its own directory, with its config split in three so no one file gets unwieldy.
 The files every model shares are in `common/`.  `12000xp/12000xp.yaml` is the
 one you build; its `packages:` block folds in the other two, plus the shared `common/common.yaml`,
-`common/common_generator.yaml` and `common/m5stack-atom-tail485.yaml`:
+`common/common_generator.yaml`, `common/common_battery.yaml` and `common/m5stack-atom-tail485.yaml`:
 
 * `12000xp/12000xp_ir.yaml`: the input-register (telemetry) entities on `inverter_1`, and the
   template entities built from them.
@@ -124,6 +124,10 @@ one you build; its `packages:` block folds in the other two, plus the shared `co
 * `common/common_generator.yaml`, shared by every model: all the generator entities.  Each model YAML's
   `generator:` package sets the values that differ, such as the ranges, and which entities it
   publishes; the rest stay internal there.
+* `common/common_battery.yaml`, shared by every model: reads the per-pack battery registers, and includes
+  `common/common_battery_pack.yaml` (one pack's sub-device and entities) once per pack.
+  `total_battery_packs` in `common/secrets.yaml` sets how many; changing it means flashing again.  A pack
+  that hasn't been found for about 5 minutes goes to unknown, and its device stays.
 
 `18kpv/` and `6000xp/` are split the same way.  Ids are shared across the three files, so a template in
 one can read an entity in another.  Take the model's directory and `common/` together,

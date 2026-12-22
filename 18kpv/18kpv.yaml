@@ -16,8 +16,10 @@
 # registers may be read, but only by internal entities, which Home Assistant never sees
 # (rule 18): the hrNNN_internal copies that published entities need for read-modify-write,
 # and the entities in a shared file that only other models publish.  The 18kPV answers
-# IR 186-499 with zeros and IR 500-4999 with an exception, so nothing here reads IR 500 or
-# above (rule 16), and the per-pack BMS bank at IR 5000+ isn't read (rule 3a).
+# IR 186-499 with zeros and IR 500-4999 with an exception, so nothing here reads that
+# range (rule 16).
+# The per-pack battery sub-devices in ../common/common_battery.yaml are the exception, by
+# user override (rule 3a).
 #
 # Settings are on a second controller, polled every 5 minutes, at boot, when the
 # inverter comes back online and after every write.  Fields packed into a shared
@@ -45,6 +47,7 @@ esphome:
 packages:
   hardware: !include ../common/m5stack-atom-tail485.yaml
   common: !include ../common/common.yaml
+  battery: !include ../common/common_battery.yaml
   generator: !include
     file: ../common/common_generator.yaml
     vars:
