@@ -809,11 +809,12 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: Generator input-power cap. **Unit differs by model:** whole watts on the 12000XP
     #       (default 15000, max 15000 single / 65534 parallel) and 6000XP (0-7370 W); **0.1 kW** on
-    #       the 18kPV (default 12.0 kW), where any word is accepted and the ARM raises warning bit 10
-    #       (`AC over load`) after 60 s of generator power above the setting + 500 W. The 12000XP
-    #       and 6000XP ARMs have no such check. All three push it to the DSP (the 18kPV only in
-    #       generator or Micro-grid mode). The "90 % of the generator" behaviour the manuals
-    #       describe is not traced.
+    #       the 18kPV (default 12.0 kW), where any word is accepted and the ARM raises warning bit
+    #       10 (`AC over load`) after 60 s of generator power above the setting + 500 W. The
+    #       12000XP and 6000XP give no warning: their DSPs hold AC charging to 95 % of the setting
+    #       minus the load, and with Generator Boost on (HR 179 bit 8) add battery/PV power to hold
+    #       the generator at the setting. With boost off, load above the setting is not limited.
+    #       The 18kPV's DSP is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
     # note: Range 0-7370 W, what the factory accepts (a runtime limit boot sets to 7370; the manual's
     #       top is 7369)
@@ -1904,9 +1905,9 @@ switch:
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: Generator boost enable: lets PV and battery supplement the generator. 12000XP and 6000XP
-    #       (bit 8); the 18kPV stores it but no LCD field shows it. The boost behaviour itself is
-    #       not traced.
+    # what: Generator boost enable: lets PV and battery supplement the generator. 12000XP and
+    #       6000XP (bit 8); the 18kPV stores it but no LCD field shows it. On the 12000XP and
+    #       6000XP, the DSP then adds inverter power whenever the generator would exceed HR 177.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
     # note: Other ESPHome projects may have labeled this FunctionEn2_GenPeakShaving
     id: GenBoostEn
