@@ -38,6 +38,7 @@
 # ../common/common_battery.yaml has the battery entities, input and holding registers alike, and
 # the per-pack sub-devices.
 # ../common/common_pv.yaml has the PV entities, input and holding registers alike.
+# ../common/common_ac_couple.yaml has the AC couple entities, input and holding registers alike.
 # ../common/common_ac_first.yaml is left out on purpose: the 18kPV has no AC First windows.
 
 esphome:
@@ -167,6 +168,16 @@ packages:
       ChgFirstSOCLimit_max: 100
       PVChgFirstStopVolt_min: 48.0
       PVChgFirstStopVolt_max: 59.0
+  ac_couple: !include
+    file: ../common/common_ac_couple.yaml
+    vars:
+      # Values for this model.
+      ACInputType_b2_name: 'AC couple enabled'
+      ACCoupleStartSOC_max: 100
+      ACCoupleEndSOC_max: 255
+      ACCoupleStartVolt_max: 59.5
+      ACCoupleEndVolt_min: 61.5
+      ACCoupleEndVolt_max: 80
   ir: !include 18kpv_ir.yaml
   hr: !include 18kpv_hr.yaml
 

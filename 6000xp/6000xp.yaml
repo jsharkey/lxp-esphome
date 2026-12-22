@@ -36,6 +36,7 @@
 # ../common/common_battery.yaml has the battery entities, input and holding registers alike, and
 # the per-pack sub-devices.
 # ../common/common_pv.yaml has the PV entities, input and holding registers alike.
+# ../common/common_ac_couple.yaml has the AC couple entities, input and holding registers alike.
 # ../common/common_ac_first.yaml has the AC First entities, input and holding registers alike.
 
 esphome:
@@ -133,6 +134,19 @@ packages:
       PVChgFirstStopVolt_min: 40.0
       PVChgFirstStopVolt_max: 59.5
   ac_first: !include ../common/common_ac_first.yaml
+  ac_couple: !include
+    file: ../common/common_ac_couple.yaml
+    vars:
+      # Published here; the other entities in the file that vary by model stay internal.
+      Eaccouple_day_internal: false
+      Eaccouple_all_internal: false
+      # Values for this model.
+      ACInputType_b2_name: 'AC couple active'
+      ACCoupleStartSOC_max: 101
+      ACCoupleEndSOC_max: 101
+      ACCoupleStartVolt_max: 59
+      ACCoupleEndVolt_min: 40
+      ACCoupleEndVolt_max: 59
   ir: !include 6000xp_ir.yaml
   hr: !include 6000xp_hr.yaml
 
