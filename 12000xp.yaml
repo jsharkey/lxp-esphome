@@ -11,10 +11,10 @@
 # firmware trace and the field's 12000XP rating.
 # The lxp-firmware commit it matches is MAPPING.md's analysis-base.
 #
-# Only fields rated high or very high on the 12000XP are in these files at all
-# (rule 3).  Registers below that bar aren't read, so ESPHome splits its reads
-# around the gaps (rule 18).  The exceptions are the internal hrNNN_internal copies
-# that published entities need for read-modify-write.
+# Only fields rated high or very high on the 12000XP are published (rule 3).  Other
+# registers may be read, but only by internal entities, which Home Assistant never sees
+# (rule 18): the hrNNN_internal copies that published entities need for read-modify-write,
+# and the entities in a shared file that only other models publish.
 #
 # Settings are on a second controller, polled every 5 minutes, at boot, when the
 # inverter comes back online and after every write.  Fields packed into a shared
@@ -26,6 +26,7 @@
 # built from them, 12000xp_hr.yaml the holding-register (settings) ones, and this
 # file the bus, controllers, scripts and the entities that are neither.  The board
 # and UART are in m5stack-atom-tail485.yaml; network and the clock in common.yaml.
+# common_generator.yaml has the generator entities, input and holding registers alike.
 
 esphome:
   name: 12000xp
@@ -40,6 +41,27 @@ esphome:
 packages:
   hardware: !include m5stack-atom-tail485.yaml
   common: !include common.yaml
+  generator: !include
+    file: common_generator.yaml
+    vars:
+      # Published here; the other entities in the file that vary by model stay internal.
+      GenVoltL1N_internal: false
+      GenVoltL2N_internal: false
+      stSysEnable_GenChargeType_internal: false
+      # Values for this model.
+      GenRatePower_unit: 'W'
+      GenRatePower_max: 15000
+      GenRatePower_step: 1
+      GenRatePower_multiply: 1
+      GenChgStartVolt_min: 38.4
+      GenChgStartVolt_max: 51.9
+      GenChgEndVolt_min: 48
+      GenChgStartSOC_min: 1
+      GenChgStartSOC_max: 90
+      GenChgEndSOC_min: 20
+      MaxGenChgBatCurr_min: 1
+      MaxGenChgBatCurr_max: 250
+      GenCoolTime_min: 0
   ir: !include 12000xp_ir.yaml
   hr: !include 12000xp_hr.yaml
 

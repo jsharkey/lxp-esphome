@@ -13,9 +13,9 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   chose for the field from all its sources, a `via:` link to its doc in
   [`docs/wiring/ARM-UART5-dongle/`](https://github.com/jsharkey/lxp-firmware/tree/main/docs/wiring/ARM-UART5-dongle)
   (where the evidence and the rating are), and any `note:` on how it's mapped.
-* Only fields rated **high** or **very high** on the 12000XP are in the file at all.  Lower-rated
-  registers aren't read, so ESPHome splits its reads around the gaps.  The only internal entities
-  are the `hrNNN_internal` copies of packed settings registers.
+* Only fields rated **high** or **very high** on the 12000XP are published.  Lower-rated registers
+  are read only by internal entities, which Home Assistant never sees: the `hrNNN_internal` copies
+  of packed settings registers, and the generator entities that only other models publish.
 * Holding registers (settings) are read by a second `modbus_controller` (`inverter_1_hold`)
   every 5 minutes, at boot and when the inverter comes back online.  After every write both
   controllers (settings and telemetry) are read at once, without waiting for their next
@@ -50,6 +50,8 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
 * Telemetry the inverter's own home screen shows is a normal sensor; everything else is in the
   `diagnostic` category.  So on the 12000XP the energy counters are diagnostic (its home screen
   shows none), while on the 18kPV the PV, charge, export and consumption energies are normal.
+  The generator voltages (total, L1-N and L2-N) and *Generator frequency* are diagnostic on every
+  model, by choice.
 
 ## EG4 18kPV
 
@@ -106,8 +108,8 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 ## File layout
 
 Each model's config is split in three, so no one file gets unwieldy.  `12000xp.yaml` is the
-one you build; its `packages:` block folds in the other two, plus the shared `common.yaml` and
-`m5stack-atom-tail485.yaml`:
+one you build; its `packages:` block folds in the other two, plus the shared `common.yaml`,
+`common_generator.yaml` and `m5stack-atom-tail485.yaml`:
 
 * `12000xp_ir.yaml`: the input-register (telemetry) entities on `inverter_1`, and the
   template entities built from them.
@@ -117,6 +119,9 @@ one you build; its `packages:` block folds in the other two, plus the shared `co
   few entities that are neither (WiFi signal).
 * `common.yaml`, shared by every model: API, OTA, Wi-Fi and the inverter clock (HR 12-14):
   its daily sync and *Force sync time*.
+* `common_generator.yaml`, shared by every model: all the generator entities.  Each model YAML's
+  `generator:` package sets the values that differ, such as the ranges, and which entities it
+  publishes; the rest stay internal there.
 
 `18kpv.yaml` and `6000xp.yaml` are split the same way.  Ids are shared across the three files, so a template in
-one can read an entity in another.  Copy all three (and `common.yaml` and `m5stack-atom-tail485.yaml`) when you take a config.
+one can read an entity in another.  Copy all three (and `common.yaml`, `common_generator.yaml` and `m5stack-atom-tail485.yaml`) when you take a config.

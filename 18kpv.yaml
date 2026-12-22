@@ -12,12 +12,12 @@
 # cites every source, the firmware trace and the field's 18kPV rating.
 # The lxp-firmware commit it matches is MAPPING.md's analysis-base.
 #
-# Only fields rated high or very high on the 18kPV are in these files at all (rule 3).
-# Registers below that bar aren't read, so ESPHome splits its reads around the gaps
-# (rule 18).  The exceptions are the internal hrNNN_internal copies that published
-# entities need for read-modify-write.  The 18kPV answers IR 186-499 with zeros and
-# IR 500-4999 with an exception, so nothing here reads past IR 174, and the per-pack
-# BMS bank at IR 5000+ isn't read (MAPPING.md rule 3a).
+# Only fields rated high or very high on the 18kPV are published (rule 3).  Other
+# registers may be read, but only by internal entities, which Home Assistant never sees
+# (rule 18): the hrNNN_internal copies that published entities need for read-modify-write,
+# and the entities in a shared file that only other models publish.  The 18kPV answers
+# IR 186-499 with zeros and IR 500-4999 with an exception, so nothing here reads IR 500 or
+# above (rule 16), and the per-pack BMS bank at IR 5000+ isn't read (rule 3a).
 #
 # Settings are on a second controller, polled every 5 minutes, at boot, when the
 # inverter comes back online and after every write.  Fields packed into a shared
@@ -29,6 +29,7 @@
 # built from them, 18kpv_hr.yaml the holding-register (settings) ones, and this
 # file the bus, controllers, scripts and the entities that are neither.  The board
 # and UART are in m5stack-atom-tail485.yaml; network and the clock in common.yaml.
+# common_generator.yaml has the generator entities, input and holding registers alike.
 
 esphome:
   name: 18kpv
@@ -43,6 +44,27 @@ esphome:
 packages:
   hardware: !include m5stack-atom-tail485.yaml
   common: !include common.yaml
+  generator: !include
+    file: common_generator.yaml
+    vars:
+      # Published here; the other entities in the file that vary by model stay internal.
+      GenPower_internal: false
+      Egen_day_internal: false
+      Egen_all_internal: false
+      # Values for this model.
+      GenRatePower_unit: 'kW'
+      GenRatePower_max: 21.6
+      GenRatePower_step: 0.1
+      GenRatePower_multiply: 10
+      GenChgStartVolt_min: 40
+      GenChgStartVolt_max: 54
+      GenChgEndVolt_min: 42
+      GenChgStartSOC_min: 0
+      GenChgStartSOC_max: 99
+      GenChgEndSOC_min: 11
+      MaxGenChgBatCurr_min: 0
+      MaxGenChgBatCurr_max: 250
+      GenCoolTime_min: 0.1
   ir: !include 18kpv_ir.yaml
   hr: !include 18kpv_hr.yaml
 

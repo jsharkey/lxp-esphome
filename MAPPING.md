@@ -32,9 +32,10 @@ Each rule is marked:
    rating is never evidence for another, and neither is its manual
    ([provenance.md](https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/provenance.md)).
 
-3. **Only high and very high make it in** (current). A field enters the YAML only if its rating on that
-   model is **high** or **very high**. Medium, low, conflict and unrated
-   fields stay out.
+3. **Only high and very high are published** (current). A field reaches Home
+   Assistant only if its rating on that model is **high** or **very high**.
+   Medium, low, conflict and unrated fields aren't published. They may still be
+   read by an entity that is `internal: true` (rule 18).
    - A **user override** in the analysis counts at its leading rating, e.g.
      IR 153 *high (user override, provisional …)* is in, and IR 170 *low (user
      override …)* is out. Say "provisional" in the entity's comment.
@@ -82,11 +83,12 @@ Each rule is marked:
      point at the doc's 18kPV section, and in the 6000XP files
      `#6000xp`. If a field draws on several docs, give
      one `via:` line for each.
-   - An entity every model shares lives in `common.yaml` (today no register
-     entity does; the clock sync there only writes HR 12-14), and gives one `via:` line per model: the plain
-     path for the 12000XP, then the `#18kpv` and `#6000xp`
-     ones. It has to pass rule 3 on each model that includes it, or carry a
-     comment saying where it doesn't.
+   - Entities several models share live in a shared file: `common.yaml` (the
+     clock sync, which only writes HR 12-14) or one `common_<group>.yaml` per
+     group (rule 4a). They give one `via:` line for each model that publishes
+     them: the plain path for the 12000XP, then the `#18kpv` and `#6000xp`
+     ones. A `note:` that holds for one model only starts with that model
+     (`note: 6000XP: ...`).
    - The rating isn't repeated in the comment: rule 3 decides whether the entity
      is in the file at all, and `via:` leads to the doc's section for that
      model, where the rating and its reasons are. A user override is the
@@ -101,6 +103,33 @@ Each rule is marked:
    - For a one-line `{...}` entity, put the block directly above its line.
    - For a template entity, `via:` names the doc of the register(s) it's built
      from.
+
+4a. **A shared group keeps all its entities in one file** (current, owner decision
+   2026-12). `common_<group>.yaml` (today `common_generator.yaml`) holds every
+   entity of the group, for every model, including the ones only some models
+   publish. What differs comes from the `vars:` of the package in each model YAML,
+   named `<id>_<key>`:
+
+   - `<id>_internal` is `internal:` on an entity that not every model publishes. It
+     defaults to `true` in the shared file, and a model sets it to `false` only
+     where the field passes rule 3 there. So a new model, or a forgotten line,
+     hides an entity and never publishes an unproven one. A `note:` says where it's
+     published, and why it's internal elsewhere.
+   - A range, unit, step or the like (`GenChgStartVolt_max`,
+     `GenRatePower_unit`) has no default, so a model never takes another model's
+     value (rule 2). Leaving out a number fails the build, but a
+     missing unit only prints an *is undefined* warning, so read the output of
+     `esphome config`. Set them for an internal entity too.
+   - A field that means something else on one model, and is published there, is a
+     separate entity in that model's own file (18kPV `VacS_lo`). If the other
+     models publish the register from the shared file, that one is internal there.
+   - A register that only repeats another one is left out, even at high, with a
+     `note:` on the one we keep: IR 13 `VacS` on the 12000XP and 6000XP is the
+     same RAM as IR 121 `GenVolt`.
+   - A field that also controls something outside the group on one model stays in
+     that model's own file, with a `note:` in both files: the 18kPV's HR 179 bit 9
+     (`ACChgOperatingMode`) selects for grid and generator charging alike, so it's
+     in `18kpv_hr.yaml`, not `common_generator.yaml`.
 
 ## Naming
 
@@ -305,10 +334,11 @@ Neither do `datetime` entities (rule 14).
      *end*): *AC charge based on* (HR 120 bits 1-3; 18kPV HR 179
      `ACChgOperatingMode`), *Battery discharge control based on* (HR 120 bits
      4-5; 18kPV HR 179 `DischgOperatingMode`), *Generator charge based on* (HR
-     120 bit 7). Smart load (HR 213-216) and AC couple (HR 220-223) have no
-     selector of their own: on the 12000XP they follow *Battery discharge control
-     based on* (traced), so there is no *Smart load based on*. Don't publish a
-     second select for the same bits.
+     120 bit 7). The 18kPV has no separate generator selector: `ACChgOperatingMode`
+     covers both grid and generator charging there. Smart load (HR 213-216) and AC
+     couple (HR 220-223) have no selector of their own: on the 12000XP they
+     follow *Battery discharge control based on* (traced), so there is no *Smart
+     load based on*. Don't publish a second select for the same bits.
    - **Options say *SOC* or *Voltage*.** A select's options name the quantity
      plainly, not as the screen abbreviates it (`Use Vol`, `Use Bat V`,
      `Voltage (VOL)`, `Use SOC %`, `According to Bat SOC`): *SOC*, *Voltage*,
@@ -507,6 +537,13 @@ Neither do `datetime` entities (rule 14).
     `diagnostic`. Settings are `config` (rule 12). The source is each model's own
     home column in `fields.md` (`12000XP home` / `18kPV home` / `6000XP home`): its leading `yes`
     or `no`, user overrides included.
+    - **User override:** the generator voltages and frequency, `GenVolt` (IR 121),
+      `GenFreq` (IR 122) and `GenVoltL1N` / `GenVoltL2N` (IR 195-196), are
+      `diagnostic` on every model (owner decision 2026-12), although `fields.md`
+      says *yes* for `GenVolt` and `GenFreq` on the 12000XP and for `GenFreq` and
+      the two leg voltages on the 6000XP. One value for all three
+      keeps them out of the per-model `vars:` (rule 4a). It's not a mistake: don't
+      change them back from the home column.
     - A field split by bits or bytes is judged per part (SOC is on the 12000XP
       home page, SOH, the other byte of IR 5, isn't).
     - A calculated entity takes the category of the value it stands for: normal
@@ -526,6 +563,15 @@ Neither do `datetime` entities (rule 14).
     a mirror of another register), or whose write range the
     analysis doesn't prove on that model, stays a read-only `diagnostic` sensor. Writes go through
     the edit queue (rule 15).
+    - **User overrides of the range** (owner decisions 2026-12): the manual's limit
+      is used where the factory accepts far more than makes sense. Don't widen
+      these back to the analysis range:
+
+      | setting | model | our maximum | factory accepts | source of ours |
+      |---|---|---|---|---|
+      | `GenRatePower` (HR 177) | 18kPV | 21.6 kW | any word | generator input limit, manual v2.4.2 |
+      | `MaxGenChgBatCurr` (HR 198) | 18kPV | 250 A | 4000 A | *Max. charge/discharge current*, manual v2.7.6 p.2 |
+      | `GenChgStartVolt` (HR 194) | 6000XP | 52 V | up to HR 195 (59 V) | setting 25, manual p.47 |
 
 13. **Bitfields are split into single entities** (current). A register that
     packs several fields (flag words, 2-bit enums, hour/minute bytes, fan bytes)
@@ -592,23 +638,31 @@ Neither do `datetime` entities (rule 14).
 
 ## Reads
 
-16. **Read the 18kPV only where it serves data** (current). The 18kPV answers
-    IR 186-499 with zeros and IR 500-4999 with an exception, so nothing reads
-    there. The per-pack BMS bank at IR 5000+ isn't read on any model (rule 3a).
+16. **Never read where the inverter answers with an exception** (current). An
+    exception fails the whole read, so the good registers next to it are lost
+    too. This holds for internal entities as well. The 18kPV answers IR 500-4999
+    with an exception, so nothing reads there. The per-pack BMS bank at IR 5000+
+    isn't read on any model (rule 3a). The 18kPV answers IR 186-499 with zeros:
+    nothing is published from there, but an internal entity may read it.
 
 17. **A read is at most 125 registers** (current). That's ESPHome's limit. The
     factory serves up to 127.
 
-18. **Only read what passes rule 3; gaps in reads are fine** (current). This
-    replaces "read everything as `internal: true` to keep the reads few and
-    large". A register that isn't high or very high on that model isn't in the
-    YAML at all, not even as internal, so ESPHome splits its reads around the
-    gaps.
-    - The exceptions are an internal helper (`hrNNN_internal`, `irNNN_internal`) that a
-      published entity needs, for read-modify-write or as a template source,
-      and a term of a traced firmware equation (rule 20). Each is read only
-      for that.
-    - Don't add `reuse_previous_range` or filler entities to bridge a gap.
+18. **Internal entities may quietly read what rule 3 keeps out** (current, owner
+    decision 2026-12). A register that isn't high or very high on that model may
+    be read, as long as the entity is `internal: true` there. ESPHome never
+    announces an internal entity to Home Assistant or sends its states, and Home
+    Assistant can't write to it.
+    - Use it for the entities of a shared file that only other models publish
+      (rule 4a), for an internal helper (`hrNNN_internal`, `irNNN_internal`) that
+      a published entity needs, for read-modify-write or as a template source, and
+      for a term of a traced firmware equation (rule 20).
+    - `disabled_by_default: true` isn't enough: Home Assistant is told about those.
+    - Don't build a published entity from an internal one that fails rule 3,
+      except as rule 20 allows, and don't write to one.
+    - The model has to serve the register without an exception (rule 16).
+    - Gaps in reads are fine: don't add `reuse_previous_range` or filler entities
+      just to bridge one.
 
 ## Derived values
 
@@ -747,7 +801,8 @@ Neither do `datetime` entities (rule 14).
 The YAMLs were last brought in line with lxp-firmware `main` at:
 
     analysis-base: e80149a
-    ahead of base: 8cc7318, 2c982ab, be4810f (HR 177: 18kPV unit and writes, over-limit warning, XP DSP behaviour)
+    ahead of base: 8cc7318, 2c982ab, be4810f (HR 177: 18kPV unit and writes, over-limit warning, XP DSP behaviour),
+                   159ae27 (generator boost, cool time, leg voltages, 18kPV generator charge selector)
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 An `ahead of base:` line lists later commits already applied out of turn, so
@@ -790,9 +845,6 @@ rating across high. For that commit, compare ratings and units, not text.
   Should a battery-type rating count at its lithium value, or should the field
   go (or get a lead-acid-style marking)?
 
-- **6000XP IR 195/196:** rated high as the generator leg voltages (the LCD's
-  Gen1/Gen2 pages), but the analysis names no field, so `GenVoltL1N` /
-  `GenVoltL2N` are our ids. Name them in `fields.md`?
 - **6000XP lithium type (HR 0 bits 10-14):** the brand values are medium (2, 6,
   8) or in conflict (0, 1), so `6000xp.yaml` has a raw number, not a select.
 - **6000XP fault and warning names:** IR 60-63 have no 6000XP per-bit table, so
