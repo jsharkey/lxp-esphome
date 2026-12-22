@@ -66,7 +66,7 @@ enter new Wi-Fi details, so there's no need to take it off the inverter to refla
 
 Each model has its own directory, and `common/` holds the packages they share:
 `common.yaml` (API, OTA, Wi-Fi, and the inverter clock, which is HR 12-14 on every
-model), `common_generator.yaml` (the generator entities), `common_eps.yaml` (the EPS entities), `common_battery.yaml` and `common_battery_pack.yaml`
+model), `common_generator.yaml` (the generator entities), `common_eps.yaml` (the EPS entities), `common_pv.yaml` (the PV entities), `common_battery.yaml` and `common_battery_pack.yaml`
 (a Home Assistant sub-device per battery pack) and `m5stack-atom-tail485.yaml` (board, logger and RS485 UART pins).
 For other hardware, replace the `hardware:` package with your own that provides the same `uart_modbus_inverter_1` id.
 

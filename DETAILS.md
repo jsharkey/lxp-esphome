@@ -111,7 +111,8 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 Each model has its own directory, with its config split in three so no one file gets unwieldy.
 The files every model shares are in `common/`.  `12000xp/12000xp.yaml` is the
 one you build; its `packages:` block folds in the other two, plus the shared `common/common.yaml`,
-`common/common_generator.yaml`, `common/common_eps.yaml`, `common/common_battery.yaml` and
+`common/common_generator.yaml`, `common/common_eps.yaml`, `common/common_pv.yaml`,
+`common/common_battery.yaml` and
 `common/m5stack-atom-tail485.yaml`:
 
 * `12000xp/12000xp_ir.yaml`: the input-register (telemetry) entities on `inverter_1`, and the
@@ -128,6 +129,10 @@ one you build; its `packages:` block folds in the other two, plus the shared `co
 * `common/common_eps.yaml`, shared by every model: the EPS entities that are the same on all of them.
   *EPS nominal voltage* (HR 90), HR 91 and the 18kPV's *Off-grid output* and *Seamless switch* are in
   the model's own `_hr.yaml`.
+* `common/common_pv.yaml`, shared by every model: all the PV entities except *PV off-grid without
+  battery*, which is in `common_eps.yaml`.  The `pv:` package works like `generator:`, and has two
+  switches for whole groups: `supports_pv_charge_priority` and `supports_pv3`, both on for the 18kPV
+  only.
 * `common/common_battery.yaml`, shared by every model: reads the per-pack battery registers, and includes
   `common/common_battery_pack.yaml` (one pack's sub-device and entities) once per pack.
   `total_battery_packs` in `common/secrets.yaml` sets how many; changing it means flashing again.  A pack
