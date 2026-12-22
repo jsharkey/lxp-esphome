@@ -213,7 +213,10 @@ includes are relative.
 
 `common/webui.yaml` uses ESPHome's `web_server`, version 3, with these parts:
 
-* `common/webui/webui.css` (`css_include`): the color scheme, light and dark.
+* `common/webui/webui.css` (`css_include`): the layout and styles.
+* `common/webui/colors-eg4.css` and `colors-lux.css` (`css_url`, served by `lxp_webui`): the color schemes, each light
+  and dark.  `color_scheme` in `dongle.yaml` picks one, and only that one is in the firmware.  For colors of your own,
+  copy one to `colors-<name>.css`, edit it and set `color_scheme: <name>`.
 * `common/webui/webui.js` (`js_include`): the overview and graph, the tabs, and the question before every change.  It also applies `webui.css` inside the
   v3 interface, whose parts a page's stylesheet can't reach.
 * `common/components/lxp_webui`: a small external component that records the history and serves the

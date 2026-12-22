@@ -1,0 +1,50 @@
+/* Color scheme "eg4" (color_scheme in dongle.yaml): the colors of the EG4 Monitor Center.
+
+   light-dark(a, b) is the light and the dark color; the button at the top right of the page
+   switches.  Every colors-*.css sets the same variables, which webui.css uses. */
+
+:root {
+  --bar: light-dark(#48484a, #39393b);        /* header, battery and load titles */
+  --bar-text: #ffffff;
+  --bar-link: #ffffffc0;                      /* the tab that is not open */
+  --bar-icon: #ffffffa0;
+  --connected: #4fce8b;                       /* the dot at the top right */
+  --accent: #ebcc38;                          /* yellow: buttons, PV and grid titles */
+  --accent-text: #1f1f1f;
+  --page: light-dark(#f2f7f8, #1c1c1e);
+  --card: light-dark(#ffffff, #2b2b2d);
+  --line: light-dark(#e2e5e8, #434346);
+  --row: light-dark(#f7f9fa, #313134);        /* every other table row */
+  --text: light-dark(#3f474f, #e8e8ea);
+  --muted: light-dark(#66707a, #a5a8ad);
+  --active: light-dark(#0a9a50, #4fae79);     /* switches and small graphs */
+
+  /* Overview cards */
+  --title-pv: var(--accent);
+  --title-pv-text: var(--accent-text);
+  --title-battery: var(--bar);
+  --title-battery-text: var(--bar-text);
+  --title-grid: var(--accent);
+  --title-grid-text: var(--accent-text);
+  --title-load: var(--bar);
+  --title-load-text: var(--bar-text);
+  --icon-pv: var(--pv);
+  --icon-battery: var(--battery);
+  --icon-grid: var(--grid);
+  --icon-load: var(--load);
+
+  /* Status dot */
+  --normal: #0a9a50;
+  --warning: #cf7239;
+  --fault: #e5546c;
+  --offline: #9b9b9b;
+
+  /* Graph lines: the Monitor Center's hues, with lightness spread so that they stay apart for
+     color-blind readers too */
+  --pv: light-dark(#3b8fd9, #4a9be8);
+  --battery: light-dark(#1a7038, #2a8047);
+  --grid: light-dark(#ee6a66, #e9777d);
+  --load: light-dark(#d9a400, #b39000);
+  --ac: light-dark(#5a35dd, #8466ee);
+  --soc: light-dark(#800080, #c26bc2);
+}

@@ -77,14 +77,16 @@ bool LxpWebUi::canHandle(AsyncWebServerRequest *request) const {
     return false;
   char buffer[AsyncWebServerRequest::URL_BUF_SIZE];
   StringRef url = request->url_to(buffer);
-  return url == "/webui/app.js" || url == "/webui/live" || url == "/webui/history";
+  return url == "/webui/app.js" || url == "/webui/colors.css" || url == "/webui/live" || url == "/webui/history";
 }
 
 void LxpWebUi::handleRequest(AsyncWebServerRequest *request) {
   char buffer[AsyncWebServerRequest::URL_BUF_SIZE];
   StringRef url = request->url_to(buffer);
   if (url == "/webui/app.js") {
-    this->send_app_(request);
+    this->send_gzip_(request, "text/javascript", LXP_WEBUI_APP, LXP_WEBUI_APP_SIZE);
+  } else if (url == "/webui/colors.css") {
+    this->send_gzip_(request, "text/css", LXP_WEBUI_COLORS, LXP_WEBUI_COLORS_SIZE);
   } else if (url == "/webui/live") {
     this->send_live_(request);
   } else {
@@ -92,8 +94,8 @@ void LxpWebUi::handleRequest(AsyncWebServerRequest *request) {
   }
 }
 
-void LxpWebUi::send_app_(AsyncWebServerRequest *request) {
-  auto *response = request->beginResponse(200, "text/javascript", LXP_WEBUI_APP, LXP_WEBUI_APP_SIZE);
+void LxpWebUi::send_gzip_(AsyncWebServerRequest *request, const char *type, const uint8_t *data, size_t size) {
+  auto *response = request->beginResponse(200, type, data, size);
   response->addHeader("Content-Encoding", "gzip");
   request->send(response);
 }

@@ -1,14 +1,14 @@
-// The web interface's own part: the color scheme, the overview cards and the 24-hour graph.
+// The web interface's own part: the styles, the overview cards and the 24-hour graph.
 // ESPHome serves this file as /0.js (js_include) and webui.css as /0.css (css_include).
 
-// ---- Color scheme ----
+// ---- Styles ----
 // The v3 interface keeps its parts in shadow roots, which a page's stylesheet can't reach, so
 // add webui.css to each one as it's created.  This has to happen before the interface loads.
 const theme = new CSSStyleSheet();
 try {
   theme.replaceSync(await (await fetch("/0.css")).text());
 } catch (error) {
-  console.error("No color scheme:", error);
+  console.error("No styles:", error);
 }
 const attachShadow = Element.prototype.attachShadow;
 Element.prototype.attachShadow = function (options) {
@@ -145,7 +145,7 @@ function drawCards() {
     const value = liveValues()[s];
     const energy = key => html("td", {}, known(live?.[key]) ? number(live[key], 1) : "–");
     return html("article", { class: "card" }, html("h2", {}, title), html("div", { class: "body" },
-      html("iconify-icon", { icon, style: `color:var(--${color})`, role: "img", title: way, "aria-label": way || title }),
+      html("iconify-icon", { icon, style: `color:var(--icon-${color})`, role: "img", title: way, "aria-label": way || title }),
       html("div", { class: "now" }, html("span", {}, way ? "" : direction(s, value)), " ", html("b", {}, format(s, value))),
       html("table", {},
         html("tr", {}, html("th", {}, "kWh"), html("th", {}, "Today"), html("th", {}, "Lifetime")),
