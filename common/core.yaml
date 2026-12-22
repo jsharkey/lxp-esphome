@@ -59,9 +59,9 @@ esphome:
 # everything else.  Leave those out; write_holding logs each write to the inverter.
 logger:
   logs:
-    modbus_controller.sensor: INFO
     modbus.number: INFO
     modbus_controller.select: INFO
+    modbus_controller.sensor: INFO
 
 api:
   encryption:
