@@ -15,7 +15,7 @@
 # Each reading has one category on every model, by owner decision (MAPPING.md rule 11).
 #
 # Kept out on purpose: HR 91 EPSFreqSet (on the 18kPV also the rated grid frequency), grid
-# peak-shaving, AC charging from the grid, and HR 59-62; see MAPPING.md rule 4a.
+# peak-shaving, AC charging from the grid (common_ac_charge.yaml), and HR 59-62; see MAPPING.md rule 4a.
 
 defaults:
   ACInputType_human_internal: true
