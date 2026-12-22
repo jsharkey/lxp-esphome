@@ -98,6 +98,31 @@ input[type=range]::-moz-range-track { background: var(--accent); }
   font-size: 12px;
   color: var(--muted);
 }
+/* Fields big enough to tap.  Below 16px, iPhones zoom in on a field when it's tapped. */
+.entity-row input:not([type=range]), .entity-row select {
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 8px;
+  font-family: inherit;
+  font-size: 16px;
+}
+.entity-row select { max-width: 100%; }
+/* A number: the field and its unit, with the limits below. */
+.entity-row > :nth-child(3):has(> .range) { justify-content: flex-end; gap: 6px; line-height: 44px; }
+.entity-row > :nth-child(3) > .range { margin: 4px 0; }
+.range { display: grid; grid-template-columns: 1fr 1fr; }
+.range input { grid-area: 1 / 1 / 2 / 3; width: 104px; text-align: right; }
+.range input:out-of-range { border-color: var(--fault); outline-color: var(--fault); }
+.range label { font-size: 12px; line-height: 1.25; color: var(--muted); white-space: pre; }
+.range label:first-child { text-align: right; }
+.range label:last-child { text-align: left; }
+.range label:first-child::after { content: " to"; }
+.range label:last-child::before { content: " "; }
+@media (max-width: 700px) {
+  /* The name gets the space that the value doesn't need. */
+  .entity-row > :nth-child(2) { flex: 1 1 0; min-width: 0; margin-left: 8px; overflow-wrap: anywhere; }
+  .entity-row > :nth-child(3) { flex: 0 1 auto; max-width: 55%; margin-left: 8px; overflow-wrap: anywhere; }
+}
 /* A heading between a topic's readings and its settings. */
 .entity-row.first-setting:not(:first-child) { margin-top: 34px; }
 .entity-row.first-setting::before {
