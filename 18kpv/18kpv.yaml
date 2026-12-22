@@ -33,6 +33,7 @@
 # and UART are in ../common/m5stack-atom-tail485.yaml; network and the clock in
 # ../common/common.yaml.
 # ../common/common_generator.yaml has the generator entities, input and holding registers alike.
+# ../common/common_eps.yaml has the EPS entities that are the same on every model.
 
 esphome:
   name: 18kpv
@@ -47,6 +48,7 @@ esphome:
 packages:
   hardware: !include ../common/m5stack-atom-tail485.yaml
   common: !include ../common/common.yaml
+  eps: !include ../common/common_eps.yaml
   battery: !include ../common/common_battery.yaml
   generator: !include
     file: ../common/common_generator.yaml
@@ -75,6 +77,9 @@ packages:
 modbus:
   - uart_id: uart_modbus_inverter_1
     id: modbus_inverter_1
+    # Quiet time before each command.  ESPHome's default is 600ms, which adds up because
+    # reads split around the gaps (MAPPING.md rule 18) into dozens of commands per pass.
+    turnaround_time: 150ms
 
 modbus_controller:
   # Input registers (telemetry).

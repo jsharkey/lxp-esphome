@@ -109,13 +109,26 @@ Each rule is marked:
      override, a gated write. Also use it for the ID another ESPHome config used
      (`Other ESPHome projects may have labeled this <OldId>`), so people can find
      the field when they migrate. Leave that note out when the old ID is the
-     same as ours.
+     same as ours or differs only in case.
+     - List several old IDs in one note: `<A>, <B> or <C>`. After a `;`, say so
+       when the old ID would mislead: the other project means something the
+       register doesn't carry on this model, uses the same ID for a second
+       register, or implies another unit.
+     - The snake_case IDs were matched by register address, from each project's
+       source in 2026-12:
+       [nicolaERTT/esp32-luxpower](https://github.com/nicolaERTT/esp32-luxpower),
+       [jostd/esphome-luxpower-8k-10k](https://github.com/jostd/esphome-luxpower-8k-10k),
+       [paulsteigel/luxpower_sna](https://github.com/paulsteigel/luxpower_sna),
+       [selwynm99/luxpower_sna](https://github.com/selwynm99/luxpower_sna)
+       (older IDs of the same component) and
+       [lito1024/esp-luxpower](https://github.com/lito1024/esp-luxpower). They
+       are names to search for, not evidence of what a register means (rule 1).
    - For a one-line `{...}` entity, put the block directly above its line.
    - For a template entity, `via:` names the doc of the register(s) it's built
      from.
 
 4a. **A shared group keeps all its entities in one file** (current, owner decision
-   2026-12). `common/common_<group>.yaml` (today `common/common_generator.yaml`) holds every
+   2026-12). `common/common_<group>.yaml` (`common_generator.yaml`, `common_eps.yaml`) holds every
    entity of the group, for every model, including the ones only some models
    publish. What differs comes from the `vars:` of the package in each model YAML,
    named `<id>_<key>`:
@@ -139,7 +152,13 @@ Each rule is marked:
    - A field that also controls something outside the group on one model stays in
      that model's own file, with a `note:` in both files: the 18kPV's HR 179 bit 9
      (`ACChgOperatingMode`) selects for grid and generator charging alike, so it's
-     in `18kpv_hr.yaml`, not `common_generator.yaml`.
+     in `18kpv_hr.yaml`, not `common_generator.yaml`. HR 91 `EPSFreqSet` is per-model
+     for the same reason: on the 18kPV it's also the rated grid frequency.
+   - **EPS exceptions** (owner decision 2026-12): `common_eps.yaml` holds only what is
+     the same on every model, so it takes no `vars:`. HR 90 `EPSVoltageSet` stays in
+     each model's `_hr.yaml`, where its option list is easier to manage. HR 21 bits 0
+     and 8 (`FuncEn_EPSEn`, `FuncEn_SWSeamlesslyEn`) stay in `18kpv_hr.yaml`: the
+     12000XP and 6000XP store them, but nothing in their firmware was found to use them.
 
 ## Naming
 
@@ -554,6 +573,10 @@ Neither do `datetime` entities (rule 14).
       the two leg voltages on the 6000XP. One value for all three
       keeps them out of the per-model `vars:` (rule 4a). It's not a mistake: don't
       change them back from the home column.
+    - **User override:** all the EPS telemetry in `common_eps.yaml` is `diagnostic` on
+      every model too (owner decision 2026-12), although `fields.md` says *yes* for
+      `VepsR`, `Feps` and `Peps` (IR 20, 23-24) on the 12000XP and 18kPV, and for
+      `Feps` and the per-leg voltages and powers (IR 127-130) on the 6000XP.
     - A field split by bits or bytes is judged per part (SOC is on the 12000XP
       home page, SOH, the other byte of IR 5, isn't).
     - A calculated entity takes the category of the value it stands for: normal
@@ -673,6 +696,10 @@ Neither do `datetime` entities (rule 14).
     - The model has to serve the register without an exception (rule 16).
     - Gaps in reads are fine: don't add `reuse_previous_range` or filler entities
       just to bridge one.
+    - Splitting a read around a gap costs an extra command. These are kept cheap with
+      `turnaround_time: 150ms` on the `modbus:` hub, the quiet time before each
+      command (ESPHome's default is 600 ms). Not yet checked on an inverter: if reads
+      time out or fail their CRC, raise it.
 
 ## Derived values
 

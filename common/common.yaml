@@ -50,11 +50,28 @@ time:
     id: sntp_time
     timezone: "${timezone}"
     on_time:
-      hours: 13
-      minutes: 5
-      seconds: 7
-      then:
-        - script.execute: sync_time
+      - hours: 13
+        minutes: 5
+        seconds: 7
+        then:
+          - script.execute: sync_time
+      # Also sync about 5 minutes after a DST change, rather than leaving the
+      # inverter an hour out until 13:05.  Once a minute, compare the DST flag 5
+      # and 6 minutes ago: they differ only in the one check that follows a
+      # change, whatever the timezone's rules (and never, in one without DST).
+      # Nothing is stored, so a change missed while the ESP was off or rebooting
+      # waits for the daily sync.
+      - seconds: 7
+        then:
+          - if:
+              condition:
+                lambda: |-
+                  time_t t = id(sntp_time).timestamp_now();
+                  return ESPTime::from_epoch_local(t - 300).is_dst !=
+                         ESPTime::from_epoch_local(t - 360).is_dst;
+              then:
+                - logger.log: "DST changed 5 minutes ago, syncing the inverter clock"
+                - script.execute: sync_time
 
 script:
   # Set the inverter clock (HR 12-14) from SNTP.  On the 18kPV the clock bytes are

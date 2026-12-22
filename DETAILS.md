@@ -52,7 +52,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   `diagnostic` category.  So on the 12000XP the energy counters are diagnostic (its home screen
   shows none), while on the 18kPV the PV, charge, export and consumption energies are normal.
   The generator voltages (total, L1-N and L2-N) and *Generator frequency* are diagnostic on every
-  model, by choice.
+  model, by choice, and so are all the EPS sensors.
 
 ## EG4 18kPV
 
@@ -111,7 +111,8 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 Each model has its own directory, with its config split in three so no one file gets unwieldy.
 The files every model shares are in `common/`.  `12000xp/12000xp.yaml` is the
 one you build; its `packages:` block folds in the other two, plus the shared `common/common.yaml`,
-`common/common_generator.yaml`, `common/common_battery.yaml` and `common/m5stack-atom-tail485.yaml`:
+`common/common_generator.yaml`, `common/common_eps.yaml`, `common/common_battery.yaml` and
+`common/m5stack-atom-tail485.yaml`:
 
 * `12000xp/12000xp_ir.yaml`: the input-register (telemetry) entities on `inverter_1`, and the
   template entities built from them.
@@ -120,10 +121,13 @@ one you build; its `packages:` block folds in the other two, plus the shared `co
 * `12000xp/12000xp.yaml` itself: the Modbus bus and controllers, the settings-refresh script, and the
   few entities that are neither (WiFi signal).
 * `common/common.yaml`, shared by every model: API, OTA, Wi-Fi and the inverter clock (HR 12-14):
-  its daily sync and *Force sync time*.
+  its daily sync, a sync 5 minutes after a DST change, and *Force sync time*.
 * `common/common_generator.yaml`, shared by every model: all the generator entities.  Each model YAML's
   `generator:` package sets the values that differ, such as the ranges, and which entities it
   publishes; the rest stay internal there.
+* `common/common_eps.yaml`, shared by every model: the EPS entities that are the same on all of them.
+  *EPS nominal voltage* (HR 90), HR 91 and the 18kPV's *Off-grid output* and *Seamless switch* are in
+  the model's own `_hr.yaml`.
 * `common/common_battery.yaml`, shared by every model: reads the per-pack battery registers, and includes
   `common/common_battery_pack.yaml` (one pack's sub-device and entities) once per pack.
   `total_battery_packs` in `common/secrets.yaml` sets how many; changing it means flashing again.  A pack
