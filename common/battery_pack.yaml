@@ -1,4 +1,4 @@
-# One battery pack: its Home Assistant sub-device and entities.  common_battery.yaml
+# One battery pack: its Home Assistant sub-device and entities.  battery.yaml
 # includes this file once per pack, with n counting from 1, and reads the registers.
 #
 # The register numbers in the comments are for the pack in the first slot.

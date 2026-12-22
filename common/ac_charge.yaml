@@ -1,9 +1,8 @@
-# All the AC charge entities, for every model: the settings for charging the battery from the
-# grid (HR 21 bit 7, HR 66-73, HR 158-161 and HR 168).  Folded into each model YAML by its
-# packages: block; ids are shared across the files.
+# All the AC charge entities, for every model: the settings for charging the battery from
+# the grid (HR 21 bit 7, HR 66-73, HR 158-161 and HR 168).  Folded in by core.yaml; ids are
+# shared across the files.
 #
-# What differs between models comes from the vars: of the model YAML's ac_charge: package,
-# named <id>_<key>:
+# What differs between models comes from substitutions: in the model YAML, named <id>_<key>:
 # - <id>_internal: false publishes an entity that not every model publishes.  The default
 #   below is true: the register is read but the entity never reaches Home Assistant, so a
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
@@ -23,9 +22,9 @@
 #   on/off switch on the 18kPV.
 # - HR 179 bit 9 (ACChgOperatingMode): 18kPV only, and it selects for generator charging too.
 #
-# The AC First windows (HR 152-157), when the grid takes the loads, are in common_ac_first.yaml.
+# The AC First windows (HR 152-157), when the grid takes the loads, are in ac_first.yaml.
 
-defaults:
+substitutions:
   FuncEn_ACChargeEn_internal: true
   ACChgPowerCMD_internal: true
   ACChgSOCLimit_internal: true

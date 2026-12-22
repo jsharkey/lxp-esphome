@@ -47,10 +47,10 @@ Each rule is marked:
      Anything else shows the raw value (see rule 9).
 
 3a. **Per-pack battery readings are sub-devices, on every model** (current, user
-   override 2026-12). `common/common_battery.yaml` reads the per-pack BMS bank
-   (IR 5000 + 30 × slot + field) and `common/common_battery_pack.yaml` holds the
+   override 2026-12). `common/battery.yaml` reads the per-pack BMS bank
+   (IR 5000 + 30 × slot + field) and `common/battery_pack.yaml` holds the
    entities of one pack, as an ESPHome sub-device. It's included once per pack:
-   `total_battery_packs` in `secrets.yaml`, 0 (the default) to 28.
+   `total_battery_packs` in `dongle.yaml`, 0 (the default) to 28.
    - **Override of rule 3:** the fields published are those rated high on the
      12000XP. They're published on the 18kPV and 6000XP too, where they are rated
      low. The file header says so instead of a `note:` on each entity.
@@ -62,7 +62,7 @@ Each rule is marked:
    - IDs are the analysis field names plus `_<pack>`, counting from 1
      (`PP_S2_W0_1`). Names leave out the pack, since the sub-device carries it.
    - The inverter's own battery readings and settings (IR 4, 5, 81-107, HR 99-102
-     and so on), which cover the whole bank, are in `common_battery.yaml` too, but
+     and so on), which cover the whole bank, are in `battery.yaml` too, but
      as an ordinary shared group (rule 4a), each model on its own rating.
 
 4. **Every entity carries its description and doc** (current, owner decision
@@ -94,8 +94,8 @@ Each rule is marked:
      point at the doc's 18kPV section, and in the 6000XP files
      `#6000xp`. If a field draws on several docs, give
      one `via:` line for each.
-   - Entities several models share live in a shared file in `common/`: `common.yaml` (the
-     clock sync, which only writes HR 12-14) or one `common_<group>.yaml` per
+   - Entities several models share live in a shared file in `common/`: `core.yaml` (the
+     clock sync, which only writes HR 12-14) or one `<group>.yaml` per
      group (rule 4a). They give one `via:` line for each model that publishes
      them: the plain path for the 12000XP, then the `#18kpv` and `#6000xp`
      ones. A `note:` that holds for one model only starts with that model
@@ -129,12 +129,15 @@ Each rule is marked:
      from.
 
 4a. **A shared group keeps all its entities in one file** (current, owner decision
-   2026-12). `common/common_<group>.yaml` (`common_generator.yaml`, `common_grid.yaml`,
-   `common_eps.yaml`, `common_pv.yaml`, `common_battery.yaml`, `common_ac_first.yaml`,
-   `common_ac_charge.yaml`, `common_ac_couple.yaml`, `common_smart_load.yaml`) holds every
+   2026-12). `common/<group>.yaml` (`generator.yaml`, `grid.yaml`,
+   `eps.yaml`, `pv.yaml`, `battery.yaml`, `ac_first.yaml`,
+   `ac_charge.yaml`, `ac_couple.yaml`, `smart_load.yaml`) holds every
    entity of the group, for every model, including the ones only some models
-   publish. What differs comes from the `vars:` of the package in each model YAML,
-   named `<id>_<key>`:
+   publish. `common/core.yaml` includes them all. What differs comes from
+   `substitutions:` in each model YAML, named `<id>_<key>`. `dongle.yaml`, the file
+   that's built, includes `core.yaml` first and the model YAML last, so the model's
+   values replace the shared files' defaults. Substitutions are global: a name means
+   the same thing in every file.
 
    - `<id>_internal` is `internal:` on an entity that not every model publishes. It
      defaults to `true` in the shared file, and a model sets it to `false` only
@@ -143,20 +146,21 @@ Each rule is marked:
      published, and why it's internal elsewhere.
    - `supports_<feature>` is one switch for entities that always come and go together,
      used instead of an `<id>_internal` for each. It defaults to `false` in the shared
-     file, and each entity has `internal: ${not supports_<feature>}`. `common_pv.yaml`
+     file, and each entity has `internal: ${not supports_<feature>}`. `pv.yaml`
      has `supports_pv_charge_priority` (HR 21 bit 11, HR 74-81, HR 201; 18kPV) and
      `supports_pv3` (the third PV input and its share of the PV sums; 18kPV).
-   - A model that has nothing of a group leaves the whole file out of its `packages:`, with a
-     comment saying why, instead of hiding every entity (owner decision 2026-12). The 18kPV
-     leaves out `common_ac_first.yaml` (IR 126 bit 8, HR 152-157): it has no AC First windows.
+   - A group that a model has nothing of is left out for it, instead of hiding every entity
+     (owner decision 2026-12). Its line in `core.yaml` has a `condition:` on `supports_<group>`,
+     which every model YAML sets, with a comment saying why where it's `false`. The 18kPV
+     leaves out `ac_first.yaml` (IR 126 bit 8, HR 152-157): it has no AC First windows.
    - A range, unit, step or the like (`GenChgStartVolt_max`,
      `GenRatePower_unit`) has no default, so a model never takes another model's
      value (rule 2). Leaving out a number fails the build, but a
      missing unit only prints an *is undefined* warning, so read the output of
      `esphome config`. Set them for an internal entity too.
    - The exception is an entity only one model publishes: that model's numbers are written
-     in place, with no var, since the others never show it (the 18kPV's grid connect and
-     trip settings in `common_grid.yaml`). A second model that publishes it needs a var first.
+     in place, with no substitution, since the others never show it (the 18kPV's grid connect and
+     trip settings in `grid.yaml`). A second model that publishes it needs a substitution first.
    - `<id>_address` is for the same reading at another register on one model:
      `VgridL1N` / `VgridL2N` are IR 193/194 on the 12000XP and 6000XP, IR 140/141 on the
      18kPV (see rule 5).
@@ -174,26 +178,26 @@ Each rule is marked:
    - A field that also controls something outside the group on one model stays in
      that model's own file, with a `note:` in both files: the 18kPV's HR 179 bit 9
      (`ACChgOperatingMode`) selects for grid and generator charging alike, so it's
-     in `18kpv_hr.yaml`, not `common_generator.yaml` or `common_ac_charge.yaml`. HR 91 `EPSFreqSet` is per-model
+     in `18kpv_hr.yaml`, not `generator.yaml` or `ac_charge.yaml`. HR 91 `EPSFreqSet` is per-model
      for the same reason: on the 18kPV it's also the rated grid frequency.
-   - **Not in `common_grid.yaml`**: HR 91 (above), grid peak-shaving, AC charging from
-     the grid (`common_ac_charge.yaml`) and HR 59-62, which are groups of their own.
-   - **Not in `common_battery.yaml`**: `LithiumType` (HR 0 bits 10-14), a named list on
+   - **Not in `grid.yaml`**: HR 91 (above), grid peak-shaving, AC charging from
+     the grid (`ac_charge.yaml`) and HR 59-62, which are groups of their own.
+   - **Not in `battery.yaml`**: `LithiumType` (HR 0 bits 10-14), a named list on
      the 12000XP, a raw number on the 6000XP and not published on the 18kPV;
      `BatCapacityMirror` (HR 204), writable only on the 18kPV; and the discharge-control
      selector, a different register on the 18kPV (HR 179 bit 10, `DischgOperatingMode`)
      than on the others (HR 120 bits 4-5, `stSysEnable_DischgCtrlType`). They stay in
      each model's `_hr.yaml`.
-   - **Not in `common_ac_charge.yaml`**: the selectors of what AC charging is based on. HR 120
+   - **Not in `ac_charge.yaml`**: the selectors of what AC charging is based on. HR 120
      bits 1-3 (`stSysEnable_ACChargeType`) is a select with six options on the 12000XP and
      6000XP but a switch on the 18kPV, and HR 179 bit 9 (above) is the 18kPV's alone. They
      stay in each model's `_hr.yaml`. The rectifier readings (IR 17, 32, 48-49) aren't
      settings, and stay in each model's `_ir.yaml`.
-   - **Not in `common_ac_couple.yaml` or `common_smart_load.yaml`**: `hr179_internal`, which
+   - **Not in `ac_couple.yaml` or `smart_load.yaml`**: `hr179_internal`, which
      other settings use too, and the selector of SOC or voltage thresholds, which is the
      discharge-control one above. The two groups share a port, but each has its own file.
-   - **EPS exceptions** (owner decision 2026-12): `common_eps.yaml` holds only what is
-     the same on every model, so it takes no `vars:`. HR 90 `EPSVoltageSet` stays in
+   - **EPS exceptions** (owner decision 2026-12): `eps.yaml` holds only what is
+     the same on every model, so it takes no substitutions. HR 90 `EPSVoltageSet` stays in
      each model's `_hr.yaml`, where its option list is easier to manage. HR 21 bits 0
      and 8 (`FuncEn_EPSEn`, `FuncEn_SWSeamlesslyEn`) stay in `18kpv_hr.yaml`: the
      12000XP and 6000XP store them, but nothing in their firmware was found to use them.
@@ -616,7 +620,7 @@ Neither do `datetime` entities (rule 14).
       `diagnostic` on every model (owner decision 2026-12), although `fields.md`
       says *yes* for `GenVolt` and `GenFreq` on the 12000XP and for `GenFreq` and
       the two leg voltages on the 6000XP. One value for all three
-      keeps them out of the per-model `vars:` (rule 4a). It's not a mistake: don't
+      keeps them out of the per-model substitutions (rule 4a). It's not a mistake: don't
       change them back from the home column.
     - **User override:** PV strings are `diagnostic`, PV sums are normal, on every
       model (owner decision 2026-12). Each string's voltage, power and energy
@@ -624,16 +628,16 @@ Neither do `datetime` entities (rule 14).
       calculated `Ppv_calc`, `Epv_day_calc` and `Epv_all_calc` (rule 21) have no
       category. `fields.md` differs by model and shows most strings on the home
       page. It's not a mistake: don't change them back from the home column.
-    - **User override:** all the EPS telemetry in `common_eps.yaml` is `diagnostic` on
+    - **User override:** all the EPS telemetry in `eps.yaml` is `diagnostic` on
       every model too (owner decision 2026-12), although `fields.md` says *yes* for
       `VepsR`, `Feps` and `Peps` (IR 20, 23-24) on the 12000XP and 18kPV, and for
       `Feps` and the per-leg voltages and powers (IR 127-130) on the 6000XP.
-    - **User override:** the grid readings in `common_grid.yaml` have one category on every
+    - **User override:** the grid readings in `grid.yaml` have one category on every
       model (owner decision 2026-12), where the 6000XP's home column differs from the
       other two. `VacR` (IR 12) is normal, though the 6000XP home page doesn't show it.
       `VgridL1N` / `VgridL2N` and the import energies `Etouser_day` / `Etouser_all`
       (IR 37, 58-59) are `diagnostic`, though the 6000XP's does.
-    - **User override:** the battery readings in `common_battery.yaml` have one category
+    - **User override:** the battery readings in `battery.yaml` have one category
       on every model (owner decision 2026-12). Normal: `Vbat`, `SOC`, `Pcharge`,
       `Pdischarge`, `Echg_day` and `Edischg_day` (IR 4, 5 low byte, 10, 11, 33, 34), though
       the 12000XP and 6000XP home pages don't show `Echg_day` and none shows `Edischg_day`.

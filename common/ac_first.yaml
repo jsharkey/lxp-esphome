@@ -1,17 +1,17 @@
-# All the AC First entities (IR 126 bit 8, HR 152-157), folded into 12000xp.yaml and 6000xp.yaml
-# by their packages: block; ids are shared across the files.
+# All the AC First entities (IR 126 bit 8, HR 152-157), folded in by core.yaml on the models
+# that set supports_ac_first: true, the 12000XP and 6000XP; ids are shared across the files.
 #
 # AC First is a time schedule: inside any of its three windows the grid takes the loads and PV
 # charges the battery.
 #
-# 18kpv.yaml leaves this file out, by owner decision (MAPPING.md rule 4a).  It has no AC First
-# windows: HR 152-157 read 0 there, and IR 126 is generator energy.  Don't add it to a new model
-# until its analysis shows it serves these registers.
+# 18kpv.yaml sets it to false, by owner decision (MAPPING.md rule 4a).  It has no AC First
+# windows: HR 152-157 read 0 there, and IR 126 is generator energy.  Don't set it to true on
+# a new model until its analysis shows it serves these registers.
 #
-# The two models that use it behave the same, so it takes no vars:.
+# The two models that use it behave the same, so it takes no other substitutions.
 #
 # HR 75 and HR 201 (PV charge priority stop SOC and voltage), which act inside an AC First
-# window on these models, are in common_pv.yaml and hidden there.
+# window on these models, are in pv.yaml and hidden there.
 
 sensor:
   # what: Internal copy of the whole HR 152 word, for read-modify-write of its fields or as a

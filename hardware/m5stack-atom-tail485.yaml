@@ -1,6 +1,6 @@
 # Hardware: M5Stack ATOM Lite with a TAIL485 RS485 module.  For other hardware,
-# include a package of your own instead that provides the same uart id; the
-# inverter port runs at 19200 8N1.
+# add a file of your own next to this one that provides the same uart id, and set
+# hardware in dongle.yaml to its name; the inverter port runs at 19200 8N1.
 
 esp32:
   board: m5stack-atom

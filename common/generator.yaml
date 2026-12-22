@@ -1,9 +1,7 @@
-# All the generator entities, for every model (IR 121-126, IR 195-196, HR 120 bit 7,
-# HR 177, HR 179 bit 8, HR 194-198, HR 237), folded into each model YAML by its packages:
-# block; ids are shared across the files.
+# All the generator entities, for every model (IR 121-126, IR 195-196, HR 120 bit 7, HR 177,
+# HR 179 bit 8, HR 194-198, HR 237), folded in by core.yaml; ids are shared across the files.
 #
-# What differs between models comes from the vars: of the model YAML's generator: package,
-# named <id>_<key>:
+# What differs between models comes from substitutions: in the model YAML, named <id>_<key>:
 # - <id>_internal: false publishes an entity that not every model publishes.  The default
 #   below is true: the register is read but the entity never reaches Home Assistant, so a
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
@@ -11,7 +9,7 @@
 #   leaves out a number fails to build instead of taking another model's.  A
 #   missing unit only prints an "is undefined" warning, so read the esphome output.
 
-defaults:
+substitutions:
   GenPower_internal: true
   Egen_day_internal: true
   Egen_all_internal: true

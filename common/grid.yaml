@@ -1,10 +1,9 @@
-# All the grid entities, for every model: the grid readings (IR 12, 14-15, 26-27, 36-37, 56-59, 77
-# bit 0, the leg voltages) and the grid settings (HR 1 bit 0, HR 21 bit 15, HR 23-53, HR 103,
-# HR 110 bits 1 and 5-6, HR 119, HR 146, HR 176, HR 179 bit 0, HR 203, HR 205, HR 226 bits 2-3),
-# folded into each model YAML by its packages: block; ids are shared across the files.
+# All the grid entities, for every model: the grid readings (IR 12, 14-15, 26-27, 36-37,
+# 56-59, 77 bit 0, the leg voltages) and the grid settings (HR 1 bit 0, HR 21 bit 15, HR
+# 23-53, HR 103, HR 110 bits 1 and 5-6, HR 119, HR 146, HR 176, HR 179 bit 0, HR 203, HR
+# 205, HR 226 bits 2-3), folded in by core.yaml; ids are shared across the files.
 #
-# What differs between models comes from the vars: of the model YAML's grid: package, named
-# <id>_<key>:
+# What differs between models comes from substitutions: in the model YAML, named <id>_<key>:
 # - <id>_internal: false publishes an entity that not every model publishes.  The default
 #   below is true: the register is read but the entity never reaches Home Assistant, so a
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
@@ -15,9 +14,9 @@
 # Each reading has one category on every model, by owner decision (MAPPING.md rule 11).
 #
 # Kept out on purpose: HR 91 EPSFreqSet (on the 18kPV also the rated grid frequency), grid
-# peak-shaving, AC charging from the grid (common_ac_charge.yaml), and HR 59-62; see MAPPING.md rule 4a.
+# peak-shaving, AC charging from the grid (ac_charge.yaml), and HR 59-62; see MAPPING.md rule 4a.
 
-defaults:
+substitutions:
   ACInputType_human_internal: true
   VacT_internal: true
   Ptogrid_internal: true

@@ -1,6 +1,6 @@
 # The EPS (backup output) entities that are the same on every model (IR 20, IR 23-25, IR 35,
-# IR 54-55, IR 127-138, HR 110 bit 0), folded into each model YAML by its packages: block;
-# ids are shared across the files.  Nothing here varies by model, so the package takes no vars.
+# IR 54-55, IR 127-138, HR 110 bit 0), folded in by core.yaml; ids are shared across the
+# files.  Nothing here varies by model, so it takes no substitutions.
 #
 # All the telemetry is diagnostic on every model by owner decision, though each home page
 # shows some of it (MAPPING.md rule 11).  Not a mistake.

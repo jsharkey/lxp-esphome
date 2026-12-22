@@ -1,11 +1,9 @@
-# All the AC couple entities, for every model (IR 77 bit 2, IR 153, IR 233-235, HR 179 bit 11,
-# HR 220-223), folded into each model YAML by its packages: block; ids are shared across the
-# files.
+# All the AC couple entities, for every model (IR 77 bit 2, IR 153, IR 233-235, HR 179 bit
+# 11, HR 220-223), folded in by core.yaml; ids are shared across the files.
 #
 # AC couple takes a grid-tie inverter's output in on the GEN / smart-load port.
 #
-# What differs between models comes from the vars: of the model YAML's ac_couple: package,
-# named <id>_<key>:
+# What differs between models comes from substitutions: in the model YAML, named <id>_<key>:
 # - <id>_internal: false publishes an entity that not every model publishes.  The default
 #   below is true: the register is read but the entity never reaches Home Assistant, so a
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
@@ -15,10 +13,10 @@
 # Expects the model YAML to define hr179_internal, the whole-register copy that the AC couple
 # switch is written from.
 #
-# Smart load, which shares the port, is in common_smart_load.yaml.  The 18kPV's IR 123, which
-# also carries the AC-coupled power, is in common_generator.yaml.
+# Smart load, which shares the port, is in smart_load.yaml.  The 18kPV's IR 123, which
+# also carries the AC-coupled power, is in generator.yaml.
 
-defaults:
+substitutions:
   ACInputType_b2_internal: true
   Eaccouple_day_internal: true
   Eaccouple_all_internal: true

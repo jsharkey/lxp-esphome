@@ -1,13 +1,13 @@
-# All the PV entities, for every model (IR 1-3, IR 7-9, IR 28-30, IR 40-45, IR 144, HR 20-22,
-# HR 74-81, HR 179 bits 2 and 12, HR 201), folded into each model YAML by its packages: block;
-# ids are shared across the files.
+# All the PV entities, for every model (IR 1-3, IR 7-9, IR 28-30, IR 40-45, IR 144, HR
+# 20-22, HR 74-81, HR 179 bits 2 and 12, HR 201), folded in by core.yaml; ids are shared
+# across the files.
 #
-# What differs between models comes from the vars: of the model YAML's pv: package.  Anything
-# hidden is internal: the register is read but the entity never reaches Home Assistant.
+# What differs between models comes from substitutions: in the model YAML.  Anything hidden
+# is internal: the register is read but the entity never reaches Home Assistant.
 # - supports_pv_charge_priority: true publishes the whole PV charge priority group: HR 21 bit 11,
 #   HR 74-81 and HR 201.  18kPV only.  The 12000XP and 6000XP don't serve HR 74 and 76-81, do
 #   nothing with HR 21 bit 11, and without hybrid mode ignore HR 75 and HR 201 or waste PV at
-#   them.  Their PV charge priority is AC First (HR 152-157), in common_ac_first.yaml.
+#   them.  Their PV charge priority is AC First (HR 152-157), in ac_first.yaml.
 # - supports_pv3: true publishes the third PV input and adds it to the three PV sums.
 # - <id>_internal: false publishes one entity that not every model publishes.
 #   These all default to hidden below, so a model has to say what it has proven (MAPPING.md
@@ -18,9 +18,9 @@
 # Each string's voltage, power and energy is diagnostic and the sums are normal, on every model,
 # by owner decision (MAPPING.md rule 11).  Not a mistake.
 #
-# HR 110 bit 0 (PV off-grid without battery) is in common_eps.yaml.
+# HR 110 bit 0 (PV off-grid without battery) is in eps.yaml.
 
-defaults:
+substitutions:
   supports_pv_charge_priority: false
   supports_pv3: false
   AFCIFlag_ArcAlarm_internal: true

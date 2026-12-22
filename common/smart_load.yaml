@@ -1,12 +1,10 @@
 # All the smart load entities, for every model (IR 77 bit 4, IR 232, HR 179 bits 13 and 15,
-# HR 213-217), folded into each model YAML by its packages: block; ids are shared across the
-# files.
+# HR 213-217), folded in by core.yaml; ids are shared across the files.
 #
 # Smart load powers a load, such as a water heater, from the GEN / smart-load port while the
 # battery is full enough and there is enough PV.
 #
-# What differs between models comes from the vars: of the model YAML's smart_load: package,
-# named <id>_<key>:
+# What differs between models comes from substitutions: in the model YAML, named <id>_<key>:
 # - <id>_internal: false publishes an entity that not every model publishes.  The default
 #   below is true: the register is read but the entity never reaches Home Assistant, so a
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
@@ -17,10 +15,10 @@
 # are written from.
 #
 # IR 77 bit 3 (smart load power present) is left out: it only repeats IR 232 (MAPPING.md rule
-# 4a).  AC couple, which shares the port, is in common_ac_couple.yaml.  Whether the thresholds
+# 4a).  AC couple, which shares the port, is in ac_couple.yaml.  Whether the thresholds
 # are SOC or voltage comes from Battery discharge control based on, in each model's _hr.yaml.
 
-defaults:
+substitutions:
   ACInputType_b4_internal: true
   Psmart_internal: true
 

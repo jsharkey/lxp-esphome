@@ -1,6 +1,6 @@
 # Config details
 
-How each model's config is laid out and named.  See [README.md](README.md) to get started.
+How each model's config is laid out and named.  See [README.md](../README.md) to get started.
 
 ## EG4 12000XP
 
@@ -110,56 +110,62 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 
 ## File layout
 
-Each model has its own directory, with its config split in three so no one file gets unwieldy.
-The files the models share are in `common/`.  `12000xp/12000xp.yaml` is the
-one you build; its `packages:` block folds in the other two, plus the shared `common/common.yaml`,
-`common/common_generator.yaml`, `common/common_grid.yaml`, `common/common_eps.yaml`, `common/common_pv.yaml`,
-`common/common_ac_charge.yaml`, `common/common_ac_couple.yaml`, `common/common_smart_load.yaml`,
-`common/common_ac_first.yaml`,
-`common/common_battery.yaml` and
-`common/m5stack-atom-tail485.yaml`:
+`dongle.yaml` is the one you build, for every model.  It has your settings, and
+includes three packages, in this order:
 
-* `12000xp/12000xp_ir.yaml`: the input-register (telemetry) entities on `inverter_1`, and the
-  template entities built from them.
-* `12000xp/12000xp_hr.yaml`: the holding-register (settings) entities on `inverter_1_hold`, the
+1. `hardware/<hardware>.yaml`: the board, logger and RS485 UART pins, such as
+   `hardware/m5stack-atom-tail485.yaml`.
+1. `common/core.yaml`: everything the models share, with one more file per group of entities.
+1. `<model>/<model>.yaml`: what is particular to your model.
+
+Where a shared file differs by model, it takes the value from a substitution, such as
+`ChargeCurr_max`.  The shared file's default comes first, then the model's value, then anything
+you set in `dongle.yaml`.  That's why the model has to come last.
+
+Each model's directory has three files:
+
+* `12000xp/12000xp.yaml`: the model's values for the shared files, such as the ranges, and which
+  of their entities it publishes; the rest stay internal.
+* `12000xp/12000xp_ir.yaml`: the model's own input-register (telemetry) entities on `inverter_1`,
+  and the template entities built from them.
+* `12000xp/12000xp_hr.yaml`: its own holding-register (settings) entities on `inverter_1_hold`, the
   template entities built from them, and the HR 11 command buttons.
-* `12000xp/12000xp.yaml` itself: the Modbus bus and controllers, the settings-refresh script, and the
-  few entities that are neither (WiFi signal).
-* `common/common.yaml`, shared by every model: API, OTA, Wi-Fi and the inverter clock (HR 12-14):
-  its daily sync, a sync 5 minutes after a DST change, and *Force sync time*.
-* `common/common_generator.yaml`, shared by every model: all the generator entities.  Each model YAML's
-  `generator:` package sets the values that differ, such as the ranges, and which entities it
-  publishes; the rest stay internal there.
-* `common/common_grid.yaml`, shared by every model: the grid readings, CT and grid settings, the grid
-  connect window and the trip table, set up the same way by each model YAML's `grid:` package.
-* `common/common_eps.yaml`, shared by every model: the EPS entities that are the same on all of them.
-  *EPS nominal voltage* (HR 90), HR 91 and the 18kPV's *Off-grid output* and *Seamless switch* are in
-  the model's own `_hr.yaml`.
-* `common/common_pv.yaml`, shared by every model: all the PV entities except *PV off-grid without
-  battery*, which is in `common_eps.yaml`.  The `pv:` package works like `generator:`, and has two
-  switches for whole groups: `supports_pv_charge_priority` and `supports_pv3`, both on for the 18kPV
-  only.
-* `common/common_ac_charge.yaml`, shared by every model: the settings for charging the battery from the
-  grid.  The `ac_charge:` package works like `generator:`.  *AC charge based on* and the 18kPV's *AC charge
-  according to SOC or voltage* differ too much and are in the model's own `_hr.yaml`.
-* `common/common_ac_couple.yaml`, shared by every model: the AC couple readings and settings.  The
-  `ac_couple:` package works like `generator:`.  *AC couple active* (IR 77 bit 2) means enabled and
-  engaged, on the 12000XP and 6000XP.  It's hidden on the 18kPV, where it only repeats the *AC couple* switch.
-* `common/common_smart_load.yaml`, shared by every model: the smart load readings and settings.  The
-  `smart_load:` package works like `generator:`.  *Smart load active* (IR 77 bit 4) means the port is
-  switched on, whether or not anything draws power; *Smart load power* (IR 232) says how much.  Both are
-  hidden on the 18kPV, and read 0 on 12000XP firmware before ceaa-07xx even while the port is on.  They
-  are provisional, pending a test on a real unit with a smart load.
-* `common/common_ac_first.yaml`, shared by the 12000XP and 6000XP: the three AC First windows (HR 152-157)
-  and *AC first window active* (IR 126 bit 8).  The 18kPV has no AC First, so `18kpv.yaml` leaves it out.
-* `common/common_battery.yaml`, shared by every model: the battery readings and settings.  The `battery:`
-  package works like `generator:`.  *Battery protocol*, *Battery discharge control based on* and the
-  HR 204 capacity mirror differ too much and are in the model's own `_hr.yaml`.  It also reads the
-  per-pack battery registers, and includes `common/common_battery_pack.yaml` (one pack's sub-device
-  and entities) once per pack.
-  `total_battery_packs` in `common/secrets.yaml` sets how many; changing it means flashing again.  A pack
+
+The shared files:
+
+* `common/core.yaml`: the device's name, API, OTA, Wi-Fi, the Modbus bus and controllers, the
+  settings-refresh scripts and the inverter clock (HR 12-14): its daily sync, a sync 5 minutes after
+  a DST change, and *Force sync time*.  It includes all the files below.
+* `common/generator.yaml`, shared by every model: all the generator entities.
+* `common/grid.yaml`, shared by every model: the grid readings, CT and grid settings, the
+  grid connect window and the trip table.
+* `common/eps.yaml`, shared by every model: the EPS entities that are the same on all of
+  them.  *EPS nominal voltage* (HR 90), HR 91 and the 18kPV's *Off-grid output* and *Seamless
+  switch* are in the model's own `_hr.yaml`.
+* `common/pv.yaml`, shared by every model: all the PV entities except *PV off-grid without
+  battery*, which is in `eps.yaml`.  It has two switches for whole groups:
+  `supports_pv_charge_priority` and `supports_pv3`, both on for the 18kPV only.
+* `common/ac_charge.yaml`, shared by every model: the settings for charging the battery from
+  the grid.  *AC charge based on* and the 18kPV's *AC charge according to SOC or voltage* differ too
+  much and are in the model's own `_hr.yaml`.
+* `common/ac_couple.yaml`, shared by every model: the AC couple readings and settings.  *AC
+  couple active* (IR 77 bit 2) means enabled and engaged, on the 12000XP and 6000XP.  It's hidden on
+  the 18kPV, where it only repeats the *AC couple* switch.
+* `common/smart_load.yaml`, shared by every model: the smart load readings and settings.
+  *Smart load active* (IR 77 bit 4) means the port is switched on, whether or not anything draws
+  power; *Smart load power* (IR 232) says how much.  Both are hidden on the 18kPV, and read 0 on
+  12000XP firmware before ceaa-07xx even while the port is on.  They are provisional, pending a test
+  on a real unit with a smart load.
+* `common/ac_first.yaml`, shared by the 12000XP and 6000XP: the three AC First windows (HR
+  152-157) and *AC first window active* (IR 126 bit 8).  The 18kPV has no AC First, so `18kpv.yaml`
+  sets `supports_ac_first: false`, which leaves it out.
+* `common/battery.yaml`, shared by every model: the battery readings and settings.  *Battery
+  protocol*, *Battery discharge control based on* and the HR 204 capacity mirror differ too much and
+  are in the model's own `_hr.yaml`.  It also reads the per-pack battery registers, and includes
+  `common/battery_pack.yaml` (one pack's sub-device and entities) once per pack.
+  `total_battery_packs` in `dongle.yaml` sets how many; changing it means flashing again.  A pack
   that hasn't been found for about 5 minutes goes to unknown, and its device stays.
 
-`18kpv/` and `6000xp/` are split the same way.  Ids are shared across the three files, so a template in
-one can read an entity in another.  Take the model's directory and `common/` together,
-side by side, since the includes are relative (`../common/...`).
+`18kpv/` and `6000xp/` are split the same way.  Ids are shared across all the files, so a template in
+one can read an entity in another.  Keep the directories side by side, as they are here, since the
+includes are relative.

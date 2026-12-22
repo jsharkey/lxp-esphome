@@ -26,7 +26,7 @@ Every register entity carries a `via:` link to its doc in
 where the evidence for it is laid out: the sources and page numbers, the firmware trace
 (functions and RAM addresses), the screen path, and the rating.  So any value in these configs
 can be checked back to why it is what it is.  The rules for how registers become entities are in
-[MAPPING.md](MAPPING.md), and the lxp-firmware commit each config matches is its
+[MAPPING.md](docs/MAPPING.md), and the lxp-firmware commit each config matches is its
 `analysis-base`.
 
 ## Usage
@@ -38,37 +38,38 @@ The most user-friendly way to get started is using M5Stack ATOM and TAIL485 modu
 * [M5Stack TAIL485](https://docs.m5stack.com/en/atom/tail485)
   (DigiKey [2221-T002-ND](https://www.digikey.com/en/products/result?keywords=2221-T002-ND))
 
-First copy `common/secrets.yaml.example` to `common/secrets.yaml` (git ignores it; every model
-shares it) and fill it in: the API/OTA key (`openssl rand -base64 32`), your Wi-Fi, your
-timezone, and how many battery packs to show (`total_battery_packs`, 0 to 28).  Then build and flash the config for your inverter:
+Then set up two files:
 
-**EG4 18kPV**
+1. Copy `secrets.yaml.example` to `secrets.yaml` (git ignores it), and fill in your Wi-Fi and the
+   API/OTA key (`openssl rand -base64 32`).
+1. Edit `dongle.yaml`: your inverter's `model` (`12000xp`, `18kpv` or `6000xp`), its timezone, how
+   many battery packs to show, and a name if you want your own.
 
-```
-esphome run 18kpv/18kpv.yaml
-```
-
-**EG4 12000XP**
+Build and flash it:
 
 ```
-esphome run 12000xp/12000xp.yaml
+esphome run dongle.yaml
 ```
 
-**EG4 6000XP**
+If you have more than one inverter, set up `dongle.yaml` for the first.  Add a file for each of
+the others, such as `dongle-garage.yaml` (git ignores these), with only what differs, and build that:
 
-```
-esphome run 6000xp/6000xp.yaml
+```yaml
+substitutions:
+  model: 6000xp
+  name: garage-inverter
+  friendly_name: Garage inverter
+
+packages:
+  dongle: !include dongle.yaml
 ```
 
 If the device can't join your Wi-Fi (for example after the password changes), it brings up a
 hotspot named after itself.  Join it with the old Wi-Fi password and a captive portal lets you
 enter new Wi-Fi details, so there's no need to take it off the inverter to reflash.
 
-Each model has its own directory, and `common/` holds the packages they share:
-`common.yaml` (API, OTA, Wi-Fi, and the inverter clock, which is HR 12-14 on every
-model), `common_generator.yaml` (the generator entities), `common_grid.yaml` (the grid entities), `common_eps.yaml` (the EPS entities), `common_pv.yaml` (the PV entities), `common_ac_charge.yaml` (the AC charge settings), `common_ac_couple.yaml` (the AC couple entities), `common_smart_load.yaml` (the smart load entities), `common_ac_first.yaml` (the AC First entities, 12000XP and 6000XP only), `common_battery.yaml` (the battery entities) and `common_battery_pack.yaml`
-(a Home Assistant sub-device per battery pack) and `m5stack-atom-tail485.yaml` (board, logger and RS485 UART pins).
-For other hardware, replace the `hardware:` package with your own that provides the same `uart_modbus_inverter_1` id.
+For other hardware, add your own file to `hardware/`, providing the same `uart_modbus_inverter_1` id,
+and set `hardware` in `dongle.yaml` to its name.
 
 Then to connect to the inverter:
 
@@ -88,4 +89,4 @@ For example, here's how a 12000XP (left, wired to its 12V/GND quick-connectors) 
 ## More details
 
 How each model's config is laid out, how its entities are named, and what differs between
-models is in [DETAILS.md](DETAILS.md).
+models is in [DETAILS.md](docs/DETAILS.md).

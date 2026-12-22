@@ -1,0 +1,36 @@
+# The file to build, whatever your inverter.  Set it up below, then:
+#   esphome run dongle.yaml
+# The Wi-Fi details and the API key go in secrets.yaml, copied from secrets.yaml.example.
+
+substitutions:
+  # Your inverter: 18kpv, 12000xp or 6000xp.
+  model: 12000xp
+
+  # The board it runs on: a file in hardware/, without the .yaml.  For other hardware, add
+  # a file of your own there that provides the same uart id.
+  hardware: m5stack-atom-tail485
+
+  # The inverter's Modbus address.  It's 1 unless someone has changed it on the inverter.  This
+  # isn't the DIP-switch address in the manuals, which is for running inverters in parallel.
+  modbus_address: 1
+
+  # IANA timezone of the inverter, used to keep its clock set.
+  timezone: "America/Denver"
+
+  # How many battery packs to show, each as its own device in Home Assistant with its
+  # voltage, SOC, SOH, cycle count, cell voltages and temperatures.  From 0 to 28; 0 shows
+  # none and reads nothing.  Counts the packs wired to this inverter's battery port.  Leave it
+  # at 0 for lead-acid, or if the battery doesn't talk to the inverter over CAN.
+  total_battery_packs: 0
+
+  # What to call the device: the name on your network (lowercase letters, digits and hyphens)
+  # and the name in Home Assistant.  Left out, both are the model's, such as 18kpv and 18kPV.
+  # Best chosen before the first flash, since a new name changes the device's address.
+  #name: garage-inverter
+  #friendly_name: Garage inverter
+
+packages:
+  hardware: !include hardware/${hardware}.yaml
+  common: !include common/core.yaml
+  # Keep this last: the model's values replace the shared defaults.
+  model: !include ${model}/${model}.yaml
