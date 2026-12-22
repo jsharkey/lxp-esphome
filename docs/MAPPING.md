@@ -943,7 +943,8 @@ Neither do `datetime` entities (rule 14).
       the trip limits (times keep the timer icon). For one direction the arrow
       shows where the energy goes, so the names read backwards, as in Home
       Assistant's energy dashboard: `-import` (into the tower) is our export to
-      the grid, `-export` (out of the tower) our import from it;
+      the grid, `-export` (out of the tower) our import from it. This is an
+      owner decision, not a mistake to fix;
     - `mdi:power-plug-battery`: EPS; `mdi:engine`: generator;
       `mdi:home-lightning-bolt`: load;
     - `mdi:current-ac` / `mdi:current-dc`: inverter / rectifier output, and

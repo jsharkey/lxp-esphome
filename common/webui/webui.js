@@ -140,7 +140,8 @@ const legendItems = SERIES.map((series, s) => {
 const BATTERY_ICONS = {
   charging: "mdi:battery-arrow-up", discharging: "mdi:battery-arrow-down", "": "mdi:battery-high",
 };
-// Named from the tower's side: -import has the arrow into the tower, -export out of it.
+// Not swapped by mistake: mdi names these from the tower's side.  -import has the arrow into the
+// tower, -export out of it (MAPPING.md rule 22).
 const GRID_ICONS = {
   exporting: "mdi:transmission-tower-import", importing: "mdi:transmission-tower-export", "": "mdi:transmission-tower",
 };

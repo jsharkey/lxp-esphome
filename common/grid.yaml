@@ -13,6 +13,10 @@
 #
 # Each reading has one category on every model, by owner decision (MAPPING.md rule 11).
 #
+# The import and export icons look swapped but are right, by owner decision, so don't "fix" them:
+# mdi names them from the tower's side.  Our export has transmission-tower-import (arrow into the
+# tower), and our import has transmission-tower-export (arrow out of it).  See MAPPING.md rule 22.
+#
 # Kept out on purpose: HR 91 EPSFreqSet (on the 18kPV also the rated grid frequency), grid
 # peak-shaving, AC charging from the grid (ac_charge.yaml), and HR 59-62; see MAPPING.md rule 4a.
 
