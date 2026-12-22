@@ -95,7 +95,8 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 * *Battery lithium type (raw)* is a number: none of the brand values is proven on the 6000XP.
 * Write ranges are what the 6000XP factory accepts (e.g. charge and discharge currents 0-110 A,
   *Grid input power limit* to 8.0 kW, *Generator input power limit* to 7370 W), where its manual differs.
-* HR 11 (reset, reboot) isn't served on the 6000XP, so there are no command buttons.
+* HR 11 always reads 0 on the 6000XP, but its commands work in emulation, so *Reset all settings to default*
+  and *Restart inverter* are there. Neither has been tried on a real 6000XP.
 
 ## File layout
 

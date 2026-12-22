@@ -4,8 +4,8 @@
 
 button:
   - platform: template
-    # what: Write 1 to restore the settings defaults (both images re-run the defaults routine and
-    #       save). It is a command, not a stored bit. 6000XP: not served.
+    # what: Write 1 to restore the settings defaults (all three images re-run the defaults routine
+    #       and save). It is a command, not a stored bit.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md
     # note: A command, not a setting: writes HR 11 = 0x0002 (bit 1 only, so no other reset bit is
     #       set). It puts every inverter setting back to its default and saves them to flash; the
@@ -18,8 +18,8 @@ button:
       - lambda: |-
           id(write_holding).execute(11, 0x0002);
   - platform: template
-    # what: Write 1 to reboot the inverter (12000XP: a Cortex-M system reset; 18kPV: the same reboot
-    #       request the LCD's `Restart inverter` sets). 6000XP: not served.
+    # what: Write 1 to reboot the inverter (12000XP and 6000XP: a Cortex-M system reset; 18kPV: the
+    #       same reboot request the LCD's `Restart inverter` sets).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md
     # note: A command, not a setting: writes HR 11 = 0x0080 (bit 7 only, so no other reset bit is
     #       set) and the inverter reboots; the controller's on_online re-reads the settings

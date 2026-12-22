@@ -2,6 +2,36 @@
 # controller, and the template entities built only from them.  Folded into
 # 6000xp.yaml by its packages: block; ids are shared across the files.
 
+button:
+  - platform: template
+    # what: Write 1 to restore the settings defaults (all three images re-run the defaults routine
+    #       and save). It is a command, not a stored bit.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md#6000xp
+    # note: A command, not a setting: writes HR 11 = 0x0002 (bit 1 only, so no other reset bit is
+    #       set). It puts the inverter's settings back to their defaults and saves them to flash,
+    #       HR 15 Modbus address included (to 1, the address this config polls)
+    id: ResetSetting_AlltoDefault
+    name: "Reset all settings to default"
+    icon: mdi:backup-restore
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(write_holding).execute(11, 0x0002);
+  - platform: template
+    # what: Write 1 to reboot the inverter (12000XP and 6000XP: a Cortex-M system reset; 18kPV: the
+    #       same reboot request the LCD's `Restart inverter` sets).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md#6000xp
+    # note: A command, not a setting: writes HR 11 = 0x0080 (bit 7 only, so no other reset bit is
+    #       set) and the inverter's communication CPU restarts once any pending settings save has
+    #       finished; the controller's on_online re-reads the settings
+    id: ResetSetting_InvReboot
+    name: "Restart inverter"
+    device_class: restart
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(write_holding).execute(11, 0x0080);
+
 text_sensor:
   - platform: template
     # what: Control (DSP) CPU firmware version byte, read-only; on the 12000XP relayed from the DSP
@@ -960,6 +990,8 @@ number:
     #       partner is HR 75. What the inverter does on reaching it is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
     # note: Range 40.0-59.5 V, what the factory accepts. Its SOC partner is HR 75, ChgFirstSOCLimit
+    # note: Published by user override (high): the 6000XP shows it on no LCD page, but the same
+    #       register is this setting on the 12000XP and 18kPV
     id: PVChgFirstStopVolt
     name: 'PV charge priority stop voltage'
     icon: mdi:battery-arrow-up
