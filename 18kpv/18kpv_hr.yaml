@@ -2,95 +2,7 @@
 # controller, and the template entities built only from them.  Folded into
 # 18kpv.yaml by its packages: block; ids are shared across the files.
 
-button:
-  - platform: template
-    # what: Write 1 to reboot the inverter (12000XP and 6000XP: a Cortex-M system reset; 18kPV: the
-    #       same reboot request the LCD's `Restart inverter` sets).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md#18kpv
-    # note: A command, not a setting: writes HR 11 = 0x0080 (bit 7 only, so no other reset bit is
-    #       set) and the inverter reboots
-    id: ResetSetting_InvReboot
-    name: "Restart inverter"
-    device_class: restart
-    entity_category: config
-    internal: ${settings_read_only}
-    on_press:
-      - lambda: |-
-          id(write_holding).execute(11, 0x0080);
-  - platform: template
-    # what: Write 1 to restore the settings defaults (all three images re-run the defaults routine
-    #       and save). It is a command, not a stored bit.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md#18kpv
-    # note: A command, not a setting: writes HR 11 = 0x0002 (bit 1 only, so no other reset bit is
-    #       set). It resets every setting to its factory default, HR 15 Modbus address included (to
-    #       1, the address this config polls)
-    id: ResetSetting_AlltoDefault
-    name: "Reset all settings to default"
-    icon: mdi:backup-restore
-    entity_category: config
-    internal: ${settings_read_only}
-    on_press:
-      - lambda: |-
-          id(write_holding).execute(11, 0x0002);
-
 text_sensor:
-  - platform: template
-    # what: Control (DSP) CPU firmware version byte, read-only; on the 12000XP relayed from the DSP
-    #       via the safety CPU. Panels print it as two hex digits at the end of the version string.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#18kpv
-    # note: The LCD's Build version ends in this byte in hex (FAAB-1B1C: 1C)
-    id: CntlVer_human
-    name: "Control CPU firmware version"
-    icon: mdi:chip
-    entity_category: diagnostic
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(CntlVer).state)) return {};
-      char buf[4];
-      snprintf(buf, sizeof(buf), "%02X", (int) id(CntlVer).state & 0xFF);
-      return std::string(buf);
-  - platform: template
-    # what: High word of the 32-bit model code (bits below). Shown in hex as the first half of the
-    #       model code on all three models; any word is accepted. Low word of the 32-bit model code,
-    #       a packed bit field (below). Every model shows it in hex as part of the model code
-    #       (12000XP `HHHH-LLLL`, 18kPV 8 digits, 6000XP `CLAL`). Writes are checked per field
-    #       (12000XP: a bad field gets exception 3).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#18kpv
-    # note: Other ESPHome projects may have labeled this hold_model_high or hold_model_low
-    # note: Read-only: the 18kPV manual lists it as not editable, and HR 0 also holds the rating and
-    #       grid-standard codes (a change of those reloads defaults). Its writable parts are the
-    #       BatteryType and AFCIPollEn selects
-    id: Model
-    name: "Model"
-    icon: mdi:identifier
-    entity_category: diagnostic
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr000_internal).state) || std::isnan(id(hr001_internal).state)) return {};
-      char buf[10];
-      snprintf(buf, sizeof(buf), "%04X%04X", (unsigned) id(hr001_internal).state, (unsigned) id(hr000_internal).state);
-      return std::string(buf);
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Inverter serial number: ten ASCII characters, two per register, SN[0] in the low byte of
-    #       HR 2. Treat it as an opaque string; no firmware uses the per-character meanings. Writes:
-    #       12000XP only as one 5-register `0x10` block, charset 0-9, A-Z, a-z; 6000XP refuses every
-    #       write; 18kPV takes any word.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR002_006-SN.md#18kpv
-    # note: Other ESPHome projects may have labeled this SerialNumber
-    id: SN
-    name: 'Serial number'
-    icon: mdi:identifier
-    entity_category: diagnostic
-    register_type: holding
-    address: 2
-    response_size: 10
-    raw_encode: NONE
-    lambda: |-
-      // Two ASCII characters per register, low byte first.
-      std::string s = x;
-      for (size_t i = 0; i + 1 < s.size(); i += 2) std::swap(s[i], s[i + 1]);
-      return s;
   - platform: template
     # what: This unit's output phase in a three-phase parallel system, enum 1 = U (R), 2 = V (S), 3
     #       = W (T); 0 is an unset placeholder. 12000XP and 6000XP: writes need HR 112 = 3 (then
@@ -117,21 +29,6 @@ text_sensor:
       return {std::string(buf)};
 
 sensor:
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Control (DSP) CPU firmware version byte, read-only; on the 12000XP relayed from the DSP
-    #       via the safety CPU. Panels print it as two hex digits at the end of the version string.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#18kpv
-    # note: CntlVer_human shows it in hex, as the LCD's Build version does
-    id: CntlVer
-    name: "Control CPU firmware version (raw)"
-    icon: mdi:chip
-    entity_category: diagnostic
-    register_type: holding
-    address: 10
-    bitmask: 0x00FF
-    value_type: U_WORD
-    accuracy_decimals: 0
   # what: Internal copy of the whole HR 84 word, for read-modify-write of its fields or as a
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
@@ -203,29 +100,6 @@ sensor:
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr212_internal, name: 'HR 212 internal', internal: true, register_type: holding, address: 212, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: PeakShavingT2End}}
 
 number:
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: The inverter's own Modbus (RS-485 / dongle) slave address; it answers on this address
-    #       after a write. Writes take 0-150 (151+ refused); the 12000XP stores one byte, default 1,
-    #       and turns a stored 0 (or 0xFF) into 1 at boot.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR015-ComAddr.md#18kpv
-    # note: Changing this breaks this link until modbus_address in dongle.yaml is changed to match
-    #       and the dongle is flashed again.
-    id: ComAddr
-    name: 'Modbus address'
-    icon: mdi:numeric
-    entity_category: config
-    register_type: holding
-    address: 15
-    value_type: U_WORD
-    mode: box
-    min_value: 0
-    max_value: 150
-    step: 1
-    write_lambda: |-
-      id(write_holding).execute(item->write_address(), lroundf(x));
-      item->publish_state(x);
-      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Selects how reactive power is commanded: 0 unity PF, 1 fixed PF, 2 default PF curve, 3
@@ -559,37 +433,6 @@ number:
       return {};
 
 select:
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Run state: 0 Standby, 1 Normal (the Modbus PDF's "power on"). On the 18kPV the
-    #       `Standby:` box is ticked when the bit is 0. The 12000XP boot check forces it back to 1,
-    #       so Standby doesn't survive a reboot there.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
-    # note: Other ESPHome projects may have labeled this normal_or_standby or flag_standby
-    id: FuncEn_SetToStandby
-    name: 'Normal or standby'
-    icon: mdi:power-standby
-    entity_category: config
-    address: 21
-    value_type: U_WORD
-    optionsmap:
-      'Standby': 0
-      'Normal': 1
-    lambda: |-
-      // The field is bits 9-9 of HR 21: map it here (select has no bitmask).
-      switch ((x & 0x0200) >> 9) {
-        case 0: return std::string("Standby");
-        case 1: return std::string("Normal");
-      }
-      return {};
-    write_lambda: |-
-      // HR 21 packs other settings: read-modify-write via hr021_internal.
-      if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0200) | ((((uint16_t) (value)) << 9) & 0x0200);
-      id(write_holding).execute(item->write_address(), word);
-      id(hr021_internal).publish_state(word);
-      item->publish_state(x);
-      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Parallel role / system type, enum, with per-model value sets. 12000XP and 6000XP: 0 not

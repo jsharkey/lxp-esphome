@@ -147,8 +147,8 @@ Each model's directory has three files:
   of their entities it publishes; the rest stay internal.
 * `12000xp/12000xp_ir.yaml`: the model's own input-register (telemetry) entities on `inverter_1`,
   and the template entities built from them.
-* `12000xp/12000xp_hr.yaml`: its own holding-register (settings) entities on `inverter_1_hold`, the
-  template entities built from them, and the HR 11 command buttons.
+* `12000xp/12000xp_hr.yaml`: its own holding-register (settings) entities on `inverter_1_hold`, and
+  the template entities built from them.
 
 The shared files:
 
@@ -156,7 +156,9 @@ The shared files:
   settings-refresh scripts, the `write_holding` script that makes every write, the
   `hrNNN_internal` copies of the registers that several groups share (HR 0, 1, 21, 110, 120, 179
   and 226) and the inverter clock (HR 12-14): its daily sync, a sync 5 minutes after a DST change,
-  and *Force sync time*.  It includes all the files below.
+  and *Force sync time*.  It also has the serial number, model code and firmware version, the
+  *Standby* switch, and the HR 11 command buttons *Restart inverter* and *Reset all settings to
+  default*.  It includes all the files below.
 * `common/generator.yaml`, shared by every model: all the generator entities.
 * `common/grid.yaml`, shared by every model: the grid readings, CT and grid settings, the
   grid connect window and the trip table.
