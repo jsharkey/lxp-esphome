@@ -771,6 +771,9 @@ number:
     #       the generator at the setting. With boost off, load above the setting is not limited.
     #       The 18kPV's DSP is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
+    # note: Step 1 W: the register takes any whole watt from 0 to 15000 and nothing rounds it. The
+    #       inverter's own screen moves in 500 W steps from whatever value is set. A write above the
+    #       maximum is refused and the old value kept
     id: GenRatePower
     name: 'Generator input power limit'
     icon: mdi:engine
@@ -783,7 +786,7 @@ number:
     mode: box
     min_value: 0
     max_value: 15000
-    step: 500
+    step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Fan 1 maximum speed, integer % (`byte >> 1`). 12000XP: 10-100 % on HMI and Modbus (HMI
