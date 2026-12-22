@@ -33,6 +33,8 @@
 # ../common/common_generator.yaml has the generator entities, input and holding registers alike.
 # ../common/common_grid.yaml has the grid entities, input and holding registers alike.
 # ../common/common_eps.yaml has the EPS entities that are the same on every model.
+# ../common/common_battery.yaml has the battery entities, input and holding registers alike, and
+# the per-pack sub-devices.
 # ../common/common_pv.yaml has the PV entities, input and holding registers alike.
 
 esphome:
@@ -49,7 +51,35 @@ packages:
   hardware: !include ../common/m5stack-atom-tail485.yaml
   common: !include ../common/common.yaml
   eps: !include ../common/common_eps.yaml
-  battery: !include ../common/common_battery.yaml
+  battery: !include
+    file: ../common/common_battery.yaml
+    vars:
+      # Published here; the other entities in the file that vary by model stay internal.
+      BatteryCapacity_internal: false
+      EqualizationVolt_internal: false
+      EqualizationInterval_internal: false
+      EqualizationTime_internal: false
+      BatLowVoltage_internal: false
+      BatLowSOC_internal: false
+      SystemChargeSOCLimit_internal: false
+      SystemChargeVoltLimit_internal: false
+      RecoveryThresholdSOC_internal: false
+      RecoveryThresholdVolt_internal: false
+      LeadAcidCapacity_internal: false
+      FunctionEn1_b15_internal: false
+      # Values for this model.
+      ChargeVoltRef_holding_min: 48
+      CutVoltForDischg_max: 56
+      ChargeCurr_max: 110
+      DischgCurr_min: 0
+      DischgCurr_max: 110
+      EOD_min: 10
+      EOD_max: 100
+      SOCLowLimitForEPSDischg_max: 100
+      FloatChargeVolt_min: 48
+      FloatChargeVolt_max: 59
+      BatteryCapacity_max: 65535
+      OngridEOD_Voltage_max: 58
   generator: !include
     file: ../common/common_generator.yaml
     vars:

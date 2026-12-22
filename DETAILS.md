@@ -137,8 +137,11 @@ one you build; its `packages:` block folds in the other two, plus the shared `co
   battery*, which is in `common_eps.yaml`.  The `pv:` package works like `generator:`, and has two
   switches for whole groups: `supports_pv_charge_priority` and `supports_pv3`, both on for the 18kPV
   only.
-* `common/common_battery.yaml`, shared by every model: reads the per-pack battery registers, and includes
-  `common/common_battery_pack.yaml` (one pack's sub-device and entities) once per pack.
+* `common/common_battery.yaml`, shared by every model: the battery readings and settings.  The `battery:`
+  package works like `generator:`.  *Battery protocol*, *Battery discharge control based on* and the
+  HR 204 capacity mirror differ too much and are in the model's own `_hr.yaml`.  It also reads the
+  per-pack battery registers, and includes `common/common_battery_pack.yaml` (one pack's sub-device
+  and entities) once per pack.
   `total_battery_packs` in `common/secrets.yaml` sets how many; changing it means flashing again.  A pack
   that hasn't been found for about 5 minutes goes to unknown, and its device stays.
 

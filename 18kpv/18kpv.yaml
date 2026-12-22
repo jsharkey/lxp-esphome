@@ -35,6 +35,8 @@
 # ../common/common_generator.yaml has the generator entities, input and holding registers alike.
 # ../common/common_grid.yaml has the grid entities, input and holding registers alike.
 # ../common/common_eps.yaml has the EPS entities that are the same on every model.
+# ../common/common_battery.yaml has the battery entities, input and holding registers alike, and
+# the per-pack sub-devices.
 # ../common/common_pv.yaml has the PV entities, input and holding registers alike.
 
 esphome:
@@ -51,7 +53,26 @@ packages:
   hardware: !include ../common/m5stack-atom-tail485.yaml
   common: !include ../common/common.yaml
   eps: !include ../common/common_eps.yaml
-  battery: !include ../common/common_battery.yaml
+  battery: !include
+    file: ../common/common_battery.yaml
+    vars:
+      # Published here; the other entities in the file that vary by model stay internal.
+      PtoUserStartdischg_internal: false
+      VbatStartDerating_internal: false
+      FunctionEn1_ubChgLastEn_internal: false
+      # Values for this model.
+      ChargeVoltRef_holding_min: 54
+      CutVoltForDischg_max: 56
+      ChargeCurr_max: 250
+      DischgCurr_min: 0
+      DischgCurr_max: 250
+      EOD_min: 0
+      EOD_max: 90
+      SOCLowLimitForEPSDischg_max: 90
+      FloatChargeVolt_min: 50
+      FloatChargeVolt_max: 55
+      BatteryCapacity_max: 10000  # internal here; not a proven range
+      OngridEOD_Voltage_max: 56
   generator: !include
     file: ../common/common_generator.yaml
     vars:

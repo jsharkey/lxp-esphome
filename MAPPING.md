@@ -61,8 +61,9 @@ Each rule is marked:
      model.
    - IDs are the analysis field names plus `_<pack>`, counting from 1
      (`PP_S2_W0_1`). Names leave out the pack, since the sub-device carries it.
-   - The inverter's own battery readings (IR 4, 5, 81-107 and so on), which cover
-     the whole bank, stay in each model's file.
+   - The inverter's own battery readings and settings (IR 4, 5, 81-107, HR 99-102
+     and so on), which cover the whole bank, are in `common_battery.yaml` too, but
+     as an ordinary shared group (rule 4a), each model on its own rating.
 
 4. **Every entity carries its description and doc** (current, owner decision
    2026-12). Put a comment block **directly above the entity's `id:`** line,
@@ -129,7 +130,7 @@ Each rule is marked:
 
 4a. **A shared group keeps all its entities in one file** (current, owner decision
    2026-12). `common/common_<group>.yaml` (`common_generator.yaml`, `common_grid.yaml`,
-   `common_eps.yaml`, `common_pv.yaml`) holds every
+   `common_eps.yaml`, `common_pv.yaml`, `common_battery.yaml`) holds every
    entity of the group, for every model, including the ones only some models
    publish. What differs comes from the `vars:` of the package in each model YAML,
    named `<id>_<key>`:
@@ -168,6 +169,12 @@ Each rule is marked:
      for the same reason: on the 18kPV it's also the rated grid frequency.
    - **Not in `common_grid.yaml`**: HR 91 (above), grid peak-shaving, AC charging from
      the grid and HR 59-62, which are groups of their own.
+   - **Not in `common_battery.yaml`**: `LithiumType` (HR 0 bits 10-14), a named list on
+     the 12000XP, a raw number on the 6000XP and not published on the 18kPV;
+     `BatCapacityMirror` (HR 204), writable only on the 18kPV; and the discharge-control
+     selector, a different register on the 18kPV (HR 179 bit 10, `DischgOperatingMode`)
+     than on the others (HR 120 bits 4-5, `stSysEnable_DischgCtrlType`). They stay in
+     each model's `_hr.yaml`.
    - **EPS exceptions** (owner decision 2026-12): `common_eps.yaml` holds only what is
      the same on every model, so it takes no `vars:`. HR 90 `EPSVoltageSet` stays in
      each model's `_hr.yaml`, where its option list is easier to manage. HR 21 bits 0
@@ -259,6 +266,9 @@ Neither do `datetime` entities (rule 14).
      them apart from the inverter's own settings of the same kind, which say
      where they apply (HR 100 *Battery discharge off-grid end voltage*,
      rule 7b).
+   - HR 110 bit 4 (`FunctionEn1_ubChgLastEn`) is *Battery charge last*, where the
+     18kPV LCD says `Charge last` (owner decision, 2026-12), so it sorts with the
+     other battery settings.
    - Renaming an entity changes its Home Assistant unique ID, so HA starts it
      as a new entity and the old one's history stays behind. List the renames
      in the commit that applies this rule.
@@ -604,6 +614,12 @@ Neither do `datetime` entities (rule 14).
       other two. `VacR` (IR 12) is normal, though the 6000XP home page doesn't show it.
       `VgridL1N` / `VgridL2N` and the import energies `Etouser_day` / `Etouser_all`
       (IR 37, 58-59) are `diagnostic`, though the 6000XP's does.
+    - **User override:** the battery readings in `common_battery.yaml` have one category
+      on every model (owner decision 2026-12). Normal: `Vbat`, `SOC`, `Pcharge`,
+      `Pdischarge`, `Echg_day` and `Edischg_day` (IR 4, 5 low byte, 10, 11, 33, 34), though
+      the 12000XP and 6000XP home pages don't show `Echg_day` and none shows `Edischg_day`.
+      `diagnostic`: all the rest, though the 18kPV's shows `Echg_all` (IR 50-51) and the
+      6000XP's `BatCapacity` (IR 97).
     - A field split by bits or bytes is judged per part (SOC is on the 12000XP
       home page, SOH, the other byte of IR 5, isn't).
     - A calculated entity takes the category of the value it stands for: normal
@@ -868,7 +884,8 @@ The YAMLs were last brought in line with lxp-firmware `main` at:
     analysis-base: e80149a
     ahead of base: 8cc7318, 2c982ab, be4810f (HR 177: 18kPV unit and writes, over-limit warning, XP DSP behaviour),
                    159ae27 (generator boost, cool time, leg voltages, 18kPV generator charge selector),
-                   e435a9a (6000XP arc alarm; HR 75/201 and AC First on the XPs)
+                   e435a9a (6000XP arc alarm; HR 75/201 and AC First on the XPs),
+                   527d90f (IR 81/82/84 on the 6000XP, IR 98 on the XPs)
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 An `ahead of base:` line lists later commits already applied out of turn, so
