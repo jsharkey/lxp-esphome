@@ -835,7 +835,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md#18kpv
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which read 0 here
     id: PtoUserStartdischg
-    name: 'Battery discharge begin power'
+    name: 'Battery discharge start power'
     internal: ${PtoUserStartdischg_internal}
     entity_category: config
     register_type: holding
@@ -855,7 +855,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md#18kpv
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which read 0 here
     id: VbatStartDerating
-    name: 'Battery discharge derate begin voltage (lead-acid)'
+    name: 'Battery discharge derate start voltage (lead-acid)'
     internal: ${VbatStartDerating_internal}
     icon: mdi:car-battery
     entity_category: config

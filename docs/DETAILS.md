@@ -21,7 +21,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   controllers (settings and telemetry) are read at once, without waiting for their next
   interval, so Home Assistant shows what the inverter actually kept and what it did.  Settings are writable `number`,
   `select`, `switch` and `datetime` entities in the `config` category.  Charge and discharge
-  periods are `datetime` times (for example *AC charge P1 begin*).
+  periods are `datetime` times (for example *AC charge P1 start*).
 * Settings packed into a shared register (bit flags, 2-bit enums, fan bytes) are written
   read-modify-write from its `hrNNN_internal` copy, so a write never clobbers the neighbouring settings.
 * A value shown undecoded is named *… (raw)*; its decoded text keeps the plain name.  The
@@ -39,7 +39,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   *Grid trip under-voltage 1 (LV1)* and *Inverter power factor setpoint*.
 * Lead-acid-only settings end in *(lead-acid)* and use the `mdi:car-battery` icon.
 * Names are worded so related settings sort together in Home Assistant (MAPPING.md rule 7b):
-  *begin* / *end* rather than start / end, a *… based on* select first in the group it
+  *start* / *end* for the two halves of a pair, a *… based on* select first in the group it
   controls, *Battery discharge …*, *Battery … (lead-acid)*, *Parallel …*, and *L1-N* / *L2-N*.
   Selects that pick SOC or voltage offer *SOC* and *Voltage*.
 * *Battery discharge control based on* also decides whether the *Smart load* and *AC couple*

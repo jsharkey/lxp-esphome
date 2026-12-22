@@ -243,7 +243,7 @@ number:
     # note: 6000XP: the factory accepts 38.4 V up to HR 195 (at most 59 V); we stop at 52 V, the
     #       manual's top (p.47), by owner decision
     id: GenChgStartVolt
-    name: 'Generator charge begin voltage'
+    name: 'Generator charge start voltage'
     entity_category: config
     register_type: holding
     address: 194
@@ -290,7 +290,7 @@ number:
     # note: 12000XP: the factory rejects 0
     # note: 6000XP: the factory accepts 1 % up to HR 197; 90 % is the manual's top
     id: GenChgStartSOC
-    name: 'Generator charge begin SOC'
+    name: 'Generator charge start SOC'
     icon: mdi:engine
     entity_category: config
     register_type: holding

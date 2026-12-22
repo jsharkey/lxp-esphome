@@ -452,7 +452,7 @@ number:
     # what: 18kPV only: battery SOC that starts peak-shaving for set 1, 1 %, writes 11-100.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: PeakShavingStartSOC1
-    name: 'Peak-shaving begin SOC 1'
+    name: 'Peak-shaving start SOC 1'
     icon: mdi:chart-bell-curve
     entity_category: config
     register_type: holding
@@ -469,7 +469,7 @@ number:
     #       V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: PeakShavingStartVolt1
-    name: 'Peak-shaving begin voltage 1'
+    name: 'Peak-shaving start voltage 1'
     entity_category: config
     register_type: holding
     address: 208
@@ -488,7 +488,7 @@ number:
     #       the role is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: PeakShavingStartSOC2
-    name: 'Peak-shaving begin SOC 2'
+    name: 'Peak-shaving start SOC 2'
     icon: mdi:chart-bell-curve
     entity_category: config
     register_type: holding
@@ -505,7 +505,7 @@ number:
     #       218 (not traced).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: PeakShavingStartVolt2
-    name: 'Peak-shaving begin voltage 2'
+    name: 'Peak-shaving start voltage 2'
     entity_category: config
     register_type: holding
     address: 219
@@ -863,7 +863,7 @@ datetime:
     #       84 high byte); replaces the separate hour and minute numbers, which other configs may
     #       have labeled ForcedDischgStartHour / ForcedDischgStartMinute
     id: ForcedDischgStart
-    name: "Forced discharge P1 begin"
+    name: "Forced discharge P1 start"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -919,7 +919,7 @@ datetime:
     #       86 high byte); replaces the separate hour and minute numbers, which other configs may
     #       have labeled ForcedDischgStartHour1 / ForcedDischgStartMinute1
     id: ForcedDischgStart1
-    name: "Forced discharge P2 begin"
+    name: "Forced discharge P2 start"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -975,7 +975,7 @@ datetime:
     #       88 high byte); replaces the separate hour and minute numbers, which other configs may
     #       have labeled ForcedDischgStartHour2 / ForcedDischgStartMinute2
     id: ForcedDischgStart2
-    name: "Forced discharge P3 begin"
+    name: "Forced discharge P3 start"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -1030,7 +1030,7 @@ datetime:
     #       (HR 209 high byte); replaces the separate hour and minute numbers, which other configs
     #       may have labeled PeakShavingT1StartHour / PeakShavingT1StartMinute
     id: PeakShavingT1Start
-    name: "Peak-shaving T1 begin"
+    name: "Peak-shaving T1 start"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -1082,7 +1082,7 @@ datetime:
     #       (HR 211 high byte); replaces the separate hour and minute numbers, which other configs
     #       may have labeled PeakShavingT2StartHour / PeakShavingT2StartMinute
     id: PeakShavingT2Start
-    name: "Peak-shaving T2 begin"
+    name: "Peak-shaving T2 start"
     icon: mdi:clock-outline
     entity_category: config
     type: time
