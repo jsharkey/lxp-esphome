@@ -17,7 +17,7 @@
 # (rule 18).  The exceptions are the internal hrNNN_internal copies that published
 # entities need for read-modify-write.  The 18kPV answers IR 186-499 with zeros and
 # IR 500-4999 with an exception, so nothing here reads past IR 174, and the per-pack
-# BMS bank at IR 5000+ isn't read.
+# BMS bank at IR 5000+ isn't read (MAPPING.md rule 3a).
 #
 # Settings are on a second controller, polled every 5 minutes, at boot, when the
 # inverter comes back online and after every write.  Fields packed into a shared

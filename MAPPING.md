@@ -45,6 +45,14 @@ Each rule is marked:
    - If some enum values are proven and others aren't, map only the proven ones.
      Anything else shows the raw value (see rule 9).
 
+3a. **No per-pack battery registers** (current, owner decision 2026-12). The
+   per-pack BMS bank (IR 5000 + 30 × slot + field: *Battery pack 1 SOC* and so
+   on) stays out of every model's YAML, whatever its rating. That includes
+   internal copies.
+   - These files describe the inverter. Its own battery readings (IR 4, 5,
+     81-107 and so on), which cover the whole bank, stay in.
+   - Per-pack values may come back later as ESPHome sub-devices, one per pack.
+
 4. **Every entity carries its description and doc** (current, owner decision
    2026-12). Put a comment block **directly above the entity's `id:`** line,
    with the keys right-aligned and long values wrapped under the value:
@@ -589,7 +597,7 @@ Neither do `datetime` entities (rule 14).
 
 16. **Read the 18kPV only where it serves data** (current). The 18kPV answers
     IR 186-499 with zeros and IR 500-4999 with an exception, so nothing reads
-    there. The per-pack BMS bank at IR 5000+ isn't read.
+    there. The per-pack BMS bank at IR 5000+ isn't read on any model (rule 3a).
 
 17. **A read is at most 125 registers** (current). That's ESPHome's limit. The
     factory serves up to 127.
@@ -794,6 +802,9 @@ rating across high. For that commit, compare ratings and units, not text.
   `FaultCode_human` / `WarningCode_human` list codes only.
 
 ### Settled since the first draft
+
+- **Per-pack battery entities removed** (2026-12, owner decision): the nine
+  *Battery pack 1 …* entities (IR 5008-5026) left the 12000XP; see rule 3a.
 
 - **Owner naming round** (2026-12): *Battery discharge cut-off …* became
   *Battery discharge on-grid / off-grid end …* (HR 100, 105, 125, 169) and
