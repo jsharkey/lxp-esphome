@@ -11,8 +11,8 @@
 # - The ranges have no default, on purpose: a model that leaves one out fails to build
 #   instead of taking another model's.
 #
-# Expects the model YAML to define hr179_internal, the whole-register copy that the two switches
-# are written from.
+# hr179_internal, the whole-register copy that the two switches are written from, is in
+# core.yaml.
 #
 # IR 77 bit 3 (smart load power present) is left out: it only repeats IR 232 (MAPPING.md rule
 # 4a).  AC couple, which shares the port, is in ac_couple.yaml.  Whether the thresholds
@@ -83,7 +83,7 @@ number:
     # note: 12000XP: HMI min = Smart Load End Volt + 2.0 V
     # note: 6000XP: the factory accepts HR 214 + 2.0 V up to 59.0 V, so 42.0 V at the lowest
     id: SmartLoadStartVolt
-    name: 'Smart load begin voltage'
+    name: 'Smart load start voltage'
     icon: mdi:power-socket
     entity_category: config
     register_type: holding
@@ -131,7 +131,7 @@ number:
     # note: 12000XP: HMI min = Smart Load End SOC + 5
     # note: 6000XP: the factory accepts HR 216 + 5 % up to 100 %, so 5 % at the lowest
     id: SmartLoadStartSOC
-    name: 'Smart load begin SOC'
+    name: 'Smart load start SOC'
     icon: mdi:power-socket
     entity_category: config
     register_type: holding
@@ -174,7 +174,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
     # note: Other ESPHome projects may have labeled this StartPVPower
     id: SmartLoadStartPVPower
-    name: 'Smart load begin PV power'
+    name: 'Smart load start PV power'
     icon: mdi:power-socket
     entity_category: config
     register_type: holding

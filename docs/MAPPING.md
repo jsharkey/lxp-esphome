@@ -131,7 +131,7 @@ Each rule is marked:
 4a. **A shared group keeps all its entities in one file** (current, owner decision
    2026-12). `common/<group>.yaml` (`generator.yaml`, `grid.yaml`,
    `eps.yaml`, `pv.yaml`, `battery.yaml`, `ac_first.yaml`,
-   `ac_charge.yaml`, `ac_couple.yaml`, `smart_load.yaml`) holds every
+   `ac_charge.yaml`, `ac_couple.yaml`, `smart_load.yaml`, `inverter.yaml`) holds every
    entity of the group, for every model, including the ones only some models
    publish. `common/core.yaml` includes them all. What differs comes from
    `substitutions:` in each model YAML, named `<id>_<key>`. `dongle.yaml`, the file
@@ -192,10 +192,17 @@ Each rule is marked:
      bits 1-3 (`stSysEnable_ACChargeType`) is a select with six options on the 12000XP and
      6000XP but a switch on the 18kPV, and HR 179 bit 9 (above) is the 18kPV's alone. They
      stay in each model's `_hr.yaml`. The rectifier readings (IR 17, 32, 48-49) aren't
-     settings, and stay in each model's `_ir.yaml`.
-   - **Not in `ac_couple.yaml` or `smart_load.yaml`**: `hr179_internal`, which
-     other settings use too, and the selector of SOC or voltage thresholds, which is the
-     discharge-control one above. The two groups share a port, but each has its own file.
+     settings, and are in `inverter.yaml`.
+   - **Not in `inverter.yaml`**: `VbusN` (IR 554), the same on the 12000XP and 6000XP, which
+     stays in their `_ir.yaml`. The 18kPV answers IR 500-4999 with an exception, so a shared
+     entity would break its reads even while internal (rule 16).
+   - **Not in `ac_couple.yaml` or `smart_load.yaml`**: the selector of SOC or voltage
+     thresholds, which is the discharge-control one above. The two groups share a port, but
+     each has its own file.
+   - **`hrNNN_internal` copies**: a register whose fields are in several groups (HR 0, 1, 21,
+     110, 120, 179, 226) has its one copy in `core.yaml`, so no shared file depends on a model
+     YAML for it. A register that only one group uses has its copy in that group's file, or in
+     the model's `_hr.yaml` if its settings are there.
    - **EPS exceptions** (owner decision 2026-12): `eps.yaml` holds only what is
      the same on every model, so it takes no substitutions. HR 90 `EPSVoltageSet` stays in
      each model's `_hr.yaml`, where its option list is easier to manage. HR 21 bits 0
@@ -240,7 +247,7 @@ Neither do `datetime` entities (rule 14).
 
 6. **Names are what the HMI/LCD and manual show** (current). The `name:` is
    the label a user sees on the inverter's own screen or in its manual, written
-   in sentence case (`'AC charge P1 begin'`), not the PDF's label. Rule 7b
+   in sentence case (`'AC charge P1 start'`), not the PDF's label. Rule 7b
    then rewords it so related settings sort together. This is how a new
    entity is named. An existing one keeps its name when a label changes in the
    analysis (rule 7c).
@@ -392,21 +399,24 @@ Neither do `datetime` entities (rule 14).
    rewords the HMI/LCD label of rule 6, on every model, wherever the label
    doesn't already fit.
 
-   - **Begin, not start.** The first half of any start/end pair says
-     *begin*, so it sorts just before its *end*: *AC charge P1 begin* / *AC
-     charge P1 end*, *AC charge begin SOC* / *AC charge end SOC*, *Generator charge
-     begin voltage*, *Smart load begin SOC*, *Smart load begin PV power*, *AC
-     couple begin voltage*, *Peak-shaving T1 begin*, *Peak-shaving begin SOC
-     1*, 18kPV HR 116 *Battery discharge begin power*. The 18kPV's *Start / Stop
-     AC charge …* (HR 158-160, HR 67) take the other models' *AC charge begin
-     voltage*, *AC charge end SOC* and so on. A threshold puts *begin* / *end*
-     before its quantity (*begin SOC*, not *battery SOC begin*). A start with no end is left alone
-     (HR 22 *PV start voltage*, the start-up voltage), and so is a *stop* that
-     ends something else (*PV charge priority stop SOC*, 18kPV *Forced discharge stop SOC*).
+   - **Pairs are *start* / *end*.** The first half of a pair says *start* and
+     the second *end*, never *begin* or *stop* (owner decision 2026-12; an
+     earlier *begin* / *end* wording, used only so the first half sorted first,
+     was dropped): *AC charge P1 start* / *AC charge P1 end*, *AC charge start
+     SOC* / *AC charge end SOC*, *Generator charge start voltage*, *Smart load
+     start SOC*, *Smart load start PV power*, *AC couple start voltage*,
+     *Peak-shaving T1 start*, *Peak-shaving start SOC 1*, 18kPV HR 116
+     *Battery discharge start power*. The 18kPV's *Start / Stop AC charge …*
+     (HR 158-160, HR 67) take the other models' *AC charge start voltage*, *AC
+     charge end SOC* and so on. A threshold puts *start* / *end* before its
+     quantity (*start SOC*, not *battery SOC start*). A start with no end is
+     left alone (HR 22 *PV start voltage*, the start-up voltage), and so is a
+     *stop* that ends something else (*PV charge priority stop SOC*, 18kPV
+     *Forced discharge stop SOC*).
    - **The selector says *based on*.** A select that chooses whether a
      group of thresholds is read as SOC or voltage is named *<group> based on*,
-     so it sorts first in the group it controls (*based* before *begin* and
-     *end*): *AC charge based on* (HR 120 bits 1-3; 18kPV HR 179
+     so it sorts first in the group it controls (*based* before *end* and
+     *start*): *AC charge based on* (HR 120 bits 1-3; 18kPV HR 179
      `ACChgOperatingMode`), *Battery discharge control based on* (HR 120 bits
      4-5; 18kPV HR 179 `DischgOperatingMode`), *Generator charge based on* (HR
      120 bit 7). The 18kPV has no separate generator selector: `ACChgOperatingMode`
@@ -460,7 +470,7 @@ Neither do `datetime` entities (rule 14).
      (lead-acid)*, *Battery equalization
      period (lead-acid)*, *Battery capacity (lead-acid)* (HR 147), *Battery
      capacity preset (lead-acid)* (the HR 0 capacity index), 18kPV *Battery
-     discharge derate begin voltage (lead-acid)* (HR 118).
+     discharge derate start voltage (lead-acid)* (HR 118).
    - **Other battery settings start *Battery*** too: *Battery protocol*
      (HR 0 bits 10-14, the screens' *Lithium Type* / *Lithium brand*; *Battery
      protocol (raw)* on the 6000XP).
@@ -485,7 +495,7 @@ Neither do `datetime` entities (rule 14).
      group is only published on the 18kPV (`supports_pv_charge_priority`, rule 4a),
      whose `Charge first(PV)` settings take the name too: HR
      21 bit 11 *PV charge priority*, HR 74 *… power limit*, HR 76-81 *… P1
-     begin* and so on.
+     start* and so on.
    - **Switches don't end in *enable***: a switch already shows on or off
      (HR 110 *Buzzer*, *Green function*, *Battery ECO*; 18kPV *AC charge*,
      *Export to grid*; HR 179 *Generator boost*, *Smart load*, *AC couple*).
@@ -691,7 +701,7 @@ Neither do `datetime` entities (rule 14).
     the separate hour and minute `number`s.
     - Its state comes from the register's `hrNNN_internal` copy. Its `set_action`
       queues an edit of both bytes (rules 13, 15).
-    - A start/end pair is two `datetime` entities, e.g. *AC charge P1 begin* and
+    - A start/end pair is two `datetime` entities, e.g. *AC charge P1 start* and
       *AC charge P1 end* (rule 7b). Each must pass rule 3 on its own.
     - The ID drops the `Hour` / `Minute` part of the analysis name, e.g.
       `ACChgStart` from `ACChgStartHour` / `ACChgStartMinute`. The `note:` names

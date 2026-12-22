@@ -10,8 +10,8 @@
 # - The ranges have no default, on purpose: a model that leaves one out fails to build
 #   instead of taking another model's.
 #
-# Expects the model YAML to define hr179_internal, the whole-register copy that the AC couple
-# switch is written from.
+# hr179_internal, the whole-register copy that the AC couple switch is written from, is in
+# core.yaml.
 #
 # Smart load, which shares the port, is in smart_load.yaml.  The 18kPV's IR 123, which
 # also carries the AC-coupled power, is in generator.yaml.
@@ -123,7 +123,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
     # note: 6000XP: the factory accepts 0 % up to HR 221
     id: ACCoupleStartSOC
-    name: 'AC couple begin SOC'
+    name: 'AC couple start SOC'
     icon: mdi:solar-power-variant
     entity_category: config
     register_type: holding
@@ -142,8 +142,8 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
-    # note: 18kPV: factory default 255; writes must lie above the begin SOC (101-255 with the
-    #       default begin of 100)
+    # note: 18kPV: factory default 255; writes must lie above the start SOC (101-255 with the
+    #       default start of 100)
     # note: 6000XP: the factory accepts HR 220 up to 101 %, the manual's top; what 101 means isn't
     #       traced
     id: ACCoupleEndSOC
@@ -168,7 +168,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
     # note: 6000XP: the factory accepts 40.0 V up to HR 223
     id: ACCoupleStartVolt
-    name: 'AC couple begin voltage'
+    name: 'AC couple start voltage'
     icon: mdi:solar-power-variant
     entity_category: config
     register_type: holding
@@ -189,7 +189,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
-    # note: 18kPV: writes must lie above the begin voltage
+    # note: 18kPV: writes must lie above the start voltage
     # note: 6000XP: the factory accepts HR 222 up to 59.0 V
     id: ACCoupleEndVolt
     name: 'AC couple end voltage'

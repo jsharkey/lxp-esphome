@@ -84,7 +84,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACFirstStartHour / ACFirstStartMinute
     id: ACFirstStart
-    name: "AC first P1 begin"
+    name: "AC first P1 start"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -142,7 +142,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACFirstStartHour1 / ACFirstStartMinute1
     id: ACFirstStart1
-    name: "AC first P2 begin"
+    name: "AC first P2 start"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -200,7 +200,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACFirstStartHour2 / ACFirstStartMinute2
     id: ACFirstStart2
-    name: "AC first P3 begin"
+    name: "AC first P3 start"
     icon: mdi:clock-outline
     entity_category: config
     type: time

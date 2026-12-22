@@ -21,7 +21,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   controllers (settings and telemetry) are read at once, without waiting for their next
   interval, so Home Assistant shows what the inverter actually kept and what it did.  Settings are writable `number`,
   `select`, `switch` and `datetime` entities in the `config` category.  Charge and discharge
-  periods are `datetime` times (for example *AC charge P1 begin*).
+  periods are `datetime` times (for example *AC charge P1 start*).
 * Settings packed into a shared register (bit flags, 2-bit enums, fan bytes) are written
   read-modify-write from its `hrNNN_internal` copy, so a write never clobbers the neighbouring settings.
 * A value shown undecoded is named *… (raw)*; its decoded text keeps the plain name.  The
@@ -39,7 +39,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   *Grid trip under-voltage 1 (LV1)* and *Inverter power factor setpoint*.
 * Lead-acid-only settings end in *(lead-acid)* and use the `mdi:car-battery` icon.
 * Names are worded so related settings sort together in Home Assistant (MAPPING.md rule 7b):
-  *begin* / *end* rather than start / end, a *… based on* select first in the group it
+  *start* / *end* for the two halves of a pair, a *… based on* select first in the group it
   controls, *Battery discharge …*, *Battery … (lead-acid)*, *Parallel …*, and *L1-N* / *L2-N*.
   Selects that pick SOC or voltage offer *SOC* and *Voltage*.
 * *Battery discharge control based on* also decides whether the *Smart load* and *AC couple*
@@ -154,13 +154,18 @@ Each model's directory has three files:
 The shared files:
 
 * `common/core.yaml`: the device's name, API, OTA, Wi-Fi, the Modbus bus and controllers, the
-  settings-refresh scripts and the inverter clock (HR 12-14): its daily sync, a sync 5 minutes after
-  a DST change, and *Force sync time*.  It includes all the files below.
+  settings-refresh scripts, the `hrNNN_internal` copies of the registers that several groups share
+  (HR 0, 1, 21, 110, 120, 179 and 226) and the inverter clock (HR 12-14): its daily sync, a sync 5
+  minutes after a DST change, and *Force sync time*.  It includes all the files below.
 * `common/settings_read_only.yaml`: included only with `settings_read_only: true`; loads the
   component described above.
 * `common/generator.yaml`, shared by every model: all the generator entities.
 * `common/grid.yaml`, shared by every model: the grid readings, CT and grid settings, the
   grid connect window and the trip table.
+* `common/inverter.yaml`, shared by every model: the inverter and rectifier power and energy, the
+  DC bus voltages and the temperatures.  *DC bus negative voltage* is in the 12000XP's and 6000XP's
+  own `_ir.yaml`, since the 18kPV refuses to have that register read.  *Temperature (T0)* and *(T3)*
+  are published on the 18kPV only.
 * `common/eps.yaml`, shared by every model: the EPS entities that are the same on all of
   them.  *EPS nominal voltage* (HR 90), HR 91 and the 18kPV's *Off-grid output* and *Seamless
   switch* are in the model's own `_hr.yaml`.
