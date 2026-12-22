@@ -121,7 +121,8 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
-    # note: 6000XP: the factory accepts 0 % up to HR 221
+    # note: 18kPV: 99 % is the start SOC the manual gives for frequency shifting. The portal
+    #       screenshot in the older v2.4.2 manual stops at 80
     id: ACCoupleStartSOC
     name: 'AC couple start SOC'
     icon: mdi:solar-power-variant
@@ -131,7 +132,7 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 0
+    min_value: 0  # manual says 0, firmware enforces 0
     max_value: ${ACCoupleStartSOC_max}
     step: 1
     write_lambda: |-
@@ -146,10 +147,8 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
-    # note: 18kPV: factory default 255; writes must lie above the start SOC (101-255 with the
-    #       default start of 100)
-    # note: 6000XP: the factory accepts HR 220 up to 101 %, the manual's top; what 101 means isn't
-    #       traced
+    # note: 18kPV: the factory default is 255, above this range, so it can't be set back from here
+    # note: 6000XP: what 101 means isn't traced
     id: ACCoupleEndSOC
     name: 'AC couple end SOC'
     icon: mdi:solar-power-variant
@@ -159,7 +158,7 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 0
+    min_value: ${ACCoupleEndSOC_min}
     max_value: ${ACCoupleEndSOC_max}
     step: 1
     write_lambda: |-
@@ -174,7 +173,8 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
-    # note: 6000XP: the factory accepts 40.0 V up to HR 223
+    # note: 18kPV: the factory default is 59.5 V, above this range, so it can't be set back from
+    #       here
     id: ACCoupleStartVolt
     name: 'AC couple start voltage'
     icon: mdi:solar-power-variant
@@ -185,7 +185,7 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40
+    min_value: 40  # manual says 40, firmware enforces 40
     max_value: ${ACCoupleStartVolt_max}
     step: 0.1
     multiply: 10
@@ -201,8 +201,8 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
-    # note: 18kPV: writes must lie above the start voltage
-    # note: 6000XP: the factory accepts HR 222 up to 59.0 V
+    # note: Writes must lie above the start voltage. 18kPV: the factory default is 80.0 V, above
+    #       this range, so it can't be set back from here
     id: ACCoupleEndVolt
     name: 'AC couple end voltage'
     icon: mdi:solar-power-variant

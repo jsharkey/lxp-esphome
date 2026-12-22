@@ -8,8 +8,7 @@
 # - <id>_internal: false publishes an entity that not every model publishes.  The default
 #   below is true: the register is read but the entity never reaches Home Assistant, so a
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
-# - The ranges have no default, on purpose: a model that leaves one out fails to build
-#   instead of taking another model's.
+# - The ranges are the same on every model, so they're written in place.
 #
 # hr179_internal, the whole-register copy that the two switches are written from, is in
 # core.yaml.
@@ -92,8 +91,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: ${SmartLoadStartVolt_min}
-    max_value: 59
+    min_value: 42  # manual says 40, firmware enforces 42
+    max_value: 59  # manual says 59, firmware enforces 59
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -120,8 +119,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40
-    max_value: ${SmartLoadEndVolt_max}
+    min_value: 40  # manual says 40, firmware enforces 40
+    max_value: 57  # manual says 59, firmware enforces 57
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -147,8 +146,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: ${SmartLoadStartSOC_min}
-    max_value: 100
+    min_value: 5  # manual says 0, firmware enforces 5
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
     write_lambda: |-
       id(write_holding).execute(item->write_address(), lroundf(x));
@@ -172,8 +171,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 0
-    max_value: ${SmartLoadEndSOC_max}
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 95  # manual says 100, firmware enforces 95
     step: 1
     write_lambda: |-
       id(write_holding).execute(item->write_address(), lroundf(x));
@@ -199,8 +198,8 @@ number:
     unit_of_measurement: 'kW'
     device_class: power
     mode: box
-    min_value: 0
-    max_value: 25.5
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 25.5  # manual says 25.5, firmware enforces 25.5
     step: 0.1
     multiply: 10
     write_lambda: |-

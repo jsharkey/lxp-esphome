@@ -210,8 +210,6 @@ number:
     # note: 12000XP: step 1 W: the register takes any whole watt from 0 to 15000 and nothing rounds
     #       it. The inverter's own screen moves in 500 W steps from whatever value is set. A write
     #       above the maximum is refused and the old value kept
-    # note: 6000XP: range 0-7370 W, what the factory accepts (a runtime limit boot sets to 7370; the
-    #       manual's top is 7369)
     # note: 18kPV: unit 0.1 kW, proven by the firmware's own arithmetic, not only the LCD. The
     #       factory accepts any word, so the 21.6 kW top is ours: the manual's limit for the
     #       generator input (v2.4.2 PDF p.26 and p.28, 90 A at 240 V)
@@ -225,7 +223,7 @@ number:
     unit_of_measurement: ${GenRatePower_unit}
     device_class: power
     mode: box
-    min_value: 0
+    min_value: 0  # manual says 0, firmware enforces 0
     max_value: ${GenRatePower_max}
     step: ${GenRatePower_step}
     multiply: ${GenRatePower_multiply}
@@ -243,9 +241,8 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp
-    # note: 12000XP: the factory accepts 38.4-51.9 V over Modbus (HMI allows up to 57.0 V)
-    # note: 6000XP: the factory accepts 38.4 V up to HR 195 (at most 59 V); we stop at 52 V, the
-    #       manual's top (p.47), by owner decision
+    # note: 12000XP, 6000XP: the factory accepts nothing above HR 195, so raise that first to go
+    #       higher
     id: GenChgStartVolt
     name: 'Generator charge start voltage'
     entity_category: config
@@ -282,7 +279,7 @@ number:
     device_class: voltage
     mode: box
     min_value: ${GenChgEndVolt_min}
-    max_value: 59
+    max_value: 59  # manual says 59, firmware enforces 59
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -300,7 +297,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp
     # note: Other ESPHome projects may have labeled this generator_start_soc
     # note: 12000XP: the factory rejects 0
-    # note: 6000XP: the factory accepts 1 % up to HR 197; 90 % is the manual's top
+    # note: 6000XP: the factory accepts 1 % up to HR 197
     id: GenChgStartSOC
     name: 'Generator charge start SOC'
     icon: mdi:engine
@@ -335,7 +332,7 @@ number:
     unit_of_measurement: '%'
     mode: box
     min_value: ${GenChgEndSOC_min}
-    max_value: 100
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
     write_lambda: |-
       id(write_holding).execute(item->write_address(), lroundf(x));
@@ -352,11 +349,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp
     # note: Other ESPHome projects may have labeled this generator_charge_current,
     #       generator_charge_current_actual, max_gen_charge_current or hold_max_gen_charge_current
-    # note: 12000XP: the factory rejects 0 and sets no upper bound; 250 A is the manual maximum
-    # note: 6000XP: range 1-110 A: the factory refuses 0, and 110 A is its and the manual's top
-    # note: 18kPV: the factory accepts 0-4000 A; we stop at 250 A by owner decision. That is the
-    #       manual's maximum battery charge current (v2.7.6 spec table, p.2); its generator page (p.49)
-    #       gives this setting no range of its own
+    # note: 18kPV: 250 A is the manual's maximum battery charge current (v2.7.6 spec table, p.2)
     id: MaxGenChgBatCurr
     name: 'Generator charge current limit'
     entity_category: config
@@ -383,11 +376,10 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
-    # note: 12000XP: range 0-25.5 min: the HMI editor allows 0-99.9 min, but the inverter stores (and
-    #       HR 237 serves) one byte, so only the part a byte holds. Modbus write bounds aren't
-    #       characterised
+    # note: 12000XP: the HMI editor goes to 99.9 min, but the inverter stores (and HR 237 serves)
+    #       one byte
     # note: 12000XP and 6000XP: what each of the two timers holds off isn't traced
-    # note: 18kPV: range 0.1-25.5 min, what the factory accepts; 0.1-0.3 act as 0.4
+    # note: 18kPV: 0.1-0.3 min act as 0.4
     # note: 6000XP: rated high by user override, to publish it as on the 12000XP
     id: GenCoolTime
     name: "Generator cool time"
@@ -400,7 +392,7 @@ number:
     device_class: duration
     mode: box
     min_value: ${GenCoolTime_min}
-    max_value: 25.5
+    max_value: 25.5  # manual says 25.5 (18kPV; XPs silent), firmware enforces 25.5
     step: 0.1
     multiply: 10
     write_lambda: |-

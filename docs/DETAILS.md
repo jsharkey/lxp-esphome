@@ -101,8 +101,8 @@ section, where its 6000XP rating is.  The rules above apply, plus:
   the 6000XP, whose LCD shows just the number.
 * *Generator L1-N voltage* / *Generator L2-N voltage* (IR 195/196) are the LCD's Gen1/Gen2 pages.
 * *Battery protocol (raw)* is a number: none of the brand values is proven on the 6000XP.
-* Write ranges are what the 6000XP factory accepts (e.g. charge and discharge currents 0-110 A,
-  *Grid input power limit* to 8.0 kW, *Generator input power limit* to 7370 W), where its manual differs.
+* Write ranges are the narrower of what the 6000XP manual says and what the factory accepts (e.g. charge
+  current 0-110 A, *Grid input power limit* to 8.0 kW, *AC charge start voltage* to 52 V).
 * There is no *Grid connect delay* or *Grid reconnect delay* (HR 23/24, user override, also not on the
   12000XP): this firmware saves them but its DSP ignores them.
 * HR 11 always reads 0 on the 6000XP, but its commands work in emulation, so *Reset all settings to default*

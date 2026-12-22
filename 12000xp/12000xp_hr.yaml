@@ -54,8 +54,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 10
-    max_value: 100
+    min_value: 10  # manual says 10, firmware enforces 10
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
     write_lambda: |-
       // HR 178 packs other settings: read-modify-write via hr178_internal.
@@ -79,8 +79,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 10
-    max_value: 100
+    min_value: 10  # manual says 10, firmware enforces 10
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
     write_lambda: |-
       // HR 178 packs other settings: read-modify-write via hr178_internal.
@@ -104,8 +104,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 10
-    max_value: 100
+    min_value: 10  # manual says 10, firmware enforces 10
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
     write_lambda: |-
       // HR 246 packs other settings: read-modify-write via hr246_internal.
@@ -129,8 +129,8 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 10
-    max_value: 100
+    min_value: 10  # manual says 10, firmware enforces 10
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
     write_lambda: |-
       // HR 247 packs other settings: read-modify-write via hr247_internal.

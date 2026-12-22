@@ -164,7 +164,7 @@ Each rule is marked:
      (owner decision 2026-12). Its line in `core.yaml` has a `condition:` on `supports_<group>`,
      which every model YAML sets, with a comment saying why where it's `false`. The 18kPV
      leaves out `ac_first.yaml` (IR 126 bit 8, HR 152-157): it has no AC First windows.
-   - A range, unit, step or the like (`GenChgStartVolt_max`,
+   - A range, unit, step or the like that differs between models (`GenChgStartVolt_max`,
      `GenRatePower_unit`) has no default, so a model never takes another model's
      value (rule 2). Leaving out a number fails the build, but a
      missing unit only prints an *is undefined* warning, so read the output of
@@ -690,7 +690,7 @@ Neither do `datetime` entities (rule 14).
 
 12. **Settings are writable, in `config`** (current). A holding field that
     passes rule 3 becomes a `number`, `select`, `switch` or `datetime` with
-    `entity_category: config`, using the min, max and step the analysis proves.
+    `entity_category: config`, using the step the analysis proves and the range below.
     A holding field with no meaningful write (serial number, firmware version,
     a mirror of another register), or whose write range the
     analysis doesn't prove on that model, stays a read-only `diagnostic` sensor. Writes go through
@@ -700,15 +700,50 @@ Neither do `datetime` entities (rule 14).
       writable `number`, `select` and `switch` has a `write_lambda` that calls it, publishes
       the new value and returns `{}`. Without one, ESPHome writes the register itself.
       `tools/check_writes.py` checks this.
-    - **User overrides of the range** (owner decisions 2026-12): the manual's limit
-      is used where the factory accepts far more than makes sense. Don't widen
-      these back to the analysis range:
+    - **The range is the most conservative of the manual's and the firmware's** (owner decision
+      2026-12): the higher minimum and the lower maximum. Each `min` and `max` says what both are,
+      on its own line, wherever the number is written (the model YAML, or in place):
 
-      | setting | model | our maximum | factory accepts | source of ours |
-      |---|---|---|---|---|
-      | `GenRatePower` (HR 177) | 18kPV | 21.6 kW | any word | generator input limit, manual v2.4.2 |
-      | `MaxGenChgBatCurr` (HR 198) | 18kPV | 250 A | 4000 A | *Max. charge/discharge current*, manual v2.7.6 p.2 |
-      | `GenChgStartVolt` (HR 194) | 6000XP | 52 V | up to HR 195 (59 V) | setting 25, manual p.47 |
+      ```yaml
+      EOD_max: 90  # manual says 90, firmware enforces 100
+      ```
+
+      Write `manual silent` where no manual gives a range, and `firmware enforces nothing` where the
+      factory accepts any word. If only the firmware has a range, use it; if neither has, the field
+      stays read-only. A number the model keeps internal says `internal here; not a proven range`.
+      A range that is the same on every model that publishes the entity is written in place in the
+      shared file; otherwise it's a substitution in each model YAML.
+    - **Firmware enforces** means the widest value the factory accepts once the registers it is
+      checked against have been moved. Many limits are relative (HR 100 can't pass HR 169, HR 214
+      stays 2 V under HR 213), so with the defaults loaded the inverter takes less, and refuses a
+      write that crosses its partner. The ranges in the `what:` text are the analysis's (rule 4),
+      often measured at the defaults: where they differ, the inline comment is the one we use.
+      Measured in emulation (2026-12) on the ceaa-07xx, FAAB-1Bxx and ccaa-xx12xx images, not on
+      real units.
+    - **Manual says** means the newest EG4 manual for that model that gives the setting a range.
+      Where a manual's text and its portal screenshots differ, the text counts. A spec-sheet limit
+      counts where the setting has no range of its own. The Modbus PDF and the Monitor Center
+      Overview aren't manuals.
+
+      | model | manual, newest first |
+      |---|---|
+      | 12000XP | v1.2.3: HMI settings pp.52-57, portal pp.65-68 |
+      | 18kPV | v2.7.6 (few ranges: spec p.2, AC coupling section 7.5), then v2.4.2 portal pp.46-53 |
+      | 6000XP | v1.7.3 LCD settings pp.41-52, then v1.6.3 portal pp.29-32, then the LuxPower SNA-US 6000 |
+
+    - Where the choice needs a reason:
+      - `BatteryCapacity` (HR 147), 12000XP and 6000XP: no manual range and a firmware limit of
+        65535 Ah, so the Modbus PDF's 10000 is the top.
+      - `GenRatePower` (HR 177), 18kPV: 21.6 kW is the manual's generator input limit (v2.4.2);
+        `MaxGenChgBatCurr` (HR 198), 18kPV: 250 A is its *Max. charge/discharge current* (v2.7.6 p.2).
+      - `ACChgBatCurrent` (HR 168), 12000XP: the manual says 0-250 A twice (HMI text, portal
+        screenshot) and 0-100 A once (portal text, p.65). We use 250.
+      - AC couple (HR 220-223), 18kPV: the factory defaults (100 %, 255 %, 59.5 V, 80 V) lie above the
+        manual's ranges, so they can be read but not set again from here. The start SOC goes to 99 %,
+        which the newest manual tells you to use for frequency shifting, not the older portal's 80.
+      - Grid connect and trip points (HR 25-53), 18kPV: the EG4 manuals give no numbers, so these
+        are the firmware's. The LuxPower LXP manual's trip limits belong to one grid standard (Rule 21),
+        so they aren't applied.
 
 13. **Bitfields are split into single entities** (current). A register that
     packs several fields (flag words, 2-bit enums, hour/minute bytes, fan bytes)

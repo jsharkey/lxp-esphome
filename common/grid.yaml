@@ -366,8 +366,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0
-    max_value: 600
+    min_value: 30  # manual says 30, firmware enforces 0
+    max_value: 600  # manual says 600, firmware enforces 600
     step: 1
     write_lambda: |-
       id(write_holding).execute(item->write_address(), lroundf(x));
@@ -392,8 +392,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0
-    max_value: 3600
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 600  # manual says 600, firmware enforces 3600
     step: 1
     write_lambda: |-
       id(write_holding).execute(item->write_address(), lroundf(x));
@@ -420,8 +420,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 0
-    max_value: 229.9
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 229.9  # manual silent, firmware enforces 229.9
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -448,8 +448,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 230.1
-    max_value: 320
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -477,8 +477,8 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 45
-    max_value: 59.99
+    min_value: 45  # manual silent, firmware enforces 45
+    max_value: 59.99  # manual silent, firmware enforces 59.99
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -506,8 +506,8 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 50.01
-    max_value: 67
+    min_value: 50.01  # manual silent, firmware enforces 50.01
+    max_value: 67  # manual silent, firmware enforces 67
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -534,8 +534,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 0
-    max_value: 229.9
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 229.9  # manual silent, firmware enforces 229.9
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -566,8 +566,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -594,8 +594,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 230.1
-    max_value: 320
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -626,8 +626,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -654,8 +654,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 0
-    max_value: 229.9
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 229.9  # manual silent, firmware enforces 229.9
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -686,8 +686,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -714,8 +714,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 230.1
-    max_value: 320
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -746,8 +746,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -774,8 +774,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 0
-    max_value: 229.9
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 229.9  # manual silent, firmware enforces 229.9
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -806,8 +806,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -834,8 +834,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 230.1
-    max_value: 320
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -866,8 +866,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -897,8 +897,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 230.1
-    max_value: 320
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -927,8 +927,8 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 45
-    max_value: 59.99
+    min_value: 45  # manual silent, firmware enforces 45
+    max_value: 59.99  # manual silent, firmware enforces 59.99
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -959,8 +959,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -989,8 +989,8 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 50.01
-    max_value: 67
+    min_value: 50.01  # manual silent, firmware enforces 50.01
+    max_value: 67  # manual silent, firmware enforces 67
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -1021,8 +1021,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -1051,8 +1051,8 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 45
-    max_value: 59.99
+    min_value: 45  # manual silent, firmware enforces 45
+    max_value: 59.99  # manual silent, firmware enforces 59.99
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -1083,8 +1083,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -1113,8 +1113,8 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 50.01
-    max_value: 67
+    min_value: 50.01  # manual silent, firmware enforces 50.01
+    max_value: 67  # manual silent, firmware enforces 67
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -1145,8 +1145,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -1175,8 +1175,8 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 45
-    max_value: 59.99
+    min_value: 45  # manual silent, firmware enforces 45
+    max_value: 59.99  # manual silent, firmware enforces 59.99
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -1207,8 +1207,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -1237,8 +1237,8 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 50.01
-    max_value: 67
+    min_value: 50.01  # manual silent, firmware enforces 50.01
+    max_value: 67  # manual silent, firmware enforces 67
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -1269,8 +1269,8 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
     write_lambda: |-
@@ -1300,8 +1300,8 @@ number:
     unit_of_measurement: 'kW'
     device_class: power
     mode: box
-    min_value: 0
-    max_value: 25.5
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 25.5  # manual says 25.5, firmware enforces 25.5
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -1337,7 +1337,7 @@ number:
     unit_of_measurement: 'kW'
     device_class: power
     mode: box
-    min_value: 0
+    min_value: 0  # manual silent, firmware enforces 0
     max_value: ${MaxGridInputPower_max}
     step: 0.1
     multiply: 10
@@ -1353,9 +1353,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md#6000xp
     # note: Other ESPHome projects may have labeled this ct_clamp_offset
-    # note: Range -199..199 W, what the factory accepts on both; positive = import
-    # note: 6000XP: the Lux manual's -200..200 W is one step wider at each edge (range rated
-    #       medium), so only the part both allow
+    # note: Positive = import
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated medium
     id: wCT_PowerOffset
     name: 'CT power offset'
@@ -1367,8 +1365,8 @@ number:
     unit_of_measurement: 'W'
     device_class: power
     mode: box
-    min_value: -199
-    max_value: 199
+    min_value: -199  # manual says -200 (6000XP; 12000XP silent), firmware enforces -199
+    max_value: 199  # manual says 200 (6000XP; 12000XP silent), firmware enforces 199
     step: 1
     write_lambda: |-
       id(write_holding).execute(item->write_address(), lroundf(x));
