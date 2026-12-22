@@ -95,7 +95,7 @@ input[type=range]::-moz-range-track { background: var(--accent); }
 #overview { padding: 12px 8px 0; color: var(--text); }
 #overview .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
   gap: 12px;
 }
 #overview .card, #overview .panel {
