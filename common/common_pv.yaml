@@ -7,7 +7,7 @@
 # - supports_pv_charge_priority: true publishes the whole PV charge priority group: HR 21 bit 11,
 #   HR 74-81 and HR 201.  18kPV only.  The 12000XP and 6000XP don't serve HR 74 and 76-81, do
 #   nothing with HR 21 bit 11, and without hybrid mode ignore HR 75 and HR 201 or waste PV at
-#   them.  Their PV charge priority is AC First (HR 152-157), in their own _hr.yaml.
+#   them.  Their PV charge priority is AC First (HR 152-157), in common_ac_first.yaml.
 # - supports_pv3: true publishes the third PV input and adds it to the three PV sums.
 # - <id>_internal: false publishes one entity that not every model publishes.
 #   These all default to hidden below, so a model has to say what it has proven (MAPPING.md

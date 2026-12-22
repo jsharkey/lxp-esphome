@@ -38,6 +38,7 @@
 # ../common/common_battery.yaml has the battery entities, input and holding registers alike, and
 # the per-pack sub-devices.
 # ../common/common_pv.yaml has the PV entities, input and holding registers alike.
+# ../common/common_ac_first.yaml is left out on purpose: the 18kPV has no AC First windows.
 
 esphome:
   name: 18kpv

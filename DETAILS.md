@@ -111,10 +111,10 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 ## File layout
 
 Each model has its own directory, with its config split in three so no one file gets unwieldy.
-The files every model shares are in `common/`.  `12000xp/12000xp.yaml` is the
+The files the models share are in `common/`.  `12000xp/12000xp.yaml` is the
 one you build; its `packages:` block folds in the other two, plus the shared `common/common.yaml`,
 `common/common_generator.yaml`, `common/common_grid.yaml`, `common/common_eps.yaml`, `common/common_pv.yaml`,
-`common/common_battery.yaml` and
+`common/common_ac_first.yaml`, `common/common_battery.yaml` and
 `common/m5stack-atom-tail485.yaml`:
 
 * `12000xp/12000xp_ir.yaml`: the input-register (telemetry) entities on `inverter_1`, and the
@@ -137,6 +137,8 @@ one you build; its `packages:` block folds in the other two, plus the shared `co
   battery*, which is in `common_eps.yaml`.  The `pv:` package works like `generator:`, and has two
   switches for whole groups: `supports_pv_charge_priority` and `supports_pv3`, both on for the 18kPV
   only.
+* `common/common_ac_first.yaml`, shared by the 12000XP and 6000XP: the three AC First windows (HR 152-157)
+  and *AC first window active* (IR 126 bit 8).  The 18kPV has no AC First, so `18kpv.yaml` leaves it out.
 * `common/common_battery.yaml`, shared by every model: the battery readings and settings.  The `battery:`
   package works like `generator:`.  *Battery protocol*, *Battery discharge control based on* and the
   HR 204 capacity mirror differ too much and are in the model's own `_hr.yaml`.  It also reads the

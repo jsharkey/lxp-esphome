@@ -130,7 +130,7 @@ Each rule is marked:
 
 4a. **A shared group keeps all its entities in one file** (current, owner decision
    2026-12). `common/common_<group>.yaml` (`common_generator.yaml`, `common_grid.yaml`,
-   `common_eps.yaml`, `common_pv.yaml`, `common_battery.yaml`) holds every
+   `common_eps.yaml`, `common_pv.yaml`, `common_battery.yaml`, `common_ac_first.yaml`) holds every
    entity of the group, for every model, including the ones only some models
    publish. What differs comes from the `vars:` of the package in each model YAML,
    named `<id>_<key>`:
@@ -145,6 +145,9 @@ Each rule is marked:
      file, and each entity has `internal: ${not supports_<feature>}`. `common_pv.yaml`
      has `supports_pv_charge_priority` (HR 21 bit 11, HR 74-81, HR 201; 18kPV) and
      `supports_pv3` (the third PV input and its share of the PV sums; 18kPV).
+   - A model that has nothing of a group leaves the whole file out of its `packages:`, with a
+     comment saying why, instead of hiding every entity (owner decision 2026-12). The 18kPV
+     leaves out `common_ac_first.yaml` (IR 126 bit 8, HR 152-157): it has no AC First windows.
    - A range, unit, step or the like (`GenChgStartVolt_max`,
      `GenRatePower_unit`) has no default, so a model never takes another model's
      value (rule 2). Leaving out a number fails the build, but a
@@ -885,7 +888,8 @@ The YAMLs were last brought in line with lxp-firmware `main` at:
     ahead of base: 8cc7318, 2c982ab, be4810f (HR 177: 18kPV unit and writes, over-limit warning, XP DSP behaviour),
                    159ae27 (generator boost, cool time, leg voltages, 18kPV generator charge selector),
                    e435a9a (6000XP arc alarm; HR 75/201 and AC First on the XPs),
-                   527d90f (IR 81/82/84 on the 6000XP, IR 98 on the XPs)
+                   527d90f (IR 81/82/84 on the 6000XP, IR 98 on the XPs),
+                   592096a (IR 126 bit 8 on the XPs; on a branch, not yet on `main`)
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 An `ahead of base:` line lists later commits already applied out of turn, so

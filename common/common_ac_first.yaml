@@ -1,0 +1,250 @@
+# All the AC First entities (IR 126 bit 8, HR 152-157), folded into 12000xp.yaml and 6000xp.yaml
+# by their packages: block; ids are shared across the files.
+#
+# AC First is a time schedule: inside any of its three windows the grid takes the loads and PV
+# charges the battery.
+#
+# 18kpv.yaml leaves this file out, by owner decision (MAPPING.md rule 4a).  It has no AC First
+# windows: HR 152-157 read 0 there, and IR 126 is generator energy.  Don't add it to a new model
+# until its analysis shows it serves these registers.
+#
+# The two models that use it behave the same, so it takes no vars:.
+#
+# HR 75 and HR 201 (PV charge priority stop SOC and voltage), which act inside an AC First
+# window on these models, are in common_pv.yaml and hidden there.
+
+sensor:
+  # what: Internal copy of the whole HR 152 word, for read-modify-write of its fields or as a
+  #       template source (ACFirstStartHour, ACFirstStartMinute).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr152_internal, name: 'HR 152 internal', internal: true, register_type: holding, address: 152, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 153 word, for read-modify-write of its fields or as a
+  #       template source (ACFirstEndHour, ACFirstEndMinute).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr153_internal, name: 'HR 153 internal', internal: true, register_type: holding, address: 153, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 154 word, for read-modify-write of its fields or as a
+  #       template source (ACFirstStartHour1, ACFirstStartMinute1).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr154_internal, name: 'HR 154 internal', internal: true, register_type: holding, address: 154, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 155 word, for read-modify-write of its fields or as a
+  #       template source (ACFirstEndHour1, ACFirstEndMinute1).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr155_internal, name: 'HR 155 internal', internal: true, register_type: holding, address: 155, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 156 word, for read-modify-write of its fields or as a
+  #       template source (ACFirstStartHour2, ACFirstStartMinute2).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr156_internal, name: 'HR 156 internal', internal: true, register_type: holding, address: 156, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 157 word, for read-modify-write of its fields or as a
+  #       template source (ACFirstEndHour2, ACFirstEndMinute2).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr157_internal, name: 'HR 157 internal', internal: true, register_type: holding, address: 157, value_type: U_WORD, accuracy_decimals: 0}
+
+binary_sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: 12000XP and 6000XP: 1 while the inverter's clock is inside any of the three AC First
+    #       windows (HR 152-157), 0 otherwise. It compares only the clock and the windows, so it
+    #       doesn't say that the grid is carrying the loads. 18kPV: no such flag; the bit is part of
+    #       the lifetime GEN-port energy.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#6000xp
+    # note: High by user override on both models. Proven in emulation; the Modbus PDF calls IR 126
+    #       generator energy, which holds on the 18kPV only
+    id: ACFirstActive
+    name: "AC first window active"
+    icon: mdi:clock-check-outline
+    entity_category: diagnostic
+    register_type: read
+    address: 126
+    bitmask: 0x0100
+
+datetime:
+  - platform: template
+    # what: Start hour (0-23) of AC-First window P1, the low byte of HR 152. Inside a window (start
+    #       inclusive, end exclusive, wrapping past midnight) the grid takes the loads; on the
+    #       12000XP and 6000XP the ARM's window verdict is IR 126 bit 8. What the power stages then
+    #       do is not traced here. Served on the 12000XP and 6000XP; not on the 18kPV (reads 0).
+    #       Start minute (0-59) of window P1, the high byte of HR 152. Otherwise as HR 152 lo.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#6000xp
+    # note: Other ESPHome projects may have labeled this hold_ac_first_start_1
+    # note: Analysis fields ACFirstStartHour (HR 152 low byte) and ACFirstStartMinute (HR 152 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ACFirstStartHour / ACFirstStartMinute
+    id: ACFirstStart
+    name: "AC first P1 begin"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr152_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr152_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 152 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(152, w);
+          id(hr152_internal).publish_state(w);
+  - platform: template
+    # what: End hour (0-23) of window P1, low byte of HR 153. Otherwise as HR 152 lo. End minute
+    #       (0-59) of window P1, high byte of HR 153. Otherwise as HR 152 lo.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#6000xp
+    # note: Other ESPHome projects may have labeled this hold_ac_first_end_1
+    # note: Analysis fields ACFirstEndHour (HR 153 low byte) and ACFirstEndMinute (HR 153 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ACFirstEndHour / ACFirstEndMinute
+    id: ACFirstEnd
+    name: "AC first P1 end"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr153_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr153_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 153 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(153, w);
+          id(hr153_internal).publish_state(w);
+  - platform: template
+    # what: Start hour of window P2, low byte of HR 154. Otherwise as HR 152 lo. Start minute of
+    #       window P2, high byte of HR 154. Otherwise as HR 152 lo.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#6000xp
+    # note: Other ESPHome projects may have labeled this hold_ac_first_start_2
+    # note: Analysis fields ACFirstStartHour1 (HR 154 low byte) and ACFirstStartMinute1 (HR 154 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ACFirstStartHour1 / ACFirstStartMinute1
+    id: ACFirstStart1
+    name: "AC first P2 begin"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr154_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr154_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 154 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(154, w);
+          id(hr154_internal).publish_state(w);
+  - platform: template
+    # what: End hour of window P2, low byte of HR 155. Otherwise as HR 152 lo. End minute of window
+    #       P2, high byte of HR 155. Otherwise as HR 152 lo.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#6000xp
+    # note: Other ESPHome projects may have labeled this hold_ac_first_end_2
+    # note: Analysis fields ACFirstEndHour1 (HR 155 low byte) and ACFirstEndMinute1 (HR 155 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ACFirstEndHour1 / ACFirstEndMinute1
+    id: ACFirstEnd1
+    name: "AC first P2 end"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr155_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr155_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 155 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(155, w);
+          id(hr155_internal).publish_state(w);
+  - platform: template
+    # what: Start hour of window P3, low byte of HR 156. Otherwise as HR 152 lo. Start minute of
+    #       window P3, high byte of HR 156. Otherwise as HR 152 lo.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#6000xp
+    # note: Other ESPHome projects may have labeled this hold_ac_first_start_3
+    # note: Analysis fields ACFirstStartHour2 (HR 156 low byte) and ACFirstStartMinute2 (HR 156 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ACFirstStartHour2 / ACFirstStartMinute2
+    id: ACFirstStart2
+    name: "AC first P3 begin"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr156_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr156_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 156 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(156, w);
+          id(hr156_internal).publish_state(w);
+  - platform: template
+    # what: End hour of window P3, low byte of HR 157. Otherwise as HR 152 lo. End minute of window
+    #       P3, high byte of HR 157. Otherwise as HR 152 lo.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#6000xp
+    # note: Other ESPHome projects may have labeled this hold_ac_first_end_3
+    # note: Analysis fields ACFirstEndHour2 (HR 157 low byte) and ACFirstEndMinute2 (HR 157 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ACFirstEndHour2 / ACFirstEndMinute2
+    id: ACFirstEnd2
+    name: "AC first P3 end"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr157_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr157_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 157 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(157, w);
+          id(hr157_internal).publish_state(w);
