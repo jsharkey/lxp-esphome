@@ -787,8 +787,10 @@ sensor:
     #       of those it reads 0, as in every earlier emulated case (see Trace evidence). Import and
     #       export never show together.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md
+    # note: Internal by user override (rated low): reads 0 unless AC couple and HR 21 bit 15 are
+    #       both on. Read only as a term of Pload_calc
     id: Ptogrid
-    name: 'Export to grid power'
+    internal: true
     register_type: read
     address: 26
     value_type: U_WORD
@@ -934,9 +936,10 @@ sensor:
     #       12000XP: counted in primary modes `0x04`, `0x10`, `0x11`, `0x19`; 18kPV: in any state
     #       while the export power is over 100 W.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
+    # note: Internal by user override (rated low): reads 0 unless AC couple and HR 21 bit 15 are
+    #       both on. Read only as a term of Eload_day_calc
     id: Etogrid_day
-    name: 'Export to grid energy today'
-    entity_category: diagnostic
+    internal: true
     register_type: read
     address: 36
     value_type: U_WORD
@@ -1113,9 +1116,10 @@ sensor:
     # what: Lifetime grid export energy, u32 in 0.1 kWh (IR 56 low, IR 57 high); same gating as IR
     #       36.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
+    # note: Internal by user override (rated low): reads 0 unless AC couple and HR 21 bit 15 are
+    #       both on. Read only as a term of Eload_all_calc
     id: Etogrid_all
-    name: 'Export to grid energy lifetime'
-    entity_category: diagnostic
+    internal: true
     register_type: read
     address: 56
     value_type: U_DWORD_R

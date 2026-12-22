@@ -1,7 +1,7 @@
 # Register mapping rules
 
-How the AI-generated model configs (`12000xp.yaml`, `18kpv.yaml`, `6000xp.yaml`, each with its
-`_ir.yaml` and `_hr.yaml` package) turn the
+How the AI-generated model configs (`12000xp/12000xp.yaml`, `18kpv/18kpv.yaml`,
+`6000xp/6000xp.yaml`, each with its `_ir.yaml` and `_hr.yaml` package beside it) turn the
 [lxp-firmware](https://github.com/jsharkey/lxp-firmware) register analysis into
 ESPHome entities. Follow these when you add, change or regenerate a register entity.
 If a rule doesn't fit, raise it and change this file before you break it in a YAML.
@@ -83,7 +83,7 @@ Each rule is marked:
      point at the doc's 18kPV section, and in the 6000XP files
      `#6000xp`. If a field draws on several docs, give
      one `via:` line for each.
-   - Entities several models share live in a shared file: `common.yaml` (the
+   - Entities several models share live in a shared file in `common/`: `common.yaml` (the
      clock sync, which only writes HR 12-14) or one `common_<group>.yaml` per
      group (rule 4a). They give one `via:` line for each model that publishes
      them: the plain path for the 12000XP, then the `#18kpv` and `#6000xp`
@@ -105,7 +105,7 @@ Each rule is marked:
      from.
 
 4a. **A shared group keeps all its entities in one file** (current, owner decision
-   2026-12). `common_<group>.yaml` (today `common_generator.yaml`) holds every
+   2026-12). `common/common_<group>.yaml` (today `common/common_generator.yaml`) holds every
    entity of the group, for every model, including the ones only some models
    publish. What differs comes from the `vars:` of the package in each model YAML,
    named `<id>_<key>`:
@@ -858,7 +858,12 @@ rating across high. For that commit, compare ratings and units, not text.
   bit 15 *Export to grid* and HR 103 *Export to grid limit* are rated low by
   user override on the 12000XP and 6000XP, and so is HR 110 bit 10 (hybrid
   mode), so none of them go in. The 6000XP never had them. The 18kPV keeps its
-  two, and the export sensors (IR 26, 36, 56-57) stay on every model.
+  two.
+- **Export sensors internal on the 12000XP and 6000XP** (2026-12, user
+  override): `Ptogrid`, `Etogrid_day` and `Etogrid_all` (IR 26, 36, 56-57) are
+  low by user override there, as they read 0 unless AC couple and HR 21 bit 15
+  are both on. They stay `internal: true` as terms of the load totals (rule
+  20). The 18kPV publishes them.
 - **`_hex` debug sensors removed** (2026-12, owner decision): the 17
   `disabled_by_default` whole-register views (*HR 21 FuncEn (raw)* and so on)
   are gone from all three models, and rule 5 retires the suffix.
