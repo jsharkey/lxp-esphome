@@ -596,24 +596,6 @@ sensor:
     accuracy_decimals: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    # what: Grid voltage (L1-L2 on these split-phase units), 0.1 V per count, 1 dp. On the 12000XP
-    #       it is the safety CPU's own grid sample; the 6000XP serves the same value (its LCD shows
-    #       only the per-leg IR 193/194).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#18kpv
-    # note: Other ESPHome projects may have labeled this grid_volt, lux_grid_voltage_r,
-    #       lux_grid_voltage_live or grid_voltage_r
-    id: VacR
-    name: 'Grid voltage'
-    register_type: read
-    address: 12
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
     # what: Not an S-phase voltage on these models. 12000XP and 6000XP: the generator-port voltage,
     #       0.1 V, 1 dp (the same RAM as IR 121). 18kPV: a packed byte pair; the low byte is the
     #       no-discharge / no-charge reason shown as two digits on the LCD (codes not decoded), the
@@ -637,42 +619,6 @@ sensor:
     bitmask: 0x00FF
     value_type: U_WORD
     accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Not a T-phase voltage on these models. 12000XP: a status word with bit 10 = generator
-    #       charging active (set by the ARM) and bit 11 a confirmation flag the generator-charge
-    #       logic tests; the other bits aren't traced. 18kPV: a count of grid on/off switches, raw.
-    #       6000XP: served, not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_grid_voltage_t or grid_voltage_t; those
-    #       projects mean the grid T-phase voltage, which this register doesn't carry here
-    id: VacT
-    name: "Grid on-off count"
-    icon: mdi:counter
-    entity_category: diagnostic
-    register_type: read
-    address: 14
-    value_type: U_WORD
-    state_class: total_increasing
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Grid frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the 18kPV's
-    #       2 dp; the register always carries 0.01 Hz. On the 12000XP it is the safety CPU's own
-    #       grid sample.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR015-Fac.md#18kpv
-    # note: Other ESPHome projects may have labeled this grid_freq, lux_grid_frequency_live or
-    #       grid_frequency
-    id: Fac
-    name: 'Grid frequency'
-    register_type: read
-    address: 15
-    value_type: U_WORD
-    unit_of_measurement: 'Hz'
-    device_class: frequency
-    state_class: measurement
-    accuracy_decimals: 2
-    filters: [{multiply: 0.01}]
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Power the inverter delivers on its AC side (DC → AC), 1 W per count, 0 dp. Held
@@ -708,43 +654,6 @@ sensor:
     entity_category: diagnostic
     register_type: read
     address: 17
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Power exported to the grid, 1 W per count, 0 dp, unsigned (internal 0.1 W ÷ 10,
-    #       truncated). It is written only by the power calculation's export branch (12000XP
-    #       `0x08019804`, 6000XP `0x08012798`): the surplus is served when HR 21 bit 15 FeedInGridEn
-    #       and HR 110 bit 10 (hybrid mode) are both set, HR 103 is non-zero and the surplus exceeds
-    #       100 W, or while AC couple is engaged (IR 77 bit 2), or with HR 17 bit 0 set. With none
-    #       of those it reads 0, as in every earlier emulated case (see Trace evidence). Import and
-    #       export never show together.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_power_to_grid_live or power_to_grid
-    id: Ptogrid
-    name: 'Export to grid power'
-    register_type: read
-    address: 26
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Power imported from the grid, 1 W per count, 0 dp, unsigned; on the 12000XP the positive
-    #       half of one signed grid-power word. With a generator on the AC input (IR 77 bit 0 = 1)
-    #       the 12000XP reports generator draw here too.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md#18kpv
-    # note: Other ESPHome projects may have labeled this pinv, lux_power_from_grid_live or
-    #       power_from_grid; our Pinv is IR 16
-    id: Ptouser
-    name: 'Import from grid power'
-    register_type: read
-    address: 27
     value_type: U_WORD
     unit_of_measurement: 'W'
     device_class: power
@@ -869,40 +778,6 @@ sensor:
     entity_category: diagnostic
     register_type: read
     address: 34
-    value_type: U_WORD
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Energy exported to the grid today, the integral of Ptogrid (IR 26), 0.1 kWh per count.
-    #       12000XP: counted in primary modes `0x04`, `0x10`, `0x11`, `0x19`; 18kPV: in any state
-    #       while the export power is over 100 W.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_power_to_grid_daily or exported_today
-    id: Etogrid_day
-    name: 'Export to grid energy today'
-    register_type: read
-    address: 36
-    value_type: U_WORD
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Energy imported from the grid today, the integral of Ptouser (IR 27), 0.1 kWh per count.
-    #       Same gating as IR 36 on each model.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_power_from_grid_daily or grid_today
-    id: Etouser_day
-    name: 'Import from grid energy today'
-    entity_category: diagnostic
-    register_type: read
-    address: 37
     value_type: U_WORD
     unit_of_measurement: 'kWh'
     device_class: energy
@@ -1060,39 +935,6 @@ sensor:
     entity_category: diagnostic
     register_type: read
     address: 52
-    value_type: U_DWORD_R
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Lifetime grid export energy, u32 in 0.1 kWh (IR 56 low, IR 57 high); same gating as IR
-    #       36.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_power_to_grid_total or total_exported
-    id: Etogrid_all
-    name: 'Export to grid energy lifetime'
-    register_type: read
-    address: 56
-    value_type: U_DWORD_R
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Lifetime grid import energy, u32 in 0.1 kWh (IR 58 low, IR 59 high); same gating as IR
-    #       37.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_power_from_grid_total or total_imported
-    id: Etouser_all
-    name: 'Import from grid energy lifetime'
-    entity_category: diagnostic
-    register_type: read
-    address: 58
     value_type: U_DWORD_R
     unit_of_measurement: 'kWh'
     device_class: energy
@@ -1494,45 +1336,6 @@ sensor:
     entity_category: diagnostic
     register_type: read
     address: 120
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: 12000XP: AFCI board channel-1 current, the board's word served raw (mA per the Modbus
-    #       PDF only); 0 with PV Arc off or no board. 18kPV: grid L1-N voltage, 0.1 V (not AFCI).
-    #       6000XP: not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#18kpv
-    # note: On the 18kPV this is the grid L1-N voltage in 0.1 V, not the Modbus PDF's AFCI CH1
-    #       current in mA. The ID keeps the analysis field name (rule 5); the 12000XP serves the
-    #       same reading at IR 193 as VgridL1N
-    id: AFCI_CurrCH1
-    name: 'Grid L1-N voltage'
-    entity_category: diagnostic
-    register_type: read
-    address: 140
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: 12000XP: AFCI channel-2 current, as IR 140. 18kPV: grid L2-N voltage, 0.1 V. 6000XP: not
-    #       traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#18kpv
-    # note: On the 18kPV this is the grid L2-N voltage in 0.1 V, not the Modbus PDF's AFCI CH2
-    #       current in mA. The ID keeps the analysis field name (rule 5); the 12000XP serves the
-    #       same reading at IR 194 as VgridL2N
-    id: AFCI_CurrCH2
-    name: 'Grid L2-N voltage'
-    entity_category: diagnostic
-    register_type: read
-    address: 141
     value_type: U_WORD
     unit_of_measurement: 'V'
     device_class: voltage

@@ -297,45 +297,6 @@ sensor:
 number:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: Grid connect delay, in whole seconds: how long the grid must sit inside the connect
-    #       window (HR 25-28) before the inverter first connects. The 12000XP and 6000XP store it in
-    #       one byte (1-255 s; 12000XP default 30, a stored 0 becomes 30 at load); the 18kPV takes
-    #       0-600 s.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md#6000xp
-    # note: Range 1-255 s: the factory stores one byte and refuses 0 and anything above 255
-    id: ConnectTime
-    name: 'Grid connect delay'
-    entity_category: config
-    register_type: holding
-    address: 23
-    value_type: U_WORD
-    unit_of_measurement: 's'
-    device_class: duration
-    mode: box
-    min_value: 1
-    max_value: 255
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Reconnect delay, in whole seconds: how long the inverter waits after a grid trip before
-    #       reconnecting. 12000XP and 6000XP: one byte, 1-255 s (default 60); 18kPV: 0-3600 s (the
-    #       Lux manual's 1-600 is narrower than the firmware).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md#6000xp
-    # note: Range 1-255 s: the factory stores one byte and refuses 0 and anything above 255
-    id: ReconnectTime
-    name: 'Grid reconnect delay'
-    entity_category: config
-    register_type: holding
-    address: 24
-    value_type: U_WORD
-    unit_of_measurement: 's'
-    device_class: duration
-    mode: box
-    min_value: 1
-    max_value: 255
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
     # what: SOC, whole %, at which PV charge-first ends. 12000XP: shown as `PVChg First Stop SOC`,
     #       accepts 1-101 (boot 101); its voltage partner is HR 201. 6000XP: accepts 1-101, no LCD
     #       field. 18kPV: accepts 0-100. What 101 means is not traced on the 12000XP (it renders as
@@ -468,27 +429,6 @@ number:
     mode: box
     min_value: 10
     max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Signed offset, whole W, added to the grid CT power reading (import positive). 12000XP:
-    #       HMI −200..+200 in 5 W steps, Modbus −199..+199; 6000XP: −199..+199, default 20; 18kPV:
-    #       any word, default −400.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md#6000xp
-    # note: Other ESPHome projects may have labeled this ct_clamp_offset
-    # note: Range -199..199 W, what the factory accepts; the Lux manual's -200..200 W is one step wider
-    #       at each edge (range rated medium), so only the part both allow. Positive = import
-    id: wCT_PowerOffset
-    name: 'CT power offset'
-    entity_category: config
-    register_type: holding
-    address: 119
-    value_type: S_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    mode: box
-    min_value: -199
-    max_value: 199
     step: 1
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -700,32 +640,6 @@ number:
     mode: box
     min_value: 40
     max_value: 58
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Cap on power drawn from the grid (AC input), in **0.1 kW** (not the Modbus PDF's W) on
-    #       the 12000XP and 6000XP. Writes are bounded by a runtime limit: 12000XP 24.0 kW
-    #       standalone (999.0 kW once parallel, HR 112 ≠ 0), 6000XP 8.0 kW. The 18kPV accepts any
-    #       word, scale not traced. How the firmware enforces the cap (e.g. by trimming charge
-    #       power) is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
-    # note: Other ESPHome projects may have labeled this max_ac_input_power or
-    #       hold_max_ac_input_power
-    # note: 0.1 kW, not the Modbus PDF's W. Range 0-8.0 kW: the write limit is a runtime maximum
-    #       that boot sets to 8.0 kW
-    id: MaxGridInputPower
-    name: 'Grid input power limit'
-    icon: mdi:transmission-tower-import
-    entity_category: config
-    register_type: holding
-    address: 176
-    value_type: U_WORD
-    unit_of_measurement: 'kW'
-    device_class: power
-    mode: box
-    min_value: 0
-    max_value: 8
     step: 0.1
     multiply: 10
   - platform: modbus_controller
@@ -1547,23 +1461,6 @@ select:
       const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
       id(hr120_internal).publish_state(word);
       return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: AC input voltage window / line mode: 0 = APL (wide, 90-280 V), 1 = UPS (narrow, 170-280
-    #       V, faster transfer). 12000XP and 6000XP store one bit, so only 0-1 are writable (the
-    #       Modbus PDF's 2 = GEN can't be stored); default APL. The 18kPV doesn't serve it (reads
-    #       0). The 20/10 ms transfer times are the Modbus PDF's, not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR146-LineMode.md#6000xp
-    # note: Other ESPHome projects may have labeled this hold_line_mode_input
-    id: LineMode
-    name: 'AC input range'
-    icon: mdi:transmission-tower-import
-    entity_category: config
-    address: 146
-    value_type: U_WORD
-    optionsmap:
-      'Appliance (APL)': 0
-      'UPS': 1
 
 switch:
   - platform: modbus_controller

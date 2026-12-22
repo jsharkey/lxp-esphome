@@ -128,7 +128,7 @@ Each rule is marked:
      from.
 
 4a. **A shared group keeps all its entities in one file** (current, owner decision
-   2026-12). `common/common_<group>.yaml` (`common_generator.yaml`, `common_eps.yaml`) holds every
+   2026-12). `common/common_<group>.yaml` (`common_generator.yaml`, `common_grid.yaml`, `common_eps.yaml`) holds every
    entity of the group, for every model, including the ones only some models
    publish. What differs comes from the `vars:` of the package in each model YAML,
    named `<id>_<key>`:
@@ -143,6 +143,14 @@ Each rule is marked:
      value (rule 2). Leaving out a number fails the build, but a
      missing unit only prints an *is undefined* warning, so read the output of
      `esphome config`. Set them for an internal entity too.
+   - The exception is an entity only one model publishes: that model's numbers are written
+     in place, with no var, since the others never show it (the 18kPV's grid connect and
+     trip settings in `common_grid.yaml`). A second model that publishes it needs a var first.
+   - `<id>_category` is the home column (rule 11) where models differ: `''` or
+     `diagnostic`. It has no default either.
+   - `<id>_address` is for the same reading at another register on one model:
+     `VgridL1N` / `VgridL2N` are IR 193/194 on the 12000XP and 6000XP, IR 140/141 on the
+     18kPV (see rule 5).
    - A field that means something else on one model, and is published there, is a
      separate entity in that model's own file (18kPV `VacS_lo`). If the other
      models publish the register from the shared file, that one is internal there.
@@ -154,6 +162,8 @@ Each rule is marked:
      (`ACChgOperatingMode`) selects for grid and generator charging alike, so it's
      in `18kpv_hr.yaml`, not `common_generator.yaml`. HR 91 `EPSFreqSet` is per-model
      for the same reason: on the 18kPV it's also the rated grid frequency.
+   - **Not in `common_grid.yaml`**: HR 91 (above), grid peak-shaving, AC charging from
+     the grid and HR 59-62, which are groups of their own.
    - **EPS exceptions** (owner decision 2026-12): `common_eps.yaml` holds only what is
      the same on every model, so it takes no `vars:`. HR 90 `EPSVoltageSet` stays in
      each model's `_hr.yaml`, where its option list is easier to manage. HR 21 bits 0
@@ -167,9 +177,10 @@ Each rule is marked:
    with `.` written as `_`, e.g. `FunctionEn1_ubPVGridOffEn`, `VgridL1N`,
    `Einv_day`, `Einv_all`. Keep the field name even where a model gives the
    register another meaning: on the 18kPV, IR 14 is `VacT` (*Grid on-off
-   count*), IR 21/22 `VepsS`/`VepsT` (*Exit reason 1/2*), IR 67 `Tbat` (*OCP
-   count*) and IR 140/141 `AFCI_CurrCH1`/`2` (the grid L1-N/L2-N voltages). The
-   name (rule 6) says what it is there. Analysis names that already end in
+   count*), IR 21/22 `VepsS`/`VepsT` (*Exit reason 1/2*) and IR 67 `Tbat` (*OCP
+   count*). The name (rule 6) says what it is there. The exception is IR 140/141
+   `AFCI_CurrCH1`/`2`, which on the 18kPV are the grid L1-N/L2-N voltages: they use the
+   IDs of the shared entity for that reading, `VgridL1N`/`VgridL2N` (rule 4a). Analysis names that already end in
    `_day`, `_all`, `_BMS`, `_L1N` and so on keep those endings. Add our own
    suffix only in these cases:
 
@@ -890,6 +901,13 @@ rating across high. For that commit, compare ratings and units, not text.
 
 ### Settled since the first draft
 
+- **Grid connect delays hidden on the 12000XP and 6000XP** (2026-12, user override):
+  HR 23/24 stay on the 18kPV only. Nothing in the 12000XP's `ceaa-0709` release uses them,
+  though its DSP has a delay timer waiting for a value. The 6000XP's ccaa-xx12xx ignores
+  them, and ccaa-xx15xx uses them only with grid selector (HR 0 bits 0-4) 3 or 4. Recheck
+  on a newer 12000XP release (a `080a` beta has been reported).
+- **6000XP CT settings added** (2026-12): *CT ratio* (HR 110 bits 5-6) and *Grid CT
+  connection* (HR 226 bit 2) are high there now, from LCD setting 23.
 - **Second serial number removed** (2026-12, owner decision): IR 115-119 is the
   same RAM as the HR 2-6 *Serial number*, so it left all three models.
 - **Export settings removed from the 12000XP** (2026-12, user override): HR 21

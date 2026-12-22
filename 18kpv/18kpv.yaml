@@ -33,6 +33,7 @@
 # and UART are in ../common/m5stack-atom-tail485.yaml; network and the clock in
 # ../common/common.yaml.
 # ../common/common_generator.yaml has the generator entities, input and holding registers alike.
+# ../common/common_grid.yaml has the grid entities, input and holding registers alike.
 # ../common/common_eps.yaml has the EPS entities that are the same on every model.
 
 esphome:
@@ -71,6 +72,62 @@ packages:
       MaxGenChgBatCurr_min: 0
       MaxGenChgBatCurr_max: 250
       GenCoolTime_min: 0.1
+  grid: !include
+    file: ../common/common_grid.yaml
+    vars:
+      # Published here; the other entities in the file that vary by model stay internal.
+      VacT_internal: false
+      Ptogrid_internal: false
+      Etogrid_day_internal: false
+      Etogrid_all_internal: false
+      ConnectTime_internal: false
+      ReconnectTime_internal: false
+      GridVoltConnLow_internal: false
+      GridVoltConnHigh_internal: false
+      GridFreqConnLow_internal: false
+      GridFreqConnHigh_internal: false
+      GridVoltLimit1Low_internal: false
+      GridVoltLimit1LowTime_internal: false
+      GridVoltLimit1High_internal: false
+      GridVoltLimit1HighTime_internal: false
+      GridVoltLimit2Low_internal: false
+      GridVoltLimit2LowTime_internal: false
+      GridVoltLimit2High_internal: false
+      GridVoltLimit2HighTime_internal: false
+      GridVoltLimit3Low_internal: false
+      GridVoltLimit3LowTime_internal: false
+      GridVoltLimit3High_internal: false
+      GridVoltLimit3HighTime_internal: false
+      GridVoltMovAvgHigh_internal: false
+      GridFreqLimit1Low_internal: false
+      GridFreqLimit1LowTime_internal: false
+      GridFreqLimit1High_internal: false
+      GridFreqLimit1HighTime_internal: false
+      GridFreqLimit2Low_internal: false
+      GridFreqLimit2LowTime_internal: false
+      GridFreqLimit2High_internal: false
+      GridFreqLimit2HighTime_internal: false
+      GridFreqLimit3Low_internal: false
+      GridFreqLimit3LowTime_internal: false
+      GridFreqLimit3High_internal: false
+      GridFreqLimit3HighTime_internal: false
+      MaxBackFlow_internal: false
+      AFCIPollEn_internal: false
+      GridType_internal: false
+      GridRegulation_internal: false
+      FuncEn_FeedInGridEn_internal: false
+      FunctionEn1_ubFastZeroExport_internal: false
+      RunWithoutGrid_internal: false
+      ACCTDirection_internal: false
+      # Values for this model.
+      VacR_category: ''
+      Etouser_day_category: diagnostic
+      Etouser_all_category: diagnostic
+      VgridL1N_category: diagnostic
+      VgridL2N_category: diagnostic
+      VgridL1N_address: 140
+      VgridL2N_address: 141
+      MaxGridInputPower_max: 24  # internal here; not a proven range
   ir: !include 18kpv_ir.yaml
   hr: !include 18kpv_hr.yaml
 

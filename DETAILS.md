@@ -103,6 +103,8 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 * *Battery protocol (raw)* is a number: none of the brand values is proven on the 6000XP.
 * Write ranges are what the 6000XP factory accepts (e.g. charge and discharge currents 0-110 A,
   *Grid input power limit* to 8.0 kW, *Generator input power limit* to 7370 W), where its manual differs.
+* There is no *Grid connect delay* or *Grid reconnect delay* (HR 23/24, user override, also not on the
+  12000XP): this firmware saves them but its DSP ignores them.
 * HR 11 always reads 0 on the 6000XP, but its commands work in emulation, so *Reset all settings to default*
   and *Restart inverter* are there. Neither has been tried on a real 6000XP.
 
@@ -111,7 +113,8 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 Each model has its own directory, with its config split in three so no one file gets unwieldy.
 The files every model shares are in `common/`.  `12000xp/12000xp.yaml` is the
 one you build; its `packages:` block folds in the other two, plus the shared `common/common.yaml`,
-`common/common_generator.yaml`, `common/common_eps.yaml`, `common/common_battery.yaml` and
+`common/common_generator.yaml`, `common/common_grid.yaml`, `common/common_eps.yaml`,
+`common/common_battery.yaml` and
 `common/m5stack-atom-tail485.yaml`:
 
 * `12000xp/12000xp_ir.yaml`: the input-register (telemetry) entities on `inverter_1`, and the
@@ -125,6 +128,8 @@ one you build; its `packages:` block folds in the other two, plus the shared `co
 * `common/common_generator.yaml`, shared by every model: all the generator entities.  Each model YAML's
   `generator:` package sets the values that differ, such as the ranges, and which entities it
   publishes; the rest stay internal there.
+* `common/common_grid.yaml`, shared by every model: the grid readings, CT and grid settings, the grid
+  connect window and the trip table, set up the same way by each model YAML's `grid:` package.
 * `common/common_eps.yaml`, shared by every model: the EPS entities that are the same on all of them.
   *EPS nominal voltage* (HR 90), HR 91 and the 18kPV's *Off-grid output* and *Seamless switch* are in
   the model's own `_hr.yaml`.
