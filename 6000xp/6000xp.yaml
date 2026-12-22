@@ -31,6 +31,7 @@
 # and UART are in ../common/m5stack-atom-tail485.yaml; network and the clock in
 # ../common/common.yaml.
 # ../common/common_generator.yaml has the generator entities, input and holding registers alike.
+# ../common/common_grid.yaml has the grid entities, input and holding registers alike.
 # ../common/common_eps.yaml has the EPS entities that are the same on every model.
 # ../common/common_pv.yaml has the PV entities, input and holding registers alike.
 
@@ -70,6 +71,20 @@ packages:
       MaxGenChgBatCurr_min: 1
       MaxGenChgBatCurr_max: 110
       GenCoolTime_min: 0
+  grid: !include
+    file: ../common/common_grid.yaml
+    vars:
+      # Published here; the other entities in the file that vary by model stay internal.
+      ACInputType_human_internal: false
+      ACInputType_internal: false
+      MaxGridInputPower_internal: false
+      wCT_PowerOffset_internal: false
+      LineMode_internal: false
+      GridCTConnection_internal: false
+      # Values for this model.
+      VgridL1N_address: 193
+      VgridL2N_address: 194
+      MaxGridInputPower_max: 8
   pv: !include
     file: ../common/common_pv.yaml
     vars:

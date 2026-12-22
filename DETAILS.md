@@ -52,7 +52,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   `diagnostic` category.  So on the 12000XP the energy counters are diagnostic (its home screen
   shows none), while on the 18kPV the PV, charge, export and consumption energies are normal.
   The generator voltages (total, L1-N and L2-N) and *Generator frequency* are diagnostic on every
-  model, by choice, and so are all the EPS sensors.
+  model, by choice, and so are all the EPS sensors, the grid leg voltages and the grid import energies.
 
 ## EG4 18kPV
 
@@ -95,7 +95,7 @@ section, where its 6000XP rating is.  The rules above apply, plus:
   `Eload_all_calc`): the 6000XP's firmware computes IR 170 with the same equation (ARM parity).
   The AC-couple terms (`Paccouple`, `Eaccouple_day`, `Eaccouple_all`) are in by provisional user
   override, as on the 12000XP, pending a test on an AC-coupled unit.  The PV totals
-  (`Ppv_calc`, `Epv_day_calc`, `Epv_all_calc`) are there too, and the PV and grid-import energies
+  (`Ppv_calc`, `Epv_day_calc`, `Epv_all_calc`) are there too, and the PV energies
   are normal sensors, as on its home screen.
 * The fault and warning lists show codes only (`E016, W003`): the per-bit names aren't rated on
   the 6000XP, whose LCD shows just the number.
@@ -103,6 +103,8 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 * *Battery protocol (raw)* is a number: none of the brand values is proven on the 6000XP.
 * Write ranges are what the 6000XP factory accepts (e.g. charge and discharge currents 0-110 A,
   *Grid input power limit* to 8.0 kW, *Generator input power limit* to 7370 W), where its manual differs.
+* There is no *Grid connect delay* or *Grid reconnect delay* (HR 23/24, user override, also not on the
+  12000XP): this firmware saves them but its DSP ignores them.
 * HR 11 always reads 0 on the 6000XP, but its commands work in emulation, so *Reset all settings to default*
   and *Restart inverter* are there. Neither has been tried on a real 6000XP.
 
@@ -111,7 +113,7 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 Each model has its own directory, with its config split in three so no one file gets unwieldy.
 The files every model shares are in `common/`.  `12000xp/12000xp.yaml` is the
 one you build; its `packages:` block folds in the other two, plus the shared `common/common.yaml`,
-`common/common_generator.yaml`, `common/common_eps.yaml`, `common/common_pv.yaml`,
+`common/common_generator.yaml`, `common/common_grid.yaml`, `common/common_eps.yaml`, `common/common_pv.yaml`,
 `common/common_battery.yaml` and
 `common/m5stack-atom-tail485.yaml`:
 
@@ -126,6 +128,8 @@ one you build; its `packages:` block folds in the other two, plus the shared `co
 * `common/common_generator.yaml`, shared by every model: all the generator entities.  Each model YAML's
   `generator:` package sets the values that differ, such as the ranges, and which entities it
   publishes; the rest stay internal there.
+* `common/common_grid.yaml`, shared by every model: the grid readings, CT and grid settings, the grid
+  connect window and the trip table, set up the same way by each model YAML's `grid:` package.
 * `common/common_eps.yaml`, shared by every model: the EPS entities that are the same on all of them.
   *EPS nominal voltage* (HR 90), HR 91 and the 18kPV's *Off-grid output* and *Seamless switch* are in
   the model's own `_hr.yaml`.
