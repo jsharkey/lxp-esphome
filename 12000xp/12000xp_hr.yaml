@@ -2,211 +2,12 @@
 # controller, and the template entities built only from them.  Folded into
 # 12000xp.yaml by its packages: block; ids are shared across the files.
 
-button:
-  - platform: template
-    # what: Write 1 to restore the settings defaults (all three images re-run the defaults routine
-    #       and save). It is a command, not a stored bit.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md
-    # note: A command, not a setting: writes HR 11 = 0x0002 (bit 1 only, so no other reset bit is
-    #       set). It puts every inverter setting back to its default and saves them to flash; the
-    #       settings re-read afterwards shows the defaults
-    id: ResetSetting_AlltoDefault
-    name: "Reset all settings to default"
-    icon: mdi:backup-restore
-    entity_category: config
-    on_press:
-      - lambda: |-
-          id(write_holding).execute(11, 0x0002);
-  - platform: template
-    # what: Write 1 to reboot the inverter (12000XP and 6000XP: a Cortex-M system reset; 18kPV: the
-    #       same reboot request the LCD's `Restart inverter` sets).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md
-    # note: A command, not a setting: writes HR 11 = 0x0080 (bit 7 only, so no other reset bit is
-    #       set) and the inverter reboots; the controller's on_online re-reads the settings
-    id: ResetSetting_InvReboot
-    name: "Restart inverter"
-    device_class: restart
-    entity_category: config
-    on_press:
-      - lambda: |-
-          id(write_holding).execute(11, 0x0080);
-
-text_sensor:
-  - platform: template
-    # what: Control (DSP) CPU firmware version byte, read-only; on the 12000XP relayed from the DSP
-    #       via the safety CPU. Panels print it as two hex digits at the end of the version string.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md
-    # note: The HMI shows the firmware as ceaa-07xx, where xx is this byte in hex
-    id: CntlVer_human
-    name: "Control CPU firmware version"
-    icon: mdi:chip
-    entity_category: diagnostic
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(CntlVer).state)) return {};
-      char buf[4];
-      snprintf(buf, sizeof(buf), "%02X", (int) id(CntlVer).state & 0xFF);
-      return std::string(buf);
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Inverter serial number: ten ASCII characters, two per register, SN[0] in the low byte of
-    #       HR 2. Treat it as an opaque string; no firmware uses the per-character meanings. Writes:
-    #       12000XP only as one 5-register `0x10` block, charset 0-9, A-Z, a-z; 6000XP refuses every
-    #       write; 18kPV takes any word.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR002_006-SN.md
-    # note: Other ESPHome projects may have labeled this SerialNumber
-    id: SN
-    name: "Serial number"
-    icon: mdi:identifier
-    entity_category: diagnostic
-    register_type: holding
-    address: 2
-    response_size: 10
-    raw_encode: NONE
-    lambda: |-
-      // Two ASCII characters per register, low byte first.
-      std::string s = x;
-      for (size_t i = 0; i + 1 < s.size(); i += 2) std::swap(s[i], s[i + 1]);
-      return s;
-  - platform: template
-    # what: High word of the 32-bit model code (bits below). Shown in hex as the first half of the
-    #       model code on all three models; any word is accepted. Low word of the 32-bit model code,
-    #       a packed bit field (below). Every model shows it in hex as part of the model code
-    #       (12000XP `HHHH-LLLL`, 18kPV 8 digits, 6000XP `CLAL`). Writes are checked per field
-    #       (12000XP: a bad field gets exception 3).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
-    # note: Other ESPHome projects may have labeled this hold_model_high or hold_model_low
-    # note: Read-only: a write to HR 0 reloads the grid-protection, rating and battery defaults
-    #       (rule 12). Battery type, lead-acid capacity and lithium type, its writable parts, are
-    #       the BatteryType, LeadAcidCapacity and LithiumType selects
-    id: Model
-    name: "Model"
-    icon: mdi:identifier
-    entity_category: diagnostic
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr000_internal).state) || std::isnan(id(hr001_internal).state)) return {};
-      char buf[10];
-      snprintf(buf, sizeof(buf), "%04X-%04X", (unsigned) id(hr001_internal).state, (unsigned) id(hr000_internal).state);
-      return std::string(buf);
-
 sensor:
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Control (DSP) CPU firmware version byte, read-only; on the 12000XP relayed from the DSP
-    #       via the safety CPU. Panels print it as two hex digits at the end of the version string.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md
-    # note: CntlVer_human shows it in hex, as the HMI does
-    id: CntlVer
-    name: "Control CPU firmware version (raw)"
-    icon: mdi:chip
-    entity_category: diagnostic
-    register_type: holding
-    address: 10
-    bitmask: 0x00FF
-    value_type: U_WORD
-    accuracy_decimals: 0
-  # what: Internal copy of the whole HR 0 word, for read-modify-write of its fields or as a template
-  #       source (GridDefaultSel, PowerRatingCode, BatteryType, LithiumType, LeadAcidCapacity).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
-  # note: Whole-register copy for read-modify-write and the Model text
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr000_internal, name: 'HR 0 internal', internal: true, register_type: holding, address: 0, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 1 word, for read-modify-write of its fields or as a template
-  #       source (AFCIPollEn).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
-  # note: Whole-register copy, source of the Model text
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr001_internal, name: 'HR 1 internal', internal: true, register_type: holding, address: 1, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 21 word, for read-modify-write of its fields or as a
-  #       template source (EPSEn, OVFLoadDerateEn, DRMSEn, LVRTEn, AntiIslandEn, NeutralDetectEn,
-  #       GridOnPowerSSEn, ACChargeEn, SWSeamlesslyEn, SetToStandby, ForcedDischgEn, ForcedChgEn,
-  #       ISOEn, GFCIEn, DCIEn, FeedInGridEn).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr021_internal, name: 'HR 21 internal', internal: true, register_type: holding, address: 21, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 68 word, for read-modify-write of its fields or as a
-  #       template source (ACChgStartHour, ACChgStartMinute).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr068_internal, name: 'HR 68 internal', internal: true, register_type: holding, address: 68, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 69 word, for read-modify-write of its fields or as a
-  #       template source (ACChgEndHour, ACChgEndMinute).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr069_internal, name: 'HR 69 internal', internal: true, register_type: holding, address: 69, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 70 word, for read-modify-write of its fields or as a
-  #       template source (ACChgStartHour1, ACChgStartMinute1).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr070_internal, name: 'HR 70 internal', internal: true, register_type: holding, address: 70, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 71 word, for read-modify-write of its fields or as a
-  #       template source (ACChgEndHour1, ACChgEndMinute1).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr071_internal, name: 'HR 71 internal', internal: true, register_type: holding, address: 71, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 72 word, for read-modify-write of its fields or as a
-  #       template source (ACChgStartHour2, ACChgStartMinute2).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr072_internal, name: 'HR 72 internal', internal: true, register_type: holding, address: 72, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 73 word, for read-modify-write of its fields or as a
-  #       template source (ACChgEndHour2, ACChgEndMinute2).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr073_internal, name: 'HR 73 internal', internal: true, register_type: holding, address: 73, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 110 word, for read-modify-write of its fields or as a
-  #       template source (ubPVGridOffEn, ubFastZeroExport, ubMicroGridEn, ubBatShared, ubChgLastEn,
-  #       CTSampleRatio, PVCTSampleRatio).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr110_internal, name: 'HR 110 internal', internal: true, register_type: holding, address: 110, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 120 word, for read-modify-write of its fields or as a
-  #       template source (HalfHourACChrStartEn, ACChargeType, DischgCtrlType, OnGridEODType,
-  #       GenChargeType).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr120_internal, name: 'HR 120 internal', internal: true, register_type: holding, address: 120, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 152 word, for read-modify-write of its fields or as a
-  #       template source (ACFirstStartHour, ACFirstStartMinute).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr152_internal, name: 'HR 152 internal', internal: true, register_type: holding, address: 152, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 153 word, for read-modify-write of its fields or as a
-  #       template source (ACFirstEndHour, ACFirstEndMinute).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr153_internal, name: 'HR 153 internal', internal: true, register_type: holding, address: 153, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 154 word, for read-modify-write of its fields or as a
-  #       template source (ACFirstStartHour1, ACFirstStartMinute1).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr154_internal, name: 'HR 154 internal', internal: true, register_type: holding, address: 154, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 155 word, for read-modify-write of its fields or as a
-  #       template source (ACFirstEndHour1, ACFirstEndMinute1).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr155_internal, name: 'HR 155 internal', internal: true, register_type: holding, address: 155, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 156 word, for read-modify-write of its fields or as a
-  #       template source (ACFirstStartHour2, ACFirstStartMinute2).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr156_internal, name: 'HR 156 internal', internal: true, register_type: holding, address: 156, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 157 word, for read-modify-write of its fields or as a
-  #       template source (ACFirstEndHour2, ACFirstEndMinute2).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr157_internal, name: 'HR 157 internal', internal: true, register_type: holding, address: 157, value_type: U_WORD, accuracy_decimals: 0}
   # what: Internal copy of the whole HR 178 word, for read-modify-write of its fields or as a
   #       template source (Fan1Slope, Fan1MaxSpeed, Fan2Slope, Fan2MaxSpeed).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
   # note: Whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr178_internal, name: 'HR 178 internal', internal: true, register_type: holding, address: 178, value_type: U_WORD, accuracy_decimals: 0}
-  # what: Internal copy of the whole HR 179 word, for read-modify-write of its fields or as a
-  #       template source (ACCTDirection, PVCTDirection, AFCIAlarmClr, BatWakeupEn, VoltWattEn,
-  #       TriptimeUnit, ActPowerCMDEn, GridPeakShavingEn, GenBoostEn, ACChgOperatingMode,
-  #       DischgOperatingMode, ACCoupleEn, PVArcEn, SmartLoadEn, RSDDisable, GridAlwaysOn).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr179_internal, name: 'HR 179 internal', internal: true, register_type: holding, address: 179, value_type: U_WORD, accuracy_decimals: 0}
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Battery capacity in Ah (unit medium on the 12000XP). On the 12000XP and 6000XP it reads
@@ -225,11 +26,6 @@ sensor:
     value_type: U_WORD
     unit_of_measurement: 'Ah'
     accuracy_decimals: 0
-  # what: Internal copy of the whole HR 226 word, for read-modify-write of its fields or as a
-  #       template source (GridCTConnection, RunWithoutGrid, NPEConnectInner, GenQuickChargeStart).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr226_internal, name: 'HR 226 internal', internal: true, register_type: holding, address: 226, value_type: U_WORD, accuracy_decimals: 0}
   # what: Internal copy of the whole HR 246 word, for read-modify-write of its fields or as a
   #       template source (Fan3Slope, Fan3MaxSpeed, Fan4Slope, Fan4MaxSpeed).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
@@ -242,324 +38,6 @@ sensor:
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr247_internal, name: 'HR 247 internal', internal: true, register_type: holding, address: 247, value_type: U_WORD, accuracy_decimals: 0}
 
 number:
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Lead-acid charge (absorb/CV) voltage, 0.1 V. It is also the ceiling on a BMS pack's own
-    #       charge-voltage request (IR 83 = min(pack limit, HR 99)), so it matters with lithium too.
-    #       Default 57.4 V (56.4 V after selecting lead-acid); write range is per model (12000XP up
-    #       to 59.0 V with no floor at 50 V; 18kPV 54.0-59.0 V; 6000XP 48.0-59.0 V).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
-    # note: Other ESPHome projects may have labeled this charge_voltage
-    # note: lead-acid setting; also caps the BMS charge voltage (IR 83 = min(pack, HR 99)).
-    id: ChargeVoltRef_holding
-    name: 'Battery absorb voltage (lead-acid)'
-    icon: mdi:car-battery
-    entity_category: config
-    register_type: holding
-    address: 99
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 48
-    max_value: 59
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Off-grid discharge cut-off voltage, 0.1 V, used when discharge control is by voltage.
-    #       Default 42.0 V; the 12000XP accepts 40.0-49.9 V, the 18kPV only its default 40.0 V, the
-    #       6000XP 40.0 V up to the lower of HR 169 / HR 162.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
-    # note: Other ESPHome projects may have labeled this discharge_cutoff_voltage; one project also
-    #       uses that ID for IR 84 (DischgCutVolt)
-    # note: factory accepts 40.0-49.9 V over Modbus (the HMI allows up to 56 V).
-    id: CutVoltForDischg
-    name: 'Battery discharge off-grid end voltage'
-    entity_category: config
-    register_type: holding
-    address: 100
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 40
-    max_value: 49.9
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Battery charge-current limit, whole amps (the 12000XP holds it internally in 0.1 A);
-    #       applies to lithium as well as lead-acid. 12000XP and 18kPV 0-250 A (12000XP default
-    #       250), 6000XP 0-110 A (default 110). In a battery-shared parallel system the 12000XP
-    #       master's value is a system total, capped at 3520 A.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
-    # note: Other ESPHome projects may have labeled this charge_current_limit
-    # note: whole amps; the factory sets no upper bound, 250 A is the manual maximum.
-    id: ChargeCurr
-    name: 'Battery charge current limit'
-    entity_category: config
-    register_type: holding
-    address: 101
-    value_type: U_WORD
-    unit_of_measurement: 'A'
-    device_class: current
-    mode: box
-    min_value: 0
-    max_value: 250
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Battery discharge-current limit, whole amps. 12000XP and 18kPV accept up to 250 A
-    #       (12000XP default 250), 6000XP 0-110 A (default 110). Parallel behaviour as HR 101.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
-    # note: Other ESPHome projects may have labeled this discharge_current_limit
-    id: DischgCurr
-    name: 'Battery discharge current limit'
-    entity_category: config
-    register_type: holding
-    address: 102
-    value_type: U_WORD
-    unit_of_measurement: 'A'
-    device_class: current
-    mode: box
-    min_value: 1
-    max_value: 250
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: On-grid end-of-discharge SOC, whole %: while the grid is present the battery stops
-    #       discharging at this SOC. The floor is the off-grid cut-off HR 125 (at least 10 %); the
-    #       top is 100 % on the 12000XP and 6000XP firmware and 90 % on the 18kPV (the Modbus PDF
-    #       and 6000XP manual say 90). Defaults: 15 % (12000XP, 6000XP), 10 % (18kPV). Only the SOC
-    #       form is this register; the voltage form is HR 169, and which is used follows Discharge
-    #       Control (HR 120 bits 4-5). The 6000XP manual's 10 % resume hysteresis is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR105-EOD.md
-    # note: Other ESPHome projects may have labeled this on_grid_eod_soc or discharge_cutoff_soc;
-    #       another project uses discharge_cutoff_soc for HR 125 (SOCLowLimitForEPSDischg)
-    # note: factory rejects values below max(10, HR 125).
-    id: EOD
-    name: 'Battery discharge on-grid end SOC'
-    icon: mdi:battery-alert-variant-outline
-    entity_category: config
-    register_type: holding
-    address: 105
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 10
-    max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Off-grid (EPS) discharge cut-off SOC, whole %, used when discharge control is by SOC.
-    #       Must not exceed the on-grid cut-off (HR 105); on the 12000XP and 6000XP also ≤ HR 164.
-    #       Default 15 % (12000XP, 6000XP). The SOC-mode counterpart of HR 100.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR121_125-reactive-derate-eps.md
-    # note: Other ESPHome projects may have labeled this discharge_cutoff_soc or
-    #       offgrid_discharge_cutoff_soc; another project uses discharge_cutoff_soc for HR 105 (EOD)
-    # note: factory max is min(HR 105, HR 164, 100).
-    id: SOCLowLimitForEPSDischg
-    name: 'Battery discharge off-grid end SOC'
-    icon: mdi:battery-alert-variant-outline
-    entity_category: config
-    register_type: holding
-    address: 125
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 0
-    max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Lead-acid float voltage, 0.1 V, at or below the charge voltage (HR 99). Default 54.0 V.
-    #       Writes are refused unless the battery type is lead-acid (12000XP, 6000XP); then 48.0 V
-    #       up to HR 99 (12000XP also ≤ 58.0 V); the 18kPV accepts 50.0-55.0 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
-    # note: Other ESPHome projects may have labeled this hold_floating_voltage
-    # note: the factory refused every write in a bare-boot test (likely needs battery type
-    #       lead-acid).
-    id: FloatChargeVolt
-    name: 'Battery float voltage (lead-acid)'
-    icon: mdi:car-battery
-    entity_category: config
-    register_type: holding
-    address: 144
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 48
-    max_value: 58
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Battery voltage, 0.1 V, at or below which AC (grid) charging starts when charging is by
-    #       voltage (12000XP AC Chg Based On 2 or 4). Range: 12000XP 38.4 V up to HR 159 (at most
-    #       57.0 V), default 46.4 V; 6000XP the same writes; 18kPV 40.0-54.0 V, boot 40.0 V, used
-    #       when HR 120 bit 1 is set in voltage mode (HR 179 b9).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
-    # note: Other ESPHome projects may have labeled this ac_charge_start_voltage
-    # note: Modbus bounds untested; the PDF caps this at 52.0 V.
-    id: ACChgStartVolt
-    name: 'AC charge begin voltage'
-    entity_category: config
-    register_type: holding
-    address: 158
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 38.4
-    max_value: 57
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Battery voltage, 0.1 V, at which AC charging stops in the by-voltage modes. Range:
-    #       12000XP from HR 158 (at least 48.0 V) to 59.0 V, default 48.0 V; 6000XP 48.0-59.0 V;
-    #       18kPV 42.0-59.0 V, boot 56.0 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
-    # note: Other ESPHome projects may have labeled this ac_charge_end_voltage
-    id: ACChgEndVolt
-    name: 'AC charge end voltage'
-    entity_category: config
-    register_type: holding
-    address: 159
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 48
-    max_value: 59
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: SOC, whole %, at or below which AC charging starts when charging is by SOC (12000XP mode
-    #       3 or 5). Range: 12000XP 1 % up to HR 161 (at most 90 %), default 20 %; 6000XP 1 % up to
-    #       HR 161; 18kPV 0-90 %, boot 5 %, used when HR 120 bit 1 is set in SOC mode.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
-    # note: Other ESPHome projects may have labeled this ac_charge_start_soc
-    id: ACChgStartSOC
-    name: 'AC charge begin SOC'
-    icon: mdi:battery-charging-high
-    entity_category: config
-    register_type: holding
-    address: 160
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 0
-    max_value: 90
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: SOC, whole %, at which AC charging stops in the by-SOC modes. Range: 12000XP from HR 160
-    #       (at least 20 %) to 100 %, default 100 %; 6000XP 20-100 %. Not served on the 18kPV, whose
-    #       stop SOC is HR 67.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR158_161-ACChg-V-SOC-thresholds.md
-    # note: Other ESPHome projects may have labeled this ac_charge_end_soc
-    id: ACChgEndSOC
-    name: 'AC charge end SOC'
-    icon: mdi:battery-charging-high
-    entity_category: config
-    register_type: holding
-    address: 161
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 20
-    max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Low-battery **warning** voltage (not the discharge cut-off, which is HR 100), 0.1 V,
-    #       used when discharge control (HR 120 bits 4-5) is by voltage. Writes accept `max(40.0 V,
-    #       HR 100)` to 56.0 V on the 12000XP and 6000XP (default 44.0 V); not served on the 18kPV.
-    #       The alarm path that consumes it is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR162_165-BatLow-discharge-cutoff.md
-    # note: Other ESPHome projects may have labeled this battery_warning_voltage
-    # note: factory min is max(40.0 V, HR 100).
-    id: BatLowVoltage
-    name: 'Battery warning voltage'
-    entity_category: config
-    register_type: holding
-    address: 162
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 40
-    max_value: 56
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Low-battery **warning** SOC (not the cut-off, which is HR 125), integer %, used when
-    #       discharge control is by SOC. Writes accept `HR 125` to 100 % on the 12000XP and 6000XP
-    #       (default 20 %), wider than the manuals' 0-90 %; not served on the 18kPV. The alarm path
-    #       is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR162_165-BatLow-discharge-cutoff.md
-    # note: Other ESPHome projects may have labeled this battery_warning_soc
-    # note: factory min is HR 125.
-    id: BatLowSOC
-    name: 'Battery warning SOC'
-    icon: mdi:battery-alert-variant-outline
-    entity_category: config
-    register_type: holding
-    address: 164
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 0
-    max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Battery charge-current limit while charging from AC, in whole amps (stored internally as
-    #       0.1 A, served ÷ 10); default 30 A. 12000XP HMI max is a runtime model limit (250 A
-    #       seen); 6000XP writes accept 0-110 A; the manuals give 0-100, 0-125 and 0-250 A. Not
-    #       served on the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md
-    # note: Other ESPHome projects may have labeled this ac_charge_battery_current
-    id: ACChgBatCurrent
-    name: 'AC charge current limit'
-    entity_category: config
-    register_type: holding
-    address: 168
-    value_type: U_WORD
-    unit_of_measurement: 'A'
-    device_class: current
-    mode: box
-    min_value: 0
-    max_value: 250
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: On-grid end-of-discharge voltage, 0.1 V: while grid-connected, battery discharge stops
-    #       at this voltage (the SOC twin is HR 105), used when discharge control is by voltage.
-    #       Bounded below by HR 100 (and 40.0 V); max 58.0 V on the 12000XP HMI and 6000XP, 56.0 V
-    #       on 18kPV writes; default 42.0 V (12000XP, 6000XP), 40.0 V (18kPV). The Modbus PDF's
-    #       TakeLoadTogether gate is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md
-    # note: Other ESPHome projects may have labeled this ongrid_eod_voltage
-    # note: HMI min is max(HR 100, 40.0 V).
-    id: OngridEOD_Voltage
-    name: 'Battery discharge on-grid end voltage'
-    entity_category: config
-    register_type: holding
-    address: 169
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 40
-    max_value: 58
-    step: 0.1
-    multiply: 10
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Fan 1 maximum speed, integer % (`byte >> 1`). 12000XP: 10-100 % on HMI and Modbus (HMI
@@ -576,15 +54,16 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 10
-    max_value: 100
+    min_value: 10  # manual says 10, firmware enforces 10
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
     write_lambda: |-
       // HR 178 packs other settings: read-modify-write via hr178_internal.
       if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr178_internal).state & ~0x00FE) | ((((uint16_t) (x)) << 1) & 0x00FE);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr178_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -600,236 +79,17 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 10
-    max_value: 100
+    min_value: 10  # manual says 10, firmware enforces 10
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
     write_lambda: |-
       // HR 178 packs other settings: read-modify-write via hr178_internal.
       if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr178_internal).state & ~0xFE00) | ((((uint16_t) (x)) << 9) & 0xFE00);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr178_internal).publish_state(word);
+      item->publish_state(x);
       return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Smart load turns on when battery voltage is at or above this (Volt mode, HR 120), 0.1 V.
-    #       Default 54.0 V on all three models; 12000XP editor ≥ max(HR 214 + 2.0 V, 40.0 V), ≤ 59.0
-    #       V; 18kPV writes 50.0-59.0 V; 6000XP writes HR 214 + 2.0 V to 59.0 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Other ESPHome projects may have labeled this SmartLoadOnVolt
-    # note: HMI min = Smart Load End Volt + 2.0 V.
-    id: SmartLoadStartVolt
-    name: 'Smart load begin voltage'
-    icon: mdi:power-socket
-    entity_category: config
-    register_type: holding
-    address: 213
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 40
-    max_value: 59
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Smart load turns off when battery voltage drops below this (stays on at exactly the
-    #       value), 0.1 V. Default 48.0 V; 18kPV writes 40.0-52.0 V; 6000XP writes 40.0 V to HR 213
-    #       − 2.0 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Other ESPHome projects may have labeled this SmartLoadOffVolt
-    id: SmartLoadEndVolt
-    name: 'Smart load end voltage'
-    icon: mdi:power-socket
-    entity_category: config
-    register_type: holding
-    address: 214
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 40
-    max_value: 59
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Smart load on-threshold in SOC mode, 1 %, default 90. 12000XP editor ≥ HR 216 + 5, ≤
-    #       100; 18kPV writes 65-100; 6000XP writes HR 216 + 5 to 100.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Other ESPHome projects may have labeled this SmartLoadOnSOC
-    # note: HMI min = Smart Load End SOC + 5.
-    id: SmartLoadStartSOC
-    name: 'Smart load begin SOC'
-    icon: mdi:power-socket
-    entity_category: config
-    register_type: holding
-    address: 215
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 0
-    max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Smart load off-threshold in SOC mode (off below it), 1 %, default 60. 18kPV writes 0-85;
-    #       6000XP writes 0 to HR 215 − 5.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Other ESPHome projects may have labeled this SmartLoadOffSOC
-    id: SmartLoadEndSOC
-    name: 'Smart load end SOC'
-    icon: mdi:power-socket
-    entity_category: config
-    register_type: holding
-    address: 216
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 0
-    max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Least PV power for smart load, 0.1 kW, 0-25.5 kW, default 0.5 kW. On the 12000XP the
-    #       load stays engaged while ⌊PV / 100 W⌋ > HR 217 (600 W on, 599 W off at the default), not
-    #       checked in Battery or PV off-grid. The 6000XP manual's `.05kW` default is a misprint for
-    #       0.5 kW.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Other ESPHome projects may have labeled this StartPVPower
-    id: SmartLoadStartPVPower
-    name: 'Smart load begin PV power'
-    icon: mdi:power-socket
-    entity_category: config
-    register_type: holding
-    address: 217
-    value_type: U_WORD
-    unit_of_measurement: 'kW'
-    device_class: power
-    mode: box
-    min_value: 0
-    max_value: 25.5
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: AC coupling starts when SOC is at or below this (SOC mode), 1 %, default 50 (12000XP,
-    #       6000XP). 12000XP editor 0 … min(HR 221, 101); 18kPV writes 0-100; 6000XP writes 0 to HR
-    #       221. On the 12000XP the controller acts only in Battery off-grid, unless HR 21 b15
-    #       export is on.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    id: ACCoupleStartSOC
-    name: 'AC couple begin SOC'
-    icon: mdi:solar-power-variant
-    entity_category: config
-    register_type: holding
-    address: 220
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 0
-    max_value: 101
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: AC coupling stops when SOC is at or above this, 1 %, default 90 (12000XP, 6000XP; 6000XP
-    #       writes HR 220-101). On the 18kPV the default is 255 and writes are 101-255; whether that
-    #       means "off" is not settled.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    id: ACCoupleEndSOC
-    name: 'AC couple end SOC'
-    icon: mdi:solar-power-variant
-    entity_category: config
-    register_type: holding
-    address: 221
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 0
-    max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: AC coupling starts when battery voltage is at or below this (Volt mode), 0.1 V, default
-    #       50.0 V. 12000XP editor 40.0 V … min(HR 223, 59.0 V); 18kPV writes 40.0-59.5 V; 6000XP
-    #       writes 40.0 V to HR 223.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    id: ACCoupleStartVolt
-    name: 'AC couple begin voltage'
-    icon: mdi:solar-power-variant
-    entity_category: config
-    register_type: holding
-    address: 222
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 40
-    max_value: 59
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: AC coupling stops when battery voltage is at or above this, 0.1 V, default 54.0 V
-    #       (12000XP, 6000XP; 6000XP writes HR 222 to 59.0 V). The 18kPV accepts 61.5-80.0 V, above
-    #       the other models' range; why is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    id: ACCoupleEndVolt
-    name: 'AC couple end voltage'
-    icon: mdi:solar-power-variant
-    entity_category: config
-    register_type: holding
-    address: 223
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 40
-    max_value: 59
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Whole-system cap on battery SOC during charging, 1 %, 10-101, where 101 (the default)
-    #       means no limit. 12000XP and 6000XP (LCD setting 36); 18kPV stores a byte (default 101,
-    #       writes 10-255) with no screen. Enforcement is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Range 10-101 from the HMI editor; 101 (the default) means no limit. The Modbus write
-    #       bounds aren't characterised, and how the cap is enforced isn't traced
-    id: SystemChargeSOCLimit
-    name: "System charge SOC limit"
-    icon: mdi:battery-charging-high
-    entity_category: config
-    register_type: holding
-    address: 227
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 10
-    max_value: 101
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Whole-system cap on battery voltage during charging, 0.1 V, 40.0-59.5 V, default 59.5 V
-    #       on all three models. Enforcement is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Range 40.0-59.5 V from the HMI editor (default 59.5 V). The Modbus write bounds aren't
-    #       characterised, and how the cap is enforced isn't traced
-    id: SystemChargeVoltLimit
-    name: "System charge voltage limit"
-    icon: mdi:battery-charging-high
-    entity_category: config
-    register_type: holding
-    address: 228
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 40.0
-    max_value: 59.5
-    step: 0.1
-    multiply: 10
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Fan 4 max speed, 1 %, 10-100, 12000XP only.
@@ -844,15 +104,16 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 10
-    max_value: 100
+    min_value: 10  # manual says 10, firmware enforces 10
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
     write_lambda: |-
       // HR 246 packs other settings: read-modify-write via hr246_internal.
       if (std::isnan(id(hr246_internal).state)) { ESP_LOGW("lxp", "HR 246 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr246_internal).state & ~0xFE00) | ((((uint16_t) (x)) << 9) & 0xFE00);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr246_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -868,295 +129,19 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 10
-    max_value: 100
+    min_value: 10  # manual says 10, firmware enforces 10
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
     write_lambda: |-
       // HR 247 packs other settings: read-modify-write via hr247_internal.
       if (std::isnan(id(hr247_internal).state)) { ESP_LOGW("lxp", "HR 247 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr247_internal).state & ~0x00FE) | ((((uint16_t) (x)) << 1) & 0x00FE);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr247_internal).publish_state(word);
+      item->publish_state(x);
       return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: SOC margin above the discharge cut-off that must be regained before discharge resumes, 1
-    #       %. Boot 10 % on the 12000XP and 6000XP (= 6000XP manual's +10 %); editor / writes 2-100
-    #       %. Not the Modbus PDF's `BatLowBack*` (HR 163/165). Not served on the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: Other ESPHome projects may have labeled this hysteresis_soc
-    # note: A margin above the discharge cut-off SOC that must be regained before discharge resumes,
-    #       not an absolute level (not HR 163/165). Range 2-100 % from the HMI editor; Modbus write
-    #       bounds aren't characterised. Shown on the HMI in SOC discharge mode
-    id: RecoveryThresholdSOC
-    name: "Battery discharge recovery margin SOC"
-    icon: mdi:battery-arrow-up-outline
-    entity_category: config
-    register_type: holding
-    address: 253
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 2
-    max_value: 100
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Voltage margin above the discharge cut-off before discharge resumes, 0.1 V. Boot 3.0 V
-    #       on the 12000XP and 6000XP (= 6000XP manual's +3 V); range 1.0-25.0 V. Not served on the
-    #       18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    # note: A margin above the discharge cut-off voltage before discharge resumes, not an absolute
-    #       level. Range 1.0-25.0 V from the HMI editor; Modbus write bounds aren't characterised.
-    #       Shown on the HMI in voltage discharge mode
-    id: RecoveryThresholdVolt
-    name: "Battery discharge recovery margin voltage"
-    icon: mdi:battery-arrow-up-outline
-    entity_category: config
-    register_type: holding
-    address: 254
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 1.0
-    max_value: 25.0
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Battery capacity in whole Ah for a battery without BMS comms (lead-acid). On the 12000XP
-    #       and 6000XP it is normally set from the `Lead-acid Capacity` index in HR 0 bits 10-14 (50
-    #       × (n + 1) Ah; 31 = custom, then HR 147 is set directly); a direct write takes 1-65535
-    #       and is overwritten by the next HR 0 change unless the index is custom. Selecting
-    #       lead-acid loads 350 Ah. In lead-acid mode IR 97 reads it back. The 18kPV doesn't serve
-    #       it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md
-    # note: Other ESPHome projects may have labeled this BatCapacity_holding or
-    #       hold_battery_capacity
-    # note: Lead-acid only: the HMI shows it as Lead-acid Capacity only with Battery Type Lead-acid
-    #       (rule 8)
-    # note: Range 1-10000: the factory accepts 1-65535 and the 12000XP manual gives 0-10000 (range
-    #       rated medium), so only the part both allow
-    id: BatteryCapacity
-    name: "Battery capacity (lead-acid)"
-    icon: mdi:car-battery
-    entity_category: config
-    register_type: holding
-    address: 147
-    value_type: U_WORD
-    unit_of_measurement: 'Ah'
-    mode: box
-    min_value: 1
-    max_value: 10000
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Lead-acid equalization charge voltage, 0.1 V: the charge target during the equalize
-    #       stage (shown then as `Vchgref` / IR 83). 12000XP and 6000XP accept 48.0-59.0 V (0
-    #       refused), default 58.8 V; the 18kPV doesn't serve it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md
-    # note: Other ESPHome projects may have labeled this equalization_voltage or
-    #       hold_equalization_voltage
-    # note: Lead-acid only (12000XP manual p.68, rule 8)
-    # note: Range 50.0-59.0 V: the factory accepts 48.0-59.0 V and the manual gives 50-59 V (range
-    #       conflict), so only the part both allow
-    id: EqualizationVolt
-    name: "Battery equalization voltage (lead-acid)"
-    icon: mdi:car-battery
-    entity_category: config
-    register_type: holding
-    address: 149
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    mode: box
-    min_value: 50.0
-    max_value: 59.0
-    step: 0.1
-    multiply: 10
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Days between equalization cycles, counted from a date stamp written when HR 151 is set
-    #       (the date link is inferred). 12000XP and 6000XP accept 0-365, default 30; the 18kPV
-    #       doesn't serve it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md
-    # note: Other ESPHome projects may have labeled this equalization_period or
-    #       hold_equalization_period
-    # note: Lead-acid only (12000XP manual p.68, rule 8). Days between equalization cycles; the
-    #       factory accepts 0-365
-    id: EqualizationInterval
-    name: "Battery equalization period (lead-acid)"
-    icon: mdi:car-battery
-    entity_category: config
-    register_type: holding
-    address: 150
-    value_type: U_WORD
-    unit_of_measurement: 'd'
-    device_class: duration
-    mode: box
-    min_value: 0
-    max_value: 365
-    step: 1
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Length of the equalize stage in hours (the hour rate isn't measured); 0 disables
-    #       equalization. 12000XP and 6000XP accept 0-24, default 0; the 18kPV doesn't serve it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md
-    # note: Other ESPHome projects may have labeled this equalization_time or hold_equalization_time
-    # note: Lead-acid only (12000XP manual p.68, rule 8). Length of the equalize stage; 0 disables
-    #       equalization. The factory accepts 0-24, and a write also stamps today's date as the
-    #       start of the equalization period (inferred)
-    id: EqualizationTime
-    name: "Battery equalization time (lead-acid)"
-    icon: mdi:car-battery
-    entity_category: config
-    register_type: holding
-    address: 151
-    value_type: U_WORD
-    unit_of_measurement: 'h'
-    device_class: duration
-    mode: box
-    min_value: 0
-    max_value: 24
-    step: 1
 
 select:
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Battery type: 0 no battery, 1 lead-acid, 2 lithium; 3 is refused (12000XP, 6000XP and
-    #       18kPV). A change reloads battery defaults (12000XP loader; 6000XP HR 99/120/147/204; the
-    #       18kPV loads none).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
-    # note: Other ESPHome projects may have labeled this battery_type or hold_battery_type
-    # note: HR 0 bits 8-9. The factory refuses 3 (exception 3)
-    # note: A change runs the battery defaults loader, which resets the battery settings (12000XP
-    #       manual p.66), HR 147 included
-    id: BatteryType
-    name: 'Battery type'
-    icon: mdi:battery-unknown
-    entity_category: config
-    address: 0
-    value_type: U_WORD
-    optionsmap:
-      'No battery': 0
-      'Lead-acid': 1
-      'Lithium': 2
-    lambda: |-
-      // The field is bits 8-9 of HR 0: map it here (select has no bitmask).
-      switch ((x & 0x0300) >> 8) {
-        case 0: return std::string("No battery");
-        case 1: return std::string("Lead-acid");
-        case 2: return std::string("Lithium");
-      }
-      return {};
-    write_lambda: |-
-      // HR 0 packs other settings: read-modify-write via hr000_internal.
-      if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x0300) | ((((uint16_t) (value)) << 8) & 0x0300);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
-      id(hr000_internal).publish_state(word);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: The same bits, read as a lead-acid capacity index when bits 8-9 = 1 (12000XP, 6000XP): n
-    #       → 50 × (n + 1) Ah, 31 = custom (then HR 147 holds the Ah). The 18kPV doesn't use these
-    #       bits this way; its capacity is HR 204.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md#how-the-battery-type-is-selected
-    # note: Other ESPHome projects may have labeled this lead_acid_capacity or
-    #       hold_lead_acid_capacity
-    # note: HR 0 bits 10-14, which mean Battery protocol with a lithium battery (the
-    #       LithiumType entity). So the select shows a value only while Battery type is Lead-Acid,
-    #       and a write is refused otherwise (gated write)
-    # note: A choice other than Custom sets HR 147, Battery capacity (lead-acid), to its Ah value.
-    #       With Custom, set HR 147 directly
-    # note: Lead-acid only (rule 8): the HMI shows the row only with Battery Type Lead-acid
-    id: LeadAcidCapacity
-    name: 'Battery capacity preset (lead-acid)'
-    icon: mdi:car-battery
-    entity_category: config
-    address: 0
-    value_type: U_WORD
-    optionsmap:
-      '50 Ah': 0
-      '100 Ah': 1
-      '150 Ah': 2
-      '200 Ah': 3
-      '250 Ah': 4
-      '300 Ah': 5
-      '350 Ah': 6
-      '400 Ah': 7
-      '450 Ah': 8
-      '500 Ah': 9
-      '550 Ah': 10
-      '600 Ah': 11
-      '650 Ah': 12
-      '700 Ah': 13
-      '750 Ah': 14
-      '800 Ah': 15
-      '850 Ah': 16
-      '900 Ah': 17
-      '950 Ah': 18
-      '1000 Ah': 19
-      '1050 Ah': 20
-      '1100 Ah': 21
-      '1150 Ah': 22
-      '1200 Ah': 23
-      '1250 Ah': 24
-      '1300 Ah': 25
-      '1350 Ah': 26
-      '1400 Ah': 27
-      '1450 Ah': 28
-      '1500 Ah': 29
-      '1550 Ah': 30
-      'Custom': 31
-    lambda: |-
-      // Bits 10-14 of HR 0, meaningful only while bits 8-9 (Battery Type) are 1 (lead-acid).
-      if (((x & 0x0300) >> 8) != 1) return {};
-      switch ((x & 0x7C00) >> 10) {
-        case 0: return std::string("50 Ah");
-        case 1: return std::string("100 Ah");
-        case 2: return std::string("150 Ah");
-        case 3: return std::string("200 Ah");
-        case 4: return std::string("250 Ah");
-        case 5: return std::string("300 Ah");
-        case 6: return std::string("350 Ah");
-        case 7: return std::string("400 Ah");
-        case 8: return std::string("450 Ah");
-        case 9: return std::string("500 Ah");
-        case 10: return std::string("550 Ah");
-        case 11: return std::string("600 Ah");
-        case 12: return std::string("650 Ah");
-        case 13: return std::string("700 Ah");
-        case 14: return std::string("750 Ah");
-        case 15: return std::string("800 Ah");
-        case 16: return std::string("850 Ah");
-        case 17: return std::string("900 Ah");
-        case 18: return std::string("950 Ah");
-        case 19: return std::string("1000 Ah");
-        case 20: return std::string("1050 Ah");
-        case 21: return std::string("1100 Ah");
-        case 22: return std::string("1150 Ah");
-        case 23: return std::string("1200 Ah");
-        case 24: return std::string("1250 Ah");
-        case 25: return std::string("1300 Ah");
-        case 26: return std::string("1350 Ah");
-        case 27: return std::string("1400 Ah");
-        case 28: return std::string("1450 Ah");
-        case 29: return std::string("1500 Ah");
-        case 30: return std::string("1550 Ah");
-        case 31: return std::string("Custom");
-      }
-      return {};
-    write_lambda: |-
-      // HR 0 packs other settings: read-modify-write via hr000_internal.
-      if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
-      if ((((uint16_t) id(hr000_internal).state & 0x0300) >> 8) != 1) { ESP_LOGW("lxp", "Lead-acid capacity refused: Battery type is not Lead-Acid"); return {}; }
-      uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x7C00) | ((((uint16_t) (value)) << 10) & 0x7C00);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
-      id(hr000_internal).publish_state(word);
-      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Lithium brand preset, used when bits 8-9 = 2: picks the battery protocol preset (CAN on
@@ -1239,39 +224,9 @@ select:
       if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
       if ((((uint16_t) id(hr000_internal).state & 0x0300) >> 8) != 2) { ESP_LOGW("lxp", "Lithium type refused: Battery type is not Lithium"); return {}; }
       uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x7C00) | ((((uint16_t) (value)) << 10) & 0x7C00);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr000_internal).publish_state(word);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Run state: 0 Standby, 1 Normal (the Modbus PDF's "power on"). On the 18kPV the
-    #       `Standby:` box is ticked when the bit is 0. The 12000XP boot check forces it back to 1,
-    #       so Standby doesn't survive a reboot there.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md
-    # note: Other ESPHome projects may have labeled this normal_or_standby or flag_standby
-    # note: Standby does not survive an inverter reboot (the boot sanitiser sets Normal).
-    id: FuncEn_SetToStandby
-    name: 'Normal or standby'
-    icon: mdi:power-standby
-    entity_category: config
-    address: 21
-    value_type: U_WORD
-    optionsmap:
-      'Standby': 0
-      'Normal': 1
-    lambda: |-
-      // The field is bits 9-9 of HR 21: map it here (select has no bitmask).
-      switch ((x & 0x0200) >> 9) {
-        case 0: return std::string("Standby");
-        case 1: return std::string("Normal");
-      }
-      return {};
-    write_lambda: |-
-      // HR 21 packs other settings: read-modify-write via hr021_internal.
-      if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0200) | ((((uint16_t) (value)) << 9) & 0x0200);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
-      id(hr021_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1295,6 +250,10 @@ select:
       '240/120 V': 240
       '200/100 V': 200
       '220/127 V': 127
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Off-grid output frequency, 50 or 60 Hz; other values are refused. On the 18kPV the same
@@ -1312,6 +271,10 @@ select:
     optionsmap:
       '50 Hz': 50
       '60 Hz': 60
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Parallel role / system type, enum, with per-model value sets. 12000XP and 6000XP: 0 not
@@ -1331,6 +294,10 @@ select:
       'Not parallel': 0
       'Single phase': 1
       'Three phase': 3
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: This unit's output phase in a three-phase parallel system, enum 1 = U (R), 2 = V (S), 3
@@ -1350,6 +317,10 @@ select:
       'U phase': 1
       'V phase': 2
       'W phase': 3
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: What decides grid (AC) charging: 0 off, 1 time windows HR 68-73, 2 battery voltage HR
@@ -1388,8 +359,9 @@ select:
       // HR 120 packs other settings: read-modify-write via hr120_internal.
       if (std::isnan(id(hr120_internal).state)) { ESP_LOGW("lxp", "HR 120 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr120_internal).state & ~0x000E) | ((((uint16_t) (value)) << 1) & 0x000E);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr120_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1422,33 +394,12 @@ select:
       // HR 120 packs other settings: read-modify-write via hr120_internal.
       if (std::isnan(id(hr120_internal).state)) { ESP_LOGW("lxp", "HR 120 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr120_internal).state & ~0x0030) | ((((uint16_t) (value)) << 4) & 0x0030);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr120_internal).publish_state(word);
+      item->publish_state(x);
       return {};
 
 switch:
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Battery-shared enable for a parallel system on one battery bank. On the 12000XP, writing
-    #       HR 112 = 1 or 3 sets it and HR 112 = 0 clears it, and with HR 112 ≠ 0 it widens the HR
-    #       101/102 limits to system totals. The master-broadcast behaviour is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
-    # note: Other ESPHome projects may have labeled this FunctionEn1_BatShared, battery_shared or
-    #       flag_battery_shared
-    id: FunctionEn1_ubBatShared
-    name: 'Battery shared'
-    icon: mdi:battery-sync
-    entity_category: config
-    register_type: holding
-    address: 110
-    bitmask: 0x0008
-    write_lambda: |-
-      // HR 110 packs other settings: read-modify-write via hr110_internal.
-      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0008) | ((((uint16_t) (x ? 1 : 0)) << 3) & 0x0008);
-      item->write_single_register(item->write_address(), word);
-      id(hr110_internal).publish_state(word);
-      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Buzzer (alarm) enable, not named by the Modbus PDF. 12000XP and 6000XP show it; the
@@ -1467,8 +418,9 @@ switch:
       // HR 110 packs other settings: read-modify-write via hr110_internal.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0080) | ((((uint16_t) (x ? 1 : 0)) << 7) & 0x0080);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr110_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1488,29 +440,9 @@ switch:
       // HR 110 packs other settings: read-modify-write via hr110_internal.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x4000) | ((((uint16_t) (x ? 1 : 0)) << 14) & 0x4000);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr110_internal).publish_state(word);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Battery ECO enable: bypass once the battery reaches On-Grid EOD with AC charging off.
-    #       Not named by the Modbus PDF. 12000XP HMI and 6000XP manual. The bypass behaviour is not
-    #       traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
-    # note: The analysis names the register (FunctionEn1) but not this bit, hence _b15
-    id: FunctionEn1_b15
-    name: 'Battery ECO'
-    icon: mdi:battery-heart-variant
-    entity_category: config
-    register_type: holding
-    address: 110
-    bitmask: 0x8000
-    write_lambda: |-
-      // HR 110 packs other settings: read-modify-write via hr110_internal.
-      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x8000) | ((((uint16_t) (x ? 1 : 0)) << 15) & 0x8000);
-      item->write_single_register(item->write_address(), word);
-      id(hr110_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1528,8 +460,9 @@ switch:
       // HR 178 packs other settings: read-modify-write via hr178_internal.
       if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr178_internal).state & ~0x0001) | ((((uint16_t) (x ? 1 : 0)) << 0) & 0x0001);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr178_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1546,28 +479,9 @@ switch:
       // HR 178 packs other settings: read-modify-write via hr178_internal.
       if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr178_internal).state & ~0x0100) | ((((uint16_t) (x ? 1 : 0)) << 8) & 0x0100);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr178_internal).publish_state(word);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Smart-load enable: GEN port used as a smart-load output; on the 12000XP it turns on the
-    #       smart-load controller (IR 77 b4, IR 232). Exclusive with b11.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    # note: Other ESPHome projects may have labeled this FunctionEn2_SmartLoadEn
-    id: SmartLoadEn
-    name: 'Smart load'
-    icon: mdi:power-socket
-    entity_category: config
-    register_type: holding
-    address: 179
-    bitmask: 0x2000
-    write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
-      if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x2000) | ((((uint16_t) (x ? 1 : 0)) << 13) & 0x2000);
-      item->write_single_register(item->write_address(), word);
-      id(hr179_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1590,28 +504,9 @@ switch:
       // HR 179 packs other settings: read-modify-write via hr179_internal.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x4000) | ((((uint16_t) (x ? 0 : 1)) << 14) & 0x4000);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr179_internal).publish_state(word);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Smart-load port stays powered whenever the grid is present (12000XP dynamic test:
-    #       engages the port on-grid).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    # note: Other ESPHome projects may have labeled this FunctionEn2_OnGridAlwaysOn
-    id: GridAlwaysOn
-    name: 'Smart load on-grid always on'
-    icon: mdi:transmission-tower
-    entity_category: config
-    register_type: holding
-    address: 179
-    bitmask: 0x8000
-    write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
-      if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x8000) | ((((uint16_t) (x ? 1 : 0)) << 15) & 0x8000);
-      item->write_single_register(item->write_address(), word);
-      id(hr179_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1633,8 +528,9 @@ switch:
       // HR 226 packs other settings: read-modify-write via hr226_internal.
       if (std::isnan(id(hr226_internal).state)) { ESP_LOGW("lxp", "HR 226 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr226_internal).state & ~0x0010) | ((((uint16_t) (x ? 1 : 0)) << 4) & 0x0010);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr226_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1652,8 +548,9 @@ switch:
       // HR 246 packs other settings: read-modify-write via hr246_internal.
       if (std::isnan(id(hr246_internal).state)) { ESP_LOGW("lxp", "HR 246 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr246_internal).state & ~0x0100) | ((((uint16_t) (x ? 1 : 0)) << 8) & 0x0100);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr246_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1671,375 +568,7 @@ switch:
       // HR 247 packs other settings: read-modify-write via hr247_internal.
       if (std::isnan(id(hr247_internal).state)) { ESP_LOGW("lxp", "HR 247 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr247_internal).state & ~0x0001) | ((((uint16_t) (x ? 1 : 0)) << 0) & 0x0001);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr247_internal).publish_state(word);
+      item->publish_state(x);
       return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: AC-couple enable for a grid-tie inverter on the GEN/smart-load port; on the 12000XP it
-    #       turns on the AC-couple controller (IR 77 b2, IR 153). Can't be set together with b13
-    #       (write refused, exception 3).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    # note: Other ESPHome projects may have labeled this FunctionEn2_ACCoupling
-    # note: The factory refuses a write with both AC couple (bit 11) and Smart load (bit 13) on; the
-    #       re-read shows the value it kept
-    id: ACCoupleEn
-    name: "AC couple"
-    icon: mdi:solar-power-variant
-    entity_category: config
-    register_type: holding
-    address: 179
-    bitmask: 0x0800
-    write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
-      if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0800) | (x ? 0x0800 : 0);
-      item->write_single_register(item->write_address(), word);
-      id(hr179_internal).publish_state(word);
-      return {};
-
-datetime:
-  - platform: template
-    # what: Start hour (0-23) of AC-charge window P1 (T1), low byte of HR 68. On the 12000XP the
-    #       windows apply in the time modes of AC Chg Based On (HR 120 = 1, 4, 5) and are pushed to
-    #       the DSP, which does the time gating. Served on all three models. The Overview's "only
-    #       while SOC and voltage are within the limits" condition is, on the 12000XP HMI and
-    #       manual, the combined modes 4/5 (mode 1 is time only); how the 18kPV and 6000XP combine
-    #       windows with limits is not traced. Start minute (0-59) of window P1, high byte of HR 68.
-    #       Otherwise as HR 68 lo.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
-    # note: Other ESPHome projects may have labeled this hold_ac_charge_start_1
-    # note: Analysis fields ACChgStartHour (HR 68 low byte) and ACChgStartMinute (HR 68 high byte);
-    #       replaces the separate hour and minute numbers, which other configs may have labeled
-    #       ACChgStartHour / ACChgStartMinute
-    id: ACChgStart
-    name: "AC charge P1 begin"
-    icon: mdi:clock-outline
-    entity_category: config
-    type: time
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr068_internal).state)) return {};
-      uint16_t w = (uint16_t) id(hr068_internal).state;
-      ESPTime v{};
-      v.hour = w & 0xFF;
-      v.minute = w >> 8;
-      v.second = 0;
-      return v;
-    set_action:
-      - lambda: |-
-          // HR 68 holds only this time: low byte hour, high byte minute.
-          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          id(write_holding).execute(68, w);
-          id(hr068_internal).publish_state(w);
-  - platform: template
-    # what: End hour of window P1, low byte of HR 69. Otherwise as HR 68 lo. End minute of window
-    #       P1, high byte of HR 69. Otherwise as HR 68 lo.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
-    # note: Other ESPHome projects may have labeled this hold_ac_charge_end_1
-    # note: Analysis fields ACChgEndHour (HR 69 low byte) and ACChgEndMinute (HR 69 high byte);
-    #       replaces the separate hour and minute numbers, which other configs may have labeled
-    #       ACChgEndHour / ACChgEndMinute
-    id: ACChgEnd
-    name: "AC charge P1 end"
-    icon: mdi:clock-outline
-    entity_category: config
-    type: time
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr069_internal).state)) return {};
-      uint16_t w = (uint16_t) id(hr069_internal).state;
-      ESPTime v{};
-      v.hour = w & 0xFF;
-      v.minute = w >> 8;
-      v.second = 0;
-      return v;
-    set_action:
-      - lambda: |-
-          // HR 69 holds only this time: low byte hour, high byte minute.
-          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          id(write_holding).execute(69, w);
-          id(hr069_internal).publish_state(w);
-  - platform: template
-    # what: Start hour of window P2 (T2), low byte of HR 70. Otherwise as HR 68 lo. Start minute of
-    #       window P2, high byte of HR 70. Otherwise as HR 68 lo.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
-    # note: Other ESPHome projects may have labeled this hold_ac_charge_start_2
-    # note: Analysis fields ACChgStartHour1 (HR 70 low byte) and ACChgStartMinute1 (HR 70 high
-    #       byte); replaces the separate hour and minute numbers, which other configs may have
-    #       labeled ACChgStartHour1 / ACChgStartMinute1
-    id: ACChgStart1
-    name: "AC charge P2 begin"
-    icon: mdi:clock-outline
-    entity_category: config
-    type: time
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr070_internal).state)) return {};
-      uint16_t w = (uint16_t) id(hr070_internal).state;
-      ESPTime v{};
-      v.hour = w & 0xFF;
-      v.minute = w >> 8;
-      v.second = 0;
-      return v;
-    set_action:
-      - lambda: |-
-          // HR 70 holds only this time: low byte hour, high byte minute.
-          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          id(write_holding).execute(70, w);
-          id(hr070_internal).publish_state(w);
-  - platform: template
-    # what: End hour of window P2, low byte of HR 71. Otherwise as HR 68 lo. End minute of window
-    #       P2, high byte of HR 71. Otherwise as HR 68 lo.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
-    # note: Other ESPHome projects may have labeled this hold_ac_charge_end_2
-    # note: Analysis fields ACChgEndHour1 (HR 71 low byte) and ACChgEndMinute1 (HR 71 high byte);
-    #       replaces the separate hour and minute numbers, which other configs may have labeled
-    #       ACChgEndHour1 / ACChgEndMinute1
-    id: ACChgEnd1
-    name: "AC charge P2 end"
-    icon: mdi:clock-outline
-    entity_category: config
-    type: time
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr071_internal).state)) return {};
-      uint16_t w = (uint16_t) id(hr071_internal).state;
-      ESPTime v{};
-      v.hour = w & 0xFF;
-      v.minute = w >> 8;
-      v.second = 0;
-      return v;
-    set_action:
-      - lambda: |-
-          // HR 71 holds only this time: low byte hour, high byte minute.
-          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          id(write_holding).execute(71, w);
-          id(hr071_internal).publish_state(w);
-  - platform: template
-    # what: Start hour of window P3 (T3), low byte of HR 72. Otherwise as HR 68 lo. Start minute of
-    #       window P3, high byte of HR 72. Otherwise as HR 68 lo.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
-    # note: Other ESPHome projects may have labeled this hold_ac_charge_start_3
-    # note: Analysis fields ACChgStartHour2 (HR 72 low byte) and ACChgStartMinute2 (HR 72 high
-    #       byte); replaces the separate hour and minute numbers, which other configs may have
-    #       labeled ACChgStartHour2 / ACChgStartMinute2
-    id: ACChgStart2
-    name: "AC charge P3 begin"
-    icon: mdi:clock-outline
-    entity_category: config
-    type: time
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr072_internal).state)) return {};
-      uint16_t w = (uint16_t) id(hr072_internal).state;
-      ESPTime v{};
-      v.hour = w & 0xFF;
-      v.minute = w >> 8;
-      v.second = 0;
-      return v;
-    set_action:
-      - lambda: |-
-          // HR 72 holds only this time: low byte hour, high byte minute.
-          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          id(write_holding).execute(72, w);
-          id(hr072_internal).publish_state(w);
-  - platform: template
-    # what: End hour of window P3, low byte of HR 73. Otherwise as HR 68 lo. End minute of window
-    #       P3, high byte of HR 73. Otherwise as HR 68 lo.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md
-    # note: Other ESPHome projects may have labeled this hold_ac_charge_end_3
-    # note: Analysis fields ACChgEndHour2 (HR 73 low byte) and ACChgEndMinute2 (HR 73 high byte);
-    #       replaces the separate hour and minute numbers, which other configs may have labeled
-    #       ACChgEndHour2 / ACChgEndMinute2
-    id: ACChgEnd2
-    name: "AC charge P3 end"
-    icon: mdi:clock-outline
-    entity_category: config
-    type: time
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr073_internal).state)) return {};
-      uint16_t w = (uint16_t) id(hr073_internal).state;
-      ESPTime v{};
-      v.hour = w & 0xFF;
-      v.minute = w >> 8;
-      v.second = 0;
-      return v;
-    set_action:
-      - lambda: |-
-          // HR 73 holds only this time: low byte hour, high byte minute.
-          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          id(write_holding).execute(73, w);
-          id(hr073_internal).publish_state(w);
-  - platform: template
-    # what: Start hour (0-23) of AC-First window P1, the low byte of HR 152. Inside a window (start
-    #       inclusive, end exclusive, wrapping past midnight) the grid takes the loads; on the
-    #       12000XP the ARM's window verdict is IR 126 bit 8. What the power stages then do is not
-    #       traced here. Served on the 12000XP and 6000XP; not on the 18kPV (reads 0). Start minute
-    #       (0-59) of window P1, the high byte of HR 152. Otherwise as HR 152 lo.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
-    # note: Other ESPHome projects may have labeled this hold_ac_first_start_1
-    # note: Analysis fields ACFirstStartHour (HR 152 low byte) and ACFirstStartMinute (HR 152 high
-    #       byte); replaces the separate hour and minute numbers, which other configs may have
-    #       labeled ACFirstStartHour / ACFirstStartMinute
-    id: ACFirstStart
-    name: "AC first P1 begin"
-    icon: mdi:clock-outline
-    entity_category: config
-    type: time
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr152_internal).state)) return {};
-      uint16_t w = (uint16_t) id(hr152_internal).state;
-      ESPTime v{};
-      v.hour = w & 0xFF;
-      v.minute = w >> 8;
-      v.second = 0;
-      return v;
-    set_action:
-      - lambda: |-
-          // HR 152 holds only this time: low byte hour, high byte minute.
-          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          id(write_holding).execute(152, w);
-          id(hr152_internal).publish_state(w);
-  - platform: template
-    # what: End hour (0-23) of window P1, low byte of HR 153. Otherwise as HR 152 lo. End minute
-    #       (0-59) of window P1, high byte of HR 153. Otherwise as HR 152 lo.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
-    # note: Other ESPHome projects may have labeled this hold_ac_first_end_1
-    # note: Analysis fields ACFirstEndHour (HR 153 low byte) and ACFirstEndMinute (HR 153 high
-    #       byte); replaces the separate hour and minute numbers, which other configs may have
-    #       labeled ACFirstEndHour / ACFirstEndMinute
-    id: ACFirstEnd
-    name: "AC first P1 end"
-    icon: mdi:clock-outline
-    entity_category: config
-    type: time
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr153_internal).state)) return {};
-      uint16_t w = (uint16_t) id(hr153_internal).state;
-      ESPTime v{};
-      v.hour = w & 0xFF;
-      v.minute = w >> 8;
-      v.second = 0;
-      return v;
-    set_action:
-      - lambda: |-
-          // HR 153 holds only this time: low byte hour, high byte minute.
-          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          id(write_holding).execute(153, w);
-          id(hr153_internal).publish_state(w);
-  - platform: template
-    # what: Start hour of window P2, low byte of HR 154. Otherwise as HR 152 lo. Start minute of
-    #       window P2, high byte of HR 154. Otherwise as HR 152 lo.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
-    # note: Other ESPHome projects may have labeled this hold_ac_first_start_2
-    # note: Analysis fields ACFirstStartHour1 (HR 154 low byte) and ACFirstStartMinute1 (HR 154 high
-    #       byte); replaces the separate hour and minute numbers, which other configs may have
-    #       labeled ACFirstStartHour1 / ACFirstStartMinute1
-    id: ACFirstStart1
-    name: "AC first P2 begin"
-    icon: mdi:clock-outline
-    entity_category: config
-    type: time
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr154_internal).state)) return {};
-      uint16_t w = (uint16_t) id(hr154_internal).state;
-      ESPTime v{};
-      v.hour = w & 0xFF;
-      v.minute = w >> 8;
-      v.second = 0;
-      return v;
-    set_action:
-      - lambda: |-
-          // HR 154 holds only this time: low byte hour, high byte minute.
-          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          id(write_holding).execute(154, w);
-          id(hr154_internal).publish_state(w);
-  - platform: template
-    # what: End hour of window P2, low byte of HR 155. Otherwise as HR 152 lo. End minute of window
-    #       P2, high byte of HR 155. Otherwise as HR 152 lo.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
-    # note: Other ESPHome projects may have labeled this hold_ac_first_end_2
-    # note: Analysis fields ACFirstEndHour1 (HR 155 low byte) and ACFirstEndMinute1 (HR 155 high
-    #       byte); replaces the separate hour and minute numbers, which other configs may have
-    #       labeled ACFirstEndHour1 / ACFirstEndMinute1
-    id: ACFirstEnd1
-    name: "AC first P2 end"
-    icon: mdi:clock-outline
-    entity_category: config
-    type: time
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr155_internal).state)) return {};
-      uint16_t w = (uint16_t) id(hr155_internal).state;
-      ESPTime v{};
-      v.hour = w & 0xFF;
-      v.minute = w >> 8;
-      v.second = 0;
-      return v;
-    set_action:
-      - lambda: |-
-          // HR 155 holds only this time: low byte hour, high byte minute.
-          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          id(write_holding).execute(155, w);
-          id(hr155_internal).publish_state(w);
-  - platform: template
-    # what: Start hour of window P3, low byte of HR 156. Otherwise as HR 152 lo. Start minute of
-    #       window P3, high byte of HR 156. Otherwise as HR 152 lo.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
-    # note: Other ESPHome projects may have labeled this hold_ac_first_start_3
-    # note: Analysis fields ACFirstStartHour2 (HR 156 low byte) and ACFirstStartMinute2 (HR 156 high
-    #       byte); replaces the separate hour and minute numbers, which other configs may have
-    #       labeled ACFirstStartHour2 / ACFirstStartMinute2
-    id: ACFirstStart2
-    name: "AC first P3 begin"
-    icon: mdi:clock-outline
-    entity_category: config
-    type: time
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr156_internal).state)) return {};
-      uint16_t w = (uint16_t) id(hr156_internal).state;
-      ESPTime v{};
-      v.hour = w & 0xFF;
-      v.minute = w >> 8;
-      v.second = 0;
-      return v;
-    set_action:
-      - lambda: |-
-          // HR 156 holds only this time: low byte hour, high byte minute.
-          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          id(write_holding).execute(156, w);
-          id(hr156_internal).publish_state(w);
-  - platform: template
-    # what: End hour of window P3, low byte of HR 157. Otherwise as HR 152 lo. End minute of window
-    #       P3, high byte of HR 157. Otherwise as HR 152 lo.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md
-    # note: Other ESPHome projects may have labeled this hold_ac_first_end_3
-    # note: Analysis fields ACFirstEndHour2 (HR 157 low byte) and ACFirstEndMinute2 (HR 157 high
-    #       byte); replaces the separate hour and minute numbers, which other configs may have
-    #       labeled ACFirstEndHour2 / ACFirstEndMinute2
-    id: ACFirstEnd2
-    name: "AC first P3 end"
-    icon: mdi:clock-outline
-    entity_category: config
-    type: time
-    update_interval: 60s
-    lambda: |-
-      if (std::isnan(id(hr157_internal).state)) return {};
-      uint16_t w = (uint16_t) id(hr157_internal).state;
-      ESPTime v{};
-      v.hour = w & 0xFF;
-      v.minute = w >> 8;
-      v.second = 0;
-      return v;
-    set_action:
-      - lambda: |-
-          // HR 157 holds only this time: low byte hour, high byte minute.
-          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
-          id(write_holding).execute(157, w);
-          id(hr157_internal).publish_state(w);

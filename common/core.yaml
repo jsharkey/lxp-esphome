@@ -1,0 +1,492 @@
+# Everything the models share: the device itself, network and security, the inverter clock,
+# its serial number, model, firmware version, Standby switch, restart and reset buttons,
+# the Modbus bus and controllers, the scripts that read and write the settings, and the
+# hrNNN_internal copies of the registers that several groups share, all here, and one package per
+# group of entities.  dongle.yaml includes this file, then the model YAML.
+#
+# Where a shared file differs by model, it takes the value from a substitution, named
+# <id>_<key>.  Later wins: the shared file's own default, then the model YAML's
+# substitutions:, then dongle.yaml's.  So the model YAML has to be included after this file.
+#
+# Substitutions are global, so a name can mean only one thing across all these files.
+#
+# Needs the uart id uart_modbus_inverter_1 from the hardware package; timezone from
+# dongle.yaml; name and friendly_name, which the model YAML sets and dongle.yaml can
+# override; and the keys listed in secrets.yaml.example in a secrets.yaml next to dongle.yaml.
+
+substitutions:
+  # Set in dongle.yaml.
+  modbus_address: 1
+  settings_read_only: false
+  web_interface: false
+
+packages:
+  eps: !include eps.yaml
+  battery: !include battery.yaml
+  generator: !include generator.yaml
+  grid: !include grid.yaml
+  inverter: !include inverter.yaml
+  pv: !include pv.yaml
+  ac_charge: !include ac_charge.yaml
+  ac_couple: !include ac_couple.yaml
+  smart_load: !include smart_load.yaml
+  # Only the models that have AC First windows (MAPPING.md rule 4a).
+  ac_first: !include {file: ac_first.yaml, condition: "${supports_ac_first}"}
+  webui: !include {file: webui.yaml, condition: "${web_interface}"}
+
+esphome:
+  # OTA encryption: {} taking the api key needs a recent ESPHome.
+  min_version: 2026.12.0
+  name: ${name}
+  friendly_name: ${friendly_name}
+  on_boot:
+    priority: -100
+    then:
+      # Read the settings once soon after boot instead of waiting a full interval.
+      - delay: 15s
+      - script.execute: hold_refresh
+
+api:
+  encryption:
+    key: !secret api_key
+  # Keep running (and polling the inverter) while Home Assistant is away,
+  # instead of rebooting every 15 minutes.
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    encryption: {}   # uses the api key above; no OTA password
+
+wifi:
+  fast_connect: true
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # If the network can't be joined, bring up a hotspot (named after the device,
+  # with the same password as the network above) and a captive portal for
+  # entering new Wi-Fi details from a phone.
+  ap:
+    password: !secret wifi_password
+
+captive_portal:
+
+time:
+  # No servers: listed, so ESPHome's default pool is used (0/1/2.pool.ntp.org).
+  # Once a day, set the inverter's clock from this one.
+  # 13:05:07 is deliberate: prime numbers, so the write is unlikely to land
+  # right on a start/end boundary of a time window the user has configured
+  # (on-grid/off-grid charge, discharge, etc).  Moving the clock across such a
+  # boundary can make the inverter's state machine enter or leave that window
+  # in an unpredictable way.  Midday, because there's likely to be plenty of
+  # solar then and the internet connection is likely to be up.
+  - platform: sntp
+    id: sntp_time
+    timezone: "${timezone}"
+    on_time:
+      - hours: 13
+        minutes: 5
+        seconds: 7
+        then:
+          - script.execute: sync_time
+      # Also sync about 5 minutes after a DST change, rather than leaving the
+      # inverter an hour out until 13:05.  Once a minute, compare the DST flag 5
+      # and 6 minutes ago: they differ only in the one check that follows a
+      # change, whatever the timezone's rules (and never, in one without DST).
+      # Nothing is stored, so a change missed while the ESP was off or rebooting
+      # waits for the daily sync.
+      - seconds: 7
+        then:
+          - if:
+              condition:
+                lambda: |-
+                  time_t t = id(sntp_time).timestamp_now();
+                  return ESPTime::from_epoch_local(t - 300).is_dst !=
+                         ESPTime::from_epoch_local(t - 360).is_dst;
+              then:
+                - logger.log: "DST changed 5 minutes ago, syncing the inverter clock"
+                - script.execute: sync_time
+
+modbus:
+  - uart_id: uart_modbus_inverter_1
+    id: modbus_inverter_1
+    # Quiet time before each command.  ESPHome's default is 600ms, which adds up because
+    # reads split around the gaps (MAPPING.md rule 18) into dozens of commands per pass.
+    turnaround_time: 150ms
+
+modbus_controller:
+  # Input registers (telemetry).
+  - id: inverter_1
+    modbus_id: modbus_inverter_1
+    address: ${modbus_address}
+    update_interval: 60s
+    on_online:
+      # Re-read settings if the inverter comes back (for example after a reboot).
+      - script.execute: hold_refresh
+  # Same device, holding registers (settings) only.
+  - id: inverter_1_hold
+    modbus_id: modbus_inverter_1
+    address: ${modbus_address}
+    update_interval: 300s
+
+script:
+  # mode: restart collapses back-to-back requests into one read.
+  - id: hold_refresh
+    mode: restart
+    then:
+      - delay: 5s
+      - component.update: inverter_1_hold
+  # A full read pass (holding and input registers) after edits are applied, so the
+  # settings and the telemetry they affect both show at once rather than up to 5 min
+  # (settings) or 1 min (telemetry) later.  mode: restart waits for the last write of a
+  # batch before reading.
+  - id: full_refresh
+    mode: restart
+    then:
+      - delay: 5s
+      - component.update: inverter_1_hold
+      - component.update: inverter_1
+  # Set the inverter clock (HR 12-14) from SNTP.  On the 18kPV the clock bytes are
+  # rated medium (firmware write limits traced; the LCD clock wasn't compared).
+  # https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/HR012_014-Time.md
+  - id: sync_time
+    mode: queued
+    then:
+      - lambda: |-
+          auto time = id(sntp_time).now();
+          if (!time.is_valid()) {
+            ESP_LOGD("sync_time", "Time not valid, ignoring sync request");
+            return;
+          }
+          uint16_t monthYear = (time.month << 8) | ((uint8_t) (time.year % 100));
+          uint16_t hourDay = (time.hour << 8) | time.day_of_month;
+          uint16_t secondMinute = (time.second << 8) | time.minute;
+          id(write_holding).execute(12, monthYear);
+          id(write_holding).execute(13, hourDay);
+          id(write_holding).execute(14, secondMinute);
+  # A quick settings read after settings_read_only refuses an edit, which puts the real
+  # values back.  The delay has to be longer than the API's batch_delay (100ms by default):
+  # Home Assistant ignores a value it already has, so it has to see the edit first.
+  - id: refused_refresh
+    mode: restart
+    then:
+      - delay: 500ms
+      - component.update: inverter_1_hold
+  # Write one holding register (function 6).  Every write goes through here, so this is the one
+  # place that settings_read_only has to be enforced (MAPPING.md rule 12).  A settings entity's
+  # write_lambda calls this, publishes the new value and returns {}, so that ESPHome doesn't write
+  # it too.  modbus_client talks to the bus directly, so the controllers' retries and logs
+  # don't cover it: the handlers below do the same job.
+  - id: write_holding
+    parameters:
+      reg: int
+      word: int
+    then:
+      - if:
+          condition:
+            # With settings_read_only, only the inverter clock (HR 12-14) can be written.
+            # Anything but false counts as read-only.
+            lambda: |-
+              const bool read_only = strcasecmp("${settings_read_only}", "false") != 0;
+              return !read_only || (reg >= 12 && reg <= 14);
+          then:
+            - modbus_client.write_single_register:
+                modbus_id: modbus_inverter_1
+                address: ${modbus_address}
+                start_address: !lambda 'return reg;'
+                value: !lambda 'return word;'
+                on_sent:
+                  # Re-read everything (settings and telemetry) at once instead of waiting for
+                  # the next poll: the factory refuses some writes with an exception (out of
+                  # range, or gated), and the re-read puts the real values and the
+                  # hrNNN_internal copies back.
+                  - script.execute: full_refresh
+                on_response:
+                  - lambda: 'id(write_retries) = 0;'
+                on_error:
+                  - lambda: |-
+                      id(write_retries) = 0;
+                      ESP_LOGW("lxp", "HR %d write refused by the inverter: exception %d",
+                               (request[1] << 8) | request[2], (int) exception_code);
+                on_no_response: !lambda |-
+                  // Up to 4 retries, the modbus_controller default.
+                  if (id(write_retries) < 4) {
+                    id(write_retries)++;
+                    return true;
+                  }
+                  id(write_retries) = 0;
+                  ESP_LOGW("lxp", "HR %d write got no reply", (request[1] << 8) | request[2]);
+                  return false;
+                on_not_sent:
+                  - lambda: 'ESP_LOGW("lxp", "HR %d write not sent", (request[1] << 8) | request[2]);'
+          else:
+            - lambda: 'ESP_LOGW("lxp", "HR %d not written: settings are read-only", reg);'
+            - script.execute: refused_refresh
+
+globals:
+  # Retries used so far by write_holding.
+  - id: write_retries
+    type: int
+    initial_value: '0'
+
+# What the inverter is, and the commands that act on the whole of it (HR 0-11 and HR 21 bit 9).
+# Every model publishes these, the same way.
+#
+# HR 15, the inverter's Modbus address, must never be added: changing it cuts the dongle off
+# (MAPPING.md rule 3b).
+
+text_sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Inverter serial number: ten ASCII characters, two per register, SN[0] in the low byte of
+    #       HR 2. Treat it as an opaque string; no firmware uses the per-character meanings. Writes:
+    #       12000XP only as one 5-register `0x10` block, charset 0-9, A-Z, a-z; 6000XP refuses every
+    #       write; 18kPV takes any word.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR002_006-SN.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR002_006-SN.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR002_006-SN.md#6000xp
+    # note: Other ESPHome projects may have labeled this SerialNumber
+    id: SN
+    name: "Serial number"
+    icon: mdi:identifier
+    entity_category: diagnostic
+    register_type: holding
+    address: 2
+    response_size: 10
+    raw_encode: NONE
+    lambda: |-
+      // Two ASCII characters per register, low byte first.
+      std::string s = x;
+      for (size_t i = 0; i + 1 < s.size(); i += 2) std::swap(s[i], s[i + 1]);
+      return s;
+
+  - platform: template
+    # what: High word of the 32-bit model code (bits below). Shown in hex as the first half of the
+    #       model code on all three models; any word is accepted. Low word of the 32-bit model code,
+    #       a packed bit field (below). Every model shows it in hex as part of the model code
+    #       (12000XP `HHHH-LLLL`, 18kPV 8 digits, 6000XP `CLAL`). Writes are checked per field
+    #       (12000XP: a bad field gets exception 3).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#6000xp
+    # note: Other ESPHome projects may have labeled this hold_model_high or hold_model_low
+    # note: Shown as HR 1, a dash, then HR 0 on every model (owner decision 2026-12), as the
+    #       12000XP HMI does. The 18kPV LCD prints the same 8 digits with no dash; the 6000XP LCD
+    #       shows them in two halves, `CLAH` then `CLAL`
+    # note: Read-only: a write to HR 0 can reload the grid-protection, rating and battery defaults
+    #       (rule 12). The parts that can be set, such as BatteryType, are entities of their own
+    id: Model
+    name: "Model"
+    icon: mdi:identifier
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr000_internal).state) || std::isnan(id(hr001_internal).state)) return {};
+      char buf[10];
+      snprintf(buf, sizeof(buf), "%04X-%04X", (unsigned) id(hr001_internal).state, (unsigned) id(hr000_internal).state);
+      return std::string(buf);
+
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Firmware family code: four ASCII characters, two per register, the first in the low byte
+    #       of HR 7. `ceaa` on the 12000XP, `ccaa` on the 6000XP, `FAAB` on the 18kPV. It is the part
+    #       of the panel's firmware version before the dash. Read-only.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR007_008-FW-code.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR007_008-FW-code.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR007_008-FW-code.md#6000xp
+    # note: Internal: it's the first part of FWVersion_calc
+    id: FWCode
+    internal: true
+    register_type: holding
+    address: 7
+    response_size: 4
+    raw_encode: NONE
+    lambda: |-
+      // Two ASCII characters per register, low byte first.
+      std::string s = x;
+      for (size_t i = 0; i + 1 < s.size(); i += 2) std::swap(s[i], s[i + 1]);
+      return s;
+
+  - platform: template
+    # what: The inverter's firmware version, as its panel and EG4's release names write it:
+    #       FWCode (HR 7-8), a dash, then the communication CPU's version (HR 9 high byte) and the
+    #       control CPU's (HR 10 low byte), two hex digits each, e.g. `ceaa-0202` or `FAAB-1B1C`.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR007_008-FW-code.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR007_008-FW-code.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR007_008-FW-code.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#6000xp
+    # note: One rule for every model (owner decision 2026-12). HR 9 high is rated medium on the
+    #       12000XP and 18kPV, whose panels print their own constant with the same value
+    # note: 6000XP: the LCD spreads the version over its pages SOFA, SOFB and SOFC, and also shows
+    #       HR 9 low (redundant CPU), which is left out here: release ccaa-1C1212 reads ccaa-1212
+    id: FWVersion_calc
+    name: "Firmware version"
+    icon: mdi:chip
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (id(FWCode).state.size() != 4 || std::isnan(id(hr009_internal).state) || std::isnan(id(hr010_internal).state)) return {};
+      char buf[10];
+      snprintf(buf, sizeof(buf), "%s-%02X%02X", id(FWCode).state.c_str(), ((unsigned) id(hr009_internal).state >> 8) & 0xFF, (unsigned) id(hr010_internal).state & 0xFF);
+      return std::string(buf);
+
+sensor:
+  # Copies of the settings registers that hold fields of several groups, and of HR 9 and 10 for
+  # the firmware version above.  Never published (MAPPING.md rules 5 and 13).  A register that only one group uses has its copy in that
+  # group's file.
+
+  # what: Internal copy of the whole HR 0 word, for read-modify-write of its fields or as a template
+  #       source (GridDefaultSel, PowerRatingCode, BatteryType, LithiumType, LeadAcidCapacity).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#6000xp
+  # note: Whole-register copy for read-modify-write and the Model text
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr000_internal, name: 'HR 0 internal', internal: true, register_type: holding, address: 0, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 1 word, for read-modify-write of its fields or as a template
+  #       source (AFCIPollEn).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#6000xp
+  # note: Whole-register copy for read-modify-write and the Model text
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr001_internal, name: 'HR 1 internal', internal: true, register_type: holding, address: 1, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 9 word, as a template source (Slave Ver, Com Ver).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#6000xp
+  # note: Only FWVersion_calc uses it. The version bytes have no entities of their own (MAPPING.md
+  #       rule 9)
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr009_internal, name: 'HR 9 internal', internal: true, register_type: holding, address: 9, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 10 word, as a template source (Cntl Ver, FWVer).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md#6000xp
+  # note: Only FWVersion_calc uses it. The version bytes have no entities of their own (MAPPING.md
+  #       rule 9)
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr010_internal, name: 'HR 10 internal', internal: true, register_type: holding, address: 10, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 21 word, for read-modify-write of its fields or as a
+  #       template source (EPSEn, OVFLoadDerateEn, DRMSEn, LVRTEn, AntiIslandEn, NeutralDetectEn,
+  #       GridOnPowerSSEn, ACChargeEn, SWSeamlesslyEn, SetToStandby, ForcedDischgEn, ForcedChgEn,
+  #       ISOEn, GFCIEn, DCIEn, FeedInGridEn).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr021_internal, name: 'HR 21 internal', internal: true, register_type: holding, address: 21, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 110 word, for read-modify-write of its fields or as a
+  #       template source (ubPVGridOffEn, ubFastZeroExport, ubMicroGridEn, ubBatShared, ubChgLastEn,
+  #       CTSampleRatio, PVCTSampleRatio).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr110_internal, name: 'HR 110 internal', internal: true, register_type: holding, address: 110, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 120 word, for read-modify-write of its fields or as a
+  #       template source (HalfHourACChrStartEn, ACChargeType, DischgCtrlType, OnGridEODType,
+  #       GenChargeType).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr120_internal, name: 'HR 120 internal', internal: true, register_type: holding, address: 120, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 179 word, for read-modify-write of its fields or as a
+  #       template source (ACCTDirection, PVCTDirection, AFCIAlarmClr, BatWakeupEn, VoltWattEn,
+  #       TriptimeUnit, ActPowerCMDEn, GridPeakShavingEn, GenBoostEn, ACChgOperatingMode,
+  #       DischgOperatingMode, ACCoupleEn, PVArcEn, SmartLoadEn, RSDDisable, GridAlwaysOn).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr179_internal, name: 'HR 179 internal', internal: true, register_type: holding, address: 179, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 226 word, for read-modify-write of its fields or as a
+  #       template source (GridCTConnection, RunWithoutGrid, NPEConnectInner, GenQuickChargeStart).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr226_internal, name: 'HR 226 internal', internal: true, register_type: holding, address: 226, value_type: U_WORD, accuracy_decimals: 0}
+  - platform: wifi_signal
+    name: "Wi-Fi signal"
+    icon: mdi:wifi
+    id: wifi_signal_db
+    update_interval: 60s
+    entity_category: "diagnostic"
+
+switch:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Run state: 0 Standby, 1 Normal (the Modbus PDF's "power on"). On the 18kPV the
+    #       `Standby:` box is ticked when the bit is 0. The 12000XP boot check forces it back to 1,
+    #       so Standby doesn't survive a reboot there.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#6000xp
+    # note: Other ESPHome projects may have labeled this normal_or_standby or flag_standby
+    # note: Inverted: on is Standby (bit 0), off is Normal (bit 1), as on the 18kPV LCD, on every
+    #       model (owner decision 2026-12)
+    # note: 12000XP: turns itself off when the inverter reboots
+    id: FuncEn_SetToStandby
+    name: 'Standby'
+    icon: mdi:power-standby
+    entity_category: config
+    register_type: holding
+    address: 21
+    bitmask: 0x0200
+    lambda: |-
+      // Inverted: the bit set means Normal.
+      return !x;
+    write_lambda: |-
+      // HR 21 packs other settings: read-modify-write via hr021_internal.
+      if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0200) | (x ? 0 : 0x0200);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr021_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+
+button:
+  - platform: template
+    id: force_sync_time
+    name: "Force sync time"
+    icon: mdi:clock-check-outline
+    entity_category: config
+    on_press:
+      then:
+        - script.execute: sync_time
+
+  - platform: template
+    # what: Write 1 to reboot the inverter (12000XP and 6000XP: a Cortex-M system reset; 18kPV: the
+    #       same reboot request the LCD's `Restart inverter` sets).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md#6000xp
+    # note: A command, not a setting: writes HR 11 = 0x0080 (bit 7 only, so no other reset bit is
+    #       set) and the inverter reboots; the controller's on_online re-reads the settings
+    # note: 6000XP: the communication CPU restarts once any pending settings save has finished
+    id: ResetSetting_InvReboot
+    name: "Restart inverter"
+    device_class: restart
+    entity_category: config
+    internal: ${settings_read_only}
+    on_press:
+      - lambda: |-
+          id(write_holding).execute(11, 0x0080);
+
+  - platform: template
+    # what: Write 1 to restore the settings defaults (all three images re-run the defaults routine
+    #       and save). It is a command, not a stored bit.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md#6000xp
+    # note: A command, not a setting: writes HR 11 = 0x0002 (bit 1 only, so no other reset bit is
+    #       set). It puts every inverter setting back to its default and saves them to flash; the
+    #       settings re-read afterwards shows the defaults
+    # note: 18kPV, 6000XP: HR 15, the Modbus address, goes back to 1 too. If modbus_address in
+    #       dongle.yaml isn't 1, the dongle loses contact (rule 3b)
+    id: ResetSetting_AlltoDefault
+    name: "Reset all settings to default"
+    icon: mdi:backup-restore
+    entity_category: config
+    internal: ${settings_read_only}
+    on_press:
+      - lambda: |-
+          id(write_holding).execute(11, 0x0002);

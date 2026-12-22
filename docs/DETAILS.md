@@ -1,6 +1,6 @@
 # Config details
 
-How each model's config is laid out and named.  See [README.md](README.md) to get started.
+How each model's config is laid out and named.  See [README.md](../README.md) to get started.
 
 ## EG4 12000XP
 
@@ -21,7 +21,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   controllers (settings and telemetry) are read at once, without waiting for their next
   interval, so Home Assistant shows what the inverter actually kept and what it did.  Settings are writable `number`,
   `select`, `switch` and `datetime` entities in the `config` category.  Charge and discharge
-  periods are `datetime` times (for example *AC charge P1 begin*).
+  periods are `datetime` times (for example *AC charge P1 start*).
 * Settings packed into a shared register (bit flags, 2-bit enums, fan bytes) are written
   read-modify-write from its `hrNNN_internal` copy, so a write never clobbers the neighbouring settings.
 * A value shown undecoded is named *… (raw)*; its decoded text keeps the plain name.  The
@@ -39,7 +39,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   *Grid trip under-voltage 1 (LV1)* and *Inverter power factor setpoint*.
 * Lead-acid-only settings end in *(lead-acid)* and use the `mdi:car-battery` icon.
 * Names are worded so related settings sort together in Home Assistant (MAPPING.md rule 7b):
-  *begin* / *end* rather than start / end, a *… based on* select first in the group it
+  *start* / *end* for the two halves of a pair, a *… based on* select first in the group it
   controls, *Battery discharge …*, *Battery … (lead-acid)*, *Parallel …*, and *L1-N* / *L2-N*.
   Selects that pick SOC or voltage offer *SOC* and *Voltage*.
 * *Battery discharge control based on* also decides whether the *Smart load* and *AC couple*
@@ -66,8 +66,8 @@ section, where its 18kPV rating is.  The rules above apply, plus:
   (IR 171-173).  `Pload_home` (IR 114) is the LCD home page's load figure.
 * `GenPower` (IR 123) and `Paccouple` (IR 153) are the generator and AC-couple powers the LCD
   home page shows.  `Paccouple` is provisional, pending a test on a real AC-coupled unit.
-* Only *Standby* of the IR 0 codes is rated above medium on the 18kPV, so `State_human` names
-  only that and shows other codes as hex.
+* The IR 0 texts in `State_human` come from the DSP firmware and the Modbus PDF, as the LCD shows only
+  the number.  *Battery off-grid + AC couple charge* (`0x60`) is our name; no document lists that code.
 * The factory refuses some writes (out of range, or gated): e.g. the peak-shaving powers
   (HR 206/232) need *Grid peak-shaving* on first, and *Grid regulation profile* and *Grid
   nominal voltage* (HR 203/205) accept only the values that match the factory flag HR 1 bit 3
@@ -101,56 +101,107 @@ section, where its 6000XP rating is.  The rules above apply, plus:
   the 6000XP, whose LCD shows just the number.
 * *Generator L1-N voltage* / *Generator L2-N voltage* (IR 195/196) are the LCD's Gen1/Gen2 pages.
 * *Battery protocol (raw)* is a number: none of the brand values is proven on the 6000XP.
-* Write ranges are what the 6000XP factory accepts (e.g. charge and discharge currents 0-110 A,
-  *Grid input power limit* to 8.0 kW, *Generator input power limit* to 7370 W), where its manual differs.
+* Write ranges are the narrower of what the 6000XP manual says and what the factory accepts (e.g. charge
+  current 0-110 A, *Grid input power limit* to 8.0 kW, *AC charge start voltage* to 52 V).
 * There is no *Grid connect delay* or *Grid reconnect delay* (HR 23/24, user override, also not on the
   12000XP): this firmware saves them but its DSP ignores them.
 * HR 11 always reads 0 on the 6000XP, but its commands work in emulation, so *Reset all settings to default*
   and *Restart inverter* are there. Neither has been tried on a real 6000XP.
 
+## Read-only settings
+
+With `settings_read_only: true` in `dongle.yaml`, the only registers ever written are the
+inverter's clock (HR 12-14): the daily sync, the sync after a DST change and *Force sync time*.
+
+* The settings stay in Home Assistant as the same entities, so turning this on or off doesn't
+  break dashboards or automations.
+* An edit is logged as a warning and shows for a few seconds, until the dongle has read the
+  settings again and puts the real value back.  If the inverter isn't answering, the edit shows
+  until it does.
+* A rejected edit leaves a blip in the entity's history, and an automation triggered by
+  that setting can fire on it.  An automation that repeats an edit until it sticks never stops.
+* *Restart inverter* and *Reset all settings to default* are hidden, as they have no value to snap
+  back.
+
+Every write goes through the `write_holding` script in `common/core.yaml`, which is what refuses
+the edit.  A `number` or `select` with no `write_lambda` would go around it, as ESPHome then writes
+the register itself.  `python3 tools/check_writes.py` finds any that do.
+
 ## File layout
 
-Each model has its own directory, with its config split in three so no one file gets unwieldy.
-The files every model shares are in `common/`.  `12000xp/12000xp.yaml` is the
-one you build; its `packages:` block folds in the other two, plus the shared `common/common.yaml`,
-`common/common_generator.yaml`, `common/common_grid.yaml`, `common/common_eps.yaml`, `common/common_pv.yaml`,
-`common/common_battery.yaml` and
-`common/m5stack-atom-tail485.yaml`:
+`dongle.yaml` is the one you build, for every model.  It has your settings, and
+includes three packages, in this order:
 
-* `12000xp/12000xp_ir.yaml`: the input-register (telemetry) entities on `inverter_1`, and the
-  template entities built from them.
-* `12000xp/12000xp_hr.yaml`: the holding-register (settings) entities on `inverter_1_hold`, the
-  template entities built from them, and the HR 11 command buttons.
-* `12000xp/12000xp.yaml` itself: the Modbus bus and controllers, the settings-refresh script, and the
-  few entities that are neither (WiFi signal).
-* `common/common.yaml`, shared by every model: API, OTA, Wi-Fi and the inverter clock (HR 12-14):
-  its daily sync, a sync 5 minutes after a DST change, and *Force sync time*.
-* `common/common_generator.yaml`, shared by every model: all the generator entities.  Each model YAML's
-  `generator:` package sets the values that differ, such as the ranges, and which entities it
-  publishes; the rest stay internal there.
-* `common/common_grid.yaml`, shared by every model: the grid readings, CT and grid settings, the grid
-  connect window and the trip table, set up the same way by each model YAML's `grid:` package.
-* `common/common_eps.yaml`, shared by every model: the EPS entities that are the same on all of them.
-  *EPS nominal voltage* (HR 90), HR 91 and the 18kPV's *Off-grid output* and *Seamless switch* are in
-  the model's own `_hr.yaml`.
-* `common/common_pv.yaml`, shared by every model: all the PV entities except *PV off-grid without
-  battery*, which is in `common_eps.yaml`.  The `pv:` package works like `generator:`, and has two
-  switches for whole groups: `supports_pv_charge_priority` and `supports_pv3`, both on for the 18kPV
-  only.
-* `common/common_battery.yaml`, shared by every model: reads the per-pack battery registers, and includes
-  `common/common_battery_pack.yaml` (one pack's sub-device and entities) once per pack.
-  `total_battery_packs` in `common/secrets.yaml` sets how many; changing it means flashing again.  A pack
+1. `hardware/<hardware>.yaml`: the board, logger and RS485 UART pins, such as
+   `hardware/m5stack-atom-tail485.yaml`.
+1. `common/core.yaml`: everything the models share, with one more file per group of entities.
+1. `<model>/<model>.yaml`: what is particular to your model.
+
+Where a shared file differs by model, it takes the value from a substitution, such as
+`ChargeCurr_max`.  The shared file's default comes first, then the model's value, then anything
+you set in `dongle.yaml`.  That's why the model has to come last.
+
+Each model's directory has three files:
+
+* `12000xp/12000xp.yaml`: the model's values for the shared files, such as the ranges, and which
+  of their entities it publishes; the rest stay internal.
+* `12000xp/12000xp_ir.yaml`: the model's own input-register (telemetry) entities on `inverter_1`,
+  and the template entities built from them.
+* `12000xp/12000xp_hr.yaml`: its own holding-register (settings) entities on `inverter_1_hold`, and
+  the template entities built from them.
+
+The shared files:
+
+* `common/core.yaml`: the device's name, API, OTA, Wi-Fi, the Modbus bus and controllers, the
+  settings-refresh scripts, the `write_holding` script that makes every write, the
+  `hrNNN_internal` copies of the registers that several groups share (HR 0, 1, 21, 110, 120, 179
+  and 226) and the inverter clock (HR 12-14): its daily sync, a sync 5 minutes after a DST change,
+  and *Force sync time*.  It also has the serial number, model code and firmware version, the
+  *Standby* switch, and the HR 11 command buttons *Restart inverter* and *Reset all settings to
+  default*.  It includes all the files below.
+* `common/generator.yaml`, shared by every model: all the generator entities.
+* `common/grid.yaml`, shared by every model: the grid readings, CT and grid settings, the
+  grid connect window and the trip table.
+* `common/inverter.yaml`, shared by every model: the inverter and rectifier power and energy, the
+  DC bus voltages and the temperatures.  *DC bus negative voltage* is in the 12000XP's and 6000XP's
+  own `_ir.yaml`, since the 18kPV refuses to have that register read.  *Temperature (T0)* and *(T3)*
+  are published on the 18kPV only.
+* `common/eps.yaml`, shared by every model: the EPS entities that are the same on all of
+  them.  *EPS nominal voltage* (HR 90), HR 91 and the 18kPV's *Off-grid output* and *Seamless
+  switch* are in the model's own `_hr.yaml`.
+* `common/pv.yaml`, shared by every model: all the PV entities except *PV off-grid without
+  battery*, which is in `eps.yaml`.  It has two switches for whole groups:
+  `supports_pv_charge_priority` and `supports_pv3`, both on for the 18kPV only.
+* `common/ac_charge.yaml`, shared by every model: the settings for charging the battery from
+  the grid.  *AC charge based on* and the 18kPV's *AC charge according to SOC or voltage* differ too
+  much and are in the model's own `_hr.yaml`.
+* `common/ac_couple.yaml`, shared by every model: the AC couple readings and settings.  *AC
+  couple active* (IR 77 bit 2) means enabled and engaged, on the 12000XP and 6000XP.  It's hidden on
+  the 18kPV, where it only repeats the *AC couple* switch.
+* `common/smart_load.yaml`, shared by every model: the smart load readings and settings.
+  *Smart load active* (IR 77 bit 4) means the port is switched on, whether or not anything draws
+  power; *Smart load power* (IR 232) says how much.  Both are hidden on the 18kPV, and read 0 on
+  12000XP firmware before ceaa-07xx even while the port is on.  They are provisional, pending a test
+  on a real unit with a smart load.
+* `common/ac_first.yaml`, shared by the 12000XP and 6000XP: the three AC First windows (HR
+  152-157) and *AC first window active* (IR 126 bit 8).  The 18kPV has no AC First, so `18kpv.yaml`
+  sets `supports_ac_first: false`, which leaves it out.
+* `common/battery.yaml`, shared by every model: the battery readings and settings.  *Battery
+  protocol*, *Battery discharge control based on* and the HR 204 capacity mirror differ too much and
+  are in the model's own `_hr.yaml`.  It also reads the per-pack battery registers, and includes
+  `common/battery_pack.yaml` (one pack's sub-device and entities) once per pack.
+  `total_battery_packs` in `dongle.yaml` sets how many; changing it means flashing again.  A pack
   that hasn't been found for about 5 minutes goes to unknown, and its device stays.
+* `common/webui.yaml`, shared by every model: the optional web interface, which `core.yaml` includes only when
+  `web_interface` is true.  Its page is in `common/webui/` and its component in `common/components/`.
 
-`18kpv/` and `6000xp/` are split the same way.  Ids are shared across the three files, so a template in
-one can read an entity in another.  Take the model's directory and `common/` together,
-side by side, since the includes are relative (`../common/...`).
-* `common/common_webui.yaml`, shared by every model: the optional web interface.  `common/common.yaml`
-  includes it only when `web_interface` is true.
+`18kpv/` and `6000xp/` are split the same way.  Ids are shared across all the files, so a template in
+one can read an entity in another.  Keep the directories side by side, as they are here, since the
+includes are relative.
 
 ## Web interface
 
-`common/common_webui.yaml` uses ESPHome's `web_server`, version 3, with these parts:
+`common/webui.yaml` uses ESPHome's `web_server`, version 3, with these parts:
 
 * `common/webui/webui.css` (`css_include`): the color scheme, light and dark.
 * `common/webui/webui.js` (`js_include`): the overview and graph, the tabs, and the question before every change.  It also applies `webui.css` inside the
@@ -164,14 +215,15 @@ The history is 288 samples, each a 5-minute average, for PV, battery, grid, load
 the 18kPV) and SOC.  Time when the inverter didn't answer shows as a gap.  As in the Monitor Center's graph, battery
 is positive when discharging and grid when exporting.  The 12000XP and 6000XP show no export, which they don't publish.
 
-The Advanced tab is the v3 interface's own list, split into sorting groups that follow the Monitor Center's
-sections (PV, battery, grid, generator, charge and discharge settings, ...).  `topics:` in
-`common/common_webui.yaml` assigns entities to them by name when it builds, so the entities themselves need no
-`web_server:` block.  A build warns about a name that fits no topic.  The IR/HR numbers are also
-worked out when it builds: from the entity's own `address`, or for a template, from the entities its code reads.
+The Advanced tab is the v3 interface's own list, one sorting group (topic) at a time.  `topics:` in
+`common/webui.yaml` says which entities go in each, in which order and under which section titles, all by entity
+name, so the entities themselves need no `web_server:` block.  To move something, move its line there.  A
+build warns about a name that fits no topic, such as a new or renamed entity.  The IR/HR numbers are also worked
+out when it builds: from the entity's own `address`, or for a template, from the entities its code reads.
+
+With `settings_read_only: true` the page still offers the settings, and a change snaps back as in Home Assistant.
 
 On the 18kPV it all adds about 75 KB of flash and 4 KB of static RAM, plus what the web server uses while a page is open.
 
-If a build warns that an icon isn't in `icons.json`, run `common/components/lxp_webui/update_icons.py`.  If your
-own YAML includes a model's YAML from another directory, set the `webui_common_dir` substitution to the path of `common/`
-from there.
+If a build warns that an icon isn't in `icons.json`, run `common/components/lxp_webui/update_icons.py`.  If you build
+a file that isn't next to `dongle.yaml`, set the `webui_common_dir` substitution to the path of `common/` from there.

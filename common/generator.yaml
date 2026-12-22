@@ -1,9 +1,7 @@
-# All the generator entities, for every model (IR 121-126, IR 195-196, HR 120 bit 7,
-# HR 177, HR 179 bit 8, HR 194-198, HR 237), folded into each model YAML by its packages:
-# block; ids are shared across the files.
+# All the generator entities, for every model (IR 121-126, IR 195-196, HR 120 bit 7, HR 177,
+# HR 179 bit 8, HR 194-198, HR 237), folded in by core.yaml; ids are shared across the files.
 #
-# What differs between models comes from the vars: of the model YAML's generator: package,
-# named <id>_<key>:
+# What differs between models comes from substitutions: in the model YAML, named <id>_<key>:
 # - <id>_internal: false publishes an entity that not every model publishes.  The default
 #   below is true: the register is read but the entity never reaches Home Assistant, so a
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
@@ -11,7 +9,7 @@
 #   leaves out a number fails to build instead of taking another model's.  A
 #   missing unit only prints an "is undefined" warning, so read the esphome output.
 
-defaults:
+substitutions:
   GenPower_internal: true
   Egen_day_internal: true
   Egen_all_internal: true
@@ -212,8 +210,6 @@ number:
     # note: 12000XP: step 1 W: the register takes any whole watt from 0 to 15000 and nothing rounds
     #       it. The inverter's own screen moves in 500 W steps from whatever value is set. A write
     #       above the maximum is refused and the old value kept
-    # note: 6000XP: range 0-7370 W, what the factory accepts (a runtime limit boot sets to 7370; the
-    #       manual's top is 7369)
     # note: 18kPV: unit 0.1 kW, proven by the firmware's own arithmetic, not only the LCD. The
     #       factory accepts any word, so the 21.6 kW top is ours: the manual's limit for the
     #       generator input (v2.4.2 PDF p.26 and p.28, 90 A at 240 V)
@@ -227,10 +223,14 @@ number:
     unit_of_measurement: ${GenRatePower_unit}
     device_class: power
     mode: box
-    min_value: 0
+    min_value: 0  # manual says 0, firmware enforces 0
     max_value: ${GenRatePower_max}
     step: ${GenRatePower_step}
     multiply: ${GenRatePower_multiply}
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * ${GenRatePower_multiply}));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Generator-charge start voltage, 0.1 V, used when generator charge is by voltage (HR 120
@@ -241,11 +241,10 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp
-    # note: 12000XP: the factory accepts 38.4-51.9 V over Modbus (HMI allows up to 57.0 V)
-    # note: 6000XP: the factory accepts 38.4 V up to HR 195 (at most 59 V); we stop at 52 V, the
-    #       manual's top (p.47), by owner decision
+    # note: 12000XP, 6000XP: the factory accepts nothing above HR 195, so raise that first to go
+    #       higher
     id: GenChgStartVolt
-    name: 'Generator charge begin voltage'
+    name: 'Generator charge start voltage'
     entity_category: config
     register_type: holding
     address: 194
@@ -257,6 +256,10 @@ number:
     max_value: ${GenChgStartVolt_max}
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Generator-charge end voltage, 0.1 V: charging stops once the battery is at or above it
@@ -276,9 +279,13 @@ number:
     device_class: voltage
     mode: box
     min_value: ${GenChgEndVolt_min}
-    max_value: 59
+    max_value: 59  # manual says 59, firmware enforces 59
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Generator-charge start SOC, integer %, used when generator charge is by SOC (HR 120 bit
@@ -290,9 +297,9 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp
     # note: Other ESPHome projects may have labeled this generator_start_soc
     # note: 12000XP: the factory rejects 0
-    # note: 6000XP: the factory accepts 1 % up to HR 197; 90 % is the manual's top
+    # note: 6000XP: the factory accepts 1 % up to HR 197
     id: GenChgStartSOC
-    name: 'Generator charge begin SOC'
+    name: 'Generator charge start SOC'
     icon: mdi:engine
     entity_category: config
     register_type: holding
@@ -303,6 +310,10 @@ number:
     min_value: ${GenChgStartSOC_min}
     max_value: ${GenChgStartSOC_max}
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Generator-charge end SOC, integer %: charging stops at or above it once the DSP
@@ -321,8 +332,12 @@ number:
     unit_of_measurement: '%'
     mode: box
     min_value: ${GenChgEndSOC_min}
-    max_value: 100
+    max_value: 100  # manual says 100, firmware enforces 100
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Battery charge-current limit while charging from the generator, in whole amps (stored as
@@ -334,11 +349,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp
     # note: Other ESPHome projects may have labeled this generator_charge_current,
     #       generator_charge_current_actual, max_gen_charge_current or hold_max_gen_charge_current
-    # note: 12000XP: the factory rejects 0 and sets no upper bound; 250 A is the manual maximum
-    # note: 6000XP: range 1-110 A: the factory refuses 0, and 110 A is its and the manual's top
-    # note: 18kPV: the factory accepts 0-4000 A; we stop at 250 A by owner decision. That is the
-    #       manual's maximum battery charge current (v2.7.6 spec table, p.2); its generator page (p.49)
-    #       gives this setting no range of its own
+    # note: 18kPV: 250 A is the manual's maximum battery charge current (v2.7.6 spec table, p.2)
     id: MaxGenChgBatCurr
     name: 'Generator charge current limit'
     entity_category: config
@@ -351,6 +362,10 @@ number:
     min_value: ${MaxGenChgBatCurr_min}
     max_value: ${MaxGenChgBatCurr_max}
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Generator cool-down time, in 0.1 min on every model (12000XP renders `4.2Min` from 42;
@@ -361,11 +376,10 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
-    # note: 12000XP: range 0-25.5 min: the HMI editor allows 0-99.9 min, but the inverter stores (and
-    #       HR 237 serves) one byte, so only the part a byte holds. Modbus write bounds aren't
-    #       characterised
+    # note: 12000XP: the HMI editor goes to 99.9 min, but the inverter stores (and HR 237 serves)
+    #       one byte
     # note: 12000XP and 6000XP: what each of the two timers holds off isn't traced
-    # note: 18kPV: range 0.1-25.5 min, what the factory accepts; 0.1-0.3 act as 0.4
+    # note: 18kPV: 0.1-0.3 min act as 0.4
     # note: 6000XP: rated high by user override, to publish it as on the 12000XP
     id: GenCoolTime
     name: "Generator cool time"
@@ -378,9 +392,13 @@ number:
     device_class: duration
     mode: box
     min_value: ${GenCoolTime_min}
-    max_value: 25.5
+    max_value: 25.5  # manual says 25.5 (18kPV; XPs silent), firmware enforces 25.5
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
 
 select:
   - platform: modbus_controller
@@ -419,8 +437,9 @@ select:
       // HR 120 packs other settings: read-modify-write via hr120_internal.
       if (std::isnan(id(hr120_internal).state)) { ESP_LOGW("lxp", "HR 120 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr120_internal).state & ~0x0080) | ((((uint16_t) (value)) << 7) & 0x0080);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr120_internal).publish_state(word);
+      item->publish_state(x);
       return {};
 
 switch:
@@ -447,6 +466,7 @@ switch:
       // HR 179 packs other settings: read-modify-write via hr179_internal.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0100) | ((((uint16_t) (x ? 1 : 0)) << 8) & 0x0100);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr179_internal).publish_state(word);
+      item->publish_state(x);
       return {};

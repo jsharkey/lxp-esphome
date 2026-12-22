@@ -1,0 +1,296 @@
+# The inverter's own power stage, for every model: inverter and rectifier power and energy (IR
+# 16-17, IR 31-32, IR 46-49), the DC bus voltages (IR 38-39, IR 120) and the temperatures (IR
+# 64-66, IR 108), folded in by core.yaml; ids are shared across the files.
+#
+# What differs between models comes from substitutions: in the model YAML, named <id>_<key>:
+# - <id>_internal: false publishes an entity that not every model publishes.  The default
+#   below is true: the register is read but the entity never reaches Home Assistant, so a
+#   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
+#
+# DC bus negative voltage (IR 554 VbusN) is in the 12000XP's and 6000XP's own _ir.yaml on
+# purpose: the 18kPV answers IR 500-4999 with an exception, so it can't be read there even by
+# an internal entity (MAPPING.md rule 16).
+
+substitutions:
+  Tinner_internal: true
+  T1_internal: true
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Power the inverter delivers on its AC side (DC → AC), 1 W per count, 0 dp. Held
+    #       internally at 0.1 W, register = ÷ 10 truncated. On the 12000XP it is the positive half
+    #       of one signed safety-CPU power word, so it is 0 whenever IR 17 is non-zero; the 18kPV
+    #       publishes it only in modes that invert (see IR 0).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#6000xp
+    # note: Other ESPHome projects may have labeled this lux_power_from_inverter_live or
+    #       inverter_power
+    # note: 18kPV: diagnostic by user override (never on home); the LCD home page uses it only to
+    #       pick the inverter flow arrow
+    id: Pinv
+    name: 'Inverter power'
+    entity_category: diagnostic
+    register_type: read
+    address: 16
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Power the inverter draws from the AC side to charge the battery (AC → DC, rectifying), 1
+    #       W per count, 0 dp. On the 12000XP it is the negative half of the same signed word as IR
+    #       16, so never non-zero together with IR 16; the 18kPV publishes it in AC-charge modes.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#6000xp
+    # note: Other ESPHome projects may have labeled this lux_power_to_inverter_live
+    # note: 18kPV: diagnostic by user override (never on home); the LCD home page uses it only to
+    #       pick the inverter flow arrow
+    id: Prec
+    name: 'Rectifier power'
+    entity_category: diagnostic
+    register_type: read
+    address: 17
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Energy the inverter delivered on its AC side today, the running integral of Pinv (IR
+    #       16), 0.1 kWh per count. It counts only in some states: 12000XP primary modes `0x04` and
+    #       `0x10`; 18kPV states `0x04`, `0x0C`, `0x10`, `0x14`.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    # note: Other ESPHome projects may have labeled this lux_power_from_inverter_daily or
+    #       inverter_energy_today
+    id: Einv_day
+    name: 'Inverter energy today'
+    entity_category: diagnostic
+    register_type: read
+    address: 31
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Energy drawn from the AC side to charge the battery today, the integral of Prec (IR 17),
+    #       0.1 kWh per count. The 12000XP counts it only in primary mode `0x10`, not in `0x20` (AC
+    #       charge); the 18kPV in `0x20` and `0x28`.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    # note: Other ESPHome projects may have labeled this lux_power_to_inverter_daily or
+    #       ac_charging_today
+    id: Erec_day
+    name: 'Rectifier energy today'
+    entity_category: diagnostic
+    register_type: read
+    address: 32
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Inverter AC-side output energy over the unit's life, u32 in 0.1 kWh (IR 46 low, IR 47
+    #       high); same gating as IR 31.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    # note: Other ESPHome projects may have labeled this lux_power_from_inverter_total or
+    #       total_inverter_output
+    id: Einv_all
+    name: 'Inverter energy lifetime'
+    entity_category: diagnostic
+    register_type: read
+    address: 46
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Lifetime AC-charging (rectifier) energy, u32 in 0.1 kWh (IR 48 low, IR 49 high); same
+    #       gating as IR 32.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    # note: Other ESPHome projects may have labeled this lux_power_to_inverter_total or
+    #       total_recharge_energy
+    id: Erec_all
+    name: 'Rectifier energy lifetime'
+    entity_category: diagnostic
+    register_type: read
+    address: 48
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Internal DC bus 1 voltage, 0.1 V per count, 1 dp; a diagnostic reading. On the 12000XP
+    #       it comes from the safety CPU's bank (the 6000XP parses it the same way). Which physical
+    #       bus "1" is, no source says. On the 18kPV, in the state the emulator boots in, the same
+    #       RAM also feeds the LCD's `VbusN` value.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#6000xp
+    # note: Other ESPHome projects may have labeled this bus1_voltage
+    id: Vbus1
+    name: 'DC bus 1 voltage'
+    entity_category: diagnostic
+    register_type: read
+    address: 38
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Internal DC bus 2 voltage, 0.1 V per count, 1 dp; same source as IR 38. The half-bus
+    #       voltage is IR 120.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#6000xp
+    # note: Other ESPHome projects may have labeled this bus2_voltage
+    id: Vbus2
+    name: 'DC bus 2 voltage'
+    entity_category: diagnostic
+    register_type: read
+    address: 39
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Positive half of the inverter's split DC bus, in 0.1 V, relayed from the USART2 bank and
+    #       served raw. The negative half (`VbusN`) is not in IR 0-199 (12000XP serves it as IR
+    #       554).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR120-VBusP.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR120-VBusP.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR120-VBusP.md#6000xp
+    id: VBusP
+    name: 'DC bus positive voltage'
+    entity_category: diagnostic
+    register_type: read
+    address: 120
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: A board temperature in whole °C, signed (the inverter holds it at 0.1 °C; the register
+    #       truncates). 12000XP: not served (constant 0). 18kPV: the LCD's T0, the low-voltage (BDC)
+    #       board, so not the Modbus PDF's "internal ring". 6000XP: a temperature from the USART1
+    #       frame; which sensor isn't traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
+    # note: Other ESPHome projects may have labeled this temp_internal, lux_internal_temp or
+    #       temp_inner
+    # note: Whole °C, signed: the register is the LCD's 0.1 °C reading ÷ 10
+    # note: Named for the 18kPV test point; on the 12000XP the Modbus PDF calls this the internal
+    #       ring temperature
+    # note: Published on the 18kPV only. Internal on the 12000XP, which reads 0 here, and on the
+    #       6000XP, where the sensor behind it isn't proven
+    id: Tinner
+    internal: ${Tinner_internal}
+    name: 'Temperature (T0)'
+    entity_category: diagnostic
+    register_type: read
+    address: 64
+    value_type: S_WORD
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T1`, the I/O
+    #       board; 18kPV: LCD `T1`, the transformer (BDC(TF)) point; 6000XP: the thermistor channel
+    #       in the same role as the 12000XP's (physical sensor not proven). The manual's
+    #       warning/fault limits aren't checked on the ARM: the over-temperature bits come in
+    #       already set from another processor.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#6000xp
+    # note: Other ESPHome projects may have labeled this temp1_inv, temp_radiator1,
+    #       lux_radiator1_temp or temp_radiator
+    # note: 18kPV: the register is the LCD's 0.1 °C reading ÷ 10
+    # note: Named by its LCD code on every model: the point it measures differs per model
+    id: Tradiator1
+    name: 'Temperature (T1)'
+    entity_category: diagnostic
+    register_type: read
+    address: 65
+    value_type: S_WORD
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T2`, the
+    #       motherboard; 18kPV: LCD `T2`, the inverter board; 6000XP: the same role as the 12000XP's
+    #       channel (physical sensor not proven). Limits not checked on the ARM, as for IR 65.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#6000xp
+    # note: Other ESPHome projects may have labeled this temp2_inv, temp_radiator2 or
+    #       lux_radiator2_temp
+    # note: 18kPV: the register is the LCD's 0.1 °C reading ÷ 10
+    # note: Named by its LCD code on every model: the point it measures differs per model
+    id: Tradiator2
+    name: 'Temperature (T2)'
+    entity_category: diagnostic
+    register_type: read
+    address: 66
+    value_type: S_WORD
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: 18kPV only: the T3 temperature test point on the DC high-voltage (BDC(H)) board, signed
+    #       0.1 °C, served raw. Constant 0 on the 12000XP and 6000XP (no sensor read). The Modbus
+    #       PDF's `T1` "12K BT" name doesn't match the LCD and is set aside; not the HMI `T1` row
+    #       (that is IR 65).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR108_112-aux-temps-dormant.md#18kpv
+    # note: 0.1 °C, signed, served raw (unlike IR 64-66, which are whole °C). The ID is the Modbus
+    #       PDF's T1 (rule 5); the LCD calls it T3
+    # note: Published on the 18kPV only. Internal on the 12000XP and 6000XP, which read 0 here
+    id: T1
+    internal: ${T1_internal}
+    name: 'Temperature (T3)'
+    entity_category: diagnostic
+    register_type: read
+    address: 108
+    value_type: S_WORD
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]

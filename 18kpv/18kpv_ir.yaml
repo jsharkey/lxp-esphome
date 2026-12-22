@@ -10,13 +10,17 @@ text_sensor:
     #       on-grid, AC charge, battery off-grid, PV off-grid). 12000XP: the DSP's mode byte relayed
     #       by the safety CPU, passed through except that the ARM forces `0x02` during an update and
     #       merges a PV-charge flag; it adds `0x11` Bypass and `0x19` PV Charge + Bypass, and a
-    #       fault does not change it. 18kPV: copied from a telemetry frame, set to `0x01` on DSP
-    #       link loss and `0x02` during an update; it also sends `0x60`, which no document names.
-    #       The 18kPV LCD shows the number only; the 6000XP shows it in hex.
+    #       fault does not change it. 18kPV: the DSP's own state, `0x01` on a fault; the ARM also
+    #       sets `0x01` on DSP link loss and `0x02` during an update. It adds `0x60`, off-grid with
+    #       AC-coupled charging, which no document names. The 18kPV LCD shows the number only; the
+    #       6000XP shows it in hex.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#18kpv
     # note: Other ESPHome projects may have labeled this state, status_string or lux_status_text
-    # note: Texts for the codes rated high or very high on this model (0x00); any other code shows
-    #       as raw hex
+    # note: Texts for the codes rated high or very high on this model (0x00, 0x01, 0x02, 0x04, 0x08,
+    #       0x0C, 0x10, 0x14, 0x20, 0x28, 0x40, 0x60, 0x80, 0x88, 0xC0); any other code shows as raw
+    #       hex
+    # note: Published by user override (high), except 0x00: the DSP firmware enters each code as
+    #       named, but the LCD and manual don't list them. No document names 0x60, so its text is ours
     id: State_human
     name: "Operating mode"
     icon: mdi:state-machine
@@ -30,6 +34,20 @@ text_sensor:
       unsigned code = strtoul(x.substr(2, 2).c_str(), nullptr, 16);
       switch (code) {
         case 0x00: return {"Standby"};
+        case 0x01: return {"Fault"};
+        case 0x02: return {"Firmware updating"};
+        case 0x04: return {"PV on-grid"};
+        case 0x08: return {"PV charge"};
+        case 0x0C: return {"PV charge on-grid"};
+        case 0x10: return {"Battery on-grid"};
+        case 0x14: return {"PV & battery on-grid"};
+        case 0x20: return {"AC charge"};
+        case 0x28: return {"PV & AC charge"};
+        case 0x40: return {"Battery off-grid"};
+        case 0x60: return {"Battery off-grid + AC couple charge"};
+        case 0x80: return {"PV off-grid"};
+        case 0x88: return {"PV charge off-grid"};
+        case 0xC0: return {"PV & battery off-grid"};
       }
       char buf[8];
       snprintf(buf, sizeof(buf), "0x%02X", code);
@@ -41,12 +59,11 @@ text_sensor:
     #       on-grid, AC charge, battery off-grid, PV off-grid). 12000XP: the DSP's mode byte relayed
     #       by the safety CPU, passed through except that the ARM forces `0x02` during an update and
     #       merges a PV-charge flag; it adds `0x11` Bypass and `0x19` PV Charge + Bypass, and a
-    #       fault does not change it. 18kPV: copied from a telemetry frame, set to `0x01` on DSP
-    #       link loss and `0x02` during an update; it also sends `0x60`, which no document names.
-    #       The 18kPV LCD shows the number only; the 6000XP shows it in hex.
+    #       fault does not change it. 18kPV: the DSP's own state, `0x01` on a fault; the ARM also
+    #       sets `0x01` on DSP link loss and `0x02` during an update. It adds `0x60`, off-grid with
+    #       AC-coupled charging, which no document names. The 18kPV LCD shows the number only; the
+    #       6000XP shows it in hex.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#18kpv
-    # note: Only code 0x00 (standby) is rated above medium on the 18kPV, so State_human names only
-    #       Standby
     # note: Other ESPHome projects may have labeled this State_code or the raw-hex State
     # note: Shown as 0xNN, as the code tables write it
     id: State
@@ -213,53 +230,6 @@ text_sensor:
         out += sep + item;
       }
       return {out};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: The BMS's fault/protection word, passed through raw (screens call it `BMSEvent1` and
-    #       show it as a decimal number); on the 12000XP its bits are the `0x359` protection bits
-    #       (black-box only).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: The bits are the battery's own CAN 0x359 protection/alarm flags, which depend on the
-    #       battery, so there's no _human list (rule 23). Published as 0xNNNN text, like FaultCode
-    #       and WarningCode
-    # note: Named “Battery …” rather than the LCD's BMSEvent1 (rule 6, owner decision)
-    id: FaultCode_BMS
-    name: "Battery fault codes (raw)"
-    icon: mdi:battery-alert
-    entity_category: diagnostic
-    register_type: read
-    address: 99
-    response_size: 2
-    raw_encode: HEXBYTES
-    lambda: |-
-      // HEXBYTES gives the register big-endian, as four hex digits.
-      if (x.size() < 4) return {};
-      char buf[8];
-      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) strtoul(x.substr(0, 4).c_str(), nullptr, 16));
-      return {std::string(buf)};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: The BMS's warning/alarm word, raw (`BMSEvent2`); on the 12000XP the `0x359` alarm bits
-    #       (black-box only).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: The bits are the battery's own CAN 0x359 protection/alarm flags, which depend on the
-    #       battery, so there's no _human list (rule 23). Published as 0xNNNN text, like FaultCode
-    #       and WarningCode
-    # note: Named “Battery …” rather than the LCD's BMSEvent2 (rule 6, owner decision)
-    id: WarningCode_BMS
-    name: "Battery warning codes (raw)"
-    icon: mdi:battery-alert-variant-outline
-    entity_category: diagnostic
-    register_type: read
-    address: 100
-    response_size: 2
-    raw_encode: HEXBYTES
-    lambda: |-
-      // HEXBYTES gives the register big-endian, as four hex digits.
-      if (x.size() < 4) return {};
-      char buf[8];
-      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) strtoul(x.substr(0, 4).c_str(), nullptr, 16));
-      return {std::string(buf)};
   - platform: template
     # what: Parallel role status. 18kPV: 1 master / 2 slave from the configured role. 12000XP and
     #       6000XP: a master reports its HR 112 system type (0, 1 or 3) and any other role reports
@@ -351,97 +321,6 @@ text_sensor:
 sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    # what: Battery voltage, 0.1 V per count, 1 dp. On the 12000XP the source follows the battery
-    #       type: lithium with BMS comms → the BMS pack voltage (rounded to 0.1 V); lead-acid → the
-    #       inverter's own sample (the same value as IR 107); no battery → 0. A battery-sharing
-    #       parallel slave serves the master's value. The 18kPV LCD Menu Map describes the same BMS
-    #       / lead-acid split; on the 18kPV and 6000XP the switch isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR004-Vbat.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_battery_voltage or battery_voltage
-    id: Vbat
-    name: 'Battery voltage'
-    register_type: read
-    address: 4
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Battery state of charge, whole %, 0-100, in the low byte (SOH is the high byte). On a
-    #       lithium battery with BMS comms it is the BMS's value from CAN; on lead-acid the 12000XP
-    #       estimates it from the battery voltage; with no battery it is 0 (12000XP trace; the other
-    #       models' lead-acid path isn't traced).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md#18kpv
-    # note: Other ESPHome projects may have labeled this bat_soc, lux_battery_percent or battery_soc
-    id: SOC
-    name: 'Battery SOC'
-    register_type: read
-    address: 5
-    bitmask: 0x00FF
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    device_class: battery
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Battery state of health, whole %, from the BMS (CAN), in the high byte. On the 12000XP
-    #       it is refreshed only on lithium with BMS comms; on lead-acid or no battery it keeps its
-    #       last value.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md#18kpv
-    # note: Other ESPHome projects may have labeled this battery_health
-    # note: High byte of IR 5 (SOC is the low byte). A BMS-side byte; its lead-acid behaviour isn't
-    #       traced on the 18kPV
-    id: SOH
-    name: 'Battery SOH'
-    icon: mdi:battery-heart-variant
-    entity_category: diagnostic
-    register_type: read
-    address: 5
-    bitmask: 0xFF00
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Battery charging power, 1 W per count, 0 dp, unsigned (0 while discharging). The
-    #       inverter holds it at 0.1 W and the register is that ÷ 10, truncated. Which current it is
-    #       computed from on the 12000XP (BMS or the inverter's sample) isn't traced; on the 18kPV
-    #       it is published only in modes that charge (see IR 0).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md#18kpv
-    # note: Other ESPHome projects may have labeled this bat_charge, lux_battery_charge,
-    #       charge_power or battery_charge_power
-    id: Pcharge
-    name: 'Battery charge power'
-    register_type: read
-    address: 10
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Battery discharging power, 1 W per count, 0 dp, unsigned (0 while charging); same
-    #       handling as IR 10. On the 18kPV it is published only in battery-discharge modes.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md#18kpv
-    # note: Other ESPHome projects may have labeled this bat_discharge, lux_battery_discharge,
-    #       discharge_power or battery_discharge_power
-    id: Pdischarge
-    name: 'Battery discharge power'
-    register_type: read
-    address: 11
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
     # what: Not an S-phase voltage on these models. 12000XP and 6000XP: the generator-port voltage,
     #       0.1 V, 1 dp (the same RAM as IR 121). 18kPV: a packed byte pair; the low byte is the
     #       no-discharge / no-charge reason shown as two digits on the LCD (codes not decoded), the
@@ -467,292 +346,6 @@ sensor:
     accuracy_decimals: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    # what: Power the inverter delivers on its AC side (DC → AC), 1 W per count, 0 dp. Held
-    #       internally at 0.1 W, register = ÷ 10 truncated. On the 12000XP it is the positive half
-    #       of one signed safety-CPU power word, so it is 0 whenever IR 17 is non-zero; the 18kPV
-    #       publishes it only in modes that invert (see IR 0).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_power_from_inverter_live or
-    #       inverter_power
-    # note: Diagnostic by user override (never on home); the LCD home page uses it only to pick the
-    #       inverter flow arrow
-    id: Pinv
-    name: 'Inverter power'
-    entity_category: diagnostic
-    register_type: read
-    address: 16
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Power the inverter draws from the AC side to charge the battery (AC → DC, rectifying), 1
-    #       W per count, 0 dp. On the 12000XP it is the negative half of the same signed word as IR
-    #       16, so never non-zero together with IR 16; the 18kPV publishes it in AC-charge modes.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_power_to_inverter_live
-    # note: Diagnostic by user override (never on home); the LCD home page uses it only to pick the
-    #       inverter flow arrow
-    id: Prec
-    name: 'Rectifier power'
-    entity_category: diagnostic
-    register_type: read
-    address: 17
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Energy the inverter delivered on its AC side today, the running integral of Pinv (IR
-    #       16), 0.1 kWh per count. It counts only in some states: 12000XP primary modes `0x04` and
-    #       `0x10`; 18kPV states `0x04`, `0x0C`, `0x10`, `0x14`.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_power_from_inverter_daily or
-    #       inverter_energy_today
-    id: Einv_day
-    name: 'Inverter energy today'
-    entity_category: diagnostic
-    register_type: read
-    address: 31
-    value_type: U_WORD
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Energy drawn from the AC side to charge the battery today, the integral of Prec (IR 17),
-    #       0.1 kWh per count. The 12000XP counts it only in primary mode `0x10`, not in `0x20` (AC
-    #       charge); the 18kPV in `0x20` and `0x28`.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_power_to_inverter_daily or
-    #       ac_charging_today
-    id: Erec_day
-    name: 'Rectifier energy today'
-    entity_category: diagnostic
-    register_type: read
-    address: 32
-    value_type: U_WORD
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Battery charge energy today, the integral of the charge power (IR 10), 0.1 kWh per
-    #       count; counted only in certain states (12000XP primary modes `0x08`, `0x10`, `0x19`,
-    #       `0x40`; 18kPV: the charging states).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_daily_battery_charge or charging_today
-    id: Echg_day
-    name: 'Battery charged energy today'
-    register_type: read
-    address: 33
-    value_type: U_WORD
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Battery discharge energy today, the integral of the discharge power (IR 11), 0.1 kWh per
-    #       count; counted only in certain states (12000XP primary modes `0x08`, `0x10`, `0x19`,
-    #       `0x40`; 18kPV: `0x10`, `0x14`, `0x40`, `0xC0`).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_daily_battery_discharge or
-    #       discharging_today
-    id: Edischg_day
-    name: 'Battery discharged energy today'
-    entity_category: diagnostic
-    register_type: read
-    address: 34
-    value_type: U_WORD
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Internal DC bus 1 voltage, 0.1 V per count, 1 dp; a diagnostic reading. On the 12000XP
-    #       it comes from the safety CPU's bank (the 6000XP parses it the same way). Which physical
-    #       bus "1" is, no source says. On the 18kPV, in the state the emulator boots in, the same
-    #       RAM also feeds the LCD's `VbusN` value.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#18kpv
-    # note: Other ESPHome projects may have labeled this bus1_voltage
-    id: Vbus1
-    name: 'DC bus 1 voltage'
-    entity_category: diagnostic
-    register_type: read
-    address: 38
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Internal DC bus 2 voltage, 0.1 V per count, 1 dp; same source as IR 38. The half-bus
-    #       voltage is IR 120.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#18kpv
-    # note: Other ESPHome projects may have labeled this bus2_voltage
-    id: Vbus2
-    name: 'DC bus 2 voltage'
-    entity_category: diagnostic
-    register_type: read
-    address: 39
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Inverter AC-side output energy over the unit's life, u32 in 0.1 kWh (IR 46 low, IR 47
-    #       high); same gating as IR 31.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_power_from_inverter_total or
-    #       total_inverter_output
-    id: Einv_all
-    name: 'Inverter energy lifetime'
-    entity_category: diagnostic
-    register_type: read
-    address: 46
-    value_type: U_DWORD_R
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Lifetime AC-charging (rectifier) energy, u32 in 0.1 kWh (IR 48 low, IR 49 high); same
-    #       gating as IR 32.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_power_to_inverter_total or
-    #       total_recharge_energy
-    id: Erec_all
-    name: 'Rectifier energy lifetime'
-    entity_category: diagnostic
-    register_type: read
-    address: 48
-    value_type: U_DWORD_R
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Lifetime battery charge energy, u32 in 0.1 kWh (IR 50 low, IR 51 high); same gating as
-    #       IR 33.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_total_battery_charge or total_charged
-    id: Echg_all
-    name: 'Battery charged energy lifetime'
-    register_type: read
-    address: 50
-    value_type: U_DWORD_R
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Lifetime battery discharge energy, u32 in 0.1 kWh (IR 52 low, IR 53 high); same gating
-    #       as IR 34.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_total_battery_discharge or
-    #       total_discharged
-    id: Edischg_all
-    name: 'Battery discharged energy lifetime'
-    entity_category: diagnostic
-    register_type: read
-    address: 52
-    value_type: U_DWORD_R
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: A board temperature in whole °C, signed (the inverter holds it at 0.1 °C; the register
-    #       truncates). 12000XP: not served (constant 0). 18kPV: the LCD's T0, the low-voltage (BDC)
-    #       board, so not the Modbus PDF's "internal ring". 6000XP: a temperature from the USART1
-    #       frame; which sensor isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
-    # note: Other ESPHome projects may have labeled this temp_internal, lux_internal_temp or
-    #       temp_inner
-    # note: Whole °C, signed: the register is the LCD's 0.1 °C reading ÷ 10
-    # note: Named for the 18kPV test point; on the 12000XP the Modbus PDF calls this the internal
-    #       ring temperature
-    id: Tinner
-    name: 'Temperature (T0)'
-    entity_category: diagnostic
-    register_type: read
-    address: 64
-    value_type: S_WORD
-    unit_of_measurement: '°C'
-    device_class: temperature
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T1`, the I/O
-    #       board; 18kPV: LCD `T1`, the transformer (BDC(TF)) point; 6000XP: the thermistor channel
-    #       in the same role as the 12000XP's (physical sensor not proven). The manual's
-    #       warning/fault limits aren't checked on the ARM: the over-temperature bits come in
-    #       already set from another processor.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
-    # note: Other ESPHome projects may have labeled this temp1_inv, temp_radiator1,
-    #       lux_radiator1_temp or temp_radiator
-    # note: Whole °C, signed: the register is the LCD's 0.1 °C reading ÷ 10
-    # note: Named by its LCD code, as on the other models: the point it measures differs per model
-    #       (here the transformer)
-    id: Tradiator1
-    name: 'Temperature (T1)'
-    entity_category: diagnostic
-    register_type: read
-    address: 65
-    value_type: S_WORD
-    unit_of_measurement: '°C'
-    device_class: temperature
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T2`, the
-    #       motherboard; 18kPV: LCD `T2`, the inverter board; 6000XP: the same role as the 12000XP's
-    #       channel (physical sensor not proven). Limits not checked on the ARM, as for IR 65.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
-    # note: Other ESPHome projects may have labeled this temp2_inv, temp_radiator2 or
-    #       lux_radiator2_temp
-    # note: Whole °C, signed: the register is the LCD's 0.1 °C reading ÷ 10
-    # note: Named by its LCD code, as on the other models: the point it measures differs per model
-    #       (here the inverter board)
-    id: Tradiator2
-    name: 'Temperature (T2)'
-    entity_category: diagnostic
-    register_type: read
-    address: 66
-    value_type: S_WORD
-    unit_of_measurement: '°C'
-    device_class: temperature
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
     # what: Model-dependent. 12000XP: not served (constant 0). 18kPV: not a temperature but the
     #       LCD's OCP event count (raw, no unit). 6000XP: a temperature from the USART1 frame;
     #       whether it's the battery's isn't traced. Battery cell temperatures come from the BMS on
@@ -770,240 +363,6 @@ sensor:
     value_type: U_WORD
     state_class: total_increasing
     accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: The BMS's charge-current limit, in 0.1 A (both the 12000XP HMI and the 18kPV LCD render
-    #       0.1 A; the Modbus PDF's 0.01 A doesn't hold). 12000XP: slewed toward the BMS value; with
-    #       lead-acid it comes from the settings (HR 101). 6000XP: served, not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: Other ESPHome projects may have labeled this max_charge_cur, lux_bms_limit_charge or
-    #       max_charge_current
-    id: MaxChgCurr
-    name: 'Battery maximum charge current'
-    entity_category: diagnostic
-    register_type: read
-    address: 81
-    value_type: U_WORD
-    unit_of_measurement: 'A'
-    device_class: current
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: The BMS's discharge-current limit, in 0.1 A (as IR 81). Lead-acid on the 12000XP: from
-    #       HR 102. 6000XP: served, not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: Other ESPHome projects may have labeled this max_discharge_current or
-    #       lux_bms_limit_discharge
-    id: MaxDischgCurr
-    name: 'Battery maximum discharge current'
-    entity_category: diagnostic
-    register_type: read
-    address: 82
-    value_type: U_WORD
-    unit_of_measurement: 'A'
-    device_class: current
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Working charge voltage, 0.1 V: on the 12000XP (and the 6000XP, by parity) it's the lower
-    #       of the BMS's charge-voltage limit and the HR 99 setting, not the raw BMS recommendation.
-    #       With lead-acid on the 12000XP it follows HR 99 / HR 144 / HR 149 by charge stage.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: Other ESPHome projects may have labeled this charge_voltage_ref
-    # note: _BMS keeps it apart from HR 99 ChargeVoltRef (the lead-acid absorb voltage setting)
-    id: ChargeVoltRef
-    name: 'Battery charge voltage reference'
-    entity_category: diagnostic
-    register_type: read
-    address: 83
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Discharge cut-off voltage, 0.1 V, as the BMS reports it; reads 0 with EG4-LL packs (feed
-    #       not proven). Lead-acid on the 12000XP: a constant 30.0 V. 6000XP: served, not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: Other ESPHome projects may have labeled this discharge_cutoff_voltage; one project also
-    #       uses that ID for HR 100 (CutVoltForDischg)
-    id: DischgCutVolt
-    name: 'Battery discharge end voltage'
-    entity_category: diagnostic
-    register_type: read
-    address: 84
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Battery-bank capacity in whole Ah (12000XP live: 560 for two 280 Ah packs). With
-    #       lead-acid it's the HR 147 setting (12000XP; 18kPV's lead-acid source not traced).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: Other ESPHome projects may have labeled this bat_cap, lux_battery_capacity_ah or
-    #       battery_capacity
-    # note: The LCD shows this value only with a lithium battery; with lead-acid its Bat capacity
-    #       comes from elsewhere, and whether IR 97 then differs isn't checked
-    id: BatCapacity
-    name: 'Battery capacity'
-    icon: mdi:battery-high
-    entity_category: diagnostic
-    register_type: read
-    address: 97
-    value_type: U_WORD
-    unit_of_measurement: 'Ah'
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Battery current reported by the BMS, signed (positive/negative sense not traced). Scale:
-    #       0.1 A on the 18kPV LCD; the Modbus PDF says 0.01 A and the 12000XP's scale is an open
-    #       conflict.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: Other ESPHome projects may have labeled this bat_cur, lux_battery_current or
-    #       battery_current
-    # note: Signed, 0.1 A on the 18kPV (LCD s16 4.1), not the Modbus PDF's 0.01 A
-    # note: The LCD shows this register as Ibat only with a lithium battery on brand 0-29; otherwise
-    #       the LCD computes Ibat itself, while IR 98 still serves the BMS value
-    id: BatCurrent_BMS
-    name: 'Battery current'
-    entity_category: diagnostic
-    register_type: read
-    address: 98
-    value_type: S_WORD
-    unit_of_measurement: 'A'
-    device_class: current
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Highest cell voltage across the bank, in mV (0.001 V); the 12000XP HMI truncates it to
-    #       0.1 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: Other ESPHome projects may have labeled this cell_max_volt, max_cell_volt or
-    #       max_cell_voltage
-    id: MaxCellVolt_BMS
-    name: 'Battery cell voltage maximum'
-    entity_category: diagnostic
-    register_type: read
-    address: 101
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 3
-    filters: [{multiply: 0.001}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Lowest cell voltage across the bank, in mV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: Other ESPHome projects may have labeled this min_cell_volt or min_cell_voltage
-    id: MinCellVolt_BMS
-    name: 'Battery cell voltage minimum'
-    entity_category: diagnostic
-    register_type: read
-    address: 102
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 3
-    filters: [{multiply: 0.001}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Highest cell temperature across the bank, 0.1 °C, signed.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: Other ESPHome projects may have labeled this cell_max_temp or max_cell_temp
-    id: MaxCellTemp_BMS
-    name: 'Battery cell temperature maximum'
-    entity_category: diagnostic
-    register_type: read
-    address: 103
-    value_type: S_WORD
-    unit_of_measurement: '°C'
-    device_class: temperature
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Lowest cell temperature across the bank, 0.1 °C, signed (negative values proven on the
-    #       12000XP HMI).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: Other ESPHome projects may have labeled this min_cell_temp
-    id: MinCellTemp_BMS
-    name: 'Battery cell temperature minimum'
-    entity_category: diagnostic
-    register_type: read
-    address: 104
-    value_type: S_WORD
-    unit_of_measurement: '°C'
-    device_class: temperature
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Battery charge/discharge cycle count from the BMS; on the 12000XP live capture it's the
-    #       largest of the packs' counts.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_battery_cycle_count or cycle_count
-    id: CycleCnt_BMS
-    name: 'Battery cycle count'
-    icon: mdi:battery-sync
-    entity_category: diagnostic
-    register_type: read
-    address: 106
-    value_type: U_WORD
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Pack voltage as measured by the inverter itself (not the BMS figure), in 0.1 V. The
-    #       register is the USART2 bank word (0.01 V) divided by 10; on lead-acid systems IR 4 Vbat
-    #       serves the same value.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR107-BatVoltSample_INV.md#18kpv
-    id: BatVoltSample_INV
-    name: 'Battery voltage (inverter sample)'
-    entity_category: diagnostic
-    register_type: read
-    address: 107
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: 18kPV only: the T3 temperature test point on the DC high-voltage (BDC(H)) board, signed
-    #       0.1 °C, served raw. Constant 0 on the 12000XP and 6000XP (no sensor read). The Modbus
-    #       PDF's `T1` "12K BT" name doesn't match the LCD and is set aside; not the HMI `T1` row
-    #       (that is IR 65).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR108_112-aux-temps-dormant.md#18kpv
-    # note: 0.1 °C, signed, served raw (unlike IR 64-66, which are whole °C). The ID is the Modbus
-    #       PDF's T1 (rule 5); the LCD calls it T3
-    id: T1
-    name: 'Temperature (T3)'
-    entity_category: diagnostic
-    register_type: read
-    address: 108
-    value_type: S_WORD
-    unit_of_measurement: '°C'
-    device_class: temperature
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Parallel role status. 18kPV: 1 master / 2 slave from the configured role. 12000XP and
@@ -1071,23 +430,6 @@ sensor:
     accuracy_decimals: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    # what: Positive half of the inverter's split DC bus, in 0.1 V, relayed from the USART2 bank and
-    #       served raw. The negative half (`VbusN`) is not in IR 0-199 (12000XP serves it as IR
-    #       554).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR120-VBusP.md#18kpv
-    id: VBusP
-    name: 'DC bus positive voltage'
-    entity_category: diagnostic
-    register_type: read
-    address: 120
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
     # what: On the 18kPV, the LCD's `Inv/Rec LimitReason` code (Data › Other), shown as two decimal
     #       digits; raw, values undocumented. The Modbus PDF's AFCI meaning doesn't apply on this
     #       model.
@@ -1149,28 +491,6 @@ sensor:
     address: 145
     bitmask: 0xFF00
     value_type: U_WORD
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Power coming in from an AC-coupled PV inverter, whole W, never negative. 12000XP: the
-    #       filtered inbound part of the Smart Load port's power, non-zero only while AC Couple is
-    #       enabled and engaged (IR 77 bit 2). 18kPV: the GEN-port power (IR 123's RAM) while the
-    #       `AC couple` setting is on, zeroed below 135 W. 6000XP: as the 12000XP; its ARM filters
-    #       the positive part of the same DSP field, which its DSP sends with the opposite sign.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#18kpv
-    # note: Unsigned by construction (inbound magnitude only). Same value as IR 123 while AC couple
-    #       is enabled
-    # note: Other ESPHome projects may have labeled this Pac_couple
-    # note: Provisional user override in the analysis
-    id: Paccouple
-    name: 'AC couple power'
-    icon: mdi:solar-power-variant
-    register_type: read
-    address: 153
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    state_class: measurement
     accuracy_decimals: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
@@ -1261,48 +581,3 @@ binary_sensor:
       const std::string &s = id(WarningCode).state;
       if (s.size() != 10) return {};
       return s != "0x00000000";
-  - platform: template
-    # what: The BMS's fault/protection word, passed through raw (screens call it `BMSEvent1` and
-    #       show it as a decimal number); on the 12000XP its bits are the `0x359` protection bits
-    #       (black-box only).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: On when any bit of FaultCode_BMS is set
-    id: FaultCode_BMS_summary
-    name: "Battery fault codes summary"
-    entity_category: diagnostic
-    device_class: problem
-    lambda: |-
-      const std::string &s = id(FaultCode_BMS).state;
-      if (s.size() != 6) return {};
-      return s != "0x0000";
-  - platform: template
-    # what: The BMS's warning/alarm word, raw (`BMSEvent2`); on the 12000XP the `0x359` alarm bits
-    #       (black-box only).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    # note: On when any bit of WarningCode_BMS is set
-    id: WarningCode_BMS_summary
-    name: "Battery warning codes summary"
-    entity_category: diagnostic
-    device_class: problem
-    lambda: |-
-      const std::string &s = id(WarningCode_BMS).state;
-      if (s.size() != 6) return {};
-      return s != "0x0000";
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Which AC source the inverter is showing on its AC-input terminal: 0 grid, 1 generator.
-    #       The whole word carries other flags (it reads `0x20` at boot on the 12000XP), so mask bit
-    #       0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a
-    #       live generator input isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#18kpv
-    # note: Other ESPHome projects may have labeled this ac_couple_enabled
-    # note: The analysis names the register (ACInputType) but not this bit, hence _b2. On the 18kPV
-    #       it is the AC couple enable itself (HR 179 bit 11, the ACCoupleEn switch), not the
-    #       12000XP's "enabled and engaged"; it gates the home screen's AC-couple block. The rest of
-    #       IR 77 is not published on the 18kPV
-    id: ACInputType_b2
-    name: "AC couple enabled"
-    icon: mdi:solar-power-variant
-    register_type: read
-    address: 77
-    bitmask: 0x0004

@@ -47,10 +47,10 @@ Each rule is marked:
      Anything else shows the raw value (see rule 9).
 
 3a. **Per-pack battery readings are sub-devices, on every model** (current, user
-   override 2026-12). `common/common_battery.yaml` reads the per-pack BMS bank
-   (IR 5000 + 30 × slot + field) and `common/common_battery_pack.yaml` holds the
+   override 2026-12). `common/battery.yaml` reads the per-pack BMS bank
+   (IR 5000 + 30 × slot + field) and `common/battery_pack.yaml` holds the
    entities of one pack, as an ESPHome sub-device. It's included once per pack:
-   `total_battery_packs` in `secrets.yaml`, 0 (the default) to 28.
+   `total_battery_packs` in `dongle.yaml`, 0 (the default) to 28.
    - **Override of rule 3:** the fields published are those rated high on the
      12000XP. They're published on the 18kPV and 6000XP too, where they are rated
      low. The file header says so instead of a `note:` on each entity.
@@ -61,8 +61,20 @@ Each rule is marked:
      model.
    - IDs are the analysis field names plus `_<pack>`, counting from 1
      (`PP_S2_W0_1`). Names leave out the pack, since the sub-device carries it.
-   - The inverter's own battery readings (IR 4, 5, 81-107 and so on), which cover
-     the whole bank, stay in each model's file.
+   - The inverter's own battery readings and settings (IR 4, 5, 81-107, HR 99-102
+     and so on), which cover the whole bank, are in `battery.yaml` too, but
+     as an ordinary shared group (rule 4a), each model on its own rating.
+
+3b. **HR 15 `ComAddr` (the inverter's Modbus address) is never exposed or written** (current,
+   owner decision 2026-12). A write moves the inverter to the new address at once, and the
+   dongle, still polling the old one, loses all contact until `modbus_address` in `dongle.yaml`
+   is changed and it's flashed again.
+   - No entity on any model, not even an internal one, whatever its rating (very high on the
+     18kPV). Nothing else may write it either: no script, button, or multi-register write that
+     spans it. `modbus_address` is set by hand to match the inverter.
+   - *Reset all settings to default* (HR 11 bit 1) puts HR 15 back to 1 on the 18kPV and 6000XP.
+     That's the inverter's own doing, and only matters if `modbus_address` isn't 1. The
+     button's `note:` says so.
 
 4. **Every entity carries its description and doc** (current, owner decision
    2026-12). Put a comment block **directly above the entity's `id:`** line,
@@ -93,8 +105,8 @@ Each rule is marked:
      point at the doc's 18kPV section, and in the 6000XP files
      `#6000xp`. If a field draws on several docs, give
      one `via:` line for each.
-   - Entities several models share live in a shared file in `common/`: `common.yaml` (the
-     clock sync, which only writes HR 12-14) or one `common_<group>.yaml` per
+   - Entities several models share live in a shared file in `common/`: `core.yaml` (the
+     device entities and the clock sync, which only writes HR 12-14) or one `<group>.yaml` per
      group (rule 4a). They give one `via:` line for each model that publishes
      them: the plain path for the 12000XP, then the `#18kpv` and `#6000xp`
      ones. A `note:` that holds for one model only starts with that model
@@ -128,11 +140,15 @@ Each rule is marked:
      from.
 
 4a. **A shared group keeps all its entities in one file** (current, owner decision
-   2026-12). `common/common_<group>.yaml` (`common_generator.yaml`, `common_grid.yaml`,
-   `common_eps.yaml`, `common_pv.yaml`) holds every
+   2026-12). `common/<group>.yaml` (`generator.yaml`, `grid.yaml`,
+   `eps.yaml`, `pv.yaml`, `battery.yaml`, `ac_first.yaml`,
+   `ac_charge.yaml`, `ac_couple.yaml`, `smart_load.yaml`, `inverter.yaml`) holds every
    entity of the group, for every model, including the ones only some models
-   publish. What differs comes from the `vars:` of the package in each model YAML,
-   named `<id>_<key>`:
+   publish. `common/core.yaml` includes them all. What differs comes from
+   `substitutions:` in each model YAML, named `<id>_<key>`. `dongle.yaml`, the file
+   that's built, includes `core.yaml` first and the model YAML last, so the model's
+   values replace the shared files' defaults. Substitutions are global: a name means
+   the same thing in every file.
 
    - `<id>_internal` is `internal:` on an entity that not every model publishes. It
      defaults to `true` in the shared file, and a model sets it to `false` only
@@ -141,17 +157,21 @@ Each rule is marked:
      published, and why it's internal elsewhere.
    - `supports_<feature>` is one switch for entities that always come and go together,
      used instead of an `<id>_internal` for each. It defaults to `false` in the shared
-     file, and each entity has `internal: ${not supports_<feature>}`. `common_pv.yaml`
+     file, and each entity has `internal: ${not supports_<feature>}`. `pv.yaml`
      has `supports_pv_charge_priority` (HR 21 bit 11, HR 74-81, HR 201; 18kPV) and
      `supports_pv3` (the third PV input and its share of the PV sums; 18kPV).
-   - A range, unit, step or the like (`GenChgStartVolt_max`,
+   - A group that a model has nothing of is left out for it, instead of hiding every entity
+     (owner decision 2026-12). Its line in `core.yaml` has a `condition:` on `supports_<group>`,
+     which every model YAML sets, with a comment saying why where it's `false`. The 18kPV
+     leaves out `ac_first.yaml` (IR 126 bit 8, HR 152-157): it has no AC First windows.
+   - A range, unit, step or the like that differs between models (`GenChgStartVolt_max`,
      `GenRatePower_unit`) has no default, so a model never takes another model's
      value (rule 2). Leaving out a number fails the build, but a
      missing unit only prints an *is undefined* warning, so read the output of
      `esphome config`. Set them for an internal entity too.
    - The exception is an entity only one model publishes: that model's numbers are written
-     in place, with no var, since the others never show it (the 18kPV's grid connect and
-     trip settings in `common_grid.yaml`). A second model that publishes it needs a var first.
+     in place, with no substitution, since the others never show it (the 18kPV's grid connect and
+     trip settings in `grid.yaml`). A second model that publishes it needs a substitution first.
    - `<id>_address` is for the same reading at another register on one model:
      `VgridL1N` / `VgridL2N` are IR 193/194 on the 12000XP and 6000XP, IR 140/141 on the
      18kPV (see rule 5).
@@ -160,16 +180,44 @@ Each rule is marked:
      models publish the register from the shared file, that one is internal there.
    - A register that only repeats another one is left out, even at high, with a
      `note:` on the one we keep: IR 13 `VacS` on the 12000XP and 6000XP is the
-     same RAM as IR 121 `GenVolt`.
+     same RAM as IR 121 `GenVolt`. Where only one model repeats it, it's internal
+     on that model: IR 77 bit 2 (`ACInputType_b2`) on the 18kPV, a copy of HR 179 bit 11.
+   - **IR 77 bit 3 (smart load power present) is never published** (owner decision
+     2026-12): it only says that bit 4 is on and IR 232 `Psmart` isn't zero, so IR 232
+     already tells you. Bit 4 (smart load active) is different: it tells a port that is on
+     with nothing drawing from one that is held off, which both read 0 W.
    - A field that also controls something outside the group on one model stays in
      that model's own file, with a `note:` in both files: the 18kPV's HR 179 bit 9
      (`ACChgOperatingMode`) selects for grid and generator charging alike, so it's
-     in `18kpv_hr.yaml`, not `common_generator.yaml`. HR 91 `EPSFreqSet` is per-model
+     in `18kpv_hr.yaml`, not `generator.yaml` or `ac_charge.yaml`. HR 91 `EPSFreqSet` is per-model
      for the same reason: on the 18kPV it's also the rated grid frequency.
-   - **Not in `common_grid.yaml`**: HR 91 (above), grid peak-shaving, AC charging from
-     the grid and HR 59-62, which are groups of their own.
-   - **EPS exceptions** (owner decision 2026-12): `common_eps.yaml` holds only what is
-     the same on every model, so it takes no `vars:`. HR 90 `EPSVoltageSet` stays in
+   - **Not in `grid.yaml`**: HR 91 (above), grid peak-shaving, AC charging from
+     the grid (`ac_charge.yaml`) and HR 59-62, which are groups of their own.
+   - **Not in `battery.yaml`**: `LithiumType` (HR 0 bits 10-14), a named list on
+     the 12000XP, a raw number on the 6000XP and not published on the 18kPV;
+     `BatCapacityMirror` (HR 204), writable only on the 18kPV; and the discharge-control
+     selector, a different register on the 18kPV (HR 179 bit 10, `DischgOperatingMode`)
+     than on the others (HR 120 bits 4-5, `stSysEnable_DischgCtrlType`). They stay in
+     each model's `_hr.yaml`.
+   - **Not in `ac_charge.yaml`**: the selectors of what AC charging is based on. HR 120
+     bits 1-3 (`stSysEnable_ACChargeType`) is a select with six options on the 12000XP and
+     6000XP but a switch on the 18kPV, and HR 179 bit 9 (above) is the 18kPV's alone. They
+     stay in each model's `_hr.yaml`. The rectifier readings (IR 17, 32, 48-49) aren't
+     settings, and are in `inverter.yaml`.
+   - **Not in `inverter.yaml`**: `VbusN` (IR 554), the same on the 12000XP and 6000XP, which
+     stays in their `_ir.yaml`. The 18kPV answers IR 500-4999 with an exception, so a shared
+     entity would break its reads even while internal (rule 16).
+   - **Not in `ac_couple.yaml` or `smart_load.yaml`**: the selector of SOC or voltage
+     thresholds, which is the discharge-control one above. The two groups share a port, but
+     each has its own file.
+   - **`hrNNN_internal` copies**: a register whose fields are in several groups (HR 0, 1, 21,
+     110, 120, 179, 226) has its one copy in `core.yaml`, so no shared file depends on a model
+     YAML for it. A register that only one group uses has its copy in that group's file, or in
+     the model's `_hr.yaml` if its settings are there.
+   - **In `core.yaml` itself, not a group file** (owner decision 2026-12): the serial number, model,
+     firmware version, *Standby* and the HR 11 buttons. They're the same on every model.
+   - **EPS exceptions** (owner decision 2026-12): `eps.yaml` holds only what is
+     the same on every model, so it takes no substitutions. HR 90 `EPSVoltageSet` stays in
      each model's `_hr.yaml`, where its option list is easier to manage. HR 21 bits 0
      and 8 (`FuncEn_EPSEn`, `FuncEn_SWSeamlesslyEn`) stay in `18kpv_hr.yaml`: the
      12000XP and 6000XP store them, but nothing in their firmware was found to use them.
@@ -192,7 +240,7 @@ Each rule is marked:
    |---|---|---|
    | `_holding` | a holding register whose analysis name is also an input register's ID | `ChargeVoltRef_holding` (HR 99; IR 83 is `ChargeVoltRef`) |
    | `_hi`, `_lo`, `_bN` | one byte or bit of a register when the analysis names the register but not that part | `Foo_hi`, `Foo_b3` |
-   | `_human` | a text template that shows another entity of ours the way the HMI/LCD or manual writes it (an enum code as its text, a version byte as hex). It's read-only and always sits next to the entity it decodes | `State_human`, `CntlVer_human`, `ACInputType_human` |
+   | `_human` | a text template that shows another entity of ours the way the HMI/LCD or manual writes it (an enum code as its text, a flag word as hex). It's read-only and always sits next to the entity it decodes | `State_human`, `ACInputType_human` |
    | `_summary` | a `problem` binary sensor that is on when any bit of a fault or warning word is set (rule 23) | `FaultCode_summary`, `FaultCode_BMS_summary` |
    | `_internal` | an internal numeric copy of a whole register, used for read-modify-write edits (rule 13) or as the source of a template (HR 0/1 for *Model*). Named by register, never published | `hr068_internal`, `hr179_internal` |
    | `_calc` | any value the ESP calculates (a template, `integration` or `total_daily_energy` sensor that combines or derives readings), whether or not the device serves a value of the same name. It goes last, after any `_day` / `_all` | `Pload_calc`, `Ppv_calc`, `Epv_day_calc`, `Eload_all_calc`, `PFeps_calc` |
@@ -212,7 +260,7 @@ Neither do `datetime` entities (rule 14).
 
 6. **Names are what the HMI/LCD and manual show** (current). The `name:` is
    the label a user sees on the inverter's own screen or in its manual, written
-   in sentence case (`'AC charge P1 begin'`), not the PDF's label. Rule 7b
+   in sentence case (`'AC charge P1 start'`), not the PDF's label. Rule 7b
    then rewords it so related settings sort together. This is how a new
    entity is named. An existing one keeps its name when a label changes in the
    analysis (rule 7c).
@@ -234,7 +282,7 @@ Neither do `datetime` entities (rule 14).
    | its problem sensor (rule 23) | `FaultCode_BMS_summary` | *Battery fault codes summary* |
 
    - The same goes for every rule 9 pair (`ACInputType` *AC input source
-     (raw)*, `MasterOrSlave`, `SingleOrThreePhase`, `CntlVer`) and for the
+     (raw)*, `MasterOrSlave`, `SingleOrThreePhase`) and for the
      warning words (*Warning codes (raw)*, *Warning codes*, *Warning codes
      summary*, and the *Battery warning codes …* BMS ones).
    - A raw word with no decoded view takes the tag too
@@ -259,6 +307,9 @@ Neither do `datetime` entities (rule 14).
      them apart from the inverter's own settings of the same kind, which say
      where they apply (HR 100 *Battery discharge off-grid end voltage*,
      rule 7b).
+   - HR 110 bit 4 (`FunctionEn1_ubChgLastEn`) is *Battery charge last*, where the
+     18kPV LCD says `Charge last` (owner decision, 2026-12), so it sorts with the
+     other battery settings.
    - Renaming an entity changes its Home Assistant unique ID, so HA starts it
      as a new entity and the old one's history stays behind. List the renames
      in the commit that applies this rule.
@@ -361,21 +412,24 @@ Neither do `datetime` entities (rule 14).
    rewords the HMI/LCD label of rule 6, on every model, wherever the label
    doesn't already fit.
 
-   - **Begin, not start.** The first half of any start/end pair says
-     *begin*, so it sorts just before its *end*: *AC charge P1 begin* / *AC
-     charge P1 end*, *AC charge begin SOC* / *AC charge end SOC*, *Generator charge
-     begin voltage*, *Smart load begin SOC*, *Smart load begin PV power*, *AC
-     couple begin voltage*, *Peak-shaving T1 begin*, *Peak-shaving begin SOC
-     1*, 18kPV HR 116 *Battery discharge begin power*. The 18kPV's *Start / Stop
-     AC charge …* (HR 158-160, HR 67) take the other models' *AC charge begin
-     voltage*, *AC charge end SOC* and so on. A threshold puts *begin* / *end*
-     before its quantity (*begin SOC*, not *battery SOC begin*). A start with no end is left alone
-     (HR 22 *PV start voltage*, the start-up voltage), and so is a *stop* that
-     ends something else (*PV charge priority stop SOC*, 18kPV *Forced discharge stop SOC*).
+   - **Pairs are *start* / *end*.** The first half of a pair says *start* and
+     the second *end*, never *begin* or *stop* (owner decision 2026-12; an
+     earlier *begin* / *end* wording, used only so the first half sorted first,
+     was dropped): *AC charge P1 start* / *AC charge P1 end*, *AC charge start
+     SOC* / *AC charge end SOC*, *Generator charge start voltage*, *Smart load
+     start SOC*, *Smart load start PV power*, *AC couple start voltage*,
+     *Peak-shaving T1 start*, *Peak-shaving start SOC 1*, 18kPV HR 116
+     *Battery discharge start power*. The 18kPV's *Start / Stop AC charge …*
+     (HR 158-160, HR 67) take the other models' *AC charge start voltage*, *AC
+     charge end SOC* and so on. A threshold puts *start* / *end* before its
+     quantity (*start SOC*, not *battery SOC start*). A start with no end is
+     left alone (HR 22 *PV start voltage*, the start-up voltage), and so is a
+     *stop* that ends something else (*PV charge priority stop SOC*, 18kPV
+     *Forced discharge stop SOC*).
    - **The selector says *based on*.** A select that chooses whether a
      group of thresholds is read as SOC or voltage is named *<group> based on*,
-     so it sorts first in the group it controls (*based* before *begin* and
-     *end*): *AC charge based on* (HR 120 bits 1-3; 18kPV HR 179
+     so it sorts first in the group it controls (*based* before *end* and
+     *start*): *AC charge based on* (HR 120 bits 1-3; 18kPV HR 179
      `ACChgOperatingMode`), *Battery discharge control based on* (HR 120 bits
      4-5; 18kPV HR 179 `DischgOperatingMode`), *Generator charge based on* (HR
      120 bit 7). The 18kPV has no separate generator selector: `ACChgOperatingMode`
@@ -429,7 +483,7 @@ Neither do `datetime` entities (rule 14).
      (lead-acid)*, *Battery equalization
      period (lead-acid)*, *Battery capacity (lead-acid)* (HR 147), *Battery
      capacity preset (lead-acid)* (the HR 0 capacity index), 18kPV *Battery
-     discharge derate begin voltage (lead-acid)* (HR 118).
+     discharge derate start voltage (lead-acid)* (HR 118).
    - **Other battery settings start *Battery*** too: *Battery protocol*
      (HR 0 bits 10-14, the screens' *Lithium Type* / *Lithium brand*; *Battery
      protocol (raw)* on the 6000XP).
@@ -454,7 +508,7 @@ Neither do `datetime` entities (rule 14).
      group is only published on the 18kPV (`supports_pv_charge_priority`, rule 4a),
      whose `Charge first(PV)` settings take the name too: HR
      21 bit 11 *PV charge priority*, HR 74 *… power limit*, HR 76-81 *… P1
-     begin* and so on.
+     start* and so on.
    - **Switches don't end in *enable***: a switch already shows on or off
      (HR 110 *Buzzer*, *Green function*, *Battery ECO*; 18kPV *AC charge*,
      *Export to grid*; HR 179 *Generator boost*, *Smart load*, *AC couple*).
@@ -463,9 +517,11 @@ Neither do `datetime` entities (rule 14).
      *RSD disable*, on = disabled.
    - **HR 179 bit 15** `GridAlwaysOn` is *Smart load on-grid always on* on
      every model: it's the smart-load port that stays on.
-   - **IR 77 bit 2** is *AC couple active* on the 12000XP (enabled and
-     engaged) but *AC couple enabled* on the 18kPV, where it only mirrors the
-     HR 179 bit 11 enable.
+   - **IR 77 bit 2** is *AC couple active* (enabled and engaged) on the 12000XP and 6000XP.
+     It's internal on the 18kPV, where it only mirrors the HR 179 bit 11 enable (owner
+     decision 2026-12).
+   - **IR 77 bit 4** is *Smart load active* (enabled and engaged) on the 12000XP and 6000XP,
+     internal on the 18kPV, where it isn't traced.
    - **Numbered parts take a space**: *Fan 1 max speed*, *Fan 4 slope*, *DC
      bus 1 voltage*. *PV1*, *PV2*, *PV3* keep the screen's spelling.
    - **Temperatures are named by the LCD's code**, *Temperature (T1)* and
@@ -565,7 +621,16 @@ Neither do `datetime` entities (rule 14).
    | HR 0 *Battery protocol* (6000XP) | number | the LCD shows a number |
    | 18kPV IR 13 *No discharge or charge reason*, IR 144 *… limit reason* | number | the LCD shows each byte as two decimal digits, one code per digit on IR 13 |
    | 18kPV IR 145 *Status pre*, *Sub status* | number | the LCD shows decimal; no bits known |
-   | HR 9/10 *… CPU firmware version* | number | the plain-named text beside it already shows the hex the panels print |
+
+   - **The firmware version is one text, `FWVersion_calc` *Firmware version*, built the same way on
+     every model** (owner decision 2026-12): HR 7-8, a dash, HR 9 high, HR 10 low, the last two as two
+     hex digits each (`ceaa-0202`). The bytes have no entities of their own, raw or decoded.
+     This overrides rule 20 for HR 9 high, medium on the 12000XP and 18kPV. The 6000XP's HR 9 low
+     (redundant CPU), which its LCD and release names also show, is left out.
+   - **`Model` has a dash between HR 1 and HR 0 on every model** (owner decision 2026-12), though the
+     18kPV LCD prints none.
+   - **HR 21 bit 9 is a switch named *Standby*, on when the bit is 0**, on every model (owner decision
+     2026-12), as the 18kPV LCD's checkbox shows it. The 12000XP HMI's *Normal/Standby* isn't followed.
 
 10. **Telemetry and settings use separate controllers** (current). Input
     registers go on `inverter_1` (60 s). Holding registers go on `inverter_1_hold`
@@ -587,7 +652,7 @@ Neither do `datetime` entities (rule 14).
       `diagnostic` on every model (owner decision 2026-12), although `fields.md`
       says *yes* for `GenVolt` and `GenFreq` on the 12000XP and for `GenFreq` and
       the two leg voltages on the 6000XP. One value for all three
-      keeps them out of the per-model `vars:` (rule 4a). It's not a mistake: don't
+      keeps them out of the per-model substitutions (rule 4a). It's not a mistake: don't
       change them back from the home column.
     - **User override:** PV strings are `diagnostic`, PV sums are normal, on every
       model (owner decision 2026-12). Each string's voltage, power and energy
@@ -595,15 +660,21 @@ Neither do `datetime` entities (rule 14).
       calculated `Ppv_calc`, `Epv_day_calc` and `Epv_all_calc` (rule 21) have no
       category. `fields.md` differs by model and shows most strings on the home
       page. It's not a mistake: don't change them back from the home column.
-    - **User override:** all the EPS telemetry in `common_eps.yaml` is `diagnostic` on
+    - **User override:** all the EPS telemetry in `eps.yaml` is `diagnostic` on
       every model too (owner decision 2026-12), although `fields.md` says *yes* for
       `VepsR`, `Feps` and `Peps` (IR 20, 23-24) on the 12000XP and 18kPV, and for
       `Feps` and the per-leg voltages and powers (IR 127-130) on the 6000XP.
-    - **User override:** the grid readings in `common_grid.yaml` have one category on every
+    - **User override:** the grid readings in `grid.yaml` have one category on every
       model (owner decision 2026-12), where the 6000XP's home column differs from the
       other two. `VacR` (IR 12) is normal, though the 6000XP home page doesn't show it.
       `VgridL1N` / `VgridL2N` and the import energies `Etouser_day` / `Etouser_all`
       (IR 37, 58-59) are `diagnostic`, though the 6000XP's does.
+    - **User override:** the battery readings in `battery.yaml` have one category
+      on every model (owner decision 2026-12). Normal: `Vbat`, `SOC`, `Pcharge`,
+      `Pdischarge`, `Echg_day` and `Edischg_day` (IR 4, 5 low byte, 10, 11, 33, 34), though
+      the 12000XP and 6000XP home pages don't show `Echg_day` and none shows `Edischg_day`.
+      `diagnostic`: all the rest, though the 18kPV's shows `Echg_all` (IR 50-51) and the
+      6000XP's `BatCapacity` (IR 97).
     - A field split by bits or bytes is judged per part (SOC is on the 12000XP
       home page, SOH, the other byte of IR 5, isn't).
     - A calculated entity takes the category of the value it stands for: normal
@@ -619,20 +690,60 @@ Neither do `datetime` entities (rule 14).
 
 12. **Settings are writable, in `config`** (current). A holding field that
     passes rule 3 becomes a `number`, `select`, `switch` or `datetime` with
-    `entity_category: config`, using the min, max and step the analysis proves.
+    `entity_category: config`, using the step the analysis proves and the range below.
     A holding field with no meaningful write (serial number, firmware version,
     a mirror of another register), or whose write range the
     analysis doesn't prove on that model, stays a read-only `diagnostic` sensor. Writes go through
     the edit queue (rule 15).
-    - **User overrides of the range** (owner decisions 2026-12): the manual's limit
-      is used where the factory accepts far more than makes sense. Don't widen
-      these back to the analysis range:
+    - **Every write goes through the `write_holding` script** (owner decision 2026-12),
+      which is where `settings_read_only` refuses all but the clock (HR 12-14). So every
+      writable `number`, `select` and `switch` has a `write_lambda` that calls it, publishes
+      the new value and returns `{}`. Without one, ESPHome writes the register itself.
+      `tools/check_writes.py` checks this.
+    - **The range is the most conservative of the manual's and the firmware's** (owner decision
+      2026-12): the higher minimum and the lower maximum. Each `min` and `max` says what both are,
+      on its own line, wherever the number is written (the model YAML, or in place):
 
-      | setting | model | our maximum | factory accepts | source of ours |
-      |---|---|---|---|---|
-      | `GenRatePower` (HR 177) | 18kPV | 21.6 kW | any word | generator input limit, manual v2.4.2 |
-      | `MaxGenChgBatCurr` (HR 198) | 18kPV | 250 A | 4000 A | *Max. charge/discharge current*, manual v2.7.6 p.2 |
-      | `GenChgStartVolt` (HR 194) | 6000XP | 52 V | up to HR 195 (59 V) | setting 25, manual p.47 |
+      ```yaml
+      EOD_max: 90  # manual says 90, firmware enforces 100
+      ```
+
+      Write `manual silent` where no manual gives a range, and `firmware enforces nothing` where the
+      factory accepts any word. If only the firmware has a range, use it; if neither has, the field
+      stays read-only. A number the model keeps internal says `internal here; not a proven range`.
+      A range that is the same on every model that publishes the entity is written in place in the
+      shared file; otherwise it's a substitution in each model YAML.
+    - **Firmware enforces** means the widest value the factory accepts once the registers it is
+      checked against have been moved. Many limits are relative (HR 100 can't pass HR 169, HR 214
+      stays 2 V under HR 213), so with the defaults loaded the inverter takes less, and refuses a
+      write that crosses its partner. The ranges in the `what:` text are the analysis's (rule 4),
+      often measured at the defaults: where they differ, the inline comment is the one we use.
+      Measured in emulation (2026-12) on the ceaa-07xx, FAAB-1Bxx and ccaa-xx12xx images, not on
+      real units.
+    - **Manual says** means the newest EG4 manual for that model that gives the setting a range.
+      Where a manual's text and its portal screenshots differ, the text counts. A spec-sheet limit
+      counts where the setting has no range of its own. The Modbus PDF and the Monitor Center
+      Overview aren't manuals.
+
+      | model | manual, newest first |
+      |---|---|
+      | 12000XP | v1.2.3: HMI settings pp.52-57, portal pp.65-68 |
+      | 18kPV | v2.7.6 (few ranges: spec p.2, AC coupling section 7.5), then v2.4.2 portal pp.46-53 |
+      | 6000XP | v1.7.3 LCD settings pp.41-52, then v1.6.3 portal pp.29-32, then the LuxPower SNA-US 6000 |
+
+    - Where the choice needs a reason:
+      - `BatteryCapacity` (HR 147), 12000XP and 6000XP: no manual range and a firmware limit of
+        65535 Ah, so the Modbus PDF's 10000 is the top.
+      - `GenRatePower` (HR 177), 18kPV: 21.6 kW is the manual's generator input limit (v2.4.2);
+        `MaxGenChgBatCurr` (HR 198), 18kPV: 250 A is its *Max. charge/discharge current* (v2.7.6 p.2).
+      - `ACChgBatCurrent` (HR 168), 12000XP: the manual says 0-250 A twice (HMI text, portal
+        screenshot) and 0-100 A once (portal text, p.65). We use 250.
+      - AC couple (HR 220-223), 18kPV: the factory defaults (100 %, 255 %, 59.5 V, 80 V) lie above the
+        manual's ranges, so they can be read but not set again from here. The start SOC goes to 99 %,
+        which the newest manual tells you to use for frequency shifting, not the older portal's 80.
+      - Grid connect and trip points (HR 25-53), 18kPV: the EG4 manuals give no numbers, so these
+        are the firmware's. The LuxPower LXP manual's trip limits belong to one grid standard (Rule 21),
+        so they aren't applied.
 
 13. **Bitfields are split into single entities** (current). A register that
     packs several fields (flag words, 2-bit enums, hour/minute bytes, fan bytes)
@@ -647,9 +758,10 @@ Neither do `datetime` entities (rule 14).
     charge-first, forced-discharge and peak-shaving periods) becomes one
     `datetime` entity with `platform: template` and `type: time`. It replaces
     the separate hour and minute `number`s.
-    - Its state comes from the register's `hrNNN_internal` copy. Its `set_action`
+    - Its state comes from the register's `hrNNN_internal` copy, whose `on_value` updates
+      it, so it has `update_interval: never`. Its `set_action`
       queues an edit of both bytes (rules 13, 15).
-    - A start/end pair is two `datetime` entities, e.g. *AC charge P1 begin* and
+    - A start/end pair is two `datetime` entities, e.g. *AC charge P1 start* and
       *AC charge P1 end* (rule 7b). Each must pass rule 3 on its own.
     - The ID drops the `Hour` / `Minute` part of the analysis name, e.g.
       `ACChgStart` from `ACChgStartHour` / `ACChgStartMinute`. The `note:` names
@@ -868,7 +980,12 @@ The YAMLs were last brought in line with lxp-firmware `main` at:
     analysis-base: e80149a
     ahead of base: 8cc7318, 2c982ab, be4810f (HR 177: 18kPV unit and writes, over-limit warning, XP DSP behaviour),
                    159ae27 (generator boost, cool time, leg voltages, 18kPV generator charge selector),
-                   e435a9a (6000XP arc alarm; HR 75/201 and AC First on the XPs)
+                   e435a9a (6000XP arc alarm; HR 75/201 and AC First on the XPs),
+                   527d90f (IR 81/82/84 on the 6000XP, IR 98 on the XPs),
+                   592096a (IR 126 bit 8 on the XPs),
+                   bf607c0 (IR 77 bit 2 on the 6000XP),
+                   9d70490, 5eb576a (18kPV IR 0 codes),
+                   6eab951, 8675c0a (IR 77 bit 4 and IR 232 on the XPs)
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 An `ahead of base:` line lists later commits already applied out of turn, so
@@ -901,10 +1018,6 @@ rating across high. For that commit, compare ratings and units, not text.
 
 ## Open questions
 
-- **18kPV IR 0 code texts:** a firmware trace (2026-12) raised `0x00`
-  (standby) to very high, and `0x01`, `0x02` and the eleven running codes to
-  medium. `0x60`, `0x11` and `0x19` stay low. So `State_human` names only
-  *Standby*. Override the medium texts too?
 - **12000XP SOH (IR 5 high byte):** rated very high with a lithium battery and
   medium otherwise. That's a rating per battery type, not per attribute, so
   rule 3 doesn't say which counts. `12000xp.yaml` keeps it, with a `note:`.
@@ -1020,6 +1133,9 @@ rating across high. For that commit, compare ratings and units, not text.
 - **PV and load totals:** every model has `Ppv_calc` / `Epv_day_calc` /
   `Epv_all_calc`, and the load trio read or as `_calc` from the traced
   equation (rule 21, owner decision 2026-12).
+- **18kPV IR 0 code texts:** all 15 codes the unit sends are named (2026-12, user
+  override to high, backed by the DSP trace). `0x60` appears in no document, so
+  its text is ours. The 12000XP's `0x11` and `0x19` are never sent there.
 - **IR 0 mode parts:** not published. Status codes stay `State` plus
   `State_human`, with no bit decoding (rule 9, owner decision 2026-12).
 - **18kPV HR 177 range:** the factory accepts any word, so there is no firmware

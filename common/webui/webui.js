@@ -335,7 +335,7 @@ function drawTabs(app) {
   headers.forEach((header, i) => {
     const box = header.nextElementSibling;
     header.hidden = box.hidden = current !== ALL && names[i] !== current;
-    let settings = false;
+    let section = "";
     for (const row of box.querySelectorAll(".entity-row")) {
       const label = row.children[1];
       const entity = entities.get(label.textContent.trim());
@@ -344,9 +344,11 @@ function drawTabs(app) {
       const registers = entity.device ? null : globalThis.LXP_REGISTERS?.[entity.name];
       if (registers) label.dataset.registers = registers;
       label.title = [label.textContent.trim(), registers].filter(Boolean).join(": ");
-      const first = Number(entity.entity_category) === 1 && !settings;
-      row.classList.toggle("first-setting", first);
-      settings ||= first;
+      // A heading where a new section starts.
+      const title = entity.device ?? globalThis.LXP_SECTIONS?.[entity.name] ?? "";
+      if (title && title !== section) row.dataset.section = title;
+      else delete row.dataset.section;
+      section = title;
     }
   });
 }

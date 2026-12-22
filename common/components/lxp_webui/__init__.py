@@ -1,6 +1,6 @@
 """The parts of the web interface that ESPHome's own web_server options can't do.
 
-Used by common_webui.yaml, which has the overview of how the pieces fit together.
+Used by webui.yaml, which has the overview of how the pieces fit together.
 
 - /webui/app.js: ESPHome's v3 interface, taken from the copy inside the installed ESPHome,
   plus the icons this config uses.  web_server's local: true would embed the same interface,
@@ -47,6 +47,8 @@ DEPENDENCIES = ["web_server", "modbus_controller"]
 CONF_BITMASK = "bitmask"
 CONF_MODBUS_CONTROLLER_ID = "modbus_controller_id"
 CONF_NAMES = "names"
+CONF_SECTIONS = "sections"
+CONF_TITLE = "title"
 CONF_TOPICS = "topics"
 
 ENTITY_DOMAINS = (
@@ -59,7 +61,8 @@ ENTITY_DOMAINS = (
     "switch",
     "text_sensor",
 )
-# Within a topic: the readings, then the diagnostic ones, then the settings.
+NAMES = cv.ensure_list(cv.string_strict)  # regular expressions, in order
+# Within a topic without sections: the readings, then the diagnostic ones, then the settings.
 CATEGORY_WEIGHTS = {"": 0, "diagnostic": 1, "config": 2}
 
 LxpWebUi = cg.esphome_ns.namespace("lxp_webui").class_("LxpWebUi", cg.PollingComponent)
@@ -120,12 +123,20 @@ CONFIG_SCHEMA = cv.All(_drop_empty, cv.Schema(
         **{cv.Required(key): cv.use_id(sensor.Sensor) for key in REQUIRED_SENSORS},
         **{cv.Optional(key): cv.use_id(sensor.Sensor) for key in OPTIONAL_SENSORS},
         **{cv.Required(key): cv.use_id(binary_sensor.BinarySensor) for key in BINARY_SENSORS},
-        # The first topic with a name (a regex, from the start) that matches takes the entity.
         cv.Required(CONF_TOPICS): cv.ensure_list(
-            {
-                cv.Required(CONF_SORTING_GROUP_ID): cv.use_id(cg.int_),
-                cv.Required(CONF_NAMES): cv.ensure_list(cv.string_strict),
-            }
+            cv.All(
+                {
+                    cv.Required(CONF_SORTING_GROUP_ID): cv.use_id(cg.int_),
+                    cv.Optional(CONF_NAMES): NAMES,
+                    cv.Optional(CONF_SECTIONS): cv.ensure_list(
+                        {
+                            cv.Required(CONF_TITLE): cv.string_strict,
+                            cv.Required(CONF_NAMES): NAMES,
+                        }
+                    ),
+                },
+                cv.has_exactly_one_key(CONF_NAMES, CONF_SECTIONS),
+            )
         ),
     }
 ).extend(cv.polling_component_schema("30s")))
@@ -226,29 +237,46 @@ def _registers() -> str:
     return f"window.LXP_REGISTERS={json.dumps(registers, separators=(',', ':'))};\n"
 
 
-async def _assign_topics(topics) -> None:
-    """Give every entity its web_server sorting group, as a web_server: block on each would."""
-    unsorted = []
+async def _assign_topics(topics) -> str:
+    """Give every entity its web_server sorting group and weight, as a web_server: block on each
+    would.  Returns a script line with the section title of each entity that has one, by name."""
+    # In the order they show: (pattern, group, section title, weight).
+    patterns = []
+    for topic in topics:
+        for section in topic.get(CONF_SECTIONS) or [topic]:
+            for name in section[CONF_NAMES]:
+                title = section.get(CONF_TITLE)
+                patterns.append((re.compile(name), topic, title, len(patterns)))
+
+    titles, unsorted = {}, []
     for entity in _published_entities():
         name = entity[CONF_NAME]
         # The battery packs are sub-devices, with names that only make sense together.
-        name = f"[pack] {name}" if entity.get("device_id") else name
-        for topic in topics:
-            if any(re.match(pattern, name) for pattern in topic[CONF_NAMES]):
-                break
-        else:
+        device = str(entity.get("device_id") or "")
+        found = next((p for p in patterns if p[0].fullmatch(f"[pack] {name}" if device else name)), None)
+        if not found:
             unsorted.append(name)
             continue
-        weight = CATEGORY_WEIGHTS.get(str(entity.get(CONF_ENTITY_CATEGORY, "")), 0)
+        _, topic, title, weight = found
+        if device:
+            weight += 1000 * int(re.search(r"\d+$", device)[0])
+        elif title:
+            titles[name] = title
+        else:
+            category = str(entity.get(CONF_ENTITY_CATEGORY, ""))
+            weight = CATEGORY_WEIGHTS.get(category, 0)
+            if category == "config":
+                titles[name] = "Settings"
         await web_server.add_entity_config(
             await cg.get_variable(entity[CONF_ID]),
             {CONF_SORTING_GROUP_ID: topic[CONF_SORTING_GROUP_ID], CONF_SORTING_WEIGHT: weight},
         )
     if unsorted:
         _LOGGER.warning(
-            "No topic in common_webui.yaml for: %s.  The web interface lists them last.",
+            "No topic in webui.yaml for: %s.  The web interface lists them last.",
             ", ".join(sorted(unsorted)),
         )
+    return f"window.LXP_SECTIONS={json.dumps(titles, separators=(',', ':'))};\n"
 
 
 async def to_code(config):
@@ -267,8 +295,8 @@ async def to_code(config):
             if key in config:
                 cg.add(var.add_term(index, await cg.get_variable(config[key]), sign))
 
-    await _assign_topics(config[CONF_TOPICS])
+    sections = await _assign_topics(config[CONF_TOPICS])
 
-    app = gzip.compress((_icon_preload() + _registers() + _v3_app()).encode("utf-8"), mtime=0)
+    app = gzip.compress((_icon_preload() + _registers() + sections + _v3_app()).encode("utf-8"), mtime=0)
     cg.extern_progmem_array("LXP_WEBUI_APP", cg.uint8, list(app))
     cg.add_global(cg.RawExpression(f"constexpr size_t LXP_WEBUI_APP_SIZE = {len(app)}"))

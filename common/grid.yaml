@@ -1,10 +1,9 @@
-# All the grid entities, for every model: the grid readings (IR 12, 14-15, 26-27, 36-37, 56-59, 77
-# bit 0, the leg voltages) and the grid settings (HR 1 bit 0, HR 21 bit 15, HR 23-53, HR 103,
-# HR 110 bits 1 and 5-6, HR 119, HR 146, HR 176, HR 179 bit 0, HR 203, HR 205, HR 226 bits 2-3),
-# folded into each model YAML by its packages: block; ids are shared across the files.
+# All the grid entities, for every model: the grid readings (IR 12, 14-15, 26-27, 36-37,
+# 56-59, 77 bit 0, the leg voltages) and the grid settings (HR 1 bit 0, HR 21 bit 15, HR
+# 23-53, HR 103, HR 110 bits 1 and 5-6, HR 119, HR 146, HR 176, HR 179 bit 0, HR 203, HR
+# 205, HR 226 bits 2-3), folded in by core.yaml; ids are shared across the files.
 #
-# What differs between models comes from the vars: of the model YAML's grid: package, named
-# <id>_<key>:
+# What differs between models comes from substitutions: in the model YAML, named <id>_<key>:
 # - <id>_internal: false publishes an entity that not every model publishes.  The default
 #   below is true: the register is read but the entity never reaches Home Assistant, so a
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
@@ -15,9 +14,9 @@
 # Each reading has one category on every model, by owner decision (MAPPING.md rule 11).
 #
 # Kept out on purpose: HR 91 EPSFreqSet (on the 18kPV also the rated grid frequency), grid
-# peak-shaving, AC charging from the grid, and HR 59-62; see MAPPING.md rule 4a.
+# peak-shaving, AC charging from the grid (ac_charge.yaml), and HR 59-62; see MAPPING.md rule 4a.
 
-defaults:
+substitutions:
   ACInputType_human_internal: true
   VacT_internal: true
   Ptogrid_internal: true
@@ -367,9 +366,13 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0
-    max_value: 600
+    min_value: 30  # manual says 30, firmware enforces 0
+    max_value: 600  # manual says 600, firmware enforces 600
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Reconnect delay, in whole seconds: how long the inverter waits after a grid trip before
@@ -389,9 +392,13 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0
-    max_value: 3600
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 600  # manual says 600, firmware enforces 3600
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Low limit (0.1 V) of the voltage window the grid must sit in before the inverter
@@ -413,10 +420,14 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 0
-    max_value: 229.9
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 229.9  # manual silent, firmware enforces 229.9
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: High limit (0.1 V) of the grid-connect voltage window. Writes: 12000XP 2301-2999, 6000XP
@@ -437,10 +448,14 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 230.1
-    max_value: 320
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Low limit (0.01 Hz) of the grid-connect frequency window. Writes: 12000XP and 6000XP
@@ -462,10 +477,14 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 45
-    max_value: 59.99
+    min_value: 45  # manual silent, firmware enforces 45
+    max_value: 59.99  # manual silent, firmware enforces 59.99
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: High limit (0.01 Hz) of the grid-connect frequency window. Writes: 12000XP and 6000XP
@@ -487,10 +506,14 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 50.01
-    max_value: 67
+    min_value: 50.01  # manual silent, firmware enforces 50.01
+    max_value: 67  # manual silent, firmware enforces 67
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Level-1 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
@@ -511,10 +534,14 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 0
-    max_value: 229.9
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 229.9  # manual silent, firmware enforces 229.9
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: How long the grid must stay below the level-1 under-voltage point before the inverter
@@ -539,10 +566,14 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Level-1 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
@@ -563,10 +594,14 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 230.1
-    max_value: 320
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: How long the grid must stay above the level-1 over-voltage point before the inverter
@@ -591,10 +626,14 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Level-2 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
@@ -615,10 +654,14 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 0
-    max_value: 229.9
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 229.9  # manual silent, firmware enforces 229.9
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: How long the grid must stay below the level-2 under-voltage point before the inverter
@@ -643,10 +686,14 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Level-2 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
@@ -667,10 +714,14 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 230.1
-    max_value: 320
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: How long the grid must stay above the level-2 over-voltage point before the inverter
@@ -695,10 +746,14 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Level-3 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
@@ -719,10 +774,14 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 0
-    max_value: 229.9
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 229.9  # manual silent, firmware enforces 229.9
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: How long the grid must stay below the level-3 under-voltage point before the inverter
@@ -747,10 +806,14 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Level-3 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
@@ -771,10 +834,14 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 230.1
-    max_value: 320
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: How long the grid must stay above the level-3 over-voltage point before the inverter
@@ -799,10 +866,14 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Over-voltage trip point (0.1 V) on a sliding average of the grid voltage, by the Modbus
@@ -826,10 +897,14 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 230.1
-    max_value: 320
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Level-1 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the
@@ -852,10 +927,14 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 45
-    max_value: 59.99
+    min_value: 45  # manual silent, firmware enforces 45
+    max_value: 59.99  # manual silent, firmware enforces 59.99
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: How long the grid must stay below the level-1 under-frequency point before the inverter
@@ -880,10 +959,14 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Level-1 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the
@@ -906,10 +989,14 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 50.01
-    max_value: 67
+    min_value: 50.01  # manual silent, firmware enforces 50.01
+    max_value: 67  # manual silent, firmware enforces 67
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: How long the grid must stay above the level-1 over-frequency point before the inverter
@@ -934,10 +1021,14 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Level-2 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the
@@ -960,10 +1051,14 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 45
-    max_value: 59.99
+    min_value: 45  # manual silent, firmware enforces 45
+    max_value: 59.99  # manual silent, firmware enforces 59.99
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: How long the grid must stay below the level-2 under-frequency point before the inverter
@@ -988,10 +1083,14 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Level-2 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the
@@ -1014,10 +1113,14 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 50.01
-    max_value: 67
+    min_value: 50.01  # manual silent, firmware enforces 50.01
+    max_value: 67  # manual silent, firmware enforces 67
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: How long the grid must stay above the level-2 over-frequency point before the inverter
@@ -1042,10 +1145,14 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Level-3 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the
@@ -1068,10 +1175,14 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 45
-    max_value: 59.99
+    min_value: 45  # manual silent, firmware enforces 45
+    max_value: 59.99  # manual silent, firmware enforces 59.99
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: How long the grid must stay below the level-3 under-frequency point before the inverter
@@ -1096,10 +1207,14 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Level-3 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the
@@ -1122,10 +1237,14 @@ number:
     unit_of_measurement: 'Hz'
     device_class: frequency
     mode: box
-    min_value: 50.01
-    max_value: 67
+    min_value: 50.01  # manual silent, firmware enforces 50.01
+    max_value: 67  # manual silent, firmware enforces 67
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: How long the grid must stay above the level-3 over-frequency point before the inverter
@@ -1150,10 +1269,14 @@ number:
     unit_of_measurement: 's'
     device_class: duration
     mode: box
-    min_value: 0.01
-    max_value: 655.35
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
     step: 0.01
     multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Export (feed-in) power cap, active only while export is enabled (HR 21 bit 15; clearing
@@ -1177,10 +1300,14 @@ number:
     unit_of_measurement: 'kW'
     device_class: power
     mode: box
-    min_value: 0
-    max_value: 25.5
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 25.5  # manual says 25.5, firmware enforces 25.5
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Cap on power drawn from the grid (AC input), in **0.1 kW** (not the Modbus PDF's W) on
@@ -1210,10 +1337,14 @@ number:
     unit_of_measurement: 'kW'
     device_class: power
     mode: box
-    min_value: 0
+    min_value: 0  # manual silent, firmware enforces 0
     max_value: ${MaxGridInputPower_max}
     step: 0.1
     multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Signed offset, whole W, added to the grid CT power reading (import positive). 12000XP:
@@ -1222,9 +1353,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md#6000xp
     # note: Other ESPHome projects may have labeled this ct_clamp_offset
-    # note: Range -199..199 W, what the factory accepts on both; positive = import
-    # note: 6000XP: the Lux manual's -200..200 W is one step wider at each edge (range rated
-    #       medium), so only the part both allow
+    # note: Positive = import
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated medium
     id: wCT_PowerOffset
     name: 'CT power offset'
@@ -1236,9 +1365,13 @@ number:
     unit_of_measurement: 'W'
     device_class: power
     mode: box
-    min_value: -199
-    max_value: 199
+    min_value: -199  # manual says -200 (6000XP; 12000XP silent), firmware enforces -199
+    max_value: 199  # manual says 200 (6000XP; 12000XP silent), firmware enforces 199
     step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
 
 select:
   - platform: modbus_controller
@@ -1272,8 +1405,9 @@ select:
       // HR 1 packs other settings: read-modify-write via hr001_internal.
       if (std::isnan(id(hr001_internal).state)) { ESP_LOGW("lxp", "HR 1 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr001_internal).state & ~0x0001) | (((uint16_t) (value)) & 0x0001);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr001_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1296,6 +1430,10 @@ select:
     optionsmap:
       'Appliance (APL)': 0
       'UPS': 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: grid type enum, 0 240V/120V, 1 208V/120V, 2 240V, 3 230V, 4 200V/100V.
@@ -1313,13 +1451,16 @@ select:
     entity_category: config
     address: 205
     value_type: U_WORD
-    optimistic: true
     optionsmap:
       '240/120 V': 0
       '208/120 V': 1
       '240 V': 2
       '230 V': 3
       '200/100 V': 4
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: the grid safety standard, an enum 0-31 (0 `UL1741&IEEE1547`, 1 `HECO`, 2
@@ -1337,7 +1478,6 @@ select:
     entity_category: config
     address: 203
     value_type: U_WORD
-    optimistic: true
     optionsmap:
       'UL1741&IEEE1547': 0
       'HECO': 1
@@ -1371,6 +1511,10 @@ select:
       'Regulation4': 29
       'Regulation5': 30
       'Regulation6': 31
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Grid CT winding ratio, 2-bit enum: 0 = 1000:1, 1 = 3000:1, 2 = 2000:1 (3 has no option).
@@ -1404,8 +1548,9 @@ select:
       // HR 110 packs other settings: read-modify-write via hr110_internal.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0060) | ((((uint16_t) (value)) << 5) & 0x0060);
-      const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_single_register(const_cast<esphome::modbus_controller::ModbusSelect *>(item)->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr110_internal).publish_state(word);
+      item->publish_state(x);
       return {};
 
 switch:
@@ -1429,8 +1574,9 @@ switch:
       // HR 21 packs other settings: read-modify-write via hr021_internal.
       if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x8000) | ((((uint16_t) (x ? 1 : 0)) << 15) & 0x8000);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr021_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1454,8 +1600,9 @@ switch:
       // HR 110 packs other settings: read-modify-write via hr110_internal.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0002) | ((((uint16_t) (x ? 1 : 0)) << 1) & 0x0002);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr110_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1476,8 +1623,9 @@ switch:
       // HR 226 packs other settings: read-modify-write via hr226_internal.
       if (std::isnan(id(hr226_internal).state)) { ESP_LOGW("lxp", "HR 226 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr226_internal).state & ~0x0008) | (x ? 0x0008 : 0);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr226_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1506,8 +1654,9 @@ switch:
       // HR 226 packs other settings: read-modify-write via hr226_internal.
       if (std::isnan(id(hr226_internal).state)) { ESP_LOGW("lxp", "HR 226 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr226_internal).state & ~0x0004) | ((((uint16_t) (x ? 1 : 0)) << 2) & 0x0004);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr226_internal).publish_state(word);
+      item->publish_state(x);
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -1528,6 +1677,7 @@ switch:
       // HR 179 packs other settings: read-modify-write via hr179_internal.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0001) | ((((uint16_t) (x ? 1 : 0)) << 0) & 0x0001);
-      item->write_single_register(item->write_address(), word);
+      id(write_holding).execute(item->write_address(), word);
       id(hr179_internal).publish_state(word);
+      item->publish_state(x);
       return {};

@@ -26,7 +26,7 @@ Every register entity carries a `via:` link to its doc in
 where the evidence for it is laid out: the sources and page numbers, the firmware trace
 (functions and RAM addresses), the screen path, and the rating.  So any value in these configs
 can be checked back to why it is what it is.  The rules for how registers become entities are in
-[MAPPING.md](MAPPING.md), and the lxp-firmware commit each config matches is its
+[MAPPING.md](docs/MAPPING.md), and the lxp-firmware commit each config matches is its
 `analysis-base`.
 
 ## Usage
@@ -38,57 +38,60 @@ The most user-friendly way to get started is using M5Stack ATOM and TAIL485 modu
 * [M5Stack TAIL485](https://docs.m5stack.com/en/atom/tail485)
   (DigiKey [2221-T002-ND](https://www.digikey.com/en/products/result?keywords=2221-T002-ND))
 
-First copy `common/secrets.yaml.example` to `common/secrets.yaml` (git ignores it; every model
-shares it) and fill it in: the API/OTA key (`openssl rand -base64 32`), your Wi-Fi, your
-timezone, and how many battery packs to show (`total_battery_packs`, 0 to 28).  Then build and flash the config for your inverter:
+Then set up two files:
 
-**EG4 18kPV**
+1. Copy `secrets.yaml.example` to `secrets.yaml` (git ignores it), and fill in your Wi-Fi and the
+   API/OTA key (`openssl rand -base64 32`).
+1. Edit `dongle.yaml`: your inverter's `model` (`12000xp`, `18kpv` or `6000xp`), its timezone, how
+   many battery packs to show, and a name if you want your own.
 
-```
-esphome run 18kpv/18kpv.yaml
-```
-
-**EG4 12000XP**
+Build and flash it:
 
 ```
-esphome run 12000xp/12000xp.yaml
+esphome run dongle.yaml
 ```
 
-**EG4 6000XP**
-
-```
-esphome run 6000xp/6000xp.yaml
-```
-
-If the device can't join your Wi-Fi (for example after the password changes), it brings up a
-hotspot named after itself.  Join it with the old Wi-Fi password and a captive portal lets you
-enter new Wi-Fi details, so there's no need to take it off the inverter to reflash.
+To never change a setting on the inverter, set `settings_read_only: true` in `dongle.yaml`.  An
+edit in Home Assistant then snaps back to the real value, and only the inverter's clock is still
+written.  [DETAILS.md](docs/DETAILS.md#read-only-settings) has more.
 
 ### Web interface
 
 The device can also serve its own web page, in the style of the EG4 Monitor Center.  Its Overview
 tab has PV, battery, grid and load, now, today and lifetime, and a graph of the last 24 hours.  Its
 Advanced tab has every entity and setting by topic (PV, Battery, Grid, Charge, ...), each with the IR or HR
-number it comes from, and asks before it changes anything.  Everything comes from the device, so it works without internet.  It's off
-by default, and then none of it is in the firmware.  To turn it on:
+number it comes from, and asks before it changes anything.  Everything comes from the device, so it works
+without internet.  It's off by default, and then none of it is in the firmware.  To turn it on:
 
-1. Set `web_password` in `common/secrets.yaml`.  The page can change every inverter setting, so it
-   asks for a login: user `admin` and this password.
-1. Set `web_interface: true` in `common/common.yaml`, or for one build only:
-
-   ```
-   esphome -s web_interface true run 18kpv/18kpv.yaml
-   ```
+1. Set `web_password` in `secrets.yaml`.  The page can change every inverter setting, so it asks for
+   a login: user `admin` and this password.
+1. Set `web_interface: true` in `dongle.yaml`, and flash again.
 
 Then open the device's address, for example `http://18kpv.local`.  To change the colors, edit the
-variables at the top of `common/webui/webui.css` and flash again.  The graph's history is kept in RAM, so
-it starts over when the device restarts.  More in [DETAILS.md](DETAILS.md#web-interface).
+variables at the top of `common/webui/webui.css`.  The graph's history is kept in RAM, so it starts over
+when the device restarts.  More in [DETAILS.md](docs/DETAILS.md#web-interface).
 
-Each model has its own directory, and `common/` holds the packages they share:
-`common.yaml` (API, OTA, Wi-Fi, and the inverter clock, which is HR 12-14 on every
-model), `common_generator.yaml` (the generator entities), `common_grid.yaml` (the grid entities), `common_eps.yaml` (the EPS entities), `common_pv.yaml` (the PV entities), `common_battery.yaml` and `common_battery_pack.yaml`
-(a Home Assistant sub-device per battery pack) and `m5stack-atom-tail485.yaml` (board, logger and RS485 UART pins).
-For other hardware, replace the `hardware:` package with your own that provides the same `uart_modbus_inverter_1` id.
+### More than one inverter
+
+If you have more than one inverter, set up `dongle.yaml` for the first.  Add a file for each of
+the others, such as `dongle-garage.yaml` (git ignores these), with only what differs, and build that:
+
+```yaml
+substitutions:
+  model: 6000xp
+  name: garage-inverter
+  friendly_name: Garage inverter
+
+packages:
+  dongle: !include dongle.yaml
+```
+
+If the device can't join your Wi-Fi (for example after the password changes), it brings up a
+hotspot named after itself.  Join it with the old Wi-Fi password and a captive portal lets you
+enter new Wi-Fi details, so there's no need to take it off the inverter to reflash.
+
+For other hardware, add your own file to `hardware/`, providing the same `uart_modbus_inverter_1` id,
+and set `hardware` in `dongle.yaml` to its name.
 
 Then to connect to the inverter:
 
@@ -108,4 +111,4 @@ For example, here's how a 12000XP (left, wired to its 12V/GND quick-connectors) 
 ## More details
 
 How each model's config is laid out, how its entities are named, and what differs between
-models is in [DETAILS.md](DETAILS.md).
+models is in [DETAILS.md](docs/DETAILS.md).
