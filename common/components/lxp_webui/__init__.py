@@ -27,12 +27,15 @@ from esphome.components import (
 )
 from esphome.components.web_server_base import CONF_WEB_SERVER_BASE_ID
 import esphome.config_validation as cv
+import esphome.final_validate as fv
 from esphome.const import (
     CONF_ADDRESS,
+    CONF_AUTH,
     CONF_ICON,
     CONF_ID,
     CONF_INTERNAL,
     CONF_NAME,
+    CONF_PASSWORD,
     CONF_PLATFORM,
     CONF_SORTING_GROUP_ID,
     CONF_SORTING_WEIGHT,
@@ -140,6 +143,20 @@ CONFIG_SCHEMA = cv.All(_drop_empty, cv.Schema(
         ),
     }
 ).extend(cv.polling_component_schema("30s")))
+
+
+def _check_password(config):
+    """The page can change every setting, so don't build it with the example's password."""
+    auth = fv.full_config.get()["web_server"].get(CONF_AUTH, {})
+    if auth.get(CONF_PASSWORD) in ("", "REPLACE_ME"):
+        raise cv.Invalid(
+            "Set web_password in secrets.yaml to a password of your own, or set web_interface: false "
+            "in dongle.yaml to build without the web interface."
+        )
+    return config
+
+
+FINAL_VALIDATE_SCHEMA = _check_password
 
 
 def _v3_app() -> str:

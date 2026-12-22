@@ -1,5 +1,5 @@
-# Optional web interface, served by the device itself at http://<name>.local.  Only part of
-# the build when web_interface is true (dongle.yaml): otherwise ESPHome never loads this file,
+# Optional web interface, served by the device itself at http://<name>.local.  Part of
+# the build unless web_interface is false (dongle.yaml): then ESPHome never loads this file,
 # and nothing of it is compiled in.
 #
 # It is ESPHome's version 3 interface, plus a Monitor Center style overview with a 24-hour

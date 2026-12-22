@@ -22,8 +22,8 @@ It supports:
   [its own password-protected hotspot](#without-a-wi-fi-network).
 * **A dashboard and settings editor on the device.**  See PV, battery, grid and load at a glance, with a
   graph of the last 24 hours.  Every published reading and setting is there too, sorted by topic, and it
-  asks before it changes anything.  It works on a phone, and without Home Assistant.  It's
-  [optional](#web-interface), and off until you turn it on.
+  asks before it changes anything.  It works on a phone, and without Home Assistant.  You can
+  [leave it out](#web-interface) if you don't want it.
 * **Full Home Assistant support.**  Home Assistant finds the device on your network, and with its API key
   adds every published reading and setting as a ready-named entity, plus a device for each battery pack.
 * **Keeps the inverter's clock right.**  It sets the clock every day, and again about 5 minutes after a
@@ -52,12 +52,10 @@ Other boards work too: see [Other hardware](#other-hardware).
 
 ### 2. Configure and flash
 
-1. Copy `secrets.yaml.example` to `secrets.yaml` (git ignores it), and fill in your Wi-Fi and the
-   API/OTA key (`openssl rand -base64 32`).
+1. Copy `secrets.yaml.example` to `secrets.yaml` (git ignores it), and fill in your Wi-Fi, the
+   API/OTA key (`openssl rand -base64 32`), and a `web_password` of your own for the web interface.
 1. Edit `dongle.yaml`: your inverter's `model` (`12000xp`, `18kpv` or `6000xp`), its timezone, how
    many battery packs to show, and a name if you want your own.
-1. For the dashboard and settings editor, set `web_interface: true` there too, and choose a
-   `web_password` in `secrets.yaml`.
 1. With [ESPHome](https://esphome.io/guides/installing_esphome) 2026.12 or later installed, and the ATOM
    plugged into your computer by USB, build and flash it:
 
@@ -87,8 +85,8 @@ Here it is in a 12000XP (left, using its 12V/GND quick-connectors) and an 18kPV 
 
 ### 4. Open it
 
-* **In a browser:** if you turned on the web interface, open the device's address, for example
-  `http://18kpv.local`, and log in as `admin` with your `web_password`.
+* **In a browser:** open the device's address, for example `http://18kpv.local`, and log in as `admin`
+  with your `web_password`.
 * **In Home Assistant:** the device shows up as discovered under Settings > Devices & services.  Add it
   with the `api_key` from your `secrets.yaml`.
 
@@ -102,8 +100,9 @@ The page is in the style of the EG4 Monitor Center.  Its Overview tab has PV, ba
 now, today and lifetime, and a graph of the last 24 hours.  Its Advanced tab has every entity and
 setting by topic (PV, Battery, Grid, Charge, ...), each with the IR or HR number it comes from.
 
-It's off by default, and then none of it is in the firmware.  The page can change every inverter
-setting, so it always asks for the login.  To change the colors, edit the variables at the top of
+The page can change every inverter setting, so it always asks for a login: user `admin`, and the
+`web_password` from your `secrets.yaml`.  To leave the page out of the firmware, set
+`web_interface: false`.  To change the colors, edit the variables at the top of
 `common/webui/webui.css`.  The graph's history is kept in RAM, so it starts over when the device
 restarts.  More in [DETAILS.md](docs/DETAILS.md#web-interface).
 
@@ -119,8 +118,8 @@ inverter's clock is still written.  Set `sync_inverter_clock: false` as well to 
 If the device can't join your Wi-Fi for 90 seconds, it brings up a hotspot named after itself, such as
 `18kpv`.  Join it with the `wifi_password` from your `secrets.yaml`:
 
-* **For the web interface**, open `http://192.168.4.1`, if you [turned it on](#web-interface).  Your phone may
-  warn that this network has no internet, so choose to stay connected.
+* **For the web interface**, open `http://192.168.4.1`.  Your phone may warn that this network has no
+  internet, so choose to stay connected.
 * **To enter new Wi-Fi details**, for example after the password changes, use the page that pops up by
   itself.  There's no need to take the device off the inverter to reflash.
 

@@ -18,7 +18,7 @@ substitutions:
   # Set in dongle.yaml.
   modbus_address: 1
   settings_read_only: false
-  web_interface: false
+  web_interface: true
   # Everything read or calculated from the input registers follows this, so a template entity
   # built from them has to say update_interval: ${telemetry_interval} (MAPPING.md rule 10).
   telemetry_interval: 60s
