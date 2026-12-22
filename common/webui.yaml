@@ -5,11 +5,13 @@
 # It is ESPHome's version 3 interface, plus a Monitor Center style overview with a 24-hour
 # power graph, and an Advanced tab with every entity by topic.  Everything comes from the device,
 # so it works without internet:
-# - css_include: webui/webui.css, the color scheme.  This is the file to edit for other colors.
-# - js_include: webui/webui.js draws the overview, applies the color scheme inside the interface
+# - css_include: webui/webui.css, the layout and styles.
+# - css_url: the color scheme, webui/colors-<color_scheme>.css.  For other colors, edit that file,
+#   or add one of your own and set color_scheme to its name.
+# - js_include: webui/webui.js draws the overview, applies webui.css inside the interface
 #   (whose parts a page's own CSS can't reach) and loads the interface itself.
-# - lxp_webui (components/lxp_webui) serves the interface's script and icons, and records the
-#   history.  Not local: true, which embeds a page that ignores the two includes above and
+# - lxp_webui (components/lxp_webui) serves the interface's script, icons and color scheme, and
+#   records the history.  Not local: true, which embeds a page that ignores the two includes above and
 #   downloads its icons from the internet.
 #
 # The webui_* substitutions name the entities that differ by model, and are set in the model YAML.
@@ -34,6 +36,7 @@ web_server:
   version: 3
   css_include: ${webui_common_dir}/webui/webui.css
   js_include: ${webui_common_dir}/webui/webui.js
+  css_url: /webui/colors.css   # from lxp_webui, below
   js_url: ""   # nothing from the internet; webui.js loads the interface from the device
   # The topics of the Advanced tab, along the lines of the Monitor Center's own groups.  topics:
   # under lxp_webui below says what goes in each.
@@ -62,6 +65,7 @@ web_server:
 
 lxp_webui:
   modbus_controller_id: inverter_1
+  colors: ${webui_common_dir}/webui/colors-${color_scheme}.css
   read_only: ${settings_read_only}   # shows the settings, but not as fields to edit
   pv_power: Ppv_calc
   pv_today: Epv_day_calc

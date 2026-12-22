@@ -6,6 +6,7 @@ Used by webui.yaml, which has the overview of how the pieces fit together.
   plus the icons this config uses.  web_server's local: true would embed the same interface,
   but as a finished page that ignores css_include and js_include, and that downloads its
   icons from the internet.
+- /webui/colors.css: the color scheme.
 - The topics of the Advanced tab, and the IR/HR numbers it shows, both worked out from the config.
 - /webui/live: current values, as JSON.
 - /webui/history: the last 24 hours, as int16 samples (see lxp_webui.h).
@@ -44,6 +45,7 @@ _LOGGER = logging.getLogger(__name__)
 DEPENDENCIES = ["web_server", "modbus_controller"]
 
 CONF_BITMASK = "bitmask"
+CONF_COLORS = "colors"
 CONF_MODBUS_CONTROLLER_ID = "modbus_controller_id"
 CONF_NAMES = "names"
 CONF_READ_ONLY = "read_only"
@@ -121,6 +123,7 @@ CONFIG_SCHEMA = cv.All(_drop_empty, cv.Schema(
         **{cv.Required(key): cv.use_id(sensor.Sensor) for key in REQUIRED_SENSORS},
         **{cv.Optional(key): cv.use_id(sensor.Sensor) for key in OPTIONAL_SENSORS},
         **{cv.Required(key): cv.use_id(binary_sensor.BinarySensor) for key in BINARY_SENSORS},
+        cv.Required(CONF_COLORS): cv.file_,
         # Anything but false is read-only, as in the write_holding script.
         cv.Required(CONF_READ_ONLY): lambda value: str(value).lower() != "false",
         cv.Required(CONF_TOPICS): cv.ensure_list(
@@ -274,6 +277,13 @@ async def _assign_topics(topics) -> str:
     return f"window.LXP_SECTIONS={json.dumps(titles, separators=(',', ':'))};\n"
 
 
+def _add_gzipped(name: str, text: str) -> None:
+    """Embed text as the arrays that lxp_webui.h declares."""
+    data = gzip.compress(text.encode("utf-8"), mtime=0)
+    cg.extern_progmem_array(name, cg.uint8, list(data))
+    cg.add_global(cg.RawExpression(f"constexpr size_t {name}_SIZE = {len(data)}"))
+
+
 async def to_code(config):
     base = await cg.get_variable(config[CONF_WEB_SERVER_BASE_ID])
     controller = await cg.get_variable(config[CONF_MODBUS_CONTROLLER_ID])
@@ -295,6 +305,6 @@ async def to_code(config):
     read_only = f"window.LXP_READ_ONLY={json.dumps(config[CONF_READ_ONLY])};\n"
 
     script = _icon_preload() + _registers() + sections + read_only + _v3_app()
-    app = gzip.compress(script.encode("utf-8"), mtime=0)
-    cg.extern_progmem_array("LXP_WEBUI_APP", cg.uint8, list(app))
-    cg.add_global(cg.RawExpression(f"constexpr size_t LXP_WEBUI_APP_SIZE = {len(app)}"))
+    _add_gzipped("LXP_WEBUI_APP", script)
+    colors = CORE.relative_config_path(config[CONF_COLORS])
+    _add_gzipped("LXP_WEBUI_COLORS", colors.read_text("utf-8"))
