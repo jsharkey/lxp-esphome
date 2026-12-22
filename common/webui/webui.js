@@ -137,35 +137,48 @@ const legendItems = SERIES.map((series, s) => {
   return { name, value, way };
 });
 
+const BATTERY_ICONS = {
+  charging: "mdi:battery-arrow-up", discharging: "mdi:battery-arrow-down", "": "mdi:battery-high",
+};
+// The mdi: towers with an arrow point sideways.  This is the tower of transmission-tower-export
+// with the arrows of the battery icons.
+const tower = arrow => JSON.stringify({ width: 24, height: 24, body: '<path fill="currentColor" d="m5.18 5.45' +
+  "l-1.78-.9L4.66 2h8.47l1.27 2.55l-1.78.89L11.9 4h-6zM15.5 8H11l-.8-3H7.6l-.79 3H2.28L1 10.55l1.79.89L3.5 10" +
+  "h10.78l.72 1.45l1.79-.89zm-.83 14H12.6l-.24-.9l-3.46-5.2l-3.47 5.2l-.23.9H3.13L6 11h2.09l-.36 1.35L8.9 14.1" +
+  `l1.16-1.75L9.71 11h2.07zM8.3 15l-.9-1.35l-1.18 4.48zm3.28 3.12l-1.18-4.48L9.5 15z${arrow}"/>` });
+const GRID_ICONS = {
+  exporting: tower("M22.94 17.5l-3-3l-3 3h2v4h2v-4z"), importing: tower("M16.94 18.5l3 3l3-3h-2v-4h-2v4z"),
+  "": "mdi:transmission-tower",
+};
+
 function drawCards() {
   // Labels are the entity names (MAPPING.md rule 7), so a value has the same name everywhere.
   // rows: [label, key of today's kWh, key of the lifetime kWh]
-  // way: said by the icon, instead of in words.
-  const card = (title, icon, color, s, rows, way = "") => {
+  // icons: by direction, which the icon says instead of words.  "" is for neither.
+  const card = (title, icons, color, s, rows) => {
     const value = liveValues()[s];
+    const way = direction(s, value);
+    const icon = icons[way] ?? icons[""];
     const energy = key => html("td", {}, known(live?.[key]) ? number(live[key], 1) : "–");
     return html("article", { class: "card" }, html("h2", {}, title), html("div", { class: "body" },
       html("iconify-icon", { icon, style: `color:var(--${color})`, role: "img", title: way, "aria-label": way || title }),
-      html("div", { class: "now" }, html("span", {}, way ? "" : direction(s, value)), " ", html("b", {}, format(s, value))),
+      html("div", { class: "now" }, html("b", {}, format(s, value))),
       html("table", {},
         html("tr", {}, html("th", {}, "kWh"), html("th", {}, "Today"), html("th", {}, "Lifetime")),
         ...rows.map(([label, today, total]) =>
           html("tr", {}, html("th", {}, label), energy(today), energy(total))))));
   };
-  const battery = direction(1, liveValues()[1]);
-  const batteryIcon =
-    { charging: "mdi:battery-arrow-up", discharging: "mdi:battery-arrow-down" }[battery] ?? "mdi:battery-high";
   // Models that can't sell back have no export sensors.
   const exports = live && "export_today" in live;
   cards.replaceChildren(
-    card("PV", "mdi:solar-power-variant", "pv", 0, [["Energy", "pv_today", "pv_lifetime"]]),
-    card("Battery", batteryIcon, "battery", 1, [
+    card("PV", { "": "mdi:solar-power-variant" }, "pv", 0, [["Energy", "pv_today", "pv_lifetime"]]),
+    card("Battery", BATTERY_ICONS, "battery", 1, [
       ["Discharged", "battery_discharged_today", "battery_discharged_lifetime"],
-      ["Charged", "battery_charged_today", "battery_charged_lifetime"]], battery),
-    card("Grid", "mdi:transmission-tower", "grid", 2, [
+      ["Charged", "battery_charged_today", "battery_charged_lifetime"]]),
+    card("Grid", GRID_ICONS, "grid", 2, [
       ...(exports ? [["Export to grid", "export_today", "export_lifetime"]] : []),
       ["Import from grid", "import_today", "import_lifetime"]]),
-    card("Load", "mdi:home-lightning-bolt", "load", 3, [["Energy", "load_today", "load_lifetime"]]));
+    card("Load", { "": "mdi:home-lightning-bolt" }, "load", 3, [["Energy", "load_today", "load_lifetime"]]));
 }
 
 function drawStatus() {

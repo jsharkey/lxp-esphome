@@ -24,6 +24,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this eps_volt or eps_voltage_r
     id: VepsR
     name: 'EPS voltage'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 20
@@ -43,6 +44,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this eps_freq or eps_frequency
     id: Feps
     name: 'EPS frequency'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 23
@@ -83,6 +85,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this eps_apparent_power
     id: Seps
     name: 'EPS apparent power'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 25
@@ -119,6 +122,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this lux_power_to_eps_daily or eps_today
     id: Eeps_day
     name: 'EPS energy today'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 35
@@ -138,6 +142,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this lux_power_to_eps_total or total_eps_energy
     id: Eeps_all
     name: 'EPS energy lifetime'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 54
@@ -156,6 +161,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this lux_current_eps_L1_voltage or eps_L1_volt
     id: EPSVoltL1N
     name: 'EPS L1-N voltage'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 127
@@ -174,6 +180,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this lux_current_eps_L2_voltage or eps_L2_volt
     id: EPSVoltL2N
     name: 'EPS L2-N voltage'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 128
@@ -193,6 +200,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this lux_current_eps_L1_watt or eps_L1_watt
     id: Peps_L1N
     name: 'EPS L1-N power'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 129
@@ -210,6 +218,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this lux_current_eps_L2_watt or eps_L2_watt
     id: Peps_L2N
     name: 'EPS L2-N power'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 130
@@ -226,6 +235,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: Seps_L1N
     name: 'EPS L1-N apparent power'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 131
@@ -259,6 +269,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: Seps_L2N
     name: 'EPS L2-N apparent power'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 132
@@ -292,6 +303,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: EepsL1N_day
     name: 'EPS L1-N energy today'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 133
@@ -309,6 +321,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: EepsL2N_day
     name: 'EPS L2-N energy today'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 134
@@ -327,6 +340,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: EepsL1N_all
     name: 'EPS L1-N energy lifetime'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 135
@@ -345,6 +359,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md#6000xp
     id: EepsL2N_all
     name: 'EPS L2-N energy lifetime'
+    icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
     address: 137

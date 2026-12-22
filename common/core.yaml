@@ -486,6 +486,7 @@ button:
     # note: 6000XP: the communication CPU restarts once any pending settings save has finished
     id: ResetSetting_InvReboot
     name: "Restart inverter"
+    icon: mdi:restart
     device_class: restart
     entity_category: config
     internal: ${settings_read_only}

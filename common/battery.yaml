@@ -192,7 +192,7 @@ text_sensor:
     #       owner decision)
     id: FaultCode_BMS
     name: "Battery fault codes (raw)"
-    icon: mdi:battery-alert
+    icon: mdi:alert-octagon
     entity_category: diagnostic
     register_type: read
     address: 99
@@ -218,7 +218,7 @@ text_sensor:
     #       owner decision)
     id: WarningCode_BMS
     name: "Battery warning codes (raw)"
-    icon: mdi:battery-alert-variant-outline
+    icon: mdi:alert
     entity_category: diagnostic
     register_type: read
     address: 100
@@ -245,6 +245,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this lux_battery_voltage or battery_voltage
     id: Vbat
     name: 'Battery voltage'
+    icon: mdi:battery-high
     register_type: read
     address: 4
     value_type: U_WORD
@@ -265,6 +266,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this bat_soc, lux_battery_percent or battery_soc
     id: SOC
     name: 'Battery SOC'
+    icon: mdi:battery-high
     register_type: read
     address: 5
     bitmask: 0x00FF
@@ -309,6 +311,7 @@ sensor:
     #       charge_power or battery_charge_power
     id: Pcharge
     name: 'Battery charge power'
+    icon: mdi:battery-arrow-up
     register_type: read
     address: 10
     value_type: U_WORD
@@ -327,6 +330,7 @@ sensor:
     #       discharge_power or battery_discharge_power
     id: Pdischarge
     name: 'Battery discharge power'
+    icon: mdi:battery-arrow-down
     register_type: read
     address: 11
     value_type: U_WORD
@@ -347,6 +351,7 @@ sensor:
     #       6000XP (MAPPING.md rule 11). Not a mistake
     id: Echg_day
     name: 'Battery charged energy today'
+    icon: mdi:battery-arrow-up
     register_type: read
     address: 33
     value_type: U_WORD
@@ -369,6 +374,7 @@ sensor:
     #       (MAPPING.md rule 11). Not a mistake
     id: Edischg_day
     name: 'Battery discharged energy today'
+    icon: mdi:battery-arrow-down
     register_type: read
     address: 34
     value_type: U_WORD
@@ -389,6 +395,7 @@ sensor:
     #       (MAPPING.md rule 11). Not a mistake
     id: Echg_all
     name: 'Battery charged energy lifetime'
+    icon: mdi:battery-arrow-up
     entity_category: diagnostic
     register_type: read
     address: 50
@@ -409,6 +416,7 @@ sensor:
     #       total_discharged
     id: Edischg_all
     name: 'Battery discharged energy lifetime'
+    icon: mdi:battery-arrow-down
     entity_category: diagnostic
     register_type: read
     address: 52
@@ -433,6 +441,7 @@ sensor:
     #       near full
     id: MaxChgCurr
     name: 'Battery maximum charge current'
+    icon: mdi:battery-arrow-up
     entity_category: diagnostic
     register_type: read
     address: 81
@@ -454,6 +463,7 @@ sensor:
     #       lux_bms_limit_discharge
     id: MaxDischgCurr
     name: 'Battery maximum discharge current'
+    icon: mdi:battery-arrow-down
     entity_category: diagnostic
     register_type: read
     address: 82
@@ -476,6 +486,7 @@ sensor:
     #       voltage setting)
     id: ChargeVoltRef
     name: 'Battery charge voltage reference'
+    icon: mdi:battery-arrow-up
     entity_category: diagnostic
     register_type: read
     address: 83
@@ -497,6 +508,7 @@ sensor:
     #       uses that ID for HR 100 (CutVoltForDischg)
     id: DischgCutVolt
     name: 'Battery discharge end voltage'
+    icon: mdi:battery-arrow-down
     entity_category: diagnostic
     register_type: read
     address: 84
@@ -546,6 +558,7 @@ sensor:
     #       otherwise the LCD computes Ibat itself, while IR 98 still serves the BMS value
     id: BatCurrent_BMS
     name: 'Battery current'
+    icon: mdi:current-dc
     entity_category: diagnostic
     register_type: read
     address: 98
@@ -566,6 +579,7 @@ sensor:
     #       max_cell_voltage
     id: MaxCellVolt_BMS
     name: 'Battery cell voltage maximum'
+    icon: mdi:battery-high
     entity_category: diagnostic
     register_type: read
     address: 101
@@ -584,6 +598,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this min_cell_volt or min_cell_voltage
     id: MinCellVolt_BMS
     name: 'Battery cell voltage minimum'
+    icon: mdi:battery-low
     entity_category: diagnostic
     register_type: read
     address: 102
@@ -602,6 +617,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this cell_max_temp or max_cell_temp
     id: MaxCellTemp_BMS
     name: 'Battery cell temperature maximum'
+    icon: mdi:thermometer-high
     entity_category: diagnostic
     register_type: read
     address: 103
@@ -621,6 +637,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this min_cell_temp
     id: MinCellTemp_BMS
     name: 'Battery cell temperature minimum'
+    icon: mdi:thermometer-low
     entity_category: diagnostic
     register_type: read
     address: 104
@@ -657,6 +674,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR107-BatVoltSample_INV.md#6000xp
     id: BatVoltSample_INV
     name: 'Battery voltage (inverter sample)'
+    icon: mdi:battery-high
     entity_category: diagnostic
     register_type: read
     address: 107
@@ -678,6 +696,7 @@ binary_sensor:
     # note: On when any bit of FaultCode_BMS is set
     id: FaultCode_BMS_summary
     name: "Battery fault codes summary"
+    icon: mdi:alert-octagon
     entity_category: diagnostic
     device_class: problem
     lambda: |-
@@ -693,6 +712,7 @@ binary_sensor:
     # note: On when any bit of WarningCode_BMS is set
     id: WarningCode_BMS_summary
     name: "Battery warning codes summary"
+    icon: mdi:alert
     entity_category: diagnostic
     device_class: problem
     lambda: |-
@@ -745,6 +765,7 @@ number:
     #       6000XP also HR 162), so raise that first to go higher
     id: CutVoltForDischg
     name: 'Battery discharge off-grid end voltage'
+    icon: mdi:battery-alert-variant-outline
     entity_category: config
     register_type: holding
     address: 100
@@ -772,6 +793,7 @@ number:
     # note: Other ESPHome projects may have labeled this charge_current_limit
     id: ChargeCurr
     name: 'Battery charge current limit'
+    icon: mdi:battery-arrow-up
     entity_category: config
     register_type: holding
     address: 101
@@ -798,6 +820,7 @@ number:
     #       inverter takes, and v1.6.3 and the Lux manual give 110 A
     id: DischgCurr
     name: 'Battery discharge current limit'
+    icon: mdi:battery-arrow-down
     entity_category: config
     register_type: holding
     address: 102
@@ -850,6 +873,7 @@ number:
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which read 0 here
     id: PtoUserStartdischg
     name: 'Battery discharge start power'
+    icon: mdi:battery-arrow-down
     internal: ${PtoUserStartdischg_internal}
     entity_category: config
     register_type: holding
@@ -1085,6 +1109,7 @@ number:
     # note: The factory accepts HR 100 (at least 40.0 V) up to 56.0 V
     id: BatLowVoltage
     name: 'Battery warning voltage'
+    icon: mdi:battery-alert-variant-outline
     internal: ${BatLowVoltage_internal}
     entity_category: config
     register_type: holding
@@ -1144,6 +1169,7 @@ number:
     # note: 6000XP: the factory accepts HR 100 up to 58.0 V, the manual's top
     id: OngridEOD_Voltage
     name: 'Battery discharge on-grid end voltage'
+    icon: mdi:battery-alert-variant-outline
     entity_category: config
     register_type: holding
     address: 169

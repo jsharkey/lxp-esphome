@@ -47,6 +47,7 @@ sensor:
     id: PP_S2_W0_${n}
     device_id: battery_pack_${n}
     name: 'Total voltage'
+    icon: mdi:battery-high
     entity_category: diagnostic
     update_interval: ${telemetry_interval}
     lambda: |-
@@ -65,6 +66,7 @@ sensor:
     id: PP_S2_W2_lo_${n}
     device_id: battery_pack_${n}
     name: 'SOC'
+    icon: mdi:battery-high
     entity_category: diagnostic
     update_interval: ${telemetry_interval}
     lambda: |-
@@ -119,6 +121,7 @@ sensor:
     id: PP_S3_W0_${n}
     device_id: battery_pack_${n}
     name: 'Cell temperature maximum'
+    icon: mdi:thermometer-high
     entity_category: diagnostic
     update_interval: ${telemetry_interval}
     lambda: |-
@@ -138,6 +141,7 @@ sensor:
     id: PP_S3_W1_${n}
     device_id: battery_pack_${n}
     name: 'Cell temperature minimum'
+    icon: mdi:thermometer-low
     entity_category: diagnostic
     update_interval: ${telemetry_interval}
     lambda: |-
@@ -155,6 +159,7 @@ sensor:
     id: PP_S3_W2_${n}
     device_id: battery_pack_${n}
     name: 'Cell voltage maximum'
+    icon: mdi:battery-high
     entity_category: diagnostic
     update_interval: ${telemetry_interval}
     lambda: |-
@@ -172,6 +177,7 @@ sensor:
     id: PP_S3_W3_${n}
     device_id: battery_pack_${n}
     name: 'Cell voltage minimum'
+    icon: mdi:battery-low
     entity_category: diagnostic
     update_interval: ${telemetry_interval}
     lambda: |-

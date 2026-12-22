@@ -214,6 +214,7 @@ number:
     #       (12.0 kW for model code 6).
     id: ForcedDischgPowerCMD
     name: 'Forced discharge power limit'
+    icon: mdi:battery-arrow-down
     entity_category: config
     register_type: holding
     address: 82
@@ -258,6 +259,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: ForcedDischgStopVolt
     name: 'Forced discharge stop voltage'
+    icon: mdi:battery-arrow-down
     entity_category: config
     register_type: holding
     address: 202
@@ -307,6 +309,7 @@ number:
     # note: Unit 0.1 kW. Writes are refused unless Grid peak-shaving (HR 179 bit 7) is on.
     id: PeakShavingPower1
     name: 'Peak-shaving power limit 1'
+    icon: mdi:chart-bell-curve
     entity_category: config
     register_type: holding
     address: 206
@@ -349,6 +352,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: PeakShavingStartVolt1
     name: 'Peak-shaving start voltage 1'
+    icon: mdi:chart-bell-curve
     entity_category: config
     register_type: holding
     address: 208
@@ -393,6 +397,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
     id: PeakShavingStartVolt2
     name: 'Peak-shaving start voltage 2'
+    icon: mdi:chart-bell-curve
     entity_category: config
     register_type: holding
     address: 219
@@ -416,6 +421,7 @@ number:
     # note: Unit 0.1 kW. Writes are refused unless Grid peak-shaving (HR 179 bit 7) is on.
     id: PeakShavingPower2
     name: 'Peak-shaving power limit 2'
+    icon: mdi:chart-bell-curve
     entity_category: config
     register_type: holding
     address: 232

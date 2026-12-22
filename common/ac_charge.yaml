@@ -91,6 +91,7 @@ number:
     #       on the 6000XP, which stores the value but never uses it. The range here is the 18kPV's
     id: ACChgPowerCMD
     name: 'AC charge power limit'
+    icon: mdi:battery-charging-high
     internal: ${ACChgPowerCMD_internal}
     entity_category: config
     register_type: holding
@@ -146,6 +147,7 @@ number:
     # note: The factory accepts nothing above HR 159 on the 12000XP and 6000XP
     id: ACChgStartVolt
     name: 'AC charge start voltage'
+    icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
     address: 158
@@ -172,6 +174,7 @@ number:
     # note: Other ESPHome projects may have labeled this ac_charge_end_voltage
     id: ACChgEndVolt
     name: 'AC charge end voltage'
+    icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
     address: 159
@@ -255,6 +258,7 @@ number:
     #       (it reads 0)
     id: ACChgBatCurrent
     name: 'AC charge current limit'
+    icon: mdi:battery-charging-high
     internal: ${ACChgBatCurrent_internal}
     entity_category: config
     register_type: holding

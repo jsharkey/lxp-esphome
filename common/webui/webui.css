@@ -219,7 +219,6 @@ dialog button[value=""] { color: var(--text); background: none; border-color: va
 #overview .card iconify-icon { font-size: 52px; grid-row: span 2; }
 #overview .card .now { text-align: right; }
 #overview .card .now b { font-size: 24px; }
-#overview .card .now span { font-size: 13px; color: var(--muted); }
 
 #overview .panel { margin-top: 12px; padding: 12px 14px; position: relative; }
 #overview .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }

@@ -31,6 +31,7 @@ sensor:
     #       pick the inverter flow arrow
     id: Pinv
     name: 'Inverter power'
+    icon: mdi:current-ac
     entity_category: diagnostic
     register_type: read
     address: 16
@@ -52,6 +53,7 @@ sensor:
     #       pick the inverter flow arrow
     id: Prec
     name: 'Rectifier power'
+    icon: mdi:current-dc
     entity_category: diagnostic
     register_type: read
     address: 17
@@ -72,6 +74,7 @@ sensor:
     #       inverter_energy_today
     id: Einv_day
     name: 'Inverter energy today'
+    icon: mdi:current-ac
     entity_category: diagnostic
     register_type: read
     address: 31
@@ -93,6 +96,7 @@ sensor:
     #       ac_charging_today
     id: Erec_day
     name: 'Rectifier energy today'
+    icon: mdi:current-dc
     entity_category: diagnostic
     register_type: read
     address: 32
@@ -113,6 +117,7 @@ sensor:
     #       total_inverter_output
     id: Einv_all
     name: 'Inverter energy lifetime'
+    icon: mdi:current-ac
     entity_category: diagnostic
     register_type: read
     address: 46
@@ -133,6 +138,7 @@ sensor:
     #       total_recharge_energy
     id: Erec_all
     name: 'Rectifier energy lifetime'
+    icon: mdi:current-dc
     entity_category: diagnostic
     register_type: read
     address: 48
@@ -154,6 +160,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this bus1_voltage
     id: Vbus1
     name: 'DC bus 1 voltage'
+    icon: mdi:current-dc
     entity_category: diagnostic
     register_type: read
     address: 38
@@ -173,6 +180,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this bus2_voltage
     id: Vbus2
     name: 'DC bus 2 voltage'
+    icon: mdi:current-dc
     entity_category: diagnostic
     register_type: read
     address: 39
@@ -192,6 +200,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR120-VBusP.md#6000xp
     id: VBusP
     name: 'DC bus positive voltage'
+    icon: mdi:current-dc
     entity_category: diagnostic
     register_type: read
     address: 120
@@ -218,6 +227,7 @@ sensor:
     id: Tinner
     internal: ${Tinner_internal}
     name: 'Temperature (T0)'
+    icon: mdi:thermometer
     entity_category: diagnostic
     register_type: read
     address: 64
@@ -242,6 +252,7 @@ sensor:
     # note: Named by its LCD code on every model: the point it measures differs per model
     id: Tradiator1
     name: 'Temperature (T1)'
+    icon: mdi:thermometer
     entity_category: diagnostic
     register_type: read
     address: 65
@@ -264,6 +275,7 @@ sensor:
     # note: Named by its LCD code on every model: the point it measures differs per model
     id: Tradiator2
     name: 'Temperature (T2)'
+    icon: mdi:thermometer
     entity_category: diagnostic
     register_type: read
     address: 66
@@ -285,6 +297,7 @@ sensor:
     id: T1
     internal: ${T1_internal}
     name: 'Temperature (T3)'
+    icon: mdi:thermometer
     entity_category: diagnostic
     register_type: read
     address: 108

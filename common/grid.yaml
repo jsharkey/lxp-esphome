@@ -82,6 +82,7 @@ sensor:
     #       leg voltages (MAPPING.md rule 11). Not a mistake
     id: VacR
     name: 'Grid voltage'
+    icon: mdi:transmission-tower
     register_type: read
     address: 12
     value_type: U_WORD
@@ -123,6 +124,7 @@ sensor:
     #       grid_frequency
     id: Fac
     name: 'Grid frequency'
+    icon: mdi:transmission-tower
     register_type: read
     address: 15
     value_type: U_WORD
@@ -146,6 +148,7 @@ sensor:
     #       couple and HR 21 bit 15 are both on. Read there only as a term of Pload_calc
     id: Ptogrid
     name: 'Export to grid power'
+    icon: mdi:transmission-tower-export
     internal: ${Ptogrid_internal}
     register_type: read
     address: 26
@@ -166,6 +169,7 @@ sensor:
     #       power_from_grid; our Pinv is IR 16
     id: Ptouser
     name: 'Import from grid power'
+    icon: mdi:transmission-tower-import
     register_type: read
     address: 27
     value_type: U_WORD
@@ -184,6 +188,7 @@ sensor:
     #       couple and HR 21 bit 15 are both on. Read there only as a term of Eload_day_calc
     id: Etogrid_day
     name: 'Export to grid energy today'
+    icon: mdi:transmission-tower-export
     internal: ${Etogrid_day_internal}
     register_type: read
     address: 36
@@ -205,6 +210,7 @@ sensor:
     #       (MAPPING.md rule 11). Not a mistake
     id: Etouser_day
     name: 'Import from grid energy today'
+    icon: mdi:transmission-tower-import
     entity_category: diagnostic
     register_type: read
     address: 37
@@ -224,6 +230,7 @@ sensor:
     #       couple and HR 21 bit 15 are both on. Read there only as a term of Eload_all_calc
     id: Etogrid_all
     name: 'Export to grid energy lifetime'
+    icon: mdi:transmission-tower-export
     internal: ${Etogrid_all_internal}
     register_type: read
     address: 56
@@ -245,6 +252,7 @@ sensor:
     #       (MAPPING.md rule 11). Not a mistake
     id: Etouser_all
     name: 'Import from grid energy lifetime'
+    icon: mdi:transmission-tower-import
     entity_category: diagnostic
     register_type: read
     address: 58
@@ -290,6 +298,7 @@ sensor:
     #       (MAPPING.md rule 11). Not a mistake
     id: VgridL1N
     name: 'Grid L1-N voltage'
+    icon: mdi:transmission-tower
     entity_category: diagnostic
     register_type: read
     address: ${VgridL1N_address}
@@ -313,6 +322,7 @@ sensor:
     #       (MAPPING.md rule 11). Not a mistake
     id: VgridL2N
     name: 'Grid L2-N voltage'
+    icon: mdi:transmission-tower
     entity_category: diagnostic
     register_type: read
     address: ${VgridL2N_address}
@@ -358,6 +368,7 @@ number:
     #       the newer ccaa-xx15xx uses it only with grid selector (HR 0 bits 0-4) 3 or 4
     id: ConnectTime
     name: 'Grid connect delay'
+    icon: mdi:timer-outline
     internal: ${ConnectTime_internal}
     entity_category: config
     register_type: holding
@@ -384,6 +395,7 @@ number:
     #       the newer ccaa-xx15xx uses it only with grid selector (HR 0 bits 0-4) 3 or 4
     id: ReconnectTime
     name: 'Grid reconnect delay'
+    icon: mdi:timer-outline
     internal: ${ReconnectTime_internal}
     entity_category: config
     register_type: holding
@@ -412,6 +424,7 @@ number:
     #       firmware was found to use it
     id: GridVoltConnLow
     name: 'Grid connect voltage low'
+    icon: mdi:transmission-tower
     internal: ${GridVoltConnLow_internal}
     entity_category: config
     register_type: holding
@@ -440,6 +453,7 @@ number:
     #       firmware was found to use it
     id: GridVoltConnHigh
     name: 'Grid connect voltage high'
+    icon: mdi:transmission-tower
     internal: ${GridVoltConnHigh_internal}
     entity_category: config
     register_type: holding
@@ -469,6 +483,7 @@ number:
     #       firmware was found to use it
     id: GridFreqConnLow
     name: 'Grid connect frequency low'
+    icon: mdi:transmission-tower
     internal: ${GridFreqConnLow_internal}
     entity_category: config
     register_type: holding
@@ -498,6 +513,7 @@ number:
     #       firmware was found to use it
     id: GridFreqConnHigh
     name: 'Grid connect frequency high'
+    icon: mdi:transmission-tower
     internal: ${GridFreqConnHigh_internal}
     entity_category: config
     register_type: holding
@@ -526,6 +542,7 @@ number:
     #       firmware was found to use it
     id: GridVoltLimit1Low
     name: 'Grid trip under-voltage 1 (LV1)'
+    icon: mdi:transmission-tower-off
     internal: ${GridVoltLimit1Low_internal}
     entity_category: config
     register_type: holding
@@ -586,6 +603,7 @@ number:
     #       firmware was found to use it
     id: GridVoltLimit1High
     name: 'Grid trip over-voltage 1 (HV1)'
+    icon: mdi:transmission-tower-off
     internal: ${GridVoltLimit1High_internal}
     entity_category: config
     register_type: holding
@@ -646,6 +664,7 @@ number:
     #       firmware was found to use it
     id: GridVoltLimit2Low
     name: 'Grid trip under-voltage 2 (LV2)'
+    icon: mdi:transmission-tower-off
     internal: ${GridVoltLimit2Low_internal}
     entity_category: config
     register_type: holding
@@ -706,6 +725,7 @@ number:
     #       firmware was found to use it
     id: GridVoltLimit2High
     name: 'Grid trip over-voltage 2 (HV2)'
+    icon: mdi:transmission-tower-off
     internal: ${GridVoltLimit2High_internal}
     entity_category: config
     register_type: holding
@@ -766,6 +786,7 @@ number:
     #       firmware was found to use it
     id: GridVoltLimit3Low
     name: 'Grid trip under-voltage 3 (LV3)'
+    icon: mdi:transmission-tower-off
     internal: ${GridVoltLimit3Low_internal}
     entity_category: config
     register_type: holding
@@ -826,6 +847,7 @@ number:
     #       firmware was found to use it
     id: GridVoltLimit3High
     name: 'Grid trip over-voltage 3 (HV3)'
+    icon: mdi:transmission-tower-off
     internal: ${GridVoltLimit3High_internal}
     entity_category: config
     register_type: holding
@@ -889,6 +911,7 @@ number:
     #       read 0)
     id: GridVoltMovAvgHigh
     name: 'Grid trip over-voltage, moving average'
+    icon: mdi:transmission-tower-off
     internal: ${GridVoltMovAvgHigh_internal}
     entity_category: config
     register_type: holding
@@ -919,6 +942,7 @@ number:
     #       firmware was found to use it
     id: GridFreqLimit1Low
     name: 'Grid trip under-frequency 1 (LF1)'
+    icon: mdi:transmission-tower-off
     internal: ${GridFreqLimit1Low_internal}
     entity_category: config
     register_type: holding
@@ -981,6 +1005,7 @@ number:
     #       firmware was found to use it
     id: GridFreqLimit1High
     name: 'Grid trip over-frequency 1 (HF1)'
+    icon: mdi:transmission-tower-off
     internal: ${GridFreqLimit1High_internal}
     entity_category: config
     register_type: holding
@@ -1043,6 +1068,7 @@ number:
     #       to use it, and on the 6000XP, where it is rated medium
     id: GridFreqLimit2Low
     name: 'Grid trip under-frequency 2 (LF2)'
+    icon: mdi:transmission-tower-off
     internal: ${GridFreqLimit2Low_internal}
     entity_category: config
     register_type: holding
@@ -1105,6 +1131,7 @@ number:
     #       to use it, and on the 6000XP, where it is rated medium
     id: GridFreqLimit2High
     name: 'Grid trip over-frequency 2 (HF2)'
+    icon: mdi:transmission-tower-off
     internal: ${GridFreqLimit2High_internal}
     entity_category: config
     register_type: holding
@@ -1167,6 +1194,7 @@ number:
     #       to use it, and on the 6000XP, where it is rated medium
     id: GridFreqLimit3Low
     name: 'Grid trip under-frequency 3 (LF3)'
+    icon: mdi:transmission-tower-off
     internal: ${GridFreqLimit3Low_internal}
     entity_category: config
     register_type: holding
@@ -1229,6 +1257,7 @@ number:
     #       to use it, and on the 6000XP, where it is rated medium
     id: GridFreqLimit3High
     name: 'Grid trip over-frequency 3 (HF3)'
+    icon: mdi:transmission-tower-off
     internal: ${GridFreqLimit3High_internal}
     entity_category: config
     register_type: holding
@@ -1357,6 +1386,7 @@ number:
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated medium
     id: wCT_PowerOffset
     name: 'CT power offset'
+    icon: mdi:current-ac
     internal: ${wCT_PowerOffset_internal}
     entity_category: config
     register_type: holding

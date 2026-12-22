@@ -375,6 +375,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR521_598-extended-block.md#6000xp
     id: VbusN
     name: 'DC bus negative voltage'
+    icon: mdi:current-dc
     entity_category: diagnostic
     register_type: read
     address: 554
@@ -396,6 +397,7 @@ binary_sensor:
     # note: On when any bit of the 32-bit FaultCode word is set, named or not
     id: FaultCode_summary
     name: "Fault codes summary"
+    icon: mdi:alert-octagon
     device_class: problem
     lambda: |-
       const std::string &s = id(FaultCode).state;
@@ -410,6 +412,7 @@ binary_sensor:
     # note: On when any bit of the 32-bit WarningCode word is set, named or not
     id: WarningCode_summary
     name: "Warning codes summary"
+    icon: mdi:alert
     device_class: problem
     lambda: |-
       const std::string &s = id(WarningCode).state;
