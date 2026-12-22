@@ -24,6 +24,9 @@ These [ESPHome](https://esphome.io/) configs support:
 * **Works with Home Assistant, if you have it.**  Home Assistant finds the device on your network, and
   with its API key adds every reading and setting as a ready-named entity, plus a device for each
   battery pack.  Without Home Assistant, the web page works on its own.
+* **Keeps the inverter's clock right.**  It sets the clock every day, and again about 5 minutes after a
+  daylight saving change, using the `timezone` in your config.  No more changing it by hand twice a
+  year.  It gets the time over your network, from the internet or a time server of your own.
 * **Carefully traced registers and limits.**  We traced each register through the inverter's own
   factory firmware and compared it with the manuals, and publish only what we rate high or very high
   confidence on that model.  The range of each number you can set is the stricter of what the manual
