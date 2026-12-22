@@ -622,7 +622,7 @@ datetime:
     #       labeled ChgFirstStartHour / ChgFirstStartMinute
     # note: Published where supports_pv_charge_priority is true: the 18kPV. See the top of this file
     id: ChgFirstStart
-    name: "PV charge priority P1 begin"
+    name: "PV charge priority P1 start"
     internal: ${not supports_pv_charge_priority}
     icon: mdi:clock-outline
     entity_category: config
@@ -682,7 +682,7 @@ datetime:
     #       labeled ChgFirstStartHour1 / ChgFirstStartMinute1
     # note: Published where supports_pv_charge_priority is true: the 18kPV. See the top of this file
     id: ChgFirstStart1
-    name: "PV charge priority P2 begin"
+    name: "PV charge priority P2 start"
     internal: ${not supports_pv_charge_priority}
     icon: mdi:clock-outline
     entity_category: config
@@ -742,7 +742,7 @@ datetime:
     #       labeled ChgFirstStartHour2 / ChgFirstStartMinute2
     # note: Published where supports_pv_charge_priority is true: the 18kPV. See the top of this file
     id: ChgFirstStart2
-    name: "PV charge priority P3 begin"
+    name: "PV charge priority P3 start"
     internal: ${not supports_pv_charge_priority}
     icon: mdi:clock-outline
     entity_category: config

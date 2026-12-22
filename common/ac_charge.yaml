@@ -139,7 +139,7 @@ number:
     # note: 6000XP: the factory accepts 38.4 V up to HR 159, at most 57.0 V (the manual says 35.4-52
     #       V)
     id: ACChgStartVolt
-    name: 'AC charge begin voltage'
+    name: 'AC charge start voltage'
     entity_category: config
     register_type: holding
     address: 158
@@ -185,7 +185,7 @@ number:
     # note: 6000XP: the factory accepts 1 % up to HR 161; 90 % is the manual's top and the default
     #       stop SOC
     id: ACChgStartSOC
-    name: 'AC charge begin SOC'
+    name: 'AC charge start SOC'
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
@@ -287,7 +287,7 @@ datetime:
     #       replaces the separate hour and minute numbers, which other configs may have labeled
     #       ACChgStartHour / ACChgStartMinute
     id: ACChgStart
-    name: "AC charge P1 begin"
+    name: "AC charge P1 start"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -347,7 +347,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACChgStartHour1 / ACChgStartMinute1
     id: ACChgStart1
-    name: "AC charge P2 begin"
+    name: "AC charge P2 start"
     icon: mdi:clock-outline
     entity_category: config
     type: time
@@ -407,7 +407,7 @@ datetime:
     #       byte); replaces the separate hour and minute numbers, which other configs may have
     #       labeled ACChgStartHour2 / ACChgStartMinute2
     id: ACChgStart2
-    name: "AC charge P3 begin"
+    name: "AC charge P3 start"
     icon: mdi:clock-outline
     entity_category: config
     type: time
