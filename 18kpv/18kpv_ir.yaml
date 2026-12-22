@@ -730,28 +730,6 @@ sensor:
     accuracy_decimals: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    # what: Power coming in from an AC-coupled PV inverter, whole W, never negative. 12000XP: the
-    #       filtered inbound part of the Smart Load port's power, non-zero only while AC Couple is
-    #       enabled and engaged (IR 77 bit 2). 18kPV: the GEN-port power (IR 123's RAM) while the
-    #       `AC couple` setting is on, zeroed below 135 W. 6000XP: as the 12000XP; its ARM filters
-    #       the positive part of the same DSP field, which its DSP sends with the opposite sign.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#18kpv
-    # note: Unsigned by construction (inbound magnitude only). Same value as IR 123 while AC couple
-    #       is enabled
-    # note: Other ESPHome projects may have labeled this Pac_couple
-    # note: Provisional user override in the analysis
-    id: Paccouple
-    name: 'AC couple power'
-    icon: mdi:solar-power-variant
-    register_type: read
-    address: 153
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
     # what: Total load power, whole W, clamped at 0: on the 12000XP, Peps (IR 24) plus the Grid-tab
     #       on-grid load, minus AC-couple inflow, filtered; on the 18kPV, one of three branches
     #       (grid, AC couple, generator), unfiltered, and the figure IR 171-173 integrate. 6000XP:
@@ -839,21 +817,3 @@ binary_sensor:
       const std::string &s = id(WarningCode).state;
       if (s.size() != 10) return {};
       return s != "0x00000000";
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Which AC source the inverter is showing on its AC-input terminal: 0 grid, 1 generator.
-    #       The whole word carries other flags (it reads `0x20` at boot on the 12000XP), so mask bit
-    #       0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a
-    #       live generator input isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#18kpv
-    # note: Other ESPHome projects may have labeled this ac_couple_enabled
-    # note: The analysis names the register (ACInputType) but not this bit, hence _b2. On the 18kPV
-    #       it is the AC couple enable itself (HR 179 bit 11, the ACCoupleEn switch), not the
-    #       12000XP's "enabled and engaged"; it gates the home screen's AC-couple block. The rest of
-    #       IR 77 is not published on the 18kPV
-    id: ACInputType_b2
-    name: "AC couple enabled"
-    icon: mdi:solar-power-variant
-    register_type: read
-    address: 77
-    bitmask: 0x0004

@@ -1,0 +1,236 @@
+# All the AC couple entities, for every model (IR 77 bit 2, IR 153, IR 233-235, HR 179 bit 11,
+# HR 220-223), folded into each model YAML by its packages: block; ids are shared across the
+# files.
+#
+# AC couple takes a grid-tie inverter's output in on the GEN / smart-load port.
+#
+# What differs between models comes from the vars: of the model YAML's ac_couple: package,
+# named <id>_<key>:
+# - <id>_internal: false publishes an entity that not every model publishes.  The default
+#   below is true: the register is read but the entity never reaches Home Assistant, so a
+#   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
+# - The ranges have no default, on purpose: a model that leaves one out fails to build
+#   instead of taking another model's.
+#
+# Expects the model YAML to define hr179_internal, the whole-register copy that the AC couple
+# switch is written from.
+#
+# Smart load, which shares the port, is in each model's _hr.yaml.  The 18kPV's IR 123, which
+# also carries the AC-coupled power, is in common_generator.yaml.
+
+defaults:
+  ACInputType_b2_internal: true
+  Eaccouple_day_internal: true
+  Eaccouple_all_internal: true
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Power coming in from an AC-coupled PV inverter, whole W, never negative. 12000XP: the
+    #       filtered inbound part of the Smart Load port's power, non-zero only while AC Couple is
+    #       enabled and engaged (IR 77 bit 2). 18kPV: the GEN-port power (IR 123's RAM) while the
+    #       `AC couple` setting is on, zeroed below 135 W. 6000XP: as the 12000XP; its ARM filters
+    #       the positive part of the same DSP field, which its DSP sends with the opposite sign.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
+    # note: Other ESPHome projects may have labeled this Pac_couple
+    # note: 18kPV: unsigned by construction (inbound magnitude only). Same value as IR 123 while
+    #       AC couple is enabled
+    # note: Provisional user override in the analysis
+    id: Paccouple
+    name: 'AC couple power'
+    icon: mdi:solar-power-variant
+    register_type: read
+    address: 153
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: 12000XP: AC-couple energy today, 0.1 kWh, the inverter's own integral of IR 153; the
+    #       same on the 6000XP. Not on the 18kPV.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
+    # note: Provisional user override in the analysis
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
+    id: Eaccouple_day
+    internal: ${Eaccouple_day_internal}
+    name: 'AC couple energy today'
+    icon: mdi:solar-power-variant
+    entity_category: diagnostic
+    register_type: read
+    address: 233
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: 12000XP: lifetime AC-couple energy, 0.1 kWh, u32 (IR 234 low word, IR 235 high), same
+    #       integral as IR 233; the same on the 6000XP. Not on the 18kPV.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
+    # note: Provisional user override in the analysis
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
+    id: Eaccouple_all
+    internal: ${Eaccouple_all_internal}
+    name: 'AC couple energy lifetime'
+    icon: mdi:solar-power-variant
+    entity_category: diagnostic
+    register_type: read
+    address: 234
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+
+binary_sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: AC Couple active. 12000XP: the HR 179 b11 AC-couple enable AND the AC-couple controller
+    #       engaged (start/end SOC or voltage limits, state gates); it gates the home-screen
+    #       AC-couple block. 18kPV: a plain copy of the HR 179 b11 enable. 6000XP: as the 12000XP; it
+    #       adds the AC-couple power page to the LCD's grid area.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#6000xp
+    # note: Other ESPHome projects may have labeled this ac_couple_enabled
+    # note: The analysis names the register (ACInputType) but not this bit, hence _b2
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it only repeats the
+    #       ACCoupleEn switch and doesn't say whether AC couple has engaged (MAPPING.md rule 4a)
+    id: ACInputType_b2
+    internal: ${ACInputType_b2_internal}
+    name: "AC couple active"
+    icon: mdi:solar-power-variant
+    register_type: read
+    address: 77
+    bitmask: 0x0004
+
+number:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: AC coupling starts when SOC is at or below this (SOC mode), 1 %, default 50 (12000XP,
+    #       6000XP). 12000XP editor 0 … min(HR 221, 101); 18kPV writes 0-100; 6000XP writes 0 to HR
+    #       221. On the 12000XP the controller acts only in Battery off-grid, unless HR 21 b15
+    #       export is on.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    # note: 6000XP: the factory accepts 0 % up to HR 221
+    id: ACCoupleStartSOC
+    name: 'AC couple begin SOC'
+    icon: mdi:solar-power-variant
+    entity_category: config
+    register_type: holding
+    address: 220
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0
+    max_value: ${ACCoupleStartSOC_max}
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: AC coupling stops when SOC is at or above this, 1 %, default 90 (12000XP, 6000XP; 6000XP
+    #       writes HR 220-101). On the 18kPV the default is 255 and writes are 101-255; whether that
+    #       means "off" is not settled.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    # note: 18kPV: factory default 255; writes must lie above the begin SOC (101-255 with the
+    #       default begin of 100)
+    # note: 6000XP: the factory accepts HR 220 up to 101 %, the manual's top; what 101 means isn't
+    #       traced
+    id: ACCoupleEndSOC
+    name: 'AC couple end SOC'
+    icon: mdi:solar-power-variant
+    entity_category: config
+    register_type: holding
+    address: 221
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0
+    max_value: ${ACCoupleEndSOC_max}
+    step: 1
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: AC coupling starts when battery voltage is at or below this (Volt mode), 0.1 V, default
+    #       50.0 V. 12000XP editor 40.0 V … min(HR 223, 59.0 V); 18kPV writes 40.0-59.5 V; 6000XP
+    #       writes 40.0 V to HR 223.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    # note: 6000XP: the factory accepts 40.0 V up to HR 223
+    id: ACCoupleStartVolt
+    name: 'AC couple begin voltage'
+    icon: mdi:solar-power-variant
+    entity_category: config
+    register_type: holding
+    address: 222
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 40
+    max_value: ${ACCoupleStartVolt_max}
+    step: 0.1
+    multiply: 10
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: AC coupling stops when battery voltage is at or above this, 0.1 V, default 54.0 V
+    #       (12000XP, 6000XP; 6000XP writes HR 222 to 59.0 V). The 18kPV accepts 61.5-80.0 V, above
+    #       the other models' range; why is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    # note: 18kPV: writes must lie above the begin voltage
+    # note: 6000XP: the factory accepts HR 222 up to 59.0 V
+    id: ACCoupleEndVolt
+    name: 'AC couple end voltage'
+    icon: mdi:solar-power-variant
+    entity_category: config
+    register_type: holding
+    address: 223
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: ${ACCoupleEndVolt_min}
+    max_value: ${ACCoupleEndVolt_max}
+    step: 0.1
+    multiply: 10
+
+switch:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: AC-couple enable for a grid-tie inverter on the GEN/smart-load port; on the 12000XP it
+    #       turns on the AC-couple controller (IR 77 b2, IR 153). Can't be set together with b13
+    #       (write refused, exception 3).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
+    # note: Other ESPHome projects may have labeled this FunctionEn2_ACCoupling
+    # note: The factory refuses a write with both AC couple (bit 11) and Smart load (bit 13) on; the
+    #       re-read shows the value it kept
+    id: ACCoupleEn
+    name: "AC couple"
+    icon: mdi:solar-power-variant
+    entity_category: config
+    register_type: holding
+    address: 179
+    bitmask: 0x0800
+    write_lambda: |-
+      // HR 179 packs other settings: read-modify-write via hr179_internal.
+      if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0800) | (x ? 0x0800 : 0);
+      item->write_single_register(item->write_address(), word);
+      id(hr179_internal).publish_state(word);
+      return {};

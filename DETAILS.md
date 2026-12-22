@@ -114,7 +114,8 @@ Each model has its own directory, with its config split in three so no one file 
 The files the models share are in `common/`.  `12000xp/12000xp.yaml` is the
 one you build; its `packages:` block folds in the other two, plus the shared `common/common.yaml`,
 `common/common_generator.yaml`, `common/common_grid.yaml`, `common/common_eps.yaml`, `common/common_pv.yaml`,
-`common/common_ac_charge.yaml`, `common/common_ac_first.yaml`, `common/common_battery.yaml` and
+`common/common_ac_charge.yaml`, `common/common_ac_couple.yaml`, `common/common_ac_first.yaml`,
+`common/common_battery.yaml` and
 `common/m5stack-atom-tail485.yaml`:
 
 * `12000xp/12000xp_ir.yaml`: the input-register (telemetry) entities on `inverter_1`, and the
@@ -140,6 +141,9 @@ one you build; its `packages:` block folds in the other two, plus the shared `co
 * `common/common_ac_charge.yaml`, shared by every model: the settings for charging the battery from the
   grid.  The `ac_charge:` package works like `generator:`.  *AC charge based on* and the 18kPV's *AC charge
   according to SOC or voltage* differ too much and are in the model's own `_hr.yaml`.
+* `common/common_ac_couple.yaml`, shared by every model: the AC couple readings and settings.  The
+  `ac_couple:` package works like `generator:`.  *AC couple active* (IR 77 bit 2) means enabled and
+  engaged, on the 12000XP and 6000XP.  It's hidden on the 18kPV, where it only repeats the *AC couple* switch.
 * `common/common_ac_first.yaml`, shared by the 12000XP and 6000XP: the three AC First windows (HR 152-157)
   and *AC first window active* (IR 126 bit 8).  The 18kPV has no AC First, so `18kpv.yaml` leaves it out.
 * `common/common_battery.yaml`, shared by every model: the battery readings and settings.  The `battery:`

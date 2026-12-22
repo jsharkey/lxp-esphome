@@ -606,62 +606,6 @@ sensor:
     filters: [{multiply: 0.1}]
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    # what: Power coming in from an AC-coupled PV inverter, whole W, never negative. 12000XP: the
-    #       filtered inbound part of the Smart Load port's power, non-zero only while AC Couple is
-    #       enabled and engaged (IR 77 bit 2). 18kPV: the GEN-port power (IR 123's RAM) while the
-    #       `AC couple` setting is on, zeroed below 135 W. 6000XP: as the 12000XP; its ARM filters
-    #       the positive part of the same DSP field, which its DSP sends with the opposite sign.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
-    # note: Other ESPHome projects may have labeled this Pac_couple
-    # note: Provisional user override in the analysis
-    id: Paccouple
-    name: 'AC couple power'
-    icon: mdi:solar-power-variant
-    register_type: read
-    address: 153
-    value_type: U_WORD
-    unit_of_measurement: 'W'
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: 12000XP: AC-couple energy today, 0.1 kWh, the inverter's own integral of IR 153; the
-    #       same on the 6000XP. Not on the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
-    # note: Provisional user override in the analysis
-    id: Eaccouple_day
-    name: 'AC couple energy today'
-    icon: mdi:solar-power-variant
-    entity_category: diagnostic
-    register_type: read
-    address: 233
-    value_type: U_WORD
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: 12000XP: lifetime AC-couple energy, 0.1 kWh, u32 (IR 234 low word, IR 235 high), same
-    #       integral as IR 233; the same on the 6000XP. Not on the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
-    # note: Provisional user override in the analysis
-    id: Eaccouple_all
-    name: 'AC couple energy lifetime'
-    icon: mdi:solar-power-variant
-    entity_category: diagnostic
-    register_type: read
-    address: 234
-    value_type: U_DWORD_R
-    unit_of_measurement: 'kWh'
-    device_class: energy
-    state_class: total_increasing
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
     # what: Negative-half DC bus voltage, 0.1 V raw (the HMI's `VbusN` row reads the same RAM).
     #       Served by the 12000XP and 6000XP only; the 18kPV refuses IR 500-4999.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR521_598-extended-block.md
@@ -707,20 +651,3 @@ binary_sensor:
       const std::string &s = id(WarningCode).state;
       if (s.size() != 10) return {};
       return s != "0x00000000";
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Which AC source the inverter is showing on its AC-input terminal: 0 grid, 1 generator.
-    #       The whole word carries other flags (it reads `0x20` at boot on the 12000XP), so mask bit
-    #       0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a
-    #       live generator input isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md
-    # note: Other ESPHome projects may have labeled this ac_couple_enabled
-    # note: The analysis names the register (ACInputType) but not this bit, hence _b2. Set while HR
-    #       179 bit 11 (AC couple) is on and the controller has engaged; it gates the home screen's
-    #       AC-couple block
-    id: ACInputType_b2
-    name: "AC couple active"
-    icon: mdi:solar-power-variant
-    register_type: read
-    address: 77
-    bitmask: 0x0004
