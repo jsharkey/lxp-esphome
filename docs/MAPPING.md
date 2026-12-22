@@ -304,8 +304,8 @@ Neither do `datetime` entities (rule 14).
      don't say what the words hold to a Home Assistant user.
    - **Values the battery's BMS reports are named *Battery …*** (owner
      decision, 2026-12), whatever the screen calls them: the IR 81-106 block,
-     *Battery charge current maximum* (IR 81 `MaxChgCurr`), *Battery maximum
-     discharge current* (IR 82), *Battery charge voltage reference* (IR 83),
+     *Battery charge current maximum* (IR 81 `MaxChgCurr`), *Battery
+     discharge current maximum* (IR 82), *Battery charge voltage reference* (IR 83),
      *Battery discharge end voltage* (IR 84), *Battery current* (IR 98
      `BatCurrent_BMS`), *Battery cell voltage maximum* (IR 101) and so on. Not
      *BMS …*: Home Assistant users know the battery, not its BMS. It also keeps
