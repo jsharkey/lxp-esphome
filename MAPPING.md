@@ -852,6 +852,8 @@ rating across high. For that commit, compare ratings and units, not text.
 
 ### Settled since the first draft
 
+- **Second serial number removed** (2026-12, owner decision): IR 115-119 is the
+  same RAM as the HR 2-6 *Serial number*, so it left all three models.
 - **Export settings removed from the 12000XP** (2026-12, user override): HR 21
   bit 15 *Export to grid* and HR 103 *Export to grid limit* are rated low by
   user override on the 12000XP and 6000XP, and so is HR 110 bit 10 (hybrid

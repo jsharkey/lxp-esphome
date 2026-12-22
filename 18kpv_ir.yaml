@@ -255,27 +255,6 @@ text_sensor:
       char buf[8];
       snprintf(buf, sizeof(buf), "0x%04X", (unsigned) strtoul(x.substr(0, 4).c_str(), nullptr, 16));
       return {std::string(buf)};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Read-only copy of the 10-character inverter serial number, the same bytes as HR 2-6: 2
-    #       ASCII characters per register, low byte first (IR 115 = SN[0] \| SN[1]<<8 … IR 119 =
-    #       SN[8] \| SN[9]<<8).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR068_139-reserved-gaps.md#18kpv
-    # note: Same RAM as the HR 2-6 serial number (SN), so it is disabled by default
-    id: SN_IR
-    name: "Serial number (IR 115-119)"
-    icon: mdi:identifier
-    entity_category: diagnostic
-    disabled_by_default: true
-    register_type: read
-    address: 115
-    response_size: 10
-    raw_encode: NONE
-    lambda: |-
-      // Two ASCII characters per register, low byte first (as SN).
-      std::string s = x;
-      for (size_t i = 0; i + 1 < s.size(); i += 2) std::swap(s[i], s[i + 1]);
-      return s;
   - platform: template
     # what: Parallel role status. 18kPV: 1 master / 2 slave from the configured role. 12000XP and
     #       6000XP: a master reports its HR 112 system type (0, 1 or 3) and any other role reports
