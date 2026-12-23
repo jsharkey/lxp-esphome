@@ -41,6 +41,7 @@ substitutions:
   friendly_name: 6000XP
 
   supports_ac_first: true
+  supports_grid_protection: false
 
   # Battery (../common/battery.yaml).
   BatteryCapacity_internal: false

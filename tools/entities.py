@@ -167,7 +167,7 @@ def check():
 def tidy(value):
     """Drop what makes no difference to the firmware: indentation in lambdas, and empty settings."""
     if isinstance(value, dict):
-        return {k: tidy(v) for k, v in value.items() if v not in (None, "")}
+        return {k: tidy(v) for k, v in value.items() if v not in (None, "") and (k, v) != ("internal", False)}
     if isinstance(value, list):
         return [tidy(v) for v in value]
     if isinstance(value, str):

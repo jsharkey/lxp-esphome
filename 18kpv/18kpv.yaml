@@ -44,6 +44,7 @@ substitutions:
 
   # The 18kPV has no AC First windows, so ac_first.yaml is left out.
   supports_ac_first: false
+  supports_grid_protection: true
 
   # Battery (../common/battery.yaml).
   PtoUserStartdischg_internal: false
@@ -84,41 +85,8 @@ substitutions:
   Ptogrid_internal: false
   Etogrid_day_internal: false
   Etogrid_all_internal: false
-  ConnectTime_internal: false
-  ReconnectTime_internal: false
-  GridVoltConnLow_internal: false
-  GridVoltConnHigh_internal: false
-  GridFreqConnLow_internal: false
-  GridFreqConnHigh_internal: false
-  GridVoltLimit1Low_internal: false
-  GridVoltLimit1LowTime_internal: false
-  GridVoltLimit1High_internal: false
-  GridVoltLimit1HighTime_internal: false
-  GridVoltLimit2Low_internal: false
-  GridVoltLimit2LowTime_internal: false
-  GridVoltLimit2High_internal: false
-  GridVoltLimit2HighTime_internal: false
-  GridVoltLimit3Low_internal: false
-  GridVoltLimit3LowTime_internal: false
-  GridVoltLimit3High_internal: false
-  GridVoltLimit3HighTime_internal: false
-  GridVoltMovAvgHigh_internal: false
-  GridFreqLimit1Low_internal: false
-  GridFreqLimit1LowTime_internal: false
-  GridFreqLimit1High_internal: false
-  GridFreqLimit1HighTime_internal: false
-  GridFreqLimit2Low_internal: false
-  GridFreqLimit2LowTime_internal: false
-  GridFreqLimit2High_internal: false
-  GridFreqLimit2HighTime_internal: false
-  GridFreqLimit3Low_internal: false
-  GridFreqLimit3LowTime_internal: false
-  GridFreqLimit3High_internal: false
-  GridFreqLimit3HighTime_internal: false
   MaxBackFlow_internal: false
   AFCIPollEn_internal: false
-  GridType_internal: false
-  GridRegulation_internal: false
   FuncEn_FeedInGridEn_internal: false
   FunctionEn1_ubFastZeroExport_internal: false
   RunWithoutGrid_internal: false

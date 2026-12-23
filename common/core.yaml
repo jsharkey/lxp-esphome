@@ -42,6 +42,8 @@ packages:
   smart_load: !include smart_load.yaml
   # Only the models that have AC First windows (MAPPING.md rule 4a).
   ac_first: !include {file: ac_first.yaml, condition: "${supports_ac_first}"}
+  # Only the models that take the settings.
+  grid_protection: !include {file: grid_protection.yaml, condition: "${supports_grid_protection}"}
   webui: !include {file: webui.yaml, condition: "${web_interface}"}
 
 esphome:

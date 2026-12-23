@@ -1,0 +1,1121 @@
+# Grid protection: when the inverter connects to the grid and trips off it (HR 23-53), the grid it is
+# set for (HR 203, 205) and the limits on its output (HR 59-62).  core.yaml includes it on the models
+# that set supports_grid_protection: true, the 18kPV; ids are shared across the files.
+#
+# The 12000XP and 6000XP leave it out.  They don't use most of these registers, and their connect delays
+# (HR 23-24) are hidden by user override: the note on each entity says why.
+#
+# The nominal frequency (HR 91) is EPSFreqSet in eps.yaml: on the 18kPV it is the rated grid frequency too.
+
+number:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Grid connect delay, in whole seconds: how long the grid must sit inside the connect
+    #       window (HR 25-28) before the inverter first connects. The 12000XP and 6000XP store it in
+    #       one byte (1-255 s; 12000XP default 30, a stored 0 becomes 30 at load); the 18kPV takes
+    #       0-600 s.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: The factory refuses anything above 600 s
+    # note: Published on the 18kPV. Left out on the 12000XP, where nothing uses it, and on the
+    #       6000XP by user override (evidence alone: high): the ccaa-xx12xx release ignores it, and
+    #       the newer ccaa-xx15xx uses it only with grid selector (HR 0 bits 0-4) 3 or 4
+    id: ConnectTime
+    name: 'Grid connect delay'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 23
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 30  # manual says 30, firmware enforces 0
+    max_value: 600  # manual says 600, firmware enforces 600
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Reconnect delay, in whole seconds: how long the inverter waits after a grid trip before
+    #       reconnecting. 12000XP and 6000XP: one byte, 1-255 s (default 60); 18kPV: 0-3600 s (the
+    #       Lux manual's 1-600 is narrower than the firmware).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Published on the 18kPV. Left out on the 12000XP, where nothing uses it, and on the
+    #       6000XP by user override (evidence alone: high): the ccaa-xx12xx release ignores it, and
+    #       the newer ccaa-xx15xx uses it only with grid selector (HR 0 bits 0-4) 3 or 4
+    id: ReconnectTime
+    name: 'Grid reconnect delay'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 24
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 600  # manual says 600, firmware enforces 3600
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Low limit (0.1 V) of the voltage window the grid must sit in before the inverter
+    #       connects (with HR 26-28 and the HR 23 delay). Writes: 0-2299 on all three models (the
+    #       18kPV's with the defaults loaded).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
+    #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
+    #       this range
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltConnLow
+    name: 'Grid connect voltage low'
+    icon: mdi:transmission-tower
+    entity_category: config
+    register_type: holding
+    address: 25
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 229.9  # manual silent, firmware enforces 229.9
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: High limit (0.1 V) of the grid-connect voltage window. Writes: 12000XP 2301-2999, 6000XP
+    #       2301-2999, 18kPV 2301-3200.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
+    #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
+    #       this range
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltConnHigh
+    name: 'Grid connect voltage high'
+    icon: mdi:transmission-tower
+    entity_category: config
+    register_type: holding
+    address: 26
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Low limit (0.01 Hz) of the grid-connect frequency window. Writes: 12000XP and 6000XP
+    #       4501-5999, 18kPV 4500-5999. On the 12000XP a real unit runs on a 60 Hz grid outside its
+    #       (50 Hz default) frequency limits, so there these frequency settings show no effect.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
+    #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
+    #       this range
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridFreqConnLow
+    name: 'Grid connect frequency low'
+    icon: mdi:transmission-tower
+    entity_category: config
+    register_type: holding
+    address: 27
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    mode: box
+    min_value: 45  # manual silent, firmware enforces 45
+    max_value: 59.99  # manual silent, firmware enforces 59.99
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: High limit (0.01 Hz) of the grid-connect frequency window. Writes: 12000XP and 6000XP
+    #       5001-6499, 18kPV 5001-6700. On the 12000XP a real unit runs on a 60 Hz grid outside its
+    #       (50 Hz default) frequency limits, so there these frequency settings show no effect.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
+    #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
+    #       this range
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridFreqConnHigh
+    name: 'Grid connect frequency high'
+    icon: mdi:transmission-tower
+    entity_category: config
+    register_type: holding
+    address: 28
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    mode: box
+    min_value: 50.01  # manual silent, firmware enforces 50.01
+    max_value: 67  # manual silent, firmware enforces 67
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Level-1 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
+    #       12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and
+    #       6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
+    #       the factory refuses a write that breaks the order.
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltLimit1Low
+    name: 'Grid trip under-voltage 1 (LV1)'
+    icon: mdi:transmission-tower-off
+    entity_category: config
+    register_type: holding
+    address: 29
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 229.9  # manual silent, firmware enforces 229.9
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the grid must stay below the level-1 under-voltage point before the inverter
+    #       trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator
+    #       default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's
+    #       "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV
+    #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
+    #       presets were authored (see [Trip-time
+    #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltLimit1LowTime
+    name: 'Grid trip under-voltage 1 time (LV1)'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 31
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Level-1 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
+    #       12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and
+    #       6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
+    #       the factory refuses a write that breaks the order.
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltLimit1High
+    name: 'Grid trip over-voltage 1 (HV1)'
+    icon: mdi:transmission-tower-off
+    entity_category: config
+    register_type: holding
+    address: 30
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the grid must stay above the level-1 over-voltage point before the inverter
+    #       trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator
+    #       default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's
+    #       "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV
+    #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
+    #       presets were authored (see [Trip-time
+    #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltLimit1HighTime
+    name: 'Grid trip over-voltage 1 time (HV1)'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 32
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Level-2 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
+    #       12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and
+    #       6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
+    #       the factory refuses a write that breaks the order.
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltLimit2Low
+    name: 'Grid trip under-voltage 2 (LV2)'
+    icon: mdi:transmission-tower-off
+    entity_category: config
+    register_type: holding
+    address: 33
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 229.9  # manual silent, firmware enforces 229.9
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the grid must stay below the level-2 under-voltage point before the inverter
+    #       trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator
+    #       default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's
+    #       "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV
+    #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
+    #       presets were authored (see [Trip-time
+    #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltLimit2LowTime
+    name: 'Grid trip under-voltage 2 time (LV2)'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 35
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Level-2 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
+    #       12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and
+    #       6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
+    #       the factory refuses a write that breaks the order.
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltLimit2High
+    name: 'Grid trip over-voltage 2 (HV2)'
+    icon: mdi:transmission-tower-off
+    entity_category: config
+    register_type: holding
+    address: 34
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the grid must stay above the level-2 over-voltage point before the inverter
+    #       trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator
+    #       default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's
+    #       "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV
+    #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
+    #       presets were authored (see [Trip-time
+    #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltLimit2HighTime
+    name: 'Grid trip over-voltage 2 time (HV2)'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 36
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Level-3 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
+    #       12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and
+    #       6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
+    #       the factory refuses a write that breaks the order.
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltLimit3Low
+    name: 'Grid trip under-voltage 3 (LV3)'
+    icon: mdi:transmission-tower-off
+    entity_category: config
+    register_type: holding
+    address: 37
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 229.9  # manual silent, firmware enforces 229.9
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the grid must stay below the level-3 under-voltage point before the inverter
+    #       trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator
+    #       default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's
+    #       "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV
+    #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
+    #       presets were authored (see [Trip-time
+    #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltLimit3LowTime
+    name: 'Grid trip under-voltage 3 time (LV3)'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 39
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Level-3 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
+    #       12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and
+    #       6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
+    #       the factory refuses a write that breaks the order.
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltLimit3High
+    name: 'Grid trip over-voltage 3 (HV3)'
+    icon: mdi:transmission-tower-off
+    entity_category: config
+    register_type: holding
+    address: 38
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the grid must stay above the level-3 over-voltage point before the inverter
+    #       trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator
+    #       default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's
+    #       "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV
+    #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
+    #       presets were authored (see [Trip-time
+    #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridVoltLimit3HighTime
+    name: 'Grid trip over-voltage 3 time (HV3)'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 40
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Over-voltage trip point (0.1 V) on a sliding average of the grid voltage, by the Modbus
+    #       PDF (the averaging is not traced). 18kPV only: writes 2301-3200, default 2600; the
+    #       12000XP and 6000XP serve constant 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Over-voltage trip point on a sliding average of the grid voltage (Modbus PDF meaning;
+    #       the averaging isn't traced). The 12000XP serves this register as a constant 0
+    # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
+    #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
+    #       this range
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, which don't serve it (they
+    #       read 0)
+    id: GridVoltMovAvgHigh
+    name: 'Grid trip over-voltage, moving average'
+    icon: mdi:transmission-tower-off
+    entity_category: config
+    register_type: holding
+    address: 41
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 230.1  # manual silent, firmware enforces 230.1
+    max_value: 320  # manual silent, firmware enforces 320
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Level-1 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the
+    #       12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 4501-5999 on the 12000XP
+    #       and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs
+    #       on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency
+    #       settings show no effect.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
+    #       the factory refuses a write that breaks the order.
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridFreqLimit1Low
+    name: 'Grid trip under-frequency 1 (LF1)'
+    icon: mdi:transmission-tower-off
+    entity_category: config
+    register_type: holding
+    address: 42
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    mode: box
+    min_value: 45  # manual silent, firmware enforces 45
+    max_value: 59.99  # manual silent, firmware enforces 59.99
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the grid must stay below the level-1 under-frequency point before the inverter
+    #       trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator
+    #       default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's
+    #       "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV
+    #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
+    #       presets were authored (see [Trip-time
+    #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridFreqLimit1LowTime
+    name: 'Grid trip under-frequency 1 time (LF1)'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 44
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Level-1 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the
+    #       12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 5001-6499 on the 12000XP
+    #       and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit
+    #       runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these
+    #       frequency settings show no effect.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
+    #       the factory refuses a write that breaks the order.
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridFreqLimit1High
+    name: 'Grid trip over-frequency 1 (HF1)'
+    icon: mdi:transmission-tower-off
+    entity_category: config
+    register_type: holding
+    address: 43
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    mode: box
+    min_value: 50.01  # manual silent, firmware enforces 50.01
+    max_value: 67  # manual silent, firmware enforces 67
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the grid must stay above the level-1 over-frequency point before the inverter
+    #       trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator
+    #       default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's
+    #       "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV
+    #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
+    #       presets were authored (see [Trip-time
+    #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridFreqLimit1HighTime
+    name: 'Grid trip over-frequency 1 time (HF1)'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 45
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Level-2 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the
+    #       12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 4501-5999 on the 12000XP
+    #       and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs
+    #       on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency
+    #       settings show no effect.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
+    #       the factory refuses a write that breaks the order.
+    # note: Published on the 18kPV. Left out on the 12000XP, where nothing in the firmware was found
+    #       to use it, and on the 6000XP, where it is rated medium
+    id: GridFreqLimit2Low
+    name: 'Grid trip under-frequency 2 (LF2)'
+    icon: mdi:transmission-tower-off
+    entity_category: config
+    register_type: holding
+    address: 46
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    mode: box
+    min_value: 45  # manual silent, firmware enforces 45
+    max_value: 59.99  # manual silent, firmware enforces 59.99
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the grid must stay below the level-2 under-frequency point before the inverter
+    #       trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator
+    #       default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's
+    #       "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV
+    #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
+    #       presets were authored (see [Trip-time
+    #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridFreqLimit2LowTime
+    name: 'Grid trip under-frequency 2 time (LF2)'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 48
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Level-2 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the
+    #       12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 5001-6499 on the 12000XP
+    #       and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit
+    #       runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these
+    #       frequency settings show no effect.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
+    #       the factory refuses a write that breaks the order.
+    # note: Published on the 18kPV. Left out on the 12000XP, where nothing in the firmware was found
+    #       to use it, and on the 6000XP, where it is rated medium
+    id: GridFreqLimit2High
+    name: 'Grid trip over-frequency 2 (HF2)'
+    icon: mdi:transmission-tower-off
+    entity_category: config
+    register_type: holding
+    address: 47
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    mode: box
+    min_value: 50.01  # manual silent, firmware enforces 50.01
+    max_value: 67  # manual silent, firmware enforces 67
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the grid must stay above the level-2 over-frequency point before the inverter
+    #       trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator
+    #       default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's
+    #       "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV
+    #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
+    #       presets were authored (see [Trip-time
+    #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridFreqLimit2HighTime
+    name: 'Grid trip over-frequency 2 time (HF2)'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 49
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Level-3 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the
+    #       12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 4501-5999 on the 12000XP
+    #       and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs
+    #       on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency
+    #       settings show no effect.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
+    #       the factory refuses a write that breaks the order.
+    # note: Published on the 18kPV. Left out on the 12000XP, where nothing in the firmware was found
+    #       to use it, and on the 6000XP, where it is rated medium
+    id: GridFreqLimit3Low
+    name: 'Grid trip under-frequency 3 (LF3)'
+    icon: mdi:transmission-tower-off
+    entity_category: config
+    register_type: holding
+    address: 50
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    mode: box
+    min_value: 45  # manual silent, firmware enforces 45
+    max_value: 59.99  # manual silent, firmware enforces 59.99
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the grid must stay below the level-3 under-frequency point before the inverter
+    #       trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator
+    #       default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's
+    #       "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV
+    #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
+    #       presets were authored (see [Trip-time
+    #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridFreqLimit3LowTime
+    name: 'Grid trip under-frequency 3 time (LF3)'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 52
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Level-3 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the
+    #       12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 5001-6499 on the 12000XP
+    #       and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit
+    #       runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these
+    #       frequency settings show no effect.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
+    #       the factory refuses a write that breaks the order.
+    # note: Published on the 18kPV. Left out on the 12000XP, where nothing in the firmware was found
+    #       to use it, and on the 6000XP, where it is rated medium
+    id: GridFreqLimit3High
+    name: 'Grid trip over-frequency 3 (HF3)'
+    icon: mdi:transmission-tower-off
+    entity_category: config
+    register_type: holding
+    address: 51
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    mode: box
+    min_value: 50.01  # manual silent, firmware enforces 50.01
+    max_value: 67  # manual silent, firmware enforces 67
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the grid must stay above the level-3 over-frequency point before the inverter
+    #       trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator
+    #       default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's
+    #       "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV
+    #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
+    #       presets were authored (see [Trip-time
+    #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, where nothing in the
+    #       firmware was found to use it
+    id: GridFreqLimit3HighTime
+    name: 'Grid trip over-frequency 3 time (HF3)'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 53
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    device_class: duration
+    mode: box
+    min_value: 0.01  # manual silent, firmware enforces 0.01
+    max_value: 655.35  # manual silent, firmware enforces 655.35
+    step: 0.01
+    multiply: 100
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 100));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Cap on the inverter's active output power, in whole % of rated (0-100, default 100; a
+    #       stored value above 100 loads as 100 on the 12000XP).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Cap on the active output power, in % of rated
+    id: ActivePowerPercentCMD
+    name: 'Inverter active power limit'
+    icon: mdi:percent
+    entity_category: config
+    register_type: holding
+    address: 60
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 100  # manual says 100, firmware enforces 100
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Reactive-power setpoint in whole % (Lux: of nameplate apparent power). Writes: 12000XP
+    #       and 6000XP 0-60 (12000XP default 0), 18kPV 0-80.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
+    #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
+    #       this range
+    id: ReactivePowerPercentCMD
+    name: 'Inverter reactive power setpoint'
+    icon: mdi:percent
+    entity_category: config
+    register_type: holding
+    address: 61
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 60  # manual says 60, firmware enforces 80
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Power-factor setpoint at 0.001: 750-1000 one way, 1750-2000 the other (the Modbus PDF
+    #       says under- / over-excited). The 12000XP and 6000XP accept both bands; the 18kPV took
+    #       750-1000 with its defaults loaded. Default 1000 (PF 1.000).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    # note: Power-factor setpoint, 0.001 per count. Only 750-1000 is proven on the 18kPV; the Modbus
+    #       PDF's second band (1750-2000, the other excitation) isn't, so it's left out
+    # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
+    #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
+    #       this range
+    id: PFCMD
+    name: 'Inverter power factor setpoint'
+    icon: mdi:angle-acute
+    entity_category: config
+    register_type: holding
+    address: 62
+    value_type: U_WORD
+    device_class: power_factor
+    mode: box
+    min_value: 0.75  # manual says 0.75, firmware enforces 0.75
+    max_value: 1  # manual says 1, firmware enforces 1
+    step: 0.001
+    multiply: 1000
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 1000));
+      item->publish_state(x);
+      return {};
+
+select:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: 18kPV only: grid type enum, 0 240V/120V, 1 208V/120V, 2 240V, 3 230V, 4 200V/100V.
+    #       Writes gated by HR 1 bit 3 (set → 0-1, clear → 3-4; 2 never accepted); writing 0 also
+    #       sets HR 90 EPS voltage to 240.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#18kpv
+    # note: Writes depend on factory flag HR 1 bit 3: set accepts 0-1, clear accepts 3-4; 2 is never
+    #       accepted. Writing 0 also sets HR 90 = 240.
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, which don't serve it (they
+    #       read 0)
+    id: GridType
+    name: 'Grid nominal voltage'
+    icon: mdi:transmission-tower
+    entity_category: config
+    address: 205
+    value_type: U_WORD
+    optionsmap:
+      '240/120 V': 0
+      '208/120 V': 1
+      '240 V': 2
+      '230 V': 3
+      '200/100 V': 4
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: 18kPV only: the grid safety standard, an enum 0-31 (0 `UL1741&IEEE1547`, 1 `HECO`, 2
+    #       `USA(rule21)`, … 31 `Regulation6`). Writes are gated by HR 1 bit 3: set → only 0, 1, 2,
+    #       5, 6; clear → 3, 4, 7-31.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#18kpv
+    # note: Writes depend on factory flag HR 1 bit 3: set (US hardware) accepts only 0, 1, 2, 5, 6;
+    #       clear accepts 3, 4, 7-31.
+    # note: The option names are ours (owner decision 2026-12): the firmware's, spelled out, with
+    #       the place added where that helps
+    # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, which don't serve it (they
+    #       read 0)
+    id: GridRegulation
+    name: 'Grid regulation profile'
+    icon: mdi:transmission-tower
+    entity_category: config
+    address: 203
+    value_type: U_WORD
+    optionsmap:
+      'UL 1741 & IEEE 1547': 0
+      'HECO (Hawaii)': 1
+      'California Rule 21': 2
+      'South Africa': 3
+      'General': 4
+      'LUMA (Puerto Rico)': 5
+      'KIUC (Kauai)': 6
+      'VDE 0126': 7
+      'AS 4777 (Australia)': 8
+      'New Zealand': 9
+      'CGC (China)': 10
+      'G99 (UK)': 11
+      'G98 (UK)': 12
+      'VDE-AR-N 4105 (Germany)': 13
+      'CEI 0-21 (Italy)': 14
+      'EN 50438': 15
+      'EN 50438 (Finland)': 16
+      'Japan': 17
+      'PEA (Thailand)': 18
+      'MEA (Thailand)': 19
+      'EN 50438 (Ireland)': 20
+      'Czech Republic': 21
+      'Barbados': 22
+      'CEI 0-21 Areti (Italy)': 23
+      'EN 50549': 24
+      'Denmark': 25
+      'Regulation 1': 26
+      'Regulation 2': 27
+      'Regulation 3': 28
+      'Regulation 4': 29
+      'Regulation 5': 30
+      'Regulation 6': 31
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Selects how reactive power is commanded: 0 unity PF, 1 fixed PF, 2 default PF curve, 3
+    #       custom PF curve, 4/5 capacitive/inductive reactive %, 6 Q(V) curve, 7 Q(V) dynamic
+    #       (Modbus PDF meanings; no screen renders them). The 18kPV DSP acts on all of them but 3,
+    #       which it ignores. The 12000XP and 6000XP accept 0-6 (the 12000XP resets a stored 7 to
+    #       0); the 18kPV accepts 0-7. Default 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#hr-59-on-the-18kpv-what-the-dsp-does-with-each-mode
+    # note: The options are ours, named for what the 18kPV DSP was traced doing with each value.
+    #       Fixed power factor uses HR 62, and the capacitive and inductive modes use HR 61. The
+    #       watt-var curve follows output power, and the volt-var curve follows grid voltage
+    # note: Dynamic volt-var follows a moving average of the grid voltage, and does nothing unless
+    #       HR 1 bit 3 (US hardware) is set
+    # note: Value 3 (custom PF curve) has no option: the DSP has no code for it and holds the last
+    #       reactive power command. An inverter set to 3 shows nothing here
+    id: ReactivePowerCMDType
+    name: 'Inverter reactive power mode'
+    icon: mdi:sine-wave
+    entity_category: config
+    address: 59
+    value_type: U_WORD
+    optionsmap:
+      'Unity power factor': 0
+      'Fixed power factor': 1
+      'Watt-var curve': 2
+      'Capacitive reactive power': 4
+      'Inductive reactive power': 5
+      'Volt-var curve': 6
+      'Dynamic volt-var curve': 7
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};

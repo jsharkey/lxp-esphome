@@ -40,6 +40,7 @@ substitutions:
   friendly_name: 12000XP
 
   supports_ac_first: true
+  supports_grid_protection: false
 
   # Battery (../common/battery.yaml).
   BatStatus_INV_internal: false
