@@ -521,9 +521,9 @@ select:
     # note: 12000XP: factory also accepts 1, 2, 5-7 but they are meaningless and reset to 4 at boot.
     # note: 6000XP: options in the words the 12000XP uses; the LCD's setting 02 shows dc, P and S.
     #       The factory also accepts 1 and 2, which the LCD shows blank
-    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where the 0-7 list is only
-    #       medium: its manual never lists the options. The numbers mean different wiring there, so
-    #       it has its own options
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated very
+    #       high but waits for the owner (docs/UNPUBLISHED.md). The numbers mean different wiring
+    #       there, so it has its own options
     id: PVInputModel
     name: 'PV input mode'
     internal: ${PVInputModel_internal}

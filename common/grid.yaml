@@ -253,8 +253,8 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: ACInputType_human shows it as Grid / Generator
-    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where the bit is rated
-    #       medium
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated
+    #       high but waits for the owner (docs/UNPUBLISHED.md)
     id: ACInputType
     name: "AC input source (raw)"
     internal: ${ACInputType_internal}
@@ -323,8 +323,8 @@ text_sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: Other ESPHome projects may have labeled this ac_input_type
     # note: 6000XP: its LCD shows the source as an icon, GRIDA (utility) or GRIDB (generator)
-    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where the bit is rated
-    #       medium
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated
+    #       high but waits for the owner (docs/UNPUBLISHED.md)
     id: ACInputType_human
     name: "AC input source"
     internal: ${ACInputType_human_internal}
@@ -1337,8 +1337,8 @@ number:
     #       999.0 kW once parallel (HR 112 not 0; setting HR 112 to parallel also sets this to
     #       999.0)
     # note: 6000XP: range 0-8.0 kW: the write limit is a runtime maximum that boot sets to 8.0 kW
-    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where no scale is
-    #       traced
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated
+    #       high but waits for the owner (docs/UNPUBLISHED.md)
     # note: 6000XP: Published by user override (high): its panel shows it (setting 35), but its manual
     #       doesn't describe it
     id: MaxGridInputPower
@@ -1375,7 +1375,8 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
     # note: Other ESPHome projects may have labeled this ct_clamp_offset
     # note: Positive = import
-    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated medium
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated high but
+    #       waits for the owner (docs/UNPUBLISHED.md)
     id: wCT_PowerOffset
     name: 'CT power offset'
     icon: mdi:current-ac

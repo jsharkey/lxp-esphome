@@ -1025,7 +1025,7 @@ Neither do `datetime` entities (rule 14).
 
 The YAMLs were last brought in line with lxp-firmware `main` at:
 
-    analysis-base: f143a3f
+    analysis-base: 10ce754
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 If later commits are applied out of turn, list them on an `ahead of base:` line
@@ -1052,6 +1052,9 @@ overrides).
 In `fields.md`, a unit, scale or decimals that differs by model reads
 `%; 18kPV: kW`: the 12000XP's value, then each model that differs.
 
+Fields rated high or very high that a model doesn't publish are in
+[UNPUBLISHED.md](UNPUBLISHED.md), with the reason for each. Update it in the same commit.
+
 ## Open questions
 
 - **12000XP SOH (IR 5 high byte):** rated very high with a lithium battery and
@@ -1074,11 +1077,11 @@ In `fields.md`, a unit, scale or decimals that differs by model reads
   on a newer 12000XP release (a `080a` beta has been reported).
 - **6000XP CT settings added** (2026-12): *CT ratio* (HR 110 bits 5-6) and *Grid CT
   connection* (HR 226 bit 2) are high there now, from LCD setting 23.
-- **Four 6000XP settings kept by user override** (2026-12): *Import from grid power limit*
-  (HR 176), *CT ratio* (HR 110 bits 5-6) and *System charge SOC / voltage limit* (HR 227, 228) are
-  medium there on evidence, since EG4's general Monitor Center Overview stopped counting. The panel
-  shows them and the 12000XP rates them high, but no 6000XP manual describes them. They were
-  internal for a short while.
+- **Two 6000XP settings kept by user override** (2026-12): *Import from grid power limit*
+  (HR 176) and *CT ratio* (HR 110 bits 5-6) are medium there on evidence, since EG4's general
+  Monitor Center Overview stopped counting. The panel shows them and the 12000XP rates them high,
+  but no 6000XP manual describes them. *System charge SOC / voltage limit* (HR 227, 228) needed the
+  override too, until the EG4 Connect app raised them to high.
 - **Second serial number removed** (2026-12, owner decision): IR 115-119 is the
   same RAM as the HR 2-6 *Serial number*, so it left all three models.
 - **Export settings removed from the 12000XP** (2026-12, user override): HR 21

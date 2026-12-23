@@ -10,7 +10,7 @@
 # lxp-firmware/docs/wiring/ARM-UART5-dongle/ (the doc's "## 6000XP"
 # section), which cites every source, the firmware trace and the
 # field's 6000XP rating.
-# The lxp-firmware commit it matches is docs/MAPPING.md's 6000XP analysis-base.
+# The lxp-firmware commit it matches is docs/MAPPING.md's analysis-base.
 #
 # Only fields rated high or very high on the 6000XP are published (rule 3).  Other
 # registers may be read, but only by internal entities, which Home Assistant never sees
