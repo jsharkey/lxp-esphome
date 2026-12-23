@@ -78,7 +78,6 @@ sensor:
     #       gen_power_watt
     # note: Published on the 18kPV. Internal on the 12000XP, where this slot is an uptime counter,
     #       and on the 6000XP, where it is not traced
-    # note: Published by user override (high): publish IR 123 on the 18kPV, owner decision 2026-12
     id: GenPower
     name: "Generator power"
     internal: ${GenPower_internal}

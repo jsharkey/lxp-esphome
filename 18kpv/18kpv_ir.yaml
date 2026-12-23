@@ -19,7 +19,8 @@ text_sensor:
     # note: Texts for the codes rated high or very high on this model (0x00, 0x01, 0x02, 0x04, 0x08,
     #       0x0C, 0x10, 0x14, 0x20, 0x28, 0x40, 0x60, 0x80, 0x88, 0xC0); any other code shows as raw
     #       hex
-    # note: Published by user override (high), except 0x00: the DSP firmware enters each code as
+    # note: Published by user override (high), except 0x00, 0x04, 0x0C, 0x10 and 0x14, whose
+    #       texts EG4's site shows for this model: the DSP firmware enters each code as
     #       named, but the LCD and manual don't list them. No document names 0x60, so its text is ours
     id: State_human
     name: "Operating mode"

@@ -69,7 +69,7 @@ section, where its 18kPV rating is.  The rules above apply, plus:
 * Load power and energy are the inverter's own: `Pload` (IR 170) and `Eload_day` / `Eload_all`
   (IR 171-173).  `Pload_home` (IR 114) is the LCD home page's load figure.
 * `GenPower` (IR 123) and `Paccouple` (IR 153) are the generator and AC-couple powers the LCD
-  home page shows.  `Paccouple` is provisional, pending a test on a real AC-coupled unit.
+  home page shows.  `Paccouple` still needs a test on a real AC-coupled unit.
 * The IR 0 texts in `State_human` come from the DSP firmware and the Modbus PDF, as the LCD shows only
   the number.  *Battery off-grid + AC couple charge* (`0x60`) is our name; no document lists that code.
 * The factory refuses some writes (out of range, or gated): e.g. the peak-shaving powers
@@ -98,7 +98,7 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 * Load power and energy are calculated as on the 12000XP (`Pload_calc`, `Eload_day_calc`,
   `Eload_all_calc`): the 6000XP's firmware computes IR 170 with the same equation (ARM parity).
   The AC-couple terms (`Paccouple`, `Eaccouple_day`, `Eaccouple_all`) are in by provisional user
-  override, as on the 12000XP, pending a test on an AC-coupled unit.  The PV totals
+  override, pending a test on an AC-coupled unit.  The PV totals
   (`Ppv_calc`, `Epv_day_calc`, `Epv_all_calc`) are there too, and the PV energies
   are normal sensors, as on its home screen.
 * The fault and warning lists show codes only (`E016, W003`): the per-bit names aren't rated on

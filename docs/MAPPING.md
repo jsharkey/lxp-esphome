@@ -37,8 +37,8 @@ Each rule is marked:
    Medium, low, conflict and unrated fields aren't published. They may still be
    read by an entity that is `internal: true` (rule 18).
    - A **user override** in the analysis counts at its leading rating, e.g.
-     IR 153 *high (user override, provisional …)* is in, and IR 170 *low (user
-     override …)* is out. Say "provisional" in the entity's comment.
+     the 6000XP's IR 153 *high (user override, provisional …)* is in, and the
+     12000XP's IR 170 *low (user override …)* is out. Say "provisional" in the entity's comment.
    - When a field's attributes are rated separately, use the provenance rule for
      *traced*: every name, unit/scale and value/enum attribute must be high or
      very high. A **range or default** conflict doesn't disqualify it. Leave out
@@ -917,7 +917,7 @@ Neither do `datetime` entities (rule 14).
     - **12000XP:** the calculation takes the ID `Pload_calc`.
       `Pload_calc = Peps + max(0, Pinv − Prec + Ptouser − Ptogrid −
       Paccouple)`, from IR 24, 16, 17, 27, 26 and 153. All of these are very
-      high, except IR 153, which is high (provisional).
+      high, except IR 153, which is high.
     - **12000XP load energy:** `Eload = Einv − Erec + Etouser − Etogrid + Eeps −
       Eaccouple`, summed from the inverter's own counters. The `_day` set is
       IR 31, 32, 37, 36, 35 and 233, and the `_all` set is IR 46/47, 48/49,

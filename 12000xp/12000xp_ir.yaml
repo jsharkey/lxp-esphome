@@ -298,7 +298,7 @@ sensor:
     #       17, 27, 26 and 153: the equation the 12000XP firmware uses for IR 170 (rules 19, 21). IR
     #       170 itself is low by user override on this model
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
-    # note: All terms are very high except IR 153 Paccouple, high by provisional user override
+    # note: All terms are very high except IR 153 Paccouple, which is high
     # note: Other ESPHome projects may have labeled this Pload
     id: Pload_calc
     name: "Load power"

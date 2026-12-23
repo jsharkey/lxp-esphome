@@ -551,8 +551,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: Other ESPHome projects may have labeled this bat_cur, lux_battery_current or
     #       battery_current
-    # note: Published by user override (high) on the 12000XP and 6000XP: owner decision 2026-12, no
-    #       screen shows the register there. The 0.1 A scale isn't checked on a real unit under load
+    # note: 12000XP and 6000XP: no screen shows the register, but EG4's site does. The 0.1 A scale isn't checked on a real unit under load
     # note: 18kPV: the LCD shows this register as Ibat only with a lithium battery on brand 0-29;
     #       otherwise the LCD computes Ibat itself, while IR 98 still serves the BMS value
     id: BatCurrent_BMS

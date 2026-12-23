@@ -3,10 +3,11 @@
 #
 # The register numbers in the comments are for the pack in the first slot.
 #
-# Published on every model by user override (MAPPING.md rule 3a).  Voltage, SOC, SOH, cell
-# temperatures, cell voltages and the ID are rated high on the 12000XP, from a live capture with
-# two packs.  The rest there, and all of it on the 18kPV and 6000XP, is medium: it comes from the
-# battery's own firmware, and nobody has checked it on a real battery under load.
+# Published on every model by user override (MAPPING.md rule 3a).  IR 5008-5026 (voltage,
+# current, SOC, SOH, cycles, cell temperatures and voltages, firmware, the ID) are rated high: EG4's
+# site shows them for each pack.  The 12000XP has a live capture with two packs too.  IR 5002-5007
+# are medium: they come from the battery's own firmware.  Nobody has checked any on a real battery
+# under load.
 
 esphome:
   devices:
