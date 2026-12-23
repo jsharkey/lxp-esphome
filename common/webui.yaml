@@ -222,12 +222,22 @@ lxp_webui:
       names:
         - '\[pack\] SOC'
         - '\[pack\] Total voltage'
+        - '\[pack\] Current'
         - '\[pack\] SOH'
+        - '\[pack\] Capacity'
         - '\[pack\] Cycle count'
         - '\[pack\] Cell voltage maximum'
         - '\[pack\] Cell voltage minimum'
+        - '\[pack\] Cell voltage maximum \(cell number\)'
+        - '\[pack\] Cell voltage minimum \(cell number\)'
         - '\[pack\] Cell temperature maximum'
         - '\[pack\] Cell temperature minimum'
+        - '\[pack\] Charge allowed'
+        - '\[pack\] Discharge allowed'
+        - '\[pack\] Charge current maximum'
+        - '\[pack\] Discharge current maximum'
+        - '\[pack\] Discharge end voltage'
+        - '\[pack\] Firmware version'
         - '\[pack\] .*'
     - sorting_group_id: topic_grid
       sections:

@@ -51,9 +51,14 @@ Each rule is marked:
    (IR 5000 + 30 × slot + field) and `common/battery_pack.yaml` holds the
    entities of one pack, as an ESPHome sub-device. It's included once per pack:
    `total_battery_packs` in `dongle.yaml`, 0 (the default) to 28.
-   - **Override of rule 3:** the fields published are those rated high on the
-     12000XP. They're published on the 18kPV and 6000XP too, where they are rated
-     low. The file header says so instead of a `note:` on each entity.
+   - **Override of rule 3:** voltage, SOC, SOH, cycle count, cell temperatures and
+     voltages and the ID are published on every model, and so are the fields known
+     from the battery's own firmware: capacity, current, current limits, discharge
+     end voltage, charge / discharge allowed, cell numbers and firmware version.
+     Many are rated only medium. The file header says so instead of a `note:` on
+     each entity.
+   - Not published: the protection and alarm bits (IR 5000-5001, low), the
+     charge-voltage reference (IR 5004) and the sensor numbers (IR 5016).
    - File a slot by the pack number in the high byte of its register 26 (IR 5026,
      5056, 5086, 5116), never by its position: with more than four packs the slots
      rotate. Read all 120 registers at once, never part of the range.

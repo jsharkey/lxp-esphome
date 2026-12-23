@@ -3,9 +3,10 @@
 #
 # The register numbers in the comments are for the pack in the first slot.
 #
-# Published on every model by user override (MAPPING.md rule 3a).  The fields are rated
-# high on the 12000XP, from a live capture with two packs.  On the 18kPV and 6000XP they are
-# rated low: the firmware serves the same layout, but nobody has seen real data there yet.
+# Published on every model by user override (MAPPING.md rule 3a).  Voltage, SOC, SOH, cell
+# temperatures, cell voltages and the ID are rated high on the 12000XP, from a live capture with
+# two packs.  The rest there, and all of it on the 18kPV and 6000XP, is medium: it comes from the
+# battery's own firmware, and nobody has checked it on a real battery under load.
 
 esphome:
   devices:
@@ -15,8 +16,10 @@ esphome:
 
 text_sensor:
   - platform: template
-    # what: The pack's name as ASCII, two characters per register, low byte first (e.g.
-    #       `Battery_ID_01`); battery-sourced, not built into any image.
+    # what: The pack's name as ASCII, two characters per register, low byte first. The battery
+    #       firmware sends `Battery_ID_` plus the pack's number, or on some images the pack's
+    #       stored serial number when it has a valid one, so treat it as private. The high byte of
+    #       IR 5026 isn't text: it's the pack number, from 0.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
@@ -37,6 +40,64 @@ text_sensor:
         s += c;
       }
       return s;
+  - platform: template
+    # what: The two numbers of the battery's firmware version: high byte `Zxx`, low byte `Txx`
+    #       (`0x0203` live = Z02T03).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    id: PP_S4_W2_${n}
+    device_id: battery_pack_${n}
+    name: 'Firmware version'
+    icon: mdi:chip
+    entity_category: diagnostic
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      auto &regs = id(pack_regs)[${n} - 1];
+      if (!regs[8] || !regs[18]) return {};
+      char s[10];
+      snprintf(s, sizeof(s), "Z%02uT%02u", regs[18] >> 8, regs[18] & 0xFF);
+      return std::string(s);
+
+binary_sensor:
+  - platform: template
+    # what: Low byte = number of packs in the stack. High byte: bit 7 = charging allowed, bit 6 =
+    #       discharging allowed (`0xc002` live = 2 packs, both allowed).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    # note: Bit 7 of the high byte of IR 5002
+    id: PP_S0_W2_b15_${n}
+    device_id: battery_pack_${n}
+    name: 'Charge allowed'
+    icon: mdi:battery-arrow-up
+    entity_category: diagnostic
+    lambda: |-
+      auto &regs = id(pack_regs)[${n} - 1];
+      if (!regs[8]) {
+        id(PP_S0_W2_b15_${n}).invalidate_state();
+        return {};
+      }
+      return (regs[2] & 0x8000) != 0;
+  - platform: template
+    # what: Low byte = number of packs in the stack. High byte: bit 7 = charging allowed, bit 6 =
+    #       discharging allowed (`0xc002` live = 2 packs, both allowed).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    # note: Bit 6 of the high byte of IR 5002
+    id: PP_S0_W2_b14_${n}
+    device_id: battery_pack_${n}
+    name: 'Discharge allowed'
+    icon: mdi:battery-arrow-down
+    entity_category: diagnostic
+    lambda: |-
+      auto &regs = id(pack_regs)[${n} - 1];
+      if (!regs[8]) {
+        id(PP_S0_W2_b14_${n}).invalidate_state();
+        return {};
+      }
+      return (regs[2] & 0x4000) != 0;
 
 sensor:
   - platform: template
@@ -94,8 +155,8 @@ sensor:
     state_class: measurement
     accuracy_decimals: 0
   - platform: template
-    # what: Probably the pack's cycle count (the larger pack value equals IR 106); what counts as
-    #       one cycle is not traced.
+    # what: The pack's cycle count (the larger pack value equals IR 106); what counts as one cycle
+    #       is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
@@ -186,3 +247,129 @@ sensor:
     device_class: voltage
     state_class: measurement
     accuracy_decimals: 3
+  - platform: template
+    # what: The pack's capacity, whole Ah (280 live).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    id: PP_S0_W3_${n}
+    device_id: battery_pack_${n}
+    name: 'Capacity'
+    icon: mdi:battery-high
+    entity_category: diagnostic
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      auto &regs = id(pack_regs)[${n} - 1];
+      return regs[8] ? regs[3] : NAN;
+    unit_of_measurement: 'Ah'
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    # what: The pack's charge-current limit, 0.1 A.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    id: PP_S1_W1_${n}
+    device_id: battery_pack_${n}
+    name: 'Charge current maximum'
+    icon: mdi:battery-arrow-up
+    entity_category: diagnostic
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      auto &regs = id(pack_regs)[${n} - 1];
+      return regs[8] ? regs[5] * 0.1f : NAN;
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: template
+    # what: The pack's discharge-current limit, 0.1 A.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    id: PP_S1_W2_${n}
+    device_id: battery_pack_${n}
+    name: 'Discharge current maximum'
+    icon: mdi:battery-arrow-down
+    entity_category: diagnostic
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      auto &regs = id(pack_regs)[${n} - 1];
+      return regs[8] ? regs[6] * 0.1f : NAN;
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: template
+    # what: The pack's discharge cut-off voltage, 0.1 V: fixed per cell count, 45.0 V for 16 cells (450
+    #       live).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    id: PP_S1_W3_${n}
+    device_id: battery_pack_${n}
+    name: 'Discharge end voltage'
+    icon: mdi:battery-arrow-down
+    entity_category: diagnostic
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      auto &regs = id(pack_regs)[${n} - 1];
+      return regs[8] ? regs[7] * 0.1f : NAN;
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: template
+    # what: The pack's current, signed, 0.1 A. Positive is charging, as IR 98 (read from the battery
+    #       firmware).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    # note: Neither the scale nor the sign has been checked on a real battery under load
+    id: PP_S2_W1_${n}
+    device_id: battery_pack_${n}
+    name: 'Current'
+    icon: mdi:current-dc
+    entity_category: diagnostic
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      auto &regs = id(pack_regs)[${n} - 1];
+      return regs[8] ? (int16_t) regs[9] * 0.1f : NAN;
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: template
+    # what: Which cell has the highest (low byte) and lowest (high byte) voltage, numbered from 1.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    # note: Low byte of IR 5017
+    id: PP_S4_W1_lo_${n}
+    device_id: battery_pack_${n}
+    name: 'Cell voltage maximum (cell number)'
+    icon: mdi:battery-high
+    entity_category: diagnostic
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      auto &regs = id(pack_regs)[${n} - 1];
+      return regs[8] ? regs[17] & 0xFF : NAN;
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    # what: Which cell has the highest (low byte) and lowest (high byte) voltage, numbered from 1.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    # note: High byte of IR 5017
+    id: PP_S4_W1_hi_${n}
+    device_id: battery_pack_${n}
+    name: 'Cell voltage minimum (cell number)'
+    icon: mdi:battery-low
+    entity_category: diagnostic
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      auto &regs = id(pack_regs)[${n} - 1];
+      return regs[8] ? regs[17] >> 8 : NAN;
+    state_class: measurement
+    accuracy_decimals: 0
