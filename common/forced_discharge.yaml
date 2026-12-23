@@ -1,0 +1,307 @@
+# Forced discharge: time windows in which the battery discharges at a set power (HR 21 bit 10, HR 82-89,
+# HR 202).  core.yaml includes it on the models that set supports_forced_discharge: true, the 18kPV;
+# ids are shared across the files.  The 12000XP and 6000XP don't serve the windows (HR 82-89).
+#
+# Limits that follow the size of the inverter or its battery have no default, on purpose: a model that
+# leaves one out fails to build instead of taking another model's.
+
+sensor:
+  # what: Internal copy of the whole HR 84 word, for read-modify-write of its fields or as a
+  #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+  # note: Whole register, for read-modify-write of hour/minute
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr084_internal, name: 'HR 84 internal', internal: true, register_type: holding, address: 84, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgStart}}
+  # what: Internal copy of the whole HR 85 word, for read-modify-write of its fields or as a
+  #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+  # note: Whole register, for read-modify-write of hour/minute
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr085_internal, name: 'HR 85 internal', internal: true, register_type: holding, address: 85, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgEnd}}
+  # what: Internal copy of the whole HR 86 word, for read-modify-write of its fields or as a
+  #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+  # note: Whole register, for read-modify-write of hour/minute
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr086_internal, name: 'HR 86 internal', internal: true, register_type: holding, address: 86, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgStart1}}
+  # what: Internal copy of the whole HR 87 word, for read-modify-write of its fields or as a
+  #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+  # note: Whole register, for read-modify-write of hour/minute
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr087_internal, name: 'HR 87 internal', internal: true, register_type: holding, address: 87, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgEnd1}}
+  # what: Internal copy of the whole HR 88 word, for read-modify-write of its fields or as a
+  #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+  # note: Whole register, for read-modify-write of hour/minute
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr088_internal, name: 'HR 88 internal', internal: true, register_type: holding, address: 88, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgStart2}}
+  # what: Internal copy of the whole HR 89 word, for read-modify-write of its fields or as a
+  #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+  # note: Whole register, for read-modify-write of hour/minute
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr089_internal, name: 'HR 89 internal', internal: true, register_type: holding, address: 89, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgEnd2}}
+
+number:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: 18kPV only: forced-discharge power limit, 0.1 kW, capped at the rated power. Not served
+    #       on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this forced_discharge_power_percent; the unit
+    #       here is 0.1 kW, not percent
+    # note: Unit is 0.1 kW on the 18kPV (the PDF says %); the factory caps it at the rated power
+    #       (12.0 kW for model code 6).
+    id: ForcedDischgPowerCMD
+    name: 'Forced discharge power limit'
+    icon: mdi:battery-arrow-down
+    entity_category: config
+    register_type: holding
+    address: 82
+    value_type: U_WORD
+    unit_of_measurement: 'kW'
+    device_class: power
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: ${ForcedDischgPowerCMD_max}
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: 18kPV only: the SOC, whole %, at which forced discharge stops; writes 0-100. Not served
+    #       on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this forced_discharge_soc_limit
+    id: ForcedDischgSOCLimit
+    name: 'Forced discharge end SOC'
+    icon: mdi:battery-arrow-down
+    entity_category: config
+    register_type: holding
+    address: 83
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 100  # manual says 100, firmware enforces 100
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: 18kPV only: the battery voltage at which forced discharge stops, 0.1 V, writes 40.0-56.0
+    #       V. Not served on the 12000XP or 6000XP. The stop behaviour is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
+    id: ForcedDischgStopVolt
+    name: 'Forced discharge end voltage'
+    icon: mdi:battery-arrow-down
+    entity_category: config
+    register_type: holding
+    address: 202
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: ${ForcedDischgStopVolt_min}
+    max_value: ${ForcedDischgStopVolt_max}
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+
+switch:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Forced discharge enable: the 18kPV LCD's `Forced discharge`. Live on the 12000XP, though
+    #       the windows bits 10/11 enable (HR 74-89) aren't served there; a 6000XP write that sets
+    #       it reads back clear. The 12000XP boot check clears bits 10 and 11 if both are set.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    # note: Other ESPHome projects may have labeled this forced_discharge_enable or
+    #       flag_forced_discharge
+    id: FuncEn_ForcedDischgEn
+    name: 'Forced discharge'
+    icon: mdi:battery-arrow-down
+    entity_category: config
+    register_type: holding
+    address: 21
+    bitmask: 0x0400
+    write_lambda: |-
+      // HR 21 packs other settings: read-modify-write via hr021_internal.
+      if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0400) | ((((uint16_t) (x ? 1 : 0)) << 10) & 0x0400);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr021_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+
+datetime:
+  - platform: template
+    # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
+    #       Not served on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_forced_discharge_start_1
+    # note: Analysis fields ForcedDischgStartHour (HR 84 low byte) and ForcedDischgStartMinute (HR
+    #       84 high byte); replaces the separate hour and minute numbers, which other configs may
+    #       have labeled ForcedDischgStartHour / ForcedDischgStartMinute
+    id: ForcedDischgStart
+    name: "Forced discharge P1 start"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr084_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr084_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 84 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(84, w);
+          id(hr084_internal).publish_state(w);
+  - platform: template
+    # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
+    #       Not served on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_forced_discharge_end_1
+    # note: Analysis fields ForcedDischgEndHour (HR 85 low byte) and ForcedDischgEndMinute (HR 85
+    #       high byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ForcedDischgEndHour / ForcedDischgEndMinute
+    id: ForcedDischgEnd
+    name: "Forced discharge P1 end"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr085_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr085_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 85 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(85, w);
+          id(hr085_internal).publish_state(w);
+  - platform: template
+    # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
+    #       Not served on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_forced_discharge_start_2
+    # note: Analysis fields ForcedDischgStartHour1 (HR 86 low byte) and ForcedDischgStartMinute1 (HR
+    #       86 high byte); replaces the separate hour and minute numbers, which other configs may
+    #       have labeled ForcedDischgStartHour1 / ForcedDischgStartMinute1
+    id: ForcedDischgStart1
+    name: "Forced discharge P2 start"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr086_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr086_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 86 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(86, w);
+          id(hr086_internal).publish_state(w);
+  - platform: template
+    # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
+    #       Not served on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_forced_discharge_end_2
+    # note: Analysis fields ForcedDischgEndHour1 (HR 87 low byte) and ForcedDischgEndMinute1 (HR 87
+    #       high byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ForcedDischgEndHour1 / ForcedDischgEndMinute1
+    id: ForcedDischgEnd1
+    name: "Forced discharge P2 end"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr087_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr087_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 87 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(87, w);
+          id(hr087_internal).publish_state(w);
+  - platform: template
+    # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
+    #       Not served on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_forced_discharge_start_3
+    # note: Analysis fields ForcedDischgStartHour2 (HR 88 low byte) and ForcedDischgStartMinute2 (HR
+    #       88 high byte); replaces the separate hour and minute numbers, which other configs may
+    #       have labeled ForcedDischgStartHour2 / ForcedDischgStartMinute2
+    id: ForcedDischgStart2
+    name: "Forced discharge P3 start"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr088_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr088_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 88 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(88, w);
+          id(hr088_internal).publish_state(w);
+  - platform: template
+    # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
+    #       Not served on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_forced_discharge_end_3
+    # note: Analysis fields ForcedDischgEndHour2 (HR 89 low byte) and ForcedDischgEndMinute2 (HR 89
+    #       high byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ForcedDischgEndHour2 / ForcedDischgEndMinute2
+    id: ForcedDischgEnd2
+    name: "Forced discharge P3 end"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr089_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr089_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 89 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(89, w);
+          id(hr089_internal).publish_state(w);

@@ -1,0 +1,322 @@
+# PV charge priority: time windows in which PV charges the battery before it powers the loads (HR 21
+# bit 11, HR 74-81, HR 201).  core.yaml includes it on the models that set
+# supports_pv_charge_priority: true, the 18kPV; ids are shared across the files.
+#
+# The 12000XP and 6000XP leave it out by user override.  They don't serve HR 74 and 76-81, do nothing
+# with HR 21 bit 11, and without hybrid mode ignore HR 75 and HR 201 or waste PV at them (MAPPING.md,
+# Settled).  Their PV charge priority is AC First (HR 152-157), in ac_first.yaml.
+#
+# Limits that follow the size of the inverter or its battery have no default, on purpose: a model that
+# leaves one out fails to build instead of taking another model's.
+
+sensor:
+  # what: Internal copy of the whole HR 76 word, for read-modify-write of its fields or as a
+  #       template source (ChgFirstStart/End{Hour,Minute}{,1,2}).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+  # note: Whole register, for read-modify-write of hour/minute
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr076_internal, name: 'HR 76 internal', internal: true, register_type: holding, address: 76, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ChgFirstStart}}
+  # what: Internal copy of the whole HR 77 word, for read-modify-write of its fields or as a
+  #       template source (ChgFirstStart/End{Hour,Minute}{,1,2}).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+  # note: Whole register, for read-modify-write of hour/minute
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr077_internal, name: 'HR 77 internal', internal: true, register_type: holding, address: 77, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ChgFirstEnd}}
+  # what: Internal copy of the whole HR 78 word, for read-modify-write of its fields or as a
+  #       template source (ChgFirstStart/End{Hour,Minute}{,1,2}).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+  # note: Whole register, for read-modify-write of hour/minute
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr078_internal, name: 'HR 78 internal', internal: true, register_type: holding, address: 78, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ChgFirstStart1}}
+  # what: Internal copy of the whole HR 79 word, for read-modify-write of its fields or as a
+  #       template source (ChgFirstStart/End{Hour,Minute}{,1,2}).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+  # note: Whole register, for read-modify-write of hour/minute
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr079_internal, name: 'HR 79 internal', internal: true, register_type: holding, address: 79, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ChgFirstEnd1}}
+  # what: Internal copy of the whole HR 80 word, for read-modify-write of its fields or as a
+  #       template source (ChgFirstStart/End{Hour,Minute}{,1,2}).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+  # note: Whole register, for read-modify-write of hour/minute
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr080_internal, name: 'HR 80 internal', internal: true, register_type: holding, address: 80, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ChgFirstStart2}}
+  # what: Internal copy of the whole HR 81 word, for read-modify-write of its fields or as a
+  #       template source (ChgFirstStart/End{Hour,Minute}{,1,2}).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+  # note: Whole register, for read-modify-write of hour/minute
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr081_internal, name: 'HR 81 internal', internal: true, register_type: holding, address: 81, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ChgFirstEnd2}}
+
+number:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: 18kPV only: PV charge-first (charge priority) power limit, 0.1 kW, capped at the rated
+    #       power. Not served on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this priority_charge_rate
+    # note: Unit is 0.1 kW on the 18kPV (the PDF says %); the factory caps it at the rated power
+    #       (12.0 kW for model code 6).
+    id: ChgFirstPowerCMD
+    name: 'PV charge priority power limit'
+    icon: mdi:battery-arrow-up
+    entity_category: config
+    register_type: holding
+    address: 74
+    value_type: U_WORD
+    unit_of_measurement: 'kW'
+    device_class: power
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: ${ChgFirstPowerCMD_max}
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: SOC, whole %, at which PV charge-first ends. 12000XP: shown as `PVChg First Stop SOC`,
+    #       accepts 1-101 (boot 101); its voltage partner is HR 201. 6000XP: accepts 1-101, no LCD
+    #       field. 18kPV: accepts 0-100. On the 12000XP and 6000XP it acts only inside an AC First
+    #       window (HR 152-157): from there PV powers the loads instead of the battery, which needs
+    #       hybrid mode (HR 110 bit 10); 101 never stops. With HR 0 bits 0-4 = 1 or 5 (hybrid mode
+    #       locked out) the 12000XP and newer 6000XP firmware ignore it, and older 6000XP firmware
+    #       wastes the PV.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this priority_charge_soc
+    # note: The 12000XP and 6000XP serve it, but it's hidden there by user override: without hybrid
+    #       mode it's ignored or wastes PV (MAPPING.md, Settled)
+    id: ChgFirstSOCLimit
+    name: 'PV charge priority end SOC'
+    icon: mdi:battery-arrow-up
+    entity_category: config
+    register_type: holding
+    address: 75
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 100  # manual says 100, firmware enforces 100
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Battery voltage that ends PV-charge-first (charge priority), 0.1 V. 12000XP editor
+    #       40.0-59.5 V, boot 59.5 V; 18kPV writes 48.0-59.0 V; 6000XP writes 40.0-59.5 V. Its SOC
+    #       partner is HR 75. On the 12000XP and 6000XP it acts only inside an AC First window (HR
+    #       152-157), where PV then powers the loads instead of the battery, which needs hybrid mode;
+    #       see HR 75 for the firmware that ignores it.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: The 12000XP and 6000XP serve it, but it's left out there by user override: without hybrid
+    #       mode it's ignored or wastes PV (MAPPING.md, Settled)
+    id: PVChgFirstStopVolt
+    name: "PV charge priority end voltage"
+    icon: mdi:battery-arrow-up
+    entity_category: config
+    register_type: holding
+    address: 201
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: ${PVChgFirstStopVolt_min}
+    max_value: ${PVChgFirstStopVolt_max}
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+
+switch:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: PV-first ("charge first") charging enable, the 18kPV LCD's `Charge first(PV)`, despite
+    #       the Modbus PDF's "force charge" name. The 12000XP and 6000XP pass it to their DSPs, which
+    #       never act on it; their PV charge priority is AC First (HR 152-157). See bit 10 for the
+    #       both-set rule.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    # note: Other ESPHome projects may have labeled this charge_priority or flag_forced_charge
+    id: FuncEn_ForcedChgEn
+    name: 'PV charge priority'
+    icon: mdi:battery-arrow-up
+    entity_category: config
+    register_type: holding
+    address: 21
+    bitmask: 0x0800
+    write_lambda: |-
+      // HR 21 packs other settings: read-modify-write via hr021_internal.
+      if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0800) | ((((uint16_t) (x ? 1 : 0)) << 11) & 0x0800);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr021_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+
+datetime:
+  - platform: template
+    # what: 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high
+    #       byte minute. Not served on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_forced_charge_start_1
+    # note: Analysis fields ChgFirstStartHour (HR 76 low byte) and ChgFirstStartMinute (HR 76 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ChgFirstStartHour / ChgFirstStartMinute
+    id: ChgFirstStart
+    name: "PV charge priority P1 start"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr076_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr076_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 76 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(76, w);
+          id(hr076_internal).publish_state(w);
+  - platform: template
+    # what: 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high
+    #       byte minute. Not served on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_forced_charge_end_1
+    # note: Analysis fields ChgFirstEndHour (HR 77 low byte) and ChgFirstEndMinute (HR 77 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ChgFirstEndHour / ChgFirstEndMinute
+    id: ChgFirstEnd
+    name: "PV charge priority P1 end"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr077_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr077_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 77 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(77, w);
+          id(hr077_internal).publish_state(w);
+  - platform: template
+    # what: 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high
+    #       byte minute. Not served on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_forced_charge_start_2
+    # note: Analysis fields ChgFirstStartHour1 (HR 78 low byte) and ChgFirstStartMinute1 (HR 78 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ChgFirstStartHour1 / ChgFirstStartMinute1
+    id: ChgFirstStart1
+    name: "PV charge priority P2 start"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr078_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr078_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 78 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(78, w);
+          id(hr078_internal).publish_state(w);
+  - platform: template
+    # what: 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high
+    #       byte minute. Not served on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_forced_charge_end_2
+    # note: Analysis fields ChgFirstEndHour1 (HR 79 low byte) and ChgFirstEndMinute1 (HR 79 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ChgFirstEndHour1 / ChgFirstEndMinute1
+    id: ChgFirstEnd1
+    name: "PV charge priority P2 end"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr079_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr079_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 79 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(79, w);
+          id(hr079_internal).publish_state(w);
+  - platform: template
+    # what: 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high
+    #       byte minute. Not served on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_forced_charge_start_3
+    # note: Analysis fields ChgFirstStartHour2 (HR 80 low byte) and ChgFirstStartMinute2 (HR 80 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ChgFirstStartHour2 / ChgFirstStartMinute2
+    id: ChgFirstStart2
+    name: "PV charge priority P3 start"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr080_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr080_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 80 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(80, w);
+          id(hr080_internal).publish_state(w);
+  - platform: template
+    # what: 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high
+    #       byte minute. Not served on the 12000XP or 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    # note: Other ESPHome projects may have labeled this hold_forced_charge_end_3
+    # note: Analysis fields ChgFirstEndHour2 (HR 81 low byte) and ChgFirstEndMinute2 (HR 81 high
+    #       byte); replaces the separate hour and minute numbers, which other configs may have
+    #       labeled ChgFirstEndHour2 / ChgFirstEndMinute2
+    id: ChgFirstEnd2
+    name: "PV charge priority P3 end"
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr081_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr081_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          // HR 81 holds only this time: low byte hour, high byte minute.
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(81, w);
+          id(hr081_internal).publish_state(w);

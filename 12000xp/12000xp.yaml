@@ -41,6 +41,9 @@ substitutions:
 
   supports_ac_first: true
   supports_grid_protection: false
+  supports_pv_charge_priority: false
+  supports_forced_discharge: false
+  supports_peak_shaving: false
 
   # Battery (../common/battery.yaml).
   BatStatus_INV_internal: false

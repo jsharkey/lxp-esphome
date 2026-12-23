@@ -45,6 +45,9 @@ substitutions:
   # The 18kPV has no AC First windows, so ac_first.yaml is left out.
   supports_ac_first: false
   supports_grid_protection: true
+  supports_pv_charge_priority: true
+  supports_forced_discharge: true
+  supports_peak_shaving: true
 
   # Battery (../common/battery.yaml).
   PtoUserStartdischg_internal: false
@@ -101,7 +104,6 @@ substitutions:
   T1_internal: false
 
   # PV (../common/pv.yaml).
-  supports_pv_charge_priority: true
   supports_pv3: true
   StartPVVolt_internal: false
   PVInputModel_options:
@@ -140,6 +142,22 @@ substitutions:
   webui_export_today: Etogrid_day
   webui_export_lifetime: Etogrid_all
   webui_generator_power: GenPower
+
+  # PV charge priority (../common/pv_charge_priority.yaml).
+  ChgFirstPowerCMD_max: 12  # manual says 25.5, firmware enforces 12
+  PVChgFirstStopVolt_min: 48  # manual says 48, firmware enforces 48
+  PVChgFirstStopVolt_max: 59  # manual says 59, firmware enforces 59
+
+  # Forced discharge (../common/forced_discharge.yaml).
+  ForcedDischgPowerCMD_max: 12  # manual says 25.5, firmware enforces 12
+  ForcedDischgStopVolt_min: 40  # manual says 40, firmware enforces 40
+  ForcedDischgStopVolt_max: 56  # manual says 56, firmware enforces 56
+
+  # Peak-shaving (../common/peak_shaving.yaml).
+  PeakShavingStartVolt1_min: 48  # manual says 48, firmware enforces 40.1
+  PeakShavingStartVolt1_max: 59  # manual says 59, firmware enforces 59
+  PeakShavingStartVolt2_min: 48  # manual says 48, firmware enforces 40.1
+  PeakShavingStartVolt2_max: 59  # manual says 59, firmware enforces 59
 
 packages:
   ir: !include 18kpv_ir.yaml

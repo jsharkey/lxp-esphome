@@ -44,6 +44,9 @@ packages:
   ac_first: !include {file: ac_first.yaml, condition: "${supports_ac_first}"}
   # Only the models that take the settings.
   grid_protection: !include {file: grid_protection.yaml, condition: "${supports_grid_protection}"}
+  pv_charge_priority: !include {file: pv_charge_priority.yaml, condition: "${supports_pv_charge_priority}"}
+  forced_discharge: !include {file: forced_discharge.yaml, condition: "${supports_forced_discharge}"}
+  peak_shaving: !include {file: peak_shaving.yaml, condition: "${supports_peak_shaving}"}
   webui: !include {file: webui.yaml, condition: "${web_interface}"}
 
 esphome:
