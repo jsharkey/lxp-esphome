@@ -17,7 +17,7 @@
   --row: light-dark(#f5faf8, #28312c);        /* every other table row */
   --text: light-dark(#3a4440, #e6ece9);
   --muted: light-dark(#66736d, #a2aea8);
-  --active: light-dark(#3f9a63, #56c697);     /* switches and small graphs */
+  --active: light-dark(#3f9a63, #56c697);     /* switches */
 
   /* Overview cards */
   --title-pv: light-dark(#63bfe4, #2f7f9f);

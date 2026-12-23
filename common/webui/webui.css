@@ -38,13 +38,9 @@ header iconify-icon.connected { color: var(--connected); }
 }
 .entity-row:nth-child(2n) { background-color: var(--row); }
 .entity-row > :first-child { color: var(--muted); }
-/* A sensor's graph has a negative z-index: keep it in front of the card's background. */
-.entity-row { isolation: isolate; }
-.entity-row.expanded::after {
-  content: "Values received since this page was opened";
-  position: absolute; left: 24px; bottom: 6px;
-  font-size: 12px; color: var(--muted);
-}
+/* No graphs behind the sensors' values, and no taller row when one is clicked. */
+esp-entity-chart { display: none; }
+.entity-row.expanded { min-height: 40px; }
 
 button, .btn, .abutton {
   background-color: var(--accent);

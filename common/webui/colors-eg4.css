@@ -17,7 +17,7 @@
   --row: light-dark(#f7f9fa, #313134);        /* every other table row */
   --text: light-dark(#3f474f, #e8e8ea);
   --muted: light-dark(#66707a, #a5a8ad);
-  --active: light-dark(#0a9a50, #4fae79);     /* switches and small graphs */
+  --active: light-dark(#0a9a50, #4fae79);     /* switches */
 
   /* Overview cards */
   --title-pv: var(--accent);
