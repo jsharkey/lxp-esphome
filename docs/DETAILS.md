@@ -217,10 +217,11 @@ includes are relative.
 * `common/webui/colors-eg4.css` and `colors-lux.css` (`css_url`, served by `lxp_webui`): the color schemes, each light
   and dark.  `color_scheme` in `dongle.yaml` picks one, and only that one is in the firmware.  For colors of your own,
   copy one to `colors-<name>.css`, edit it and set `color_scheme: <name>`.
-* `common/webui/webui.js` (`js_include`): the overview and graph, the tabs, and the question before every change.  It also applies `webui.css` inside the
+* `common/webui/loader.js` (`js_include`): only loads `webui.js`.
+* `common/webui/webui.js` (served by `lxp_webui`): the overview and graph, the tabs, and the question before every change.  It also applies `webui.css` inside the
   v3 interface, whose parts a page's stylesheet can't reach.
-* `common/components/lxp_webui`: a small external component that records the history and serves the
-  v3 interface itself.  When it builds, it takes the copy that ESPHome carries for `local: true`, and adds the
+* `common/components/lxp_webui`: a small external component that records the history and serves
+  `webui.js` and the v3 interface itself.  When it builds, it takes the copy that ESPHome carries for `local: true`, and adds the
   icons the config uses.  `local: true` itself isn't used: that page ignores `css_include` and `js_include`, and
   downloads its icons from the internet.
 

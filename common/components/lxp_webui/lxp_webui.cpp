@@ -82,7 +82,8 @@ bool LxpWebUi::canHandle(AsyncWebServerRequest *request) const {
     return false;
   char buffer[AsyncWebServerRequest::URL_BUF_SIZE];
   StringRef url = request->url_to(buffer);
-  return url == "/webui/app.js" || url == "/webui/colors.css" || url == "/webui/live" || url == "/webui/history";
+  return url == "/webui/app.js" || url == "/webui/webui.js" || url == "/webui/colors.css" || url == "/webui/live" ||
+         url == "/webui/history";
 }
 
 void LxpWebUi::handleRequest(AsyncWebServerRequest *request) {
@@ -90,6 +91,8 @@ void LxpWebUi::handleRequest(AsyncWebServerRequest *request) {
   StringRef url = request->url_to(buffer);
   if (url == "/webui/app.js") {
     this->send_gzip_(request, "text/javascript", LXP_WEBUI_APP, LXP_WEBUI_APP_SIZE);
+  } else if (url == "/webui/webui.js") {
+    this->send_gzip_(request, "text/javascript", LXP_WEBUI_SCRIPT, LXP_WEBUI_SCRIPT_SIZE);
   } else if (url == "/webui/colors.css") {
     this->send_gzip_(request, "text/css", LXP_WEBUI_COLORS, LXP_WEBUI_COLORS_SIZE);
   } else if (url == "/webui/live") {
@@ -112,7 +115,7 @@ void LxpWebUi::send_task(void *arg) {
 }
 
 void LxpWebUi::send_gzip_(AsyncWebServerRequest *request, const char *type, const uint8_t *data, size_t size) {
-  // The web server has only one task, and sending waits for the browser to take the data.  The interface is
+  // The web server has only one task, and sending waits for the browser to take the data.  The scripts are
   // bigger than the socket's buffer, so one browser that drops off the Wi-Fi halfway would keep every other
   // request waiting until the send times out: 10 seconds or more.  So send it from another task.
   httpd_req_t *req = *request;

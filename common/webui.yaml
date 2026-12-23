@@ -8,10 +8,11 @@
 # - css_include: webui/webui.css, the layout and styles.
 # - css_url: the color scheme, webui/colors-<color_scheme>.css.  For other colors, edit that file,
 #   or add one of your own and set color_scheme to its name.
-# - js_include: webui/webui.js draws the overview, applies webui.css inside the interface
-#   (whose parts a page's own CSS can't reach) and loads the interface itself.
-# - lxp_webui (components/lxp_webui) serves the interface's script, icons and color scheme, and
-#   records the history.  Not local: true, which embeds a page that ignores the two includes above and
+# - js_include: webui/loader.js, which only loads webui/webui.js from lxp_webui.  That draws the
+#   overview, applies webui.css inside the interface (whose parts a page's own CSS can't reach) and
+#   loads the interface itself.
+# - lxp_webui (components/lxp_webui) serves webui.js and the interface's script, icons and color
+#   scheme, and records the history.  Not local: true, which embeds a page that ignores the two includes above and
 #   downloads its icons from the internet.
 #
 # The webui_* substitutions name the entities that differ by model, and are set in the model YAML.
@@ -35,7 +36,7 @@ external_components:
 web_server:
   version: 3
   css_include: ${webui_common_dir}/webui/webui.css
-  js_include: ${webui_common_dir}/webui/webui.js
+  js_include: ${webui_common_dir}/webui/loader.js
   css_url: /webui/colors.css   # from lxp_webui, below
   js_url: ""   # nothing from the internet; webui.js loads the interface from the device
   # The topics of the Advanced tab, along the lines of the Monitor Center's own groups.  topics:
@@ -66,6 +67,7 @@ web_server:
 lxp_webui:
   modbus_controller_id: inverter_1
   colors: ${webui_common_dir}/webui/colors-${color_scheme}.css
+  script: ${webui_common_dir}/webui/webui.js
   read_only: ${settings_read_only}   # shows the settings, but not as fields to edit
   pv_power: Ppv_calc
   pv_today: Epv_day_calc

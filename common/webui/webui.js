@@ -1,5 +1,6 @@
 // The web interface's own part: the styles, the overview cards and the 24-hour graph.
-// ESPHome serves this file as /0.js (js_include) and webui.css as /0.css (css_include).
+// lxp_webui serves this file as /webui/webui.js, which loader.js loads, and ESPHome serves webui.css as
+// /0.css (css_include).
 
 // ---- Styles ----
 // The v3 interface keeps its parts in shadow roots, which a page's stylesheet can't reach, so

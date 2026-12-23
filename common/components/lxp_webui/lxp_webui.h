@@ -12,9 +12,11 @@
 #include "esphome/core/component.h"
 #include "esphome/core/helpers.h"
 
-// Defined in main.cpp by __init__.py: the gzipped v3 interface with icons, and color scheme.
+// Defined in main.cpp by __init__.py: the gzipped v3 interface with icons, webui.js and color scheme.
 extern const uint8_t LXP_WEBUI_APP[];
 extern const size_t LXP_WEBUI_APP_SIZE;
+extern const uint8_t LXP_WEBUI_SCRIPT[];
+extern const size_t LXP_WEBUI_SCRIPT_SIZE;
 extern const uint8_t LXP_WEBUI_COLORS[];
 extern const size_t LXP_WEBUI_COLORS_SIZE;
 

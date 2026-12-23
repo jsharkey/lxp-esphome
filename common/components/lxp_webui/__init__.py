@@ -6,6 +6,9 @@ Used by webui.yaml, which has the overview of how the pieces fit together.
   plus the icons this config uses.  web_server's local: true would embed the same interface,
   but as a finished page that ignores css_include and js_include, and that downloads its
   icons from the internet.
+- /webui/webui.js: this interface's own script.  js_include only loads it (webui/loader.js), because
+  web_server would let one browser that stops answering halfway hold up all the others (see send_gzip_
+  in lxp_webui.cpp).
 - /webui/colors.css: the color scheme.
 - The topics of the Advanced tab, and the IR/HR numbers it shows, both worked out from the config.
 - /webui/live: current values, as JSON.
@@ -52,6 +55,7 @@ CONF_COLORS = "colors"
 CONF_MODBUS_CONTROLLER_ID = "modbus_controller_id"
 CONF_NAMES = "names"
 CONF_READ_ONLY = "read_only"
+CONF_SCRIPT = "script"
 CONF_SECTIONS = "sections"
 CONF_TITLE = "title"
 CONF_TOPICS = "topics"
@@ -127,6 +131,7 @@ CONFIG_SCHEMA = cv.All(_drop_empty, cv.Schema(
         **{cv.Optional(key): cv.use_id(sensor.Sensor) for key in OPTIONAL_SENSORS},
         **{cv.Required(key): cv.use_id(binary_sensor.BinarySensor) for key in BINARY_SENSORS},
         cv.Required(CONF_COLORS): cv.file_,
+        cv.Required(CONF_SCRIPT): cv.file_,
         # Anything but false is read-only, as in the write_holding script.
         cv.Required(CONF_READ_ONLY): lambda value: str(value).lower() != "false",
         cv.Required(CONF_TOPICS): cv.ensure_list(
@@ -325,3 +330,5 @@ async def to_code(config):
     _add_gzipped("LXP_WEBUI_APP", script)
     colors = CORE.relative_config_path(config[CONF_COLORS])
     _add_gzipped("LXP_WEBUI_COLORS", colors.read_text("utf-8"))
+    own_script = CORE.relative_config_path(config[CONF_SCRIPT])
+    _add_gzipped("LXP_WEBUI_SCRIPT", own_script.read_text("utf-8"))
