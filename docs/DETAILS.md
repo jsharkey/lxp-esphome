@@ -165,7 +165,8 @@ It isn't an inverter, and shares only the device itself with the other models.  
 * **Older firmware than `IAAB-13` isn't supported.**
 * **Not there:** the grid connect and trip settings, whose limits aren't proven; the nominal grid
   frequency; the busbar rating; and *Reset all settings to default*, which would switch off the smart ports.
-* **Web interface:** no Overview tab, as that is made for an inverter.
+* **Web interface:** the Overview tab has a card for the grid, the two loads, the generator and each smart
+  port in use, and one for what the inverter says about the battery and PV.
 
 ## Read-only settings
 
@@ -302,9 +303,15 @@ directories side by side, as they are here, since the includes are relative.
   icons the config uses.  `local: true` itself isn't used: that page ignores `css_include` and `js_include`, and
   downloads its icons from the internet.
 
-The history is 288 samples, each a 5-minute average, for PV, battery, grid, load, AC couple (plus generator on
+The history is 288 samples, each a 5-minute average, for an inverter's PV, battery, grid, load, AC couple (plus generator on
 the 18kPV) and SOC.  Time when the inverter didn't answer shows as a gap.  As in the Monitor Center's graph, battery
 is positive when discharging and grid when exporting.  The 12000XP and 6000XP show no export, which they don't publish.
+
+Which overview it is comes from `webui_overview` in the model YAML: `inverter` (`common/webui_inverter.yaml`) or
+`gridboss` (`common/webui_gridboss.yaml`).  Those files say which entities it shows, `OVERVIEWS` in `lxp_webui` adds them
+up into the lines of the graph, and `webui.js` draws the cards.  The GridBOSS's graph has the grid, backup
+load, non-backup load, generator, all the smart loads together, all the AC couples together, and the SOC.  Lines that
+no smart port is used for are left out, and so is the SOC on firmware where we don't read it.
 
 The Advanced tab is the v3 interface's own list, one sorting group (topic) at a time.  `topics:` in
 `common/webui.yaml` says which entities go in each, in which order and under which section titles, all by entity

@@ -117,7 +117,7 @@ The page is in the style of the EG4 Monitor Center.  Its Overview tab has PV, ba
 now, today and lifetime, and a graph of the last 24 hours.  Its Advanced tab has every entity and
 setting by topic (PV, Battery, Grid, Charge, ...), each with the IR or HR number it comes from.
 
-On a GridBOSS there is no Overview tab, only the list.
+On a GridBOSS, the Overview tab has the grid, backup and non-backup loads, generator and smart ports instead.
 
 The page can change every inverter setting, so it always asks for a login: user `admin`, and the
 `web_password` from your `secrets.yaml`.  To leave the page out of the firmware, set

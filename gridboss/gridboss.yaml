@@ -35,5 +35,5 @@ substitutions:
   # Shared entities that not every model publishes.
   SN_internal: false
 
-  # The web interface's overview is made for an inverter, so this model has the list only.
-  webui_overview: false
+  # The web interface's overview page: common/webui_gridboss.yaml.
+  webui_overview: gridboss

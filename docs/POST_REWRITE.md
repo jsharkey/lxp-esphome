@@ -27,8 +27,6 @@ once that is settled.
 
 ## Before another model
 
-- **The GridBOSS has no overview** in the web interface (`webui_overview: false`): that page is made for an
-  inverter.  It could have one of its own: grid, backup, non-backup, generator and the four ports.
 - **`core.yaml`** builds with every group left out.  Keep it so.
 
 ## In lxp-firmware

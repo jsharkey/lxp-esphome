@@ -46,5 +46,6 @@
   --grid: light-dark(#ee6a66, #e9777d);
   --load: light-dark(#d9a400, #b39000);
   --ac: light-dark(#5a35dd, #8466ee);
+  --nonbackup: light-dark(#ad1f91, #d025ae);  /* the GridBOSS's non-backup load */
   --soc: light-dark(#800080, #c26bc2);
 }

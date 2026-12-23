@@ -75,63 +75,104 @@ NAMES = cv.ensure_list(cv.string_strict)  # regular expressions, in order
 
 LxpWebUi = cg.esphome_ns.namespace("lxp_webui").class_("LxpWebUi", cg.PollingComponent)
 
-# Sensors served by /webui/live under these keys.  Leave out what a model doesn't publish:
-# webui.js hides whatever is missing.
-REQUIRED_SENSORS = (
-    "pv_power",
-    "pv_today",
-    "pv_lifetime",
-    "battery_charge_power",
-    "battery_discharge_power",
-    "battery_charged_today",
-    "battery_charged_lifetime",
-    "battery_discharged_today",
-    "battery_discharged_lifetime",
-    "battery_soc",
-    "import_power",
-    "import_today",
-    "import_lifetime",
-    "load_power",
-    "load_today",
-    "load_lifetime",
-)
-OPTIONAL_SENSORS = (
-    "export_power",
-    "export_today",
-    "export_lifetime",
-    "ac_couple_power",
-    "generator_power",
-)
-BINARY_SENSORS = ("fault", "warning", "battery_fault", "battery_warning")
-
-# The charted series, in the order webui.js expects, as signed sums of the sensors above.
-# Signs follow the Monitor Center chart: battery + is discharging, grid + is exporting.
-SERIES = (
-    {"pv_power": 1},
-    {"battery_discharge_power": 1, "battery_charge_power": -1},
-    {"export_power": 1, "import_power": -1},
-    {"load_power": 1},
-    {"ac_couple_power": 1, "generator_power": 1},
-    {"battery_soc": 1},
-)
+# The overview pages.  webui.js draws the one that overview: picks.
+# - required, optional: the sensors served by /webui/live under these keys.  webui.js hides
+#   whatever is missing.
+# - flags: the same, for binary sensors.
+# - series: the charted lines, in the order webui.js expects, as signed sums of those sensors.  Signs
+#   follow the Monitor Center chart: battery + is discharging, grid + is exporting.  The last one is
+#   the SOC, in %; the others are in W.
+PORTS = (1, 2, 3, 4)
+OVERVIEWS = {
+    "inverter": {
+        "required": (
+            "pv_power",
+            "pv_today",
+            "pv_lifetime",
+            "battery_charge_power",
+            "battery_discharge_power",
+            "battery_charged_today",
+            "battery_charged_lifetime",
+            "battery_discharged_today",
+            "battery_discharged_lifetime",
+            "battery_soc",
+            "import_power",
+            "import_today",
+            "import_lifetime",
+            "load_power",
+            "load_today",
+            "load_lifetime",
+        ),
+        "optional": (
+            "export_power",
+            "export_today",
+            "export_lifetime",
+            "ac_couple_power",
+            "generator_power",
+        ),
+        "flags": ("fault", "warning", "battery_fault", "battery_warning"),
+        "series": (
+            {"pv_power": 1},
+            {"battery_discharge_power": 1, "battery_charge_power": -1},
+            {"export_power": 1, "import_power": -1},
+            {"load_power": 1},
+            {"ac_couple_power": 1, "generator_power": 1},
+            {"battery_soc": 1},
+        ),
+    },
+    "gridboss": {
+        "required": (
+            "grid_power",
+            *(
+                f"{what}_{when}"
+                for what in ("import", "export", "backup", "nonbackup", "generator")
+                for when in ("today", "lifetime")
+            ),
+            "backup_power",
+            "nonbackup_power",
+            "generator_power",
+            "battery_soc",
+            "battery_voltage",
+            "pv_power",
+        ),
+        # A smart port has the ones for what it's used for.
+        "optional": tuple(
+            f"port{n}_{use}_{what}"
+            for n in PORTS
+            for use in ("load", "ac")
+            for what in ("power", "today", "lifetime")
+        ),
+        "flags": ("fault", "warning", *(f"port{n}_differs" for n in PORTS)),
+        "series": (
+            {"grid_power": -1},  # + is importing there
+            {"backup_power": 1},
+            {"nonbackup_power": 1},
+            {"generator_power": 1},
+            {f"port{n}_load_power": 1 for n in PORTS},
+            {f"port{n}_ac_power": 1 for n in PORTS},
+            {"battery_soc": 1},
+        ),
+    },
+}
+SENSORS = dict.fromkeys(k for page in OVERVIEWS.values() for k in page["required"] + page["optional"])
+FLAGS = dict.fromkeys(k for page in OVERVIEWS.values() for k in page["flags"])
 
 
 def _drop_empty(config):
-    """Treat an optional sensor set to "" as left out: a package can't leave out a key by model.
-    Without the overview, leave out everything it shows: the model may not have those sensors."""
+    """Treat a sensor set to "" as left out: a package can't leave out a key by model."""
     if isinstance(config, dict):
-        if not cv.boolean(config.get(CONF_OVERVIEW, True)):
-            shown = (*REQUIRED_SENSORS, *OPTIONAL_SENSORS, *BINARY_SENSORS)
-            return {k: v for k, v in config.items() if k not in shown}
-        return {k: v for k, v in config.items() if k not in OPTIONAL_SENSORS or v != ""}
+        return {k: v for k, v in config.items() if k not in SENSORS or v != ""}
     return config
 
 
 def _check_overview(config):
-    if config[CONF_OVERVIEW]:
-        for key in (*REQUIRED_SENSORS, *BINARY_SENSORS):
-            if key not in config:
-                raise cv.Invalid(f"The overview needs {key}.  Without it, set overview: false.")
+    page = OVERVIEWS[config[CONF_OVERVIEW]]
+    for key in (*page["required"], *page["flags"]):
+        if key not in config:
+            raise cv.Invalid(f"The {config[CONF_OVERVIEW]} overview needs {key}")
+    for key in (*SENSORS, *FLAGS):
+        if key in config and key not in page["required"] + page["optional"] + page["flags"]:
+            raise cv.Invalid(f"The {config[CONF_OVERVIEW]} overview has no {key}")
     return config
 
 
@@ -140,9 +181,9 @@ CONFIG_SCHEMA = cv.All(_drop_empty, cv.Schema(
         cv.GenerateID(): cv.declare_id(LxpWebUi),
         cv.GenerateID(CONF_WEB_SERVER_BASE_ID): cv.use_id(web_server_base.WebServerBase),
         cv.Required(CONF_MODBUS_CONTROLLER_ID): cv.use_id(modbus_controller.ModbusController),
-        cv.Optional(CONF_OVERVIEW, default=True): cv.boolean,
-        **{cv.Optional(key): cv.use_id(sensor.Sensor) for key in REQUIRED_SENSORS + OPTIONAL_SENSORS},
-        **{cv.Optional(key): cv.use_id(binary_sensor.BinarySensor) for key in BINARY_SENSORS},
+        cv.Optional(CONF_OVERVIEW, default="inverter"): cv.one_of(*OVERVIEWS, lower=True),
+        **{cv.Optional(key): cv.use_id(sensor.Sensor) for key in SENSORS},
+        **{cv.Optional(key): cv.use_id(binary_sensor.BinarySensor) for key in FLAGS},
         cv.Required(CONF_COLORS): cv.file_,
         cv.Required(CONF_SCRIPT): cv.file_,
         # Anything but false is read-only, as in the write_holding script.
@@ -329,13 +370,15 @@ async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID], base, controller)
     await cg.register_component(var, config)
 
-    for key in REQUIRED_SENSORS + OPTIONAL_SENSORS:
+    page = OVERVIEWS[config[CONF_OVERVIEW]]
+    for key in SENSORS:
         if key in config:
             cg.add(var.add_value(key, await cg.get_variable(config[key])))
-    for key in BINARY_SENSORS:
+    for key in FLAGS:
         if key in config:
             cg.add(var.add_flag(key, await cg.get_variable(config[key])))
-    for index, terms in enumerate(SERIES):
+    cg.add_define("LXP_WEBUI_SERIES", len(page["series"]))
+    for index, terms in enumerate(page["series"]):
         for key, sign in terms.items():
             if key in config:
                 cg.add(var.add_term(index, await cg.get_variable(config[key]), sign))
@@ -344,11 +387,15 @@ async def to_code(config):
 
     read_only = f"window.LXP_READ_ONLY={json.dumps(config[CONF_READ_ONLY])};\n"
 
-    overview = f"window.LXP_OVERVIEW={json.dumps(config[CONF_OVERVIEW])};\n"
-
-    script = _icon_preload() + _registers() + sections + read_only + overview + _v3_app()
+    script = _icon_preload() + _registers() + sections + read_only + _v3_app()
     _add_gzipped("LXP_WEBUI_APP", script)
     colors = CORE.relative_config_path(config[CONF_COLORS])
     _add_gzipped("LXP_WEBUI_COLORS", colors.read_text("utf-8"))
     own_script = CORE.relative_config_path(config[CONF_SCRIPT])
-    _add_gzipped("LXP_WEBUI_SCRIPT", own_script.read_text("utf-8"))
+    # Before the script, which needs them right away.  Each line only has the sensors that there are.
+    series = [{k: sign for k, sign in terms.items() if k in config} for terms in page["series"]]
+    overview = (
+        f"window.LXP_OVERVIEW={json.dumps(config[CONF_OVERVIEW])};"
+        f"window.LXP_SERIES={json.dumps(series, separators=(',', ':'))};\n"
+    )
+    _add_gzipped("LXP_WEBUI_SCRIPT", overview + own_script.read_text("utf-8"))

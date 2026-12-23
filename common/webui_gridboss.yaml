@@ -1,0 +1,53 @@
+# What the web interface's overview shows for the GridBOSS: its ports, and what the inverter tells it
+# about the battery and PV.  Included by webui.yaml.
+#
+# A smart port has the sensors for what dongle.yaml says it is used for, and an unused one has none.
+
+lxp_webui:
+  grid_power: Pgrid_calc
+  import_today: Eimport_day
+  import_lifetime: Eimport_all
+  export_today: Eexport_day
+  export_lifetime: Eexport_all
+  backup_power: Pups_calc
+  backup_today: Eups_day
+  backup_lifetime: Eups_all
+  nonbackup_power: PloadNB_calc
+  nonbackup_today: EloadNB_day
+  nonbackup_lifetime: EloadNB_all
+  generator_power: Pgen_calc
+  generator_today: Egen_day
+  generator_lifetime: Egen_all
+  battery_soc: BatterySOC
+  battery_voltage: BatteryVoltage
+  pv_power: PVPower
+  fault: FaultCode_summary
+  warning: WarningCode_summary
+  port1_load_power: "${'Pport1_calc' if smart_port_1 == 'smart_load' else ''}"
+  port1_load_today: "${'Eport1_load_day' if smart_port_1 == 'smart_load' else ''}"
+  port1_load_lifetime: "${'Eport1_load_all' if smart_port_1 == 'smart_load' else ''}"
+  port1_ac_power: "${'Pport1_calc' if smart_port_1 == 'ac_couple' else ''}"
+  port1_ac_today: "${'Eport1_ac_day' if smart_port_1 == 'ac_couple' else ''}"
+  port1_ac_lifetime: "${'Eport1_ac_all' if smart_port_1 == 'ac_couple' else ''}"
+  port1_differs: SmartPort1Mode_differs
+  port2_load_power: "${'Pport2_calc' if smart_port_2 == 'smart_load' else ''}"
+  port2_load_today: "${'Eport2_load_day' if smart_port_2 == 'smart_load' else ''}"
+  port2_load_lifetime: "${'Eport2_load_all' if smart_port_2 == 'smart_load' else ''}"
+  port2_ac_power: "${'Pport2_calc' if smart_port_2 == 'ac_couple' else ''}"
+  port2_ac_today: "${'Eport2_ac_day' if smart_port_2 == 'ac_couple' else ''}"
+  port2_ac_lifetime: "${'Eport2_ac_all' if smart_port_2 == 'ac_couple' else ''}"
+  port2_differs: SmartPort2Mode_differs
+  port3_load_power: "${'Pport3_calc' if smart_port_3 == 'smart_load' else ''}"
+  port3_load_today: "${'Eport3_load_day' if smart_port_3 == 'smart_load' else ''}"
+  port3_load_lifetime: "${'Eport3_load_all' if smart_port_3 == 'smart_load' else ''}"
+  port3_ac_power: "${'Pport3_calc' if smart_port_3 == 'ac_couple' else ''}"
+  port3_ac_today: "${'Eport3_ac_day' if smart_port_3 == 'ac_couple' else ''}"
+  port3_ac_lifetime: "${'Eport3_ac_all' if smart_port_3 == 'ac_couple' else ''}"
+  port3_differs: SmartPort3Mode_differs
+  port4_load_power: "${'Pport4_calc' if smart_port_4 == 'smart_load' else ''}"
+  port4_load_today: "${'Eport4_load_day' if smart_port_4 == 'smart_load' else ''}"
+  port4_load_lifetime: "${'Eport4_load_all' if smart_port_4 == 'smart_load' else ''}"
+  port4_ac_power: "${'Pport4_calc' if smart_port_4 == 'ac_couple' else ''}"
+  port4_ac_today: "${'Eport4_ac_day' if smart_port_4 == 'ac_couple' else ''}"
+  port4_ac_lifetime: "${'Eport4_ac_all' if smart_port_4 == 'ac_couple' else ''}"
+  port4_differs: SmartPort4Mode_differs

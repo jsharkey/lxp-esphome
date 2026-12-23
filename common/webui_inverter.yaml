@@ -1,0 +1,41 @@
+# What the web interface's overview shows for an inverter: PV, battery, grid and load.  Included by webui.yaml.
+#
+# The webui_* substitutions name the entities that differ by model, and are set in the model YAML.
+# Only published ones (MAPPING.md rule 3): webui_export_* and webui_generator_power stay empty on
+# models that keep those sensors internal.
+
+substitutions:
+  webui_load_power: ""
+  webui_load_today: ""
+  webui_load_lifetime: ""
+  webui_export_power: ""
+  webui_export_today: ""
+  webui_export_lifetime: ""
+  webui_generator_power: ""
+
+lxp_webui:
+  pv_power: Ppv_calc
+  pv_today: Epv_day_calc
+  pv_lifetime: Epv_all_calc
+  battery_charge_power: Pcharge
+  battery_discharge_power: Pdischarge
+  battery_charged_today: Echg_day
+  battery_charged_lifetime: Echg_all
+  battery_discharged_today: Edischg_day
+  battery_discharged_lifetime: Edischg_all
+  battery_soc: SOC
+  import_power: Ptouser
+  import_today: Etouser_day
+  import_lifetime: Etouser_all
+  load_power: ${webui_load_power}
+  load_today: ${webui_load_today}
+  load_lifetime: ${webui_load_lifetime}
+  export_power: ${webui_export_power}
+  export_today: ${webui_export_today}
+  export_lifetime: ${webui_export_lifetime}
+  ac_couple_power: Paccouple
+  generator_power: ${webui_generator_power}
+  fault: FaultCode_summary
+  warning: WarningCode_summary
+  battery_fault: FaultCode_BMS_summary
+  battery_warning: WarningCode_BMS_summary

@@ -10,6 +10,7 @@
 #include "esphome/components/sensor/sensor.h"
 #include "esphome/components/web_server_base/web_server_base.h"
 #include "esphome/core/component.h"
+#include "esphome/core/defines.h"
 #include "esphome/core/helpers.h"
 
 // Defined in main.cpp by __init__.py: the gzipped v3 interface with icons, webui.js and color scheme.
@@ -22,11 +23,11 @@ extern const size_t LXP_WEBUI_COLORS_SIZE;
 
 namespace esphome::lxp_webui {
 
-// PV, battery, grid, load, AC couple/generator (all in units of 10 W) and SOC (%).  The order is
-// shared with SERIES in __init__.py and in webui.js.
-static constexpr size_t SERIES_COUNT = 6;
-static constexpr size_t SOC_SERIES = 5;
-// One sample is the average over 5 minutes, and 288 of them are 24 hours: 3.5 KB of RAM.
+// Powers in units of 10 W, and the SOC (%) last.  Which ones is up to the overview: OVERVIEWS in
+// __init__.py and in webui.js.
+static constexpr size_t SERIES_COUNT = LXP_WEBUI_SERIES;
+static constexpr size_t SOC_SERIES = SERIES_COUNT - 1;
+// One sample is the average over 5 minutes, and 288 of them are 24 hours: about 4 KB of RAM.
 static constexpr uint32_t SAMPLE_SECONDS = 300;
 static constexpr size_t SAMPLE_COUNT = 24 * 3600 / SAMPLE_SECONDS;
 static constexpr int16_t NO_DATA = INT16_MIN;
