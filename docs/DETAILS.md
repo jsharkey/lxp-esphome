@@ -53,7 +53,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   shows none), while on the 18kPV the PV, charge, export and consumption energies are normal.
   The generator voltages (total, L1-N and L2-N) and *Generator frequency* are diagnostic on every
   model, by choice, and so are all the EPS sensors, the grid leg voltages and the grid import energies.
-* *Grid input power limit* (HR 176) shows kW whatever the firmware.  The register itself is whole watts
+* *Import from grid power limit* (HR 176) shows kW whatever the firmware.  The register itself is whole watts
   on older firmware, and 0.1 kW from ceaa-07xx (6000XP: ccaa-xx12xx).
 * *Generator input power limit* (HR 177) is 18000 W by default before ceaa-07xx, so it can show more
   than the 15000 W that can be set here, which is the limit in EG4's manuals since v1.1.4.
@@ -73,7 +73,7 @@ section, where its 18kPV rating is.  The rules above apply, plus:
 * The IR 0 texts in `State_human` come from the DSP firmware and the Modbus PDF, as the LCD shows only
   the number.  *Battery off-grid + AC couple charge* (`0x60`) is our name; no document lists that code.
 * The factory refuses some writes (out of range, or gated): e.g. the peak-shaving powers
-  (HR 206/232) need *Grid peak-shaving* on first, and *Grid regulation profile* and *Grid
+  (HR 206/232) need *Peak-shaving* on first, and *Grid regulation profile* and *Grid
   nominal voltage* (HR 203/205) accept only the values that match the factory flag HR 1 bit 3
   (US split-phase units: the US standards and 240/120 V or 208/120 V).  The re-read after the write shows what it kept.
 * The power settings (AC charge, PV charge priority, forced discharge, peak-shaving, max export) are
@@ -106,7 +106,7 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 * *Generator L1-N voltage* / *Generator L2-N voltage* (IR 195/196) are the LCD's Gen1/Gen2 pages.
 * *Battery protocol (raw)* is a number: none of the brand values is proven on the 6000XP.
 * Write ranges are the narrower of what the 6000XP manual says and what the factory accepts (e.g. charge
-  current 0-110 A, *Grid input power limit* to 8.0 kW, *AC charge start voltage* to 52 V).
+  current 0-110 A, *Import from grid power limit* to 8.0 kW, *AC charge start voltage* to 52 V).
 * There is no *Grid connect delay* or *Grid reconnect delay* (HR 23/24, user override, also not on the
   12000XP): this firmware saves them but its DSP ignores them.
 * HR 11 always reads 0 on the 6000XP, but its commands work in emulation, so *Reset all settings to default*
@@ -173,15 +173,15 @@ The shared files:
   own `_ir.yaml`, since the 18kPV refuses to have that register read.  *Temperature (T0)* and *(T3)*
   are published on the 18kPV only.
 * `common/eps.yaml`, shared by every model: the EPS entities that are the same on all of
-  them.  *EPS nominal voltage* (HR 90), HR 91 and the 18kPV's *Off-grid output* and *Seamless
-  switch* are in the model's own `_hr.yaml`.
+  them.  *EPS nominal voltage* (HR 90), HR 91 and the 18kPV's *EPS output* and *EPS
+  seamless switchover* are in the model's own `_hr.yaml`.
 * `common/pv.yaml`, shared by every model: all the PV entities except *PV off-grid without
   battery*, which is in `eps.yaml`.  It has two switches for whole groups:
   `supports_pv_charge_priority` and `supports_pv3`, both on for the 18kPV only.
 * `common/ac_charge.yaml`, shared by every model: the settings for charging the battery from
-  the grid.  *AC charge based on* and the 18kPV's *AC charge start threshold* differ too much and
+  the grid.  *AC charge based on* and the 18kPV's *AC charge wait for start threshold* differ too much and
   are in the model's own `_hr.yaml`.  On the 18kPV, *AC charge based on* chooses SOC or voltage for
-  generator charging too.  *AC charge start threshold* on means charging waits for *AC charge start
+  generator charging too.  *AC charge wait for start threshold* on means charging waits for *AC charge start
   SOC* or *AC charge start voltage*; off, it starts whenever the battery is below the end SOC, or
   2.0 V below the end voltage.
 * `common/ac_couple.yaml`, shared by every model: the AC couple readings and settings.  *AC
@@ -196,8 +196,8 @@ The shared files:
   152-157) and *AC first window active* (IR 126 bit 8).  The 18kPV has no AC First, so `18kpv.yaml`
   sets `supports_ac_first: false`, which leaves it out.
 * `common/battery.yaml`, shared by every model: the battery readings and settings.  *Battery
-  protocol*, *Battery discharge control based on* and the HR 204 capacity mirror differ too much and
-  are in the model's own `_hr.yaml`.  It also reads the per-pack battery registers, and includes
+  protocol*, *Battery discharge control based on* and the 18kPV's HR 204 lead-acid capacity differ too much
+  and are in the model's own `_hr.yaml`.  It also reads the per-pack battery registers, and includes
   `common/battery_pack.yaml` (one pack's sub-device and entities) once per pack.
   `total_battery_packs` in `dongle.yaml` sets how many; changing it means flashing again.  A pack
   that hasn't been found for five reads in a row (about 5 minutes, at the default

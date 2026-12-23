@@ -18,8 +18,8 @@
 # written from, are in core.yaml.
 #
 # Per model, in their own files: Battery protocol (HR 0 bits 10-14) and Battery discharge
-# control based on (HR 120 bits 4-5, 18kPV HR 179 bit 10), whose options differ, and the
-# HR 204 capacity mirror, which only the 18kPV can write.
+# control based on (HR 120 bits 4-5, 18kPV HR 179 bit 10), whose options differ, and
+# HR 204, the 18kPV's lead-acid capacity (the other models use HR 147).
 #
 # Per-pack readings: "Battery pack 1", ...  How many is total_battery_packs in
 # dongle.yaml; ESPHome fixes the list of devices when it compiles, so changing it means
@@ -439,7 +439,7 @@ sensor:
     # note: 12000XP, 6000XP: it can read well below what the battery asked for, since it's tapered
     #       near full
     id: MaxChgCurr
-    name: 'Battery maximum charge current'
+    name: 'Battery charge current maximum'
     icon: mdi:battery-arrow-up
     entity_category: diagnostic
     register_type: read
@@ -461,7 +461,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this max_discharge_current or
     #       lux_bms_limit_discharge
     id: MaxDischgCurr
-    name: 'Battery maximum discharge current'
+    name: 'Battery discharge current maximum'
     icon: mdi:battery-arrow-down
     entity_category: diagnostic
     register_type: read
@@ -869,7 +869,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md#18kpv
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which read 0 here
     id: PtoUserStartdischg
-    name: 'Battery discharge start power'
+    name: 'Battery discharge start import power'
     icon: mdi:battery-arrow-down
     internal: ${PtoUserStartdischg_internal}
     entity_category: config
@@ -985,6 +985,8 @@ number:
     # note: Lead-acid only (rule 8). 12000XP: the HMI shows it as Lead-acid Capacity only with
     #       Battery Type Lead-acid. 6000XP: the LCD shows it only on a lead-acid battery with
     #       Battery capacity preset (lead-acid) set to Custom
+    # note: HR 204 is an exact read-only copy of this on the 12000XP and 6000XP, so it has no
+    #       entity there (MAPPING.md rule 4a)
     # note: The 10000 Ah top is the Modbus PDF's; the manuals give no range
     id: BatteryCapacity
     name: "Battery capacity (lead-acid)"
@@ -1105,7 +1107,7 @@ number:
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     # note: The factory accepts HR 100 (at least 40.0 V) up to 56.0 V
     id: BatLowVoltage
-    name: 'Battery warning voltage'
+    name: 'Battery low warning voltage'
     icon: mdi:battery-alert-variant-outline
     internal: ${BatLowVoltage_internal}
     entity_category: config
@@ -1135,7 +1137,7 @@ number:
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     # note: The factory accepts no less than HR 125
     id: BatLowSOC
-    name: 'Battery warning SOC'
+    name: 'Battery low warning SOC'
     internal: ${BatLowSOC_internal}
     icon: mdi:battery-alert-variant-outline
     entity_category: config

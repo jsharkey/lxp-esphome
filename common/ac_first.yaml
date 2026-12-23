@@ -10,7 +10,7 @@
 #
 # The two models that use it behave the same, so it takes no other substitutions.
 #
-# HR 75 and HR 201 (PV charge priority stop SOC and voltage), which act inside an AC First
+# HR 75 and HR 201 (PV charge priority end SOC and voltage), which act inside an AC First
 # window on these models, are in pv.yaml and hidden there.
 
 sensor:

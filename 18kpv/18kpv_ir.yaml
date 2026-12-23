@@ -130,14 +130,14 @@ text_sensor:
     raw_encode: HEXBYTES
     lambda: |-
       static const char *const NAMES[32] = {
-        "M3 receive failure", "Model fault", nullptr, nullptr,
+        "Internal communication fault 1", "Model fault", nullptr, nullptr,
         nullptr, nullptr, nullptr, nullptr,
-        "Parallel communication error", "No master", "Parallel rating difference", nullptr,
-        "Off-grid short circuit", "EPS power reversed", "Bus short circuit", "Para phase set error",
-        "Relay fault", "M8 transmit failure", "M3 transmit failure", "Bus voltage too high",
+        "Parallel communication fault", "No master", "Parallel rating difference", nullptr,
+        "EPS short circuit", "EPS reverse power", "Bus short circuit", "Parallel phase error",
+        "Relay fault", "Internal communication fault 2", "Internal communication fault 3", "Bus voltage too high",
         "Load connection fault", "PV voltage too high", "Hardware over-current", "Neutral fault",
         "PV short circuit", "Temperature over range", "Bus sample fault", "Inconsistent",
-        "Para Gen in accord", "Para sync loss", nullptr, "M8 receive fault",
+        "Para Gen in accord", "Para sync loss", nullptr, "Internal communication fault 4",
       };
       if (x.size() < 8) return {};
       uint32_t w = strtoul(x.substr(0, 4).c_str(), nullptr, 16) |
@@ -205,13 +205,13 @@ text_sensor:
     lambda: |-
       static const char *const NAMES[32] = {
         "Battery communication failure", "AFCI communication failure", "AFCI high", "Meter communication failure",
-        "Bat fault", nullptr, "RSD active", "LCD communication failure",
+        "Battery fault", nullptr, "RSD active", "LCD communication failure",
         "Firmware mismatch", "Fan stuck", nullptr, nullptr,
         "Parallel phase loss", "Parallel no BM set", "Parallel multiple BM set", nullptr,
         nullptr, nullptr, nullptr, nullptr,
         nullptr, "Trip by GFCI high", "DC injection high", "PV short circuit",
         "GFCI module fault", "Battery voltage high", "Battery voltage low", "Battery open",
-        "Off-grid overload", "Off-grid overvolt", nullptr, "Off-grid DCV high",
+        "Inverter overload", "Inverter voltage high", nullptr, "Inverter DC voltage high",
       };
       if (x.size() < 8) return {};
       uint32_t w = strtoul(x.substr(0, 4).c_str(), nullptr, 16) |
@@ -357,7 +357,7 @@ sensor:
     #       lux_battery_temperature_live; those projects mean a battery temperature, which this
     #       register doesn't carry here
     id: Tbat
-    name: "OCP count"
+    name: "Over-current count"
     icon: mdi:counter
     entity_category: diagnostic
     register_type: read
@@ -421,7 +421,7 @@ sensor:
     #       inverter integrates into Eload; they match only while AC couple is enabled
     # note: Other configs of ours labeled this Pload_ongrid
     id: Pload_home
-    name: "Home load power"
+    name: "Load power without EPS"
     icon: mdi:home-lightning-bolt
     register_type: read
     address: 114

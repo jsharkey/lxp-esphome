@@ -199,7 +199,8 @@ Each rule is marked:
      the grid (`ac_charge.yaml`) and HR 59-62, which are groups of their own.
    - **Not in `battery.yaml`**: `LithiumType` (HR 0 bits 10-14), a named list on
      the 12000XP, a raw number on the 6000XP and not published on the 18kPV;
-     `BatCapacityMirror` (HR 204), writable only on the 18kPV; and the discharge-control
+     `BatCapacityMirror` (HR 204), published only on the 18kPV (on the others
+     it only repeats HR 147); and the discharge-control
      selector, a different register on the 18kPV (HR 179 bit 10, `DischgOperatingMode`)
      than on the others (HR 120 bits 4-5, `stSysEnable_DischgCtrlType`). They stay in
      each model's `_hr.yaml`.
@@ -303,8 +304,8 @@ Neither do `datetime` entities (rule 14).
      don't say what the words hold to a Home Assistant user.
    - **Values the battery's BMS reports are named *Battery …*** (owner
      decision, 2026-12), whatever the screen calls them: the IR 81-106 block,
-     *Battery maximum charge current* (IR 81 `MaxChgCurr`), *Battery maximum
-     discharge current* (IR 82), *Battery charge voltage reference* (IR 83),
+     *Battery charge current maximum* (IR 81 `MaxChgCurr`), *Battery
+     discharge current maximum* (IR 82), *Battery charge voltage reference* (IR 83),
      *Battery discharge end voltage* (IR 84), *Battery current* (IR 98
      `BatCurrent_BMS`), *Battery cell voltage maximum* (IR 101) and so on. Not
      *BMS …*: Home Assistant users know the battery, not its BMS. It also keeps
@@ -422,14 +423,14 @@ Neither do `datetime` entities (rule 14).
      was dropped): *AC charge P1 start* / *AC charge P1 end*, *AC charge start
      SOC* / *AC charge end SOC*, *Generator charge start voltage*, *Smart load
      start SOC*, *Smart load start PV power*, *AC couple start voltage*,
-     *Peak-shaving T1 start*, *Peak-shaving start SOC 1*, 18kPV HR 116
-     *Battery discharge start power*. The 18kPV's *Start / Stop AC charge …*
+     *Peak-shaving P1 start*, *Peak-shaving start SOC 1*, *PV charge priority
+     end SOC*, 18kPV *Forced discharge end SOC* and HR 116 *Battery discharge
+     start import power*. The 18kPV's *Start / Stop AC charge …*
      (HR 158-160, HR 67) take the other models' *AC charge start voltage*, *AC
      charge end SOC* and so on. A threshold puts *start* / *end* before its
      quantity (*start SOC*, not *battery SOC start*). A start with no end is
-     left alone (HR 22 *PV start voltage*, the start-up voltage), and so is a
-     *stop* that ends something else (*PV charge priority stop SOC*, 18kPV
-     *Forced discharge stop SOC*).
+     left alone (HR 22 *PV start voltage*, the start-up voltage). Time windows
+     are numbered *P1*, *P2* in every group, even where the screen says *T1*.
    - **The selector says *based on*.** A select that chooses whether a
      group of thresholds is read as SOC or voltage is named *<group> based on*,
      so it sorts first in the group it controls (*based* before *end* and
@@ -505,14 +506,14 @@ Neither do `datetime` entities (rule 14).
      the analysis spelling (`VepsL1N`, rule 5).
    - **Ceilings end in *limit***, after the thing they limit, not *Max …*
      first (rule 7a): HR 101 *Battery charge current limit*, HR 103 *Export
-     to grid limit*, HR 176 *Grid input power limit*, HR 177 *Generator input
+     to grid power limit*, HR 176 *Import from grid power limit*, HR 177 *Generator input
      power limit*, HR 198 *Generator charge current limit*, HR 168 *AC charge
      current limit*, 18kPV HR 66 *AC charge power limit*, HR 74 *PV charge
      priority power limit*, HR 82 *Forced discharge power limit* and HR 206/232
      *Peak-shaving power limit 1/2*. One name covers
      each model's unit.
    - **PV charge priority** (the 6000XP manual's wording) names the HR 75 /
-     HR 201 stop thresholds: *PV charge priority stop SOC* and *… stop voltage*. The
+     HR 201 end thresholds: *PV charge priority end SOC* and *… end voltage*. The
      group is only published on the 18kPV (`supports_pv_charge_priority`, rule 4a),
      whose `Charge first(PV)` settings take the name too: HR
      21 bit 11 *PV charge priority*, HR 74 *… power limit*, HR 76-81 *… P1
@@ -523,7 +524,7 @@ Neither do `datetime` entities (rule 14).
      HR 179 bit 14 `RSDDisable` is an exception by owner decision: *RSD enable*
      (12000XP), *RSD function* (6000XP), both on = enabled, and the 18kPV's
      *RSD disable*, on = disabled.
-   - **HR 179 bit 15** `GridAlwaysOn` is *Smart load on-grid always on* on
+   - **HR 179 bit 15** `GridAlwaysOn` is *Smart load always on with grid* on
      every model: it's the smart-load port that stays on.
    - **IR 77 bit 2** is *AC couple active* (enabled and engaged) on the 12000XP and 6000XP.
      It's internal on the 18kPV, where it only mirrors the HR 179 bit 11 enable (owner
@@ -540,8 +541,8 @@ Neither do `datetime` entities (rule 14).
      2 voltage*, IR 120 *DC bus positive voltage*, IR 554 *DC bus negative
      voltage*.
    - **Plain words, not acronyms the user won't know**: HR 21 *PV isolation
-     protection* (not *ISO enable*), HR 179 *PV arc-fault protection* and *PV
-     arc-fault clear* (not *AFCI …* or *PV arc*), HR 226 *Neutral-ground bond* (not
+     protection* (not *ISO enable*), HR 179 *PV arc-fault protection* and the button
+     *Clear PV arc fault* (not *AFCI …* or *PV arc*), HR 226 *Neutral-ground bond* (not
      *N-PE connect (inner)*), *Wi-Fi signal*.
    - A new name follows these patterns. If one doesn't fit, add the case here.
 
@@ -794,7 +795,7 @@ Neither do `datetime` entities (rule 14).
       field back to the value last read from the inverter removes its edit.
     - **Order:** the queue keeps registers in the order the user changed them
       in the UI, and applies them in that order. This lets the user put a gate
-      first, e.g. turn on *Grid peak-shaving* before setting the 18kPV
+      first, e.g. turn on *Peak-shaving* before setting the 18kPV
       peak-shaving powers (HR 206/232). When a register already in the queue
       is changed again (the same field or another field in it), its earlier
       place is dropped. The register moves to the end, carrying all its queued
@@ -984,8 +985,9 @@ Neither do `datetime` entities (rule 14).
 
       A bit that means the same on two models has the same text on both, in
       plain words without screen abbreviations (*Bus voltage too high*, not
-      *Vbus over range*). E013, E015, E028, E029, W004, W028, W029 and W031
-      still differ between the 12000XP and 18kPV: not reviewed yet.
+      *Vbus over range*). The internal communication faults are numbered in bit order
+      (E000, E017, E018 and E031 are 1-4). E028 and E029 still differ between the
+      12000XP and 18kPV: not reviewed yet.
 
     - **`<ID>_summary`**: one `binary_sensor`, `FaultCode_summary` or
       `WarningCode_summary` (*Fault codes summary* / *Warning codes summary*, rule 6), with
@@ -1165,6 +1167,17 @@ In `fields.md`, a unit, scale or decimals that differs by model reads
 - **18kPV HR 177 range:** the factory accepts any word, so there is no firmware
   maximum to use. It is writable, 0-21.6 kW, the manual's generator-input limit
   (rule 12, owner decision 2026-12).
+- **Consistency pass over the names** (2026-12, owner decision): the names in rule 7b
+  and the fault texts in rule 23 are the result; older names in the entries above are
+  history. Also settled there: 18kPV IR 170 is *Load power without EPS*, the 18kPV's *AC
+  charge wait for start threshold* says what the switch does, *EPS* is used rather than
+  *off-grid* for the backup output, and *Clear PV arc fault* is a button. It clears its
+  own bit after 30 s, as the 18kPV would keep it set until a restart.
+- **HR 203 option names** (2026-12, owner decision): the *Grid regulation profile* options
+  spell out the firmware's names and add the place (*California Rule 21*, not
+  *USA(rule21)*). The places are general knowledge, not from the firmware.
+- **18kPV HR 59 is a select** (2026-12): the mode values were traced in the 18kPV's DSP.
+  Value 3 has no option, as the DSP has no code for it.
 - **18kPV fields with a medium unit:** settled in the analysis (lxp-firmware
   `27c5494`, `e745dde`): the 18kPV LCD Menu Map glossary and the Monitor Center
   rule (owner decision 2026-12) lift those units to high or very high, so IR

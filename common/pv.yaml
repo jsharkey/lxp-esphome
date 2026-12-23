@@ -462,7 +462,7 @@ number:
     # note: The 12000XP and 6000XP serve it, but it's hidden there by user override: without hybrid
     #       mode it's ignored or wastes PV (MAPPING.md, Settled)
     id: ChgFirstSOCLimit
-    name: 'PV charge priority stop SOC'
+    name: 'PV charge priority end SOC'
     internal: ${not supports_pv_charge_priority}
     icon: mdi:battery-arrow-up
     entity_category: config
@@ -490,7 +490,7 @@ number:
     # note: The 12000XP and 6000XP serve it, but it's hidden there by user override: without hybrid
     #       mode it's ignored or wastes PV (MAPPING.md, Settled)
     id: PVChgFirstStopVolt
-    name: "PV charge priority stop voltage"
+    name: "PV charge priority end voltage"
     internal: ${not supports_pv_charge_priority}
     icon: mdi:battery-arrow-up
     entity_category: config
@@ -538,6 +538,36 @@ select:
       item->publish_state(x);
       return {};
 
+button:
+  - platform: template
+    # what: PV arc-fault clear, write 1 to clear: the 12000XP firmware clears the latched arc fault
+    #       (IR 144) and resets the bit, so it reads back 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
+    # note: Other ESPHome projects may have labeled this FunctionEn2_AFCIAlarmClr
+    # note: HR 179 bit 2.  12000XP: the HMI's PV Arc Fault Clear action sets this bit
+    # note: 18kPV: the LCD shows the bit as a checkbox, and only a restart, a factory reset or the
+    #       LCD clears it again. So 30 s after the press, this clears the bit if it still reads 1
+    # note: 6000XP: the Monitor Center's PV Arc Fault Clear, and the Lux manual's Clear AFCI Fault,
+    #       set this bit
+    id: AFCIAlarmClr
+    name: "Clear PV arc fault"
+    icon: mdi:flash-alert
+    entity_category: config
+    internal: ${settings_read_only}
+    on_press:
+      # HR 179 packs other settings: read-modify-write via hr179_internal.
+      - lambda: |-
+          if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return; }
+          id(write_holding).execute(179, (uint16_t) id(hr179_internal).state | 0x0004);
+      # The write re-reads every setting within seconds, so by now this is the bit's real value.
+      - delay: 30s
+      - lambda: |-
+          if (std::isnan(id(hr179_internal).state)) return;
+          const uint16_t word = (uint16_t) id(hr179_internal).state;
+          if (word & 0x0004) id(write_holding).execute(179, word & ~0x0004);
+
 switch:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -560,34 +590,6 @@ switch:
       uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x1000) | ((((uint16_t) (x ? 1 : 0)) << 12) & 0x1000);
       id(write_holding).execute(item->write_address(), word);
       id(hr021_internal).publish_state(word);
-      item->publish_state(x);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: PV arc-fault clear, write 1 to clear: the 12000XP firmware clears the latched arc fault
-    #       (IR 144) and resets the bit, so it reads back 0.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
-    # note: Other ESPHome projects may have labeled this FunctionEn2_AFCIAlarmClr
-    # note: 12000XP: turn on to clear a latched PV arc fault (the HMI's PV Arc Fault Clear action
-    #       sets this bit)
-    # note: 18kPV: the LCD shows this as a checkbox; write on to clear a latched arc fault.
-    # note: 6000XP: turn on to clear a latched PV arc fault (the Monitor Center's PV Arc Fault
-    #       Clear, and the Lux manual's Clear AFCI Fault, set this bit)
-    id: AFCIAlarmClr
-    name: "PV arc-fault clear"
-    icon: mdi:flash-alert
-    entity_category: config
-    register_type: holding
-    address: 179
-    bitmask: 0x0004
-    write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
-      if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0004) | (x ? 0x0004 : 0);
-      id(write_holding).execute(item->write_address(), word);
-      id(hr179_internal).publish_state(word);
       item->publish_state(x);
       return {};
   - platform: modbus_controller
