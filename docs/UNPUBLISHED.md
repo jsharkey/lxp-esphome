@@ -16,12 +16,7 @@ Nothing is wrong with these ratings.  Each would add an entity, and most need a 
 
 | field | register | models | what to settle |
 |---|---|---|---|
-| `SystemChargeSOCLimit` | HR 227 | 18kPV | Exists on the others as *System charge SOC limit*, 10-101 %. The 18kPV's firmware accepts up to 255; EG4's site and app offer 10-101 |
-| `SystemChargeVoltLimit` | HR 228 | 18kPV | Exists on the others as *System charge voltage limit*, with the same 40-59.5 V |
-| `wCT_PowerOffset` | HR 119 | 18kPV | Exists on the others as *CT power offset*, −199 to 199 W. The 18kPV accepts any number; EG4's site and app offer ±1000 W. Its default is −400 |
 | `MaxGridInputPower` | HR 176 | 18kPV | Exists on the others as *Import from grid power limit*. The 18kPV accepts any number, and its default 65535 means no limit |
-| `PVInputModel` | HR 20 | 18kPV | Exists on the others as *PV input mode*. The 18kPV has its own eight options, already in `18kpv.yaml` |
-| `ACInputType` | IR 77 bit 0 | 18kPV | Exists on the others as *AC input source* |
 | `QuickChargeEnable` | HR 233 bit 0 | 18kPV | New: starts a quick charge. How long is HR 234, whose unit is only medium |
 | `LithiumType` | HR 0 bits 10-14 | 18kPV | *Battery protocol* on the 12000XP. The names of the codes are only medium on the 18kPV |
 | `MeterBrand` | HR 1 bits 1-2 | 18kPV | New: the brand of the grid meter |

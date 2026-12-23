@@ -68,8 +68,6 @@ substitutions:
   EqualizationTime_internal: false
   BatLowVoltage_internal: false
   BatLowSOC_internal: false
-  SystemChargeSOCLimit_internal: false
-  SystemChargeVoltLimit_internal: false
   LeadAcidCapacity_internal: false
   FunctionEn1_b15_internal: false
   ChargeVoltRef_holding_min: 50  # manual says 50, firmware enforces 48
@@ -109,20 +107,18 @@ substitutions:
   GenCoolTime_min: 0  # manual silent, firmware enforces 0
 
   # Grid (../common/grid.yaml).
-  ACInputType_human_internal: false
-  ACInputType_internal: false
   MaxGridInputPower_internal: false
-  wCT_PowerOffset_internal: false
   LineMode_internal: false
   GridCTConnection_internal: false
   VgridL1N_address: 193
   VgridL2N_address: 194
+  wCT_PowerOffset_min: -199  # manual says -200, firmware enforces -199
+  wCT_PowerOffset_max: 199  # manual says 200, firmware enforces 199
   MaxGridInputPower_max: 8  # manual says 9, firmware enforces 8
   MaxGridInputPower_kw_since: 0x12  # whole W on ccaa-xx0Dxx and -xx10xx, 0.1 kW from ccaa-xx12xx
 
   # PV (../common/pv.yaml).
   AFCIFlag_ArcAlarm_internal: false
-  PVInputModel_internal: false
   FuncEn_ISOEn_internal: false
   PVInputModel_options:
     'DC source': 0

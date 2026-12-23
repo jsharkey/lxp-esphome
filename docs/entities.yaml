@@ -6,7 +6,7 @@
 
 sensor:
   ACInputType:
-    12000xp, 6000xp: {"name": "AC input source (raw)", "icon": "mdi:transmission-tower", "category": "diagnostic", "decimals": 0, "register": "IR 77 & 0x1"}
+    all: {"name": "AC input source (raw)", "icon": "mdi:transmission-tower", "category": "diagnostic", "decimals": 0, "register": "IR 77 & 0x1"}
   BatCapacity:
     all: {"name": "Battery capacity", "icon": "mdi:battery-high", "category": "diagnostic", "unit": "Ah", "decimals": 0, "register": "IR 97"}
   BatCurrent_BMS:
@@ -281,7 +281,7 @@ binary_sensor:
     all: {"name": "Warning codes summary", "class": "problem"}
 text_sensor:
   ACInputType_human:
-    12000xp, 6000xp: {"name": "AC input source", "icon": "mdi:transmission-tower"}
+    all: {"name": "AC input source", "icon": "mdi:transmission-tower"}
   BatStatus_INV:
     12000xp: {"name": "Battery status (inverter summary) (raw)", "icon": "mdi:battery-heart-variant", "category": "diagnostic", "register": "IR 95"}
   ExitReason1:
@@ -548,13 +548,14 @@ number:
   StartPVVolt:
     18kpv: {"name": "PV start voltage", "icon": "mdi:solar-panel", "category": "config", "class": "voltage", "unit": "V", "range": "140 to 450, step 0.1", "register": "HR 22"}
   SystemChargeSOCLimit:
-    12000xp, 6000xp: {"name": "System charge SOC limit", "icon": "mdi:battery-charging-high", "category": "config", "unit": "%", "range": "10 to 101, step 1", "register": "HR 227"}
+    all: {"name": "System charge SOC limit", "icon": "mdi:battery-charging-high", "category": "config", "unit": "%", "range": "10 to 101, step 1", "register": "HR 227"}
   SystemChargeVoltLimit:
-    12000xp, 6000xp: {"name": "System charge voltage limit", "icon": "mdi:battery-charging-high", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 59.5, step 0.1", "register": "HR 228"}
+    all: {"name": "System charge voltage limit", "icon": "mdi:battery-charging-high", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 59.5, step 0.1", "register": "HR 228"}
   VbatStartDerating:
     18kpv: {"name": "Battery discharge derate start voltage (lead-acid)", "icon": "mdi:car-battery", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 56.9, step 0.1", "register": "HR 118"}
   wCT_PowerOffset:
     12000xp, 6000xp: {"name": "CT power offset", "icon": "mdi:current-ac", "category": "config", "class": "power", "unit": "W", "range": "-199 to 199, step 1", "register": "HR 119"}
+    18kpv: {"name": "CT power offset", "icon": "mdi:current-ac", "category": "config", "class": "power", "unit": "W", "range": "-1000 to 1000, step 1", "register": "HR 119"}
 select:
   ACChgOperatingMode:
     18kpv: {"name": "AC charge based on", "icon": "mdi:battery-charging-high", "category": "config", "options": {"SOC": 0, "Voltage": 1}, "register": "HR 179"}
@@ -585,6 +586,7 @@ select:
     12000xp: {"name": "Battery protocol", "icon": "mdi:battery-unknown", "category": "config", "options": {"0. Standard": 0, "1. HinaESS": 1, "2. Pylon": 2, "3. Enopte": 3, "4. MSUN": 4, "5. GSL1": 5, "6. Lux": 6, "7. Aobo": 7, "8. Dyness": 8, "9. Stealth": 9, "10. TeLongMei": 10, "11. Merit": 11, "12. BYD": 12, "13. SHINWA": 13, "14. WeCo": 14, "15. Murata": 15, "16. BITek": 16, "17. OKSolar": 17, "18. GW": 18, "19. Beta": 19, "20. Revov": 20, "21. BeebeeJ": 21, "22. Naxin": 22, "23. Soltaro": 23}, "register": "HR 0"}
   PVInputModel:
     12000xp, 6000xp: {"name": "PV input mode", "icon": "mdi:solar-panel", "category": "config", "options": {"DC source": 0, "One string, both MPPTs": 3, "Two independent strings": 4}, "register": "HR 20"}
+    18kpv: {"name": "PV input mode", "icon": "mdi:solar-panel", "category": "config", "options": {"No PV": 0, "PV1 only": 1, "PV2 only": 2, "PV3 only": 3, "PV1 and PV2, independent": 4, "PV1 and PV3, independent": 5, "PV2 and PV3, independent": 6, "PV1, PV2 and PV3, independent": 7}, "register": "HR 20"}
   ReactivePowerCMDType:
     18kpv: {"name": "Inverter reactive power mode", "icon": "mdi:sine-wave", "category": "config", "options": {"Unity power factor": 0, "Fixed power factor": 1, "Watt-var curve": 2, "Capacitive reactive power": 4, "Inductive reactive power": 5, "Volt-var curve": 6, "Dynamic volt-var curve": 7}, "register": "HR 59"}
   SetComposedPhase:

@@ -116,6 +116,8 @@ substitutions:
   ACCTDirection_internal: false
   VgridL1N_address: 140
   VgridL2N_address: 141
+  wCT_PowerOffset_min: -1000  # manual silent, firmware enforces nothing, EG4's site and app say -1000
+  wCT_PowerOffset_max: 1000  # manual silent, firmware enforces nothing, EG4's site and app say 1000
   MaxGridInputPower_max: 24  # internal here; the factory takes any value
   MaxGridInputPower_kw_since: 0  # internal here; 0.1 kW
 

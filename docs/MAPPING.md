@@ -756,6 +756,9 @@ Neither do `datetime` entities (rule 14).
         65535 Ah, so the Modbus PDF's 10000 is the top.
       - `GenRatePower` (HR 177), 18kPV: 21.6 kW is the manual's generator input limit (v2.4.2);
         `MaxGenChgBatCurr` (HR 198), 18kPV: 250 A is its *Max. charge/discharge current* (v2.7.6 p.2).
+      - `SystemChargeSOCLimit` (HR 227) and `wCT_PowerOffset` (HR 119), 18kPV: no manual range, and
+        the firmware takes 10-255 and any word. EG4's site and app agree on 10-101 % and
+        ±1000 W for this model, so those are the ranges (user override 2026-12).
       - `ACChgBatCurrent` (HR 168), 12000XP: the manual says 0-250 A twice (HMI text, portal
         screenshot) and 0-100 A once (portal text, p.65). We use 250.
       - AC couple (HR 220-223), 18kPV: the factory defaults (100 %, 255 %, 59.5 V, 80 V) lie above the

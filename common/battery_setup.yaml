@@ -25,8 +25,6 @@ substitutions:
   EqualizationTime_internal: true
   BatLowVoltage_internal: true
   BatLowSOC_internal: true
-  SystemChargeSOCLimit_internal: true
-  SystemChargeVoltLimit_internal: true
   LeadAcidCapacity_internal: true
   FunctionEn1_ubChgLastEn_internal: true
   FunctionEn1_b15_internal: true
@@ -65,13 +63,13 @@ number:
     #       means no limit. 12000XP and 6000XP (LCD setting 36); 18kPV stores a byte (default 101,
     #       writes 10-255) with no screen. Enforcement is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
-    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated high but
-    #       waits for the owner (docs/UNPUBLISHED.md)
+    # note: 18kPV: the factory accepts up to 255, but EG4's site and app offer 10-101 for this
+    #       model, so the range is theirs (MAPPING.md rule 12)
     # note: 101 (the default) means no limit. How the cap is enforced isn't traced
     id: SystemChargeSOCLimit
     name: "System charge SOC limit"
-    internal: ${SystemChargeSOCLimit_internal}
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding
@@ -91,13 +89,11 @@ number:
     # what: Whole-system cap on battery voltage during charging, 0.1 V, 40.0-59.5 V, default 59.5 V
     #       on all three models. Enforcement is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
-    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated high but
-    #       waits for the owner (docs/UNPUBLISHED.md)
     # note: The default is 59.5 V. How the cap is enforced isn't traced
     id: SystemChargeVoltLimit
     name: "System charge voltage limit"
-    internal: ${SystemChargeVoltLimit_internal}
     icon: mdi:battery-charging-high
     entity_category: config
     register_type: holding

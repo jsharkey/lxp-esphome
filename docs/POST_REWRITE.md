@@ -52,3 +52,6 @@ now loads or leaves out as a group:
   shows settings that do nothing there.
 - `supports_pv_charge_priority` still works, but now adds or leaves out the entities instead of
   showing or hiding them.
+- `SystemChargeSOCLimit_internal`, `SystemChargeVoltLimit_internal`, `wCT_PowerOffset_internal`,
+  `PVInputModel_internal`, `ACInputType_internal` and `ACInputType_human_internal`: every model
+  publishes these now.

@@ -7,7 +7,7 @@
 # - <id>_internal: false publishes an entity that not every model publishes.  The default
 #   below is true: the register is read but the entity never reaches Home Assistant, so a
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
-# - <id>_address and MaxGridInputPower_max have no default either, on purpose: a model that
+# - <id>_address and the ranges have no default either, on purpose: a model that
 #   leaves one out fails to build instead of taking another model's.
 # - An entity that only the 18kPV publishes has the 18kPV's own range written in place.
 #
@@ -21,14 +21,11 @@
 # peak-shaving, AC charging from the grid (ac_charge.yaml), and HR 59-62; see MAPPING.md rule 4a.
 
 substitutions:
-  ACInputType_human_internal: true
   Ptogrid_internal: true
   Etogrid_day_internal: true
   Etogrid_all_internal: true
-  ACInputType_internal: true
   MaxBackFlow_internal: true
   MaxGridInputPower_internal: true
-  wCT_PowerOffset_internal: true
   AFCIPollEn_internal: true
   LineMode_internal: true
   FuncEn_FeedInGridEn_internal: true
@@ -218,13 +215,11 @@ sensor:
     #       0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a
     #       live generator input isn't traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: ACInputType_human shows it as Grid / Generator
-    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated
-    #       high but waits for the owner (docs/UNPUBLISHED.md)
     id: ACInputType
     name: "AC input source (raw)"
-    internal: ${ACInputType_internal}
     icon: mdi:transmission-tower
     entity_category: diagnostic
     register_type: read
@@ -287,14 +282,12 @@ text_sensor:
     #       0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a
     #       live generator input isn't traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: Other ESPHome projects may have labeled this ac_input_type
     # note: 6000XP: its LCD shows the source as an icon, GRIDA (utility) or GRIDB (generator)
-    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated
-    #       high but waits for the owner (docs/UNPUBLISHED.md)
     id: ACInputType_human
     name: "AC input source"
-    internal: ${ACInputType_human_internal}
     icon: mdi:transmission-tower
     update_interval: ${telemetry_interval}
     lambda: |-
@@ -388,15 +381,15 @@ number:
     #       HMI −200..+200 in 5 W steps, Modbus −199..+199; 6000XP: −199..+199, default 20; 18kPV:
     #       any word, default −400.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
     # note: Other ESPHome projects may have labeled this ct_clamp_offset
     # note: Positive = import
-    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated high but
-    #       waits for the owner (docs/UNPUBLISHED.md)
+    # note: 18kPV: the factory accepts any word, but EG4's site and app offer -1000 to 1000 W for
+    #       this model, so the range is theirs (MAPPING.md rule 12)
     id: wCT_PowerOffset
     name: 'CT power offset'
     icon: mdi:current-ac
-    internal: ${wCT_PowerOffset_internal}
     entity_category: config
     register_type: holding
     address: 119
@@ -404,8 +397,8 @@ number:
     unit_of_measurement: 'W'
     device_class: power
     mode: box
-    min_value: -199  # manual says -200 (6000XP; 12000XP silent), firmware enforces -199
-    max_value: 199  # manual says 200 (6000XP; 12000XP silent), firmware enforces 199
+    min_value: ${wCT_PowerOffset_min}
+    max_value: ${wCT_PowerOffset_max}
     step: 1
     write_lambda: |-
       id(write_holding).execute(item->write_address(), lroundf(x));
