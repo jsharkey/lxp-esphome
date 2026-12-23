@@ -340,6 +340,8 @@ interface, so a phone's check for a sign-in page finds it.  *Set clock* sends th
 `/webui/clock`, which sets the device's clock and then runs `sync_time`.  The page shows it in hotspot mode, or while
 no time server has answered.
 
+The version at the bottom of every tab is `project: version:` in `common/core.yaml`.
+
 With `settings_read_only: true` the page shows the settings as plain values that can't be edited.  That is only for
 convenience: `write_holding` is still what refuses a write.
 

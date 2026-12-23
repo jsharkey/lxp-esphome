@@ -45,8 +45,10 @@ from esphome.const import (
     CONF_NAME,
     CONF_PASSWORD,
     CONF_PLATFORM,
+    CONF_PROJECT,
     CONF_SORTING_GROUP_ID,
     CONF_SORTING_WEIGHT,
+    CONF_VERSION,
     CONF_WIFI,
 )
 from esphome.core import CORE, EsphomeError, Lambda
@@ -429,6 +431,7 @@ async def to_code(config):
         "LXP_READ_ONLY": config[CONF_READ_ONLY],
         "LXP_SET_CLOCK": config[CONF_SET_CLOCK],
         "LXP_HOTSPOT": hotspot,
+        "LXP_VERSION": CORE.config["esphome"].get(CONF_PROJECT, {}).get(CONF_VERSION),
     }
     options = "".join(f"window.{name}={json.dumps(value)};\n" for name, value in options.items())
 

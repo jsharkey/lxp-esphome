@@ -108,6 +108,11 @@ esphome:
   min_version: 2026.12.0
   name: ${name}
   friendly_name: ${friendly_name}
+  # Our own version: AGENTS.md says when to raise it.  Shown at the bottom of the web interface, in Home
+  # Assistant's device info and in the log.
+  project:
+    name: jsharkey.lxp-esphome
+    version: "1.02"
   on_boot:
     priority: -100
     then:

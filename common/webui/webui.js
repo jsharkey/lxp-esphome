@@ -765,6 +765,9 @@ await import("/webui/app.js"); // ESPHome's v3 interface
 const app = document.querySelector("esp-app");
 await app.updateComplete;
 app.shadowRoot.querySelector("main").before(tabs, signInNote(), overview, topics, readOnly, basisNote);
+if (globalThis.LXP_VERSION) {
+  app.shadowRoot.append(html("footer", { class: "version" }, `lxp-esphome ${globalThis.LXP_VERSION}`));
+}
 const list = app.shadowRoot.querySelector("esp-entity-table");
 await list.updateComplete;
 startConfirming(list);

@@ -74,6 +74,7 @@ input[type=range]::-moz-range-track { background: var(--accent); }
 /* Above a topic's entities. */
 .topic-note { margin: 12px 8px 0; font-size: 14px; color: var(--muted); }
 .topic-note a { color: inherit; }
+.version { margin: 16px 8px; font-size: 12px; text-align: center; color: var(--muted); }
 /* Fields big enough to tap.  Below 16px, iPhones zoom in on a field when it's tapped. */
 .entity-row input:not([type=range]), .entity-row select {
   box-sizing: border-box;
