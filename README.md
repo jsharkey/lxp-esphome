@@ -28,8 +28,11 @@ It supports:
 *The built-in web interface on a computer and on a phone, showing simulated values for an 18kPV.*
 
 * **Fully local.**  No cloud, account or internet connection needed: the device talks to the inverter
-  itself, and serves everything itself.  You don't even need a Wi-Fi network: it can bring up
-  [its own password-protected hotspot](#without-a-wi-fi-network).
+  itself, and serves everything itself.
+* **Works without a Wi-Fi network.**  In [hotspot mode](#without-a-wi-fi-network) the device always has its
+  own password-protected Wi-Fi: join it with your phone, and the web interface opens.  That suits an off-grid
+  cabin or a shed out of range.  If you do have Wi-Fi, the same hotspot comes up whenever the device can't
+  join it, so you can still get in, or enter a new Wi-Fi password without reflashing.
 * **A dashboard and settings editor on the device.**  See PV, battery, grid and load at a glance, with a
   graph of the last 24 hours.  Every published reading and setting is there too, sorted by topic, and it
   asks before it changes anything.  It works on a phone, and without Home Assistant.  You can
