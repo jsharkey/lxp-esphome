@@ -53,8 +53,14 @@ substitutions:
   # this to a server of your own if the dongle can't reach the internet.  A name or an IP address.
   #ntp_server: 192.168.1.1
 
+  # How you reach the device.  network joins the Wi-Fi in secrets.yaml, and brings up a hotspot only
+  # while it can't.  hotspot is for a place with no Wi-Fi: the device's own hotspot is always on, and a
+  # phone that joins it gets the web page below.  Home Assistant can't connect in that mode.
+  wifi_mode: network
+
   # A web page on the device itself, with an overview, a 24-hour graph and every
-  # setting, which works without internet.  Needs web_password in secrets.yaml.  Set to false
+  # setting, which works without internet.  Anyone on the network can look, but changes need the
+  # web_password in secrets.yaml.  Set to false
   # to leave it out of the firmware.
   web_interface: true
 

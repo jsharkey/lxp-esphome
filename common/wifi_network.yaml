@@ -1,0 +1,21 @@
+# wifi_mode: network, the default: join the Wi-Fi network in secrets.yaml.
+
+wifi:
+  fast_connect: true
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # If the network can't be joined, bring up a hotspot (named after the device,
+  # with the same password as the network above) and a captive portal for
+  # entering new Wi-Fi details from a phone.
+  ap:
+    password: !secret wifi_password
+
+captive_portal:
+
+sensor:
+  - platform: wifi_signal
+    name: "Wi-Fi signal"
+    icon: mdi:wifi
+    id: wifi_signal_db
+    update_interval: 60s
+    entity_category: "diagnostic"

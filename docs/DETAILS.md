@@ -302,9 +302,9 @@ directories side by side, as they are here, since the includes are relative.
   and dark.  `color_scheme` in `dongle.yaml` picks one, and only that one is in the firmware.  For colors of your own,
   copy one to `colors-<name>.css`, edit it and set `color_scheme: <name>`.
 * `common/webui/loader.js` (`js_include`): only loads `webui.js`.
-* `common/webui/webui.js` (served by `lxp_webui`): the overview and graph, the tabs, and the question before every change.  It also applies `webui.css` inside the
+* `common/webui/webui.js` (served by `lxp_webui`): the overview and graph, the tabs, and the question and password before every change.  It also applies `webui.css` inside the
   v3 interface, whose parts a page's stylesheet can't reach.
-* `common/components/lxp_webui`: a small external component that records the history and serves
+* `common/components/lxp_webui`: a small external component that records the history, checks the password and serves
   `webui.js` and the v3 interface itself.  When it builds, it takes the copy that ESPHome carries for `local: true`, and adds the
   icons the config uses.  `local: true` itself isn't used: that page ignores `css_include` and `js_include`, and
   downloads its icons from the internet.
@@ -324,6 +324,21 @@ The Advanced tab is the v3 interface's own list, one sorting group (topic) at a 
 name, so the entities themselves need no `web_server:` block.  To move something, move its line there.  A
 build warns about a name that fits no topic, such as a new or renamed entity.  The IR/HR numbers are also worked
 out when it builds: from the entity's own `address`, or for a template, from the entities its code reads.
+
+Looking needs no login, so there is no `auth:` under `web_server`.  ESPHome only changes something on a POST, so
+`lxp_webui` looks at every POST before `web_server` does, and answers 401 to one without the password.  The page
+sends the `Authorization` header of an HTTP digest login: a hash of the password, a random number and the exact
+request, so the password itself never crosses the network.  As with ESPHome's own digest login, a recorded request
+can be sent again, but not turned into another one.  The page does this itself, rather than leave it to the
+browser, because a phone's sign-in window can't show the browser's login.  Because every POST needs the password,
+the firmware upload on the Wi-Fi setup page of the fallback hotspot doesn't work: use `esphome run`.
+
+`common/wifi_network.yaml` and `common/wifi_hotspot.yaml` are the two values of `wifi_mode`.  In hotspot mode
+`lxp_webui` turns on `web_server`'s own captive portal code (`USE_WEBSERVER_CAPTIVE`), which ESPHome otherwise
+keeps for the page it embeds itself: every name leads to the device, and every unknown page to the web
+interface, so a phone's check for a sign-in page finds it.  *Set clock* sends the browser's time to
+`/webui/clock`, which sets the device's clock and then runs `sync_time`.  The page shows it in hotspot mode, or while
+no time server has answered.
 
 With `settings_read_only: true` the page shows the settings as plain values that can't be edited.  That is only for
 convenience: `write_holding` is still what refuses a write.

@@ -93,6 +93,59 @@ function format(s, value) {
 const direction = (s, value) =>
   known(value) && Math.round(value) ? (value > 0 ? SERIES[s].plus : SERIES[s].minus) ?? "" : "";
 
+// ---- Password ----
+// Anyone can look, but the device wants the password with every change.  It's kept here, so until the
+// page is closed or loaded again.
+let password = null;
+
+// RFC 1321.  Browsers have no MD5, and none of their hashes work on a page without https.
+function md5(text) {
+  const bytes = new TextEncoder().encode(text);
+  const blocks = new DataView(new ArrayBuffer(((bytes.length + 8 >> 6) + 1) * 64));
+  bytes.forEach((byte, i) => blocks.setUint8(i, byte));
+  blocks.setUint8(bytes.length, 0x80);
+  blocks.setUint32(blocks.byteLength - 8, bytes.length * 8, true);
+  const shifts = [[7, 12, 17, 22], [5, 9, 14, 20], [4, 11, 16, 23], [6, 10, 15, 21]];
+  const state = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476];
+  for (let block = 0; block < blocks.byteLength; block += 64) {
+    let [a, b, c, d] = state;
+    for (let i = 0; i < 64; i++) {
+      const round = i >> 4;
+      const mix = [b & c | ~b & d, d & b | ~d & c, b ^ c ^ d, c ^ (b | ~d)][round];
+      const word = [i, 5 * i + 1, 3 * i + 5, 7 * i][round] % 16;
+      const sum = a + mix + Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32)
+        + blocks.getUint32(block + word * 4, true) | 0;
+      const shift = shifts[round][i % 4];
+      [a, d, c, b] = [d, c, b, b + (sum << shift | sum >>> 32 - shift) | 0];
+    }
+    [a, b, c, d].forEach((value, i) => state[i] = state[i] + value | 0);
+  }
+  const out = new DataView(new ArrayBuffer(16));
+  state.forEach((value, i) => out.setInt32(i * 4, value, true));
+  return Array.from(new Uint8Array(out.buffer), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+// Sends a change.  The header is that of an HTTP digest login: a hash of the password and of this very
+// request, never the password itself.  The browser's own login would do the same, but a phone's sign-in
+// page can't show it.  ESPHome doesn't keep track of nonces, so there's no need to ask it for one.
+async function post(path) {
+  const { pathname, search } = new URL(path, location);
+  const uri = pathname + search;
+  const realm = "lxp", nc = "00000001", qop = "auth";
+  const random = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16)).join("");
+  const nonce = random(), cnonce = random();
+  const response = md5([md5(`admin:${realm}:${password}`), nonce, nc, cnonce, qop, md5(`POST:${uri}`)].join(":"));
+  return fetch(uri, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Authorization: `Digest username="admin", realm="${realm}", nonce="${nonce}", uri="${uri}", `
+        + `qop=${qop}, nc=${nc}, cnonce="${cnonce}", response="${response}"`,
+    },
+    signal: AbortSignal.timeout(10000),
+  });
+}
+
 // ---- Page ----
 function html(tag, attributes = {}, ...children) {
   const element = document.createElement(tag);
@@ -118,8 +171,9 @@ const tip = html("div", { class: "tip", hidden: "" });
 const note = html("p", { class: "note" });
 const table = html("div", { class: "scroll", hidden: "" });
 const tableButton = html("button", { type: "button", "aria-expanded": "false" }, "Show table");
+const clockButton = html("button", { type: "button", hidden: "" }, "Set clock");
 const panel = html("section", { class: "panel" },
-  html("div", { class: "top" }, html("h2", {}, "Input & output power, last 24 hours"), status, tableButton),
+  html("div", { class: "top" }, html("h2", {}, "Input & output power, last 24 hours"), status, clockButton, tableButton),
   legend, chart, tip, note, table);
 const overview = html("section", { id: "overview" }, cards, panel);
 
@@ -128,6 +182,12 @@ tableButton.onclick = () => {
   tableButton.textContent = table.hidden ? "Show table" : "Hide table";
   tableButton.setAttribute("aria-expanded", String(!table.hidden));
   drawTable();
+};
+
+clockButton.onclick = async () => {
+  const done = await ask(() => `Set the ${GRIDBOSS ? "GridBOSS" : "inverter"}'s clock from this device, to ${clock(Date.now())}?`, "Set clock",
+    () => `/webui/clock?epoch=${Math.round(Date.now() / 1000)}`);
+  if (done) refreshLive();
 };
 
 const legendItems = SERIES.map((series, s) => {
@@ -249,6 +309,25 @@ function drawStatus() {
   status.dataset.state = state;
   status.title = live && !live.online ? `The ${GRIDBOSS ? "GridBOSS" : "inverter"} isn't answering` : "";
   status.replaceChildren(html("i"), state);
+}
+
+// Only where the device can't get the time itself: on a hotspot, or while no time server has answered.
+function drawClockButton() {
+  clockButton.hidden = !live || !globalThis.LXP_SET_CLOCK || !(globalThis.LXP_HOTSPOT || live.clock === false);
+}
+
+// A phone that joins the hotspot opens the page in its small sign-in window, which closes as soon as you
+// switch to something else.  Android's says "wv", and an iPhone's is the only one there without "Safari".
+function signInNote() {
+  const agent = navigator.userAgent;
+  const android = /Android.*; wv\)/.test(agent);
+  const apple = /iPhone|iPad|Macintosh/.test(agent) && /AppleWebKit/.test(agent) && !/Safari/.test(agent);
+  if (!globalThis.LXP_HOTSPOT || !(android || apple)) return "";
+  const address = html("b", {}, location.origin);
+  // Android has no way to open the browser from here, but for a link it doesn't know, it offers to.
+  return html("p", { class: "topic-note" }, "This sign-in window closes when you leave it. To keep the page open, ",
+    ...(android ? [html("a", { href: "open-in-browser:" }, "continue in your browser"), ", at ", address, "."]
+      : ["choose to use this network without internet, then open ", address, " in Safari."]));
 }
 
 function drawLegend() {
@@ -506,18 +585,63 @@ function describe(entity, value) {
   return entity.uom ? `${value} ${entity.uom}` : String(value);
 }
 
-function ask(question, yes) {
-  // Cancel comes first, so it has the focus.
-  const dialog = html("dialog", { "aria-label": question }, html("p", {}, question),
-    html("form", { method: "dialog" }, html("div", {},
-      html("button", { value: "" }, "Cancel"), html("button", { value: "yes" }, yes))));
+// Asks, along with the password if it isn't known yet, and sends the change to the address that path()
+// gives.  Stays open until the device has accepted it (true) or it's cancelled (false).
+function ask(question, yes, path) {
+  const text = question();
+  const field = html("input", { type: "password", autocomplete: "current-password" });
+  const login = html("label", {}, "Password", field);
+  const problem = html("p", { class: "problem", role: "alert", hidden: "" });
+  const cancel = html("button", { type: "button", value: "" }, "Cancel");
+  const confirm = html("button", {}, yes);
+  // Browsers want a user name to save a password with.
+  const user = html("input", { autocomplete: "username", value: "admin", hidden: "", readonly: "" });
+  // Cancel comes first, so without a password to type it has the focus.
+  const form = html("form", {}, user, login, problem, html("div", {}, cancel, confirm));
+  const dialog = html("dialog", { "aria-label": text }, html("p", {}, text), form);
+  const needPassword = needed => {
+    login.hidden = field.disabled = !needed;
+    if (needed && dialog.open) field.focus();
+  };
+  needPassword(password === null);
+
   return new Promise(resolve => {
+    let done = false;
+    cancel.onclick = () => dialog.close();
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (confirm.disabled) return;
+      if (!field.disabled) {
+        if (!field.value) return field.focus();
+        password = field.value;
+      }
+      confirm.disabled = true;
+      problem.hidden = true;
+      let error = "The device didn't answer. Check that you're still connected.";
+      try {
+        const { ok, status } = await post(path());
+        done = ok;
+        error = status === 401 ? "Wrong password." : `The device refused it (${status}).`;
+        if (status === 401) {
+          password = null;
+          field.value = "";
+          needPassword(true);
+        }
+      } catch (failure) {
+        console.error("Not sent:", failure);
+      }
+      if (done) return dialog.close();
+      confirm.disabled = false;
+      problem.textContent = error;
+      problem.hidden = false;
+    };
     dialog.addEventListener("close", () => {
       dialog.remove();
-      resolve(dialog.returnValue === "yes");
+      resolve(done);
     });
     overview.parentNode.append(dialog);
     dialog.showModal();
+    if (!field.disabled) field.focus();
   });
 }
 
@@ -536,24 +660,35 @@ function startConfirming(list) {
 
   // Every change goes through here: restAction is the list's only way to send one.
   const send = list.restAction;
+  // It can't add the password, and ignores the answer.  So only have it work out the address.
+  const address = (entity, action) => {
+    const fetch = window.fetch;
+    let path;
+    window.fetch = async url => { path = url; };
+    try {
+      send.call(list, entity, action);
+    } finally {
+      window.fetch = fetch;
+    }
+    return path;
+  };
   list.restAction = async (entity, action) => {
     const field = control;
     if (locked(entity)) return restore(field, entity);
     const [, key, value] = action.match(/^set\?(\w+)=(.*)$/s) ?? [];
     const to = key ? decodeURIComponent(value) : { turn_on: "ON", turn_off: "OFF" }[action];
     if (to === undefined) {
-      if (await ask(`${fullName(entity)}: are you sure?`, "Yes")) send.call(list, entity, action);
+      await ask(() => `${fullName(entity)}: are you sure?`, "Yes", () => address(entity, action));
       return;
     }
     const from = current(entity);
     const same = entity.domain === "number" ? Number(to) === Number(from) && !unknown(from)
       : describe(entity, to) === describe(entity, from);
     if (to === "" || same) return restore(field, entity);
-    const question =
+    const question = () =>
       `${fullName(entity)}: change from ${describe(entity, from)} to ${describe(entity, to)}?`;
-    if (!await ask(question, "Change")) return restore(field, entity);
+    if (!await ask(question, "Change", () => address(entity, action))) return restore(field, entity);
     if (entity.domain === "time") sent.set(entity, { before: entity.value, value: to });
-    send.call(list, entity, action);
   };
 
   root.addEventListener("click", event => control = event.target, true);
@@ -602,6 +737,7 @@ async function refreshLive() {
   }
   drawCards();
   drawStatus();
+  drawClockButton();
   drawLegend();
   drawNote();
 }
@@ -628,7 +764,7 @@ const every = (ms, refresh) => {
 await import("/webui/app.js"); // ESPHome's v3 interface
 const app = document.querySelector("esp-app");
 await app.updateComplete;
-app.shadowRoot.querySelector("main").before(tabs, overview, topics, readOnly, basisNote);
+app.shadowRoot.querySelector("main").before(tabs, signInNote(), overview, topics, readOnly, basisNote);
 const list = app.shadowRoot.querySelector("esp-entity-table");
 await list.updateComplete;
 startConfirming(list);

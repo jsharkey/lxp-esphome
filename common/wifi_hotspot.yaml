@@ -1,0 +1,14 @@
+# wifi_mode: hotspot, for a place with no Wi-Fi: always bring up a hotspot, right from the start.
+#
+# With no network to join, ESPHome never looks for one (which would interrupt the hotspot), and its
+# 15-minute wifi reboot_timeout never applies.
+#
+# There is no captive_portal: that is ESPHome's page for entering Wi-Fi details, and the network
+# entered there would take the hotspot down.  A phone that joins gets the web interface instead
+# (lxp_webui).
+
+wifi:
+  ap:
+    password: !secret wifi_password
+  # Where `esphome run` finds the device, from a computer that has joined the hotspot.
+  use_address: 192.168.4.1

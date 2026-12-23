@@ -1,12 +1,15 @@
 #include "lxp_webui.h"
 
 #include <algorithm>
+#include <cstdlib>
+#include <ctime>
 #include <string>
 
 #include <esp_http_server.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
@@ -14,15 +17,20 @@
 namespace esphome::lxp_webui {
 
 static const char *const TAG = "lxp_webui";
+// webui.js sends the same name.  Nobody has to type it.
+static const char *const USERNAME = "admin";
+// Before this, late 2023, a clock hasn't been set yet.
+static constexpr time_t CLOCK_SET = 1700000000;
 
 void LxpWebUi::setup() {
   this->last_sample_ms_ = millis();
   this->base_->init();
-  // add_handler() puts the login of web_server's auth: in front of this handler too.
   this->base_->add_handler(this);
 }
 
-float LxpWebUi::get_setup_priority() const { return setup_priority::WIFI - 1.0f; }
+// Before web_server (WIFI - 1) and its firmware upload: the first handler that wants a request gets it, so
+// this is what makes canHandle() see every POST before they do.
+float LxpWebUi::get_setup_priority() const { return setup_priority::WIFI - 0.5f; }
 
 void LxpWebUi::dump_config() {
   ESP_LOGCONFIG(TAG,
@@ -77,16 +85,34 @@ void LxpWebUi::store_sample_() {
   this->last_sample_ms_ += SAMPLE_SECONDS * 1000;
 }
 
+// The page sends the header of an HTTP digest login, which proves the password without showing it.
+bool LxpWebUi::is_allowed_(AsyncWebServerRequest *request) const {
+  return request->authenticate(USERNAME, this->password_);
+}
+
 bool LxpWebUi::canHandle(AsyncWebServerRequest *request) const {
-  if (request->method() != HTTP_GET)
-    return false;
   char buffer[AsyncWebServerRequest::URL_BUF_SIZE];
   StringRef url = request->url_to(buffer);
+  // web_server only changes something on a POST.  Take the ones without the password, to refuse them,
+  // and leave it the rest.
+  if (request->method() == HTTP_POST)
+    return url == "/webui/clock" || !this->is_allowed_(request);
+  if (request->method() != HTTP_GET)
+    return false;
   return url == "/webui/app.js" || url == "/webui/webui.js" || url == "/webui/colors.css" || url == "/webui/live" ||
          url == "/webui/history";
 }
 
 void LxpWebUi::handleRequest(AsyncWebServerRequest *request) {
+  if (request->method() == HTTP_POST) {
+    if (this->is_allowed_(request)) {
+      this->set_clock_(request);
+    } else {
+      // Not requestAuthentication(): the browser would then show a login of its own over the page's.
+      request->send(401);
+    }
+    return;
+  }
   char buffer[AsyncWebServerRequest::URL_BUF_SIZE];
   StringRef url = request->url_to(buffer);
   if (url == "/webui/app.js") {
@@ -138,6 +164,7 @@ void LxpWebUi::send_live_(AsyncWebServerRequest *request) {
   std::string json;
   json.reserve(1024);
   json += this->controller_->get_module_offline() ? "{\"online\":false" : "{\"online\":true";
+  json += ::time(nullptr) > CLOCK_SET ? ",\"clock\":true" : ",\"clock\":false";
   char item[64];
   for (const Flag &flag : this->flags_) {
     snprintf(item, sizeof(item), ",\"%s\":%s", flag.key,
@@ -157,6 +184,23 @@ void LxpWebUi::send_live_(AsyncWebServerRequest *request) {
   auto *response = request->beginResponse(200, "application/json", json);
   response->addHeader("Cache-Control", "no-store");
   request->send(response);
+}
+
+// The browser's time, as ?epoch=<seconds since 1970, UTC>.  Without internet there's no other way to get it.
+void LxpWebUi::set_clock_(AsyncWebServerRequest *request) {
+  const time_t epoch = strtoll(request->arg("epoch").c_str(), nullptr, 10);
+  if (epoch < CLOCK_SET || epoch > UINT32_MAX) {
+    request->send(400);
+    return;
+  }
+  // The automation has to run in the main loop.
+  this->defer([this, epoch]() {
+    const timeval now{.tv_sec = epoch, .tv_usec = 0};
+    settimeofday(&now, nullptr);
+    ESP_LOGI(TAG, "Clock set from the web interface");
+    this->set_clock_trigger_.trigger();
+  });
+  request->send(200);
 }
 
 // Little-endian: uint32 seconds since the newest sample, uint16 seconds per sample, uint16 number of

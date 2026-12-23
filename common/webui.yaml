@@ -12,7 +12,7 @@
 #   overview, applies webui.css inside the interface (whose parts a page's own CSS can't reach) and
 #   loads the interface itself.
 # - lxp_webui (components/lxp_webui) serves webui.js and the interface's script, icons and color
-#   scheme, and records the history.  Not local: true, which embeds a page that ignores the two includes above and
+#   scheme, records the history, and checks the password of every change.  Not local: true, which embeds a page that ignores the two includes above and
 #   downloads its icons from the internet.
 #
 # What the overview shows depends on the device: webui_inverter.yaml or webui_gridboss.yaml, picked by
@@ -60,17 +60,20 @@ web_server:
     - {id: topic_system, name: "System", sorting_weight: 15}
   # No firmware uploads from the page: updates stay on the encrypted ota: in core.yaml.
   ota: false
-  # The page can change every inverter setting, so it always asks for a login.
-  auth:
-    type: digest
-    username: admin
-    password: !secret web_password
+  # No auth: here, which would ask for a login just to look.  lxp_webui asks for the password instead,
+  # for changes only.
 
 lxp_webui:
   modbus_controller_id: inverter_1
   colors: ${webui_common_dir}/webui/colors-${color_scheme}.css
   script: ${webui_common_dir}/webui/webui.js
+  # Every change made from the page needs this; looking doesn't.
+  password: !secret web_password
   read_only: ${settings_read_only}   # shows the settings, but not as fields to edit
+  # "Set clock" on the page.  Not shown when write_holding would refuse it.
+  set_clock: ${settings_read_only|string|lower == "false" or sync_inverter_clock|string|lower == "true"}
+  on_set_clock:
+    - script.execute: sync_time
   overview: ${webui_overview}
   # What goes where, by entity name.  Each name is a regular expression for the whole name, and the
   # first one that matches takes the entity.  A build warns about names that none does.

@@ -28,7 +28,7 @@ It supports:
 *The built-in web interface on a computer and on a phone, showing simulated values for an 18kPV.*
 
 * **Fully local.**  No cloud, account or internet connection needed: the device talks to the inverter
-  itself, and serves everything itself.  You don't even need a Wi-Fi network: without one, it brings up
+  itself, and serves everything itself.  You don't even need a Wi-Fi network: it can bring up
   [its own password-protected hotspot](#without-a-wi-fi-network).
 * **A dashboard and settings editor on the device.**  See PV, battery, grid and load at a glance, with a
   graph of the last 24 hours.  Every published reading and setting is there too, sorted by topic, and it
@@ -102,8 +102,8 @@ Here it is in a 12000XP (left, using its 12V/GND quick-connectors) and an 18kPV 
 
 ### 4. Open it
 
-* **In a browser:** open the device's address, for example `http://18kpv.local`, and log in as `admin`
-  with your `web_password`.
+* **In a browser:** open the device's address, for example `http://18kpv.local`.  It asks for your
+  `web_password` before the first change.
 * **In Home Assistant:** the device shows up as discovered under Settings > Devices & services.  Add it
   with the `api_key` from your `secrets.yaml`.
 
@@ -119,9 +119,9 @@ setting by topic (PV, Battery, Grid, Charge, ...), each with the IR or HR number
 
 On a GridBOSS, the Overview tab has the grid, backup and non-backup loads, generator and smart ports instead.
 
-The page can change every inverter setting, so it always asks for a login: user `admin`, and the
-`web_password` from your `secrets.yaml`.  To leave the page out of the firmware, set
-`web_interface: false`.  `color_scheme` picks its colors: `eg4`, like the EG4 Monitor
+Anyone on your network can look at the page, including its log.  Every change needs the `web_password` from your
+`secrets.yaml`.  The page asks for it with your first change, and remembers it until you close or reload the
+page.  To leave the page out of the firmware, set `web_interface: false`.  `color_scheme` picks its colors: `eg4`, like the EG4 Monitor
 Center, or `lux`, like LuxpowerTek's page.  The graph's history is kept in RAM, so it starts over when
 the device restarts.  More in [DETAILS.md](docs/DETAILS.md#web-interface).
 
@@ -135,24 +135,31 @@ inverter's clock is still written.  Set `sync_inverter_clock: false` as well to 
 
 ### Without a Wi-Fi network
 
-If the device can't join your Wi-Fi for 90 seconds, it brings up a hotspot named after itself, such as
-`18kpv`.  Join it with the `wifi_password` from your `secrets.yaml`:
+**If there's never any Wi-Fi**, set `wifi_mode: hotspot` in `dongle.yaml`, and `wifi_password` in
+`secrets.yaml` to what the hotspot should use (at least 8 characters).  The device then always has its own
+hotspot, named after itself, such as `18kpv`:
 
-* **For the web interface**, open `http://192.168.4.1`.  Your phone may warn that this network has no
+* Join it with your phone, and the web interface opens by itself, or from a "Sign in to network"
+  notification.  If it doesn't, open `http://192.168.4.1`.  Your phone may warn that this network has no
   internet, so choose to stay connected.
+* That sign-in window closes when you leave it.  Open the same address in your browser to keep it open.
+* Without internet the device doesn't know the time.  Press **Set clock** on the Overview tab to set its clock
+  and the inverter's from your phone.  The device then keeps the inverter's clock set as usual, until it
+  restarts.
+* Home Assistant can't connect in this mode.
+* To flash a change, run `esphome compile dongle.yaml` while your computer still has internet.  Then join the
+  hotspot and run `esphome upload dongle.yaml --device 192.168.4.1`.  This also works for switching to
+  `wifi_mode: network`: fill in `wifi_ssid` and `wifi_password` first, and keep the same `api_key`.
+
+**If your Wi-Fi is only down sometimes**, keep the default, `wifi_mode: network`.  When the device can't join
+your Wi-Fi for 90 seconds, it brings up the same hotspot until it can.  Join it with the `wifi_password` from your
+`secrets.yaml`:
+
 * **To enter new Wi-Fi details**, for example after the password changes, use the page that pops up by
   itself.  There's no need to take the device off the inverter to reflash.
+* **For the web interface**, open `http://192.168.4.1`.
 
-To always use it this way, set `wifi_ssid` to a name that doesn't exist and `wifi_password` to what the
-hotspot should use (at least 8 characters).  Also add this to the end of `dongle.yaml`.  Otherwise the
-device restarts every 15 minutes while nobody is on the hotspot, which clears the graph:
-
-```yaml
-wifi:
-  reboot_timeout: 0s
-```
-
-It then has no way to get the time, so it doesn't set the inverter's clock.
+While nobody is on that hotspot, the device restarts every 15 minutes, which clears the graph.
 
 ### More than one inverter
 

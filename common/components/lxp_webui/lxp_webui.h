@@ -9,6 +9,7 @@
 #include "esphome/components/modbus_controller/modbus_controller.h"
 #include "esphome/components/sensor/sensor.h"
 #include "esphome/components/web_server_base/web_server_base.h"
+#include "esphome/core/automation.h"
 #include "esphome/core/component.h"
 #include "esphome/core/defines.h"
 #include "esphome/core/helpers.h"
@@ -34,7 +35,8 @@ static constexpr int16_t NO_DATA = INT16_MIN;
 
 using Sample = std::array<int16_t, SERIES_COUNT>;
 
-/// Keeps the last 24 hours in RAM (so a restart clears them) and serves /webui/*.
+/// Keeps the last 24 hours in RAM (so a restart clears them), serves /webui/*, and asks for the password
+/// before anything is changed.
 class LxpWebUi final : public PollingComponent, public AsyncWebHandler {
  public:
   LxpWebUi(web_server_base::WebServerBase *base, modbus_controller::ModbusController *controller)
@@ -45,6 +47,9 @@ class LxpWebUi final : public PollingComponent, public AsyncWebHandler {
   void add_term(size_t series, sensor::Sensor *sensor, int sign) {
     this->terms_.push_back({static_cast<uint8_t>(series), static_cast<int8_t>(sign), sensor});
   }
+
+  void set_password(const char *password) { this->password_ = password; }
+  Trigger<> *get_set_clock_trigger() { return &this->set_clock_trigger_; }
 
   void setup() override;
   void update() override;
@@ -83,9 +88,13 @@ class LxpWebUi final : public PollingComponent, public AsyncWebHandler {
   void send_gzip_(AsyncWebServerRequest *request, const char *type, const uint8_t *data, size_t size);
   void send_live_(AsyncWebServerRequest *request);
   void send_history_(AsyncWebServerRequest *request);
+  bool is_allowed_(AsyncWebServerRequest *request) const;
+  void set_clock_(AsyncWebServerRequest *request);
 
   web_server_base::WebServerBase *base_;
   modbus_controller::ModbusController *controller_;
+  const char *password_{""};
+  Trigger<> set_clock_trigger_;
   std::vector<Value> values_;
   std::vector<Flag> flags_;
   std::vector<Term> terms_;

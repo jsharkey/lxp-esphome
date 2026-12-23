@@ -13,6 +13,9 @@ Used by webui.yaml, which has the overview of how the pieces fit together.
 - The topics of the Advanced tab, and the IR/HR numbers it shows, both worked out from the config.
 - /webui/live: current values, as JSON.
 - /webui/history: the last 24 hours, as int16 samples (see lxp_webui.h).
+- /webui/clock: sets the device's clock from the browser's, and with it the inverter's.
+- The password: anyone can look, but every POST, which is how all changes are made, needs it.
+- On a device that is only ever a hotspot, what makes a phone that joins open the page by itself.
 """
 
 import gzip
@@ -21,6 +24,7 @@ import logging
 from pathlib import Path
 import re
 
+from esphome import automation
 import esphome.codegen as cg
 from esphome.components import (
     binary_sensor,
@@ -34,7 +38,7 @@ import esphome.config_validation as cv
 import esphome.final_validate as fv
 from esphome.const import (
     CONF_ADDRESS,
-    CONF_AUTH,
+    CONF_AP,
     CONF_ICON,
     CONF_ID,
     CONF_INTERNAL,
@@ -43,6 +47,7 @@ from esphome.const import (
     CONF_PLATFORM,
     CONF_SORTING_GROUP_ID,
     CONF_SORTING_WEIGHT,
+    CONF_WIFI,
 )
 from esphome.core import CORE, EsphomeError, Lambda
 
@@ -54,10 +59,12 @@ CONF_BITMASK = "bitmask"
 CONF_COLORS = "colors"
 CONF_MODBUS_CONTROLLER_ID = "modbus_controller_id"
 CONF_NAMES = "names"
+CONF_ON_SET_CLOCK = "on_set_clock"
 CONF_OVERVIEW = "overview"
 CONF_READ_ONLY = "read_only"
 CONF_SCRIPT = "script"
 CONF_SECTIONS = "sections"
+CONF_SET_CLOCK = "set_clock"
 CONF_TITLE = "title"
 CONF_TOPICS = "topics"
 
@@ -188,6 +195,9 @@ CONFIG_SCHEMA = cv.All(_drop_empty, cv.Schema(
         cv.Required(CONF_SCRIPT): cv.file_,
         # Anything but false is read-only, as in the write_holding script.
         cv.Required(CONF_READ_ONLY): lambda value: str(value).lower() != "false",
+        cv.Required(CONF_PASSWORD): cv.sensitive(cv.string_strict),
+        cv.Required(CONF_SET_CLOCK): cv.boolean,
+        cv.Required(CONF_ON_SET_CLOCK): automation.validate_automation(single=True),
         cv.Required(CONF_TOPICS): cv.ensure_list(
             cv.All(
                 {
@@ -207,18 +217,33 @@ CONFIG_SCHEMA = cv.All(_drop_empty, cv.Schema(
 ).extend(cv.polling_component_schema("30s")), _check_overview)
 
 
-def _check_password(config):
-    """The page can change every setting, so don't build it with the example's password."""
-    auth = fv.full_config.get()["web_server"].get(CONF_AUTH, {})
-    if auth.get(CONF_PASSWORD) in ("", "REPLACE_ME"):
+def _is_hotspot(full_config) -> bool:
+    """Whether the device is only ever a hotspot (wifi_mode: hotspot)."""
+    return (
+        web_server.wifi_is_ap_only(full_config.get(CONF_WIFI))
+        and "captive_portal" not in full_config
+    )
+
+
+def _final_validate(config):
+    full_config = fv.full_config.get()
+    # The page can change every setting, so don't build it with the example's password.
+    if config[CONF_PASSWORD] in ("", "REPLACE_ME"):
         raise cv.Invalid(
             "Set web_password in secrets.yaml to a password of your own, or set web_interface: false "
             "in dongle.yaml to build without the web interface."
         )
+    if _is_hotspot(full_config):
+        # ESPHome would make it an open hotspot.
+        if full_config[CONF_WIFI][CONF_AP].get(CONF_PASSWORD, "") in ("", "REPLACE_ME"):
+            raise cv.Invalid(
+                "Set wifi_password in secrets.yaml to what the hotspot should use, 8 characters or more."
+            )
+        web_server_base.consume_captive_dns_sockets(config, "lxp_webui")
     return config
 
 
-FINAL_VALIDATE_SCHEMA = _check_password
+FINAL_VALIDATE_SCHEMA = _final_validate
 
 
 def _v3_app() -> str:
@@ -383,11 +408,31 @@ async def to_code(config):
             if key in config:
                 cg.add(var.add_term(index, await cg.get_variable(config[key]), sign))
 
+    # ESPHome's own check of a digest login.  These defines are what web_server's auth: sets to build it,
+    # and without auth: nothing else uses it.
+    cg.add_define("USE_WEBSERVER_AUTH")
+    cg.add_define("USE_WEBSERVER_AUTH_DIGEST")
+    cg.add(var.set_password(config[CONF_PASSWORD]))
+    await automation.build_automation(var.get_set_clock_trigger(), [], config[CONF_ON_SET_CLOCK])
+
+    hotspot = _is_hotspot(CORE.config)
+    if hotspot:
+        # Answer every name with the device's address, and send every unknown page to ours, so a phone's
+        # check for a sign-in page opens it.  web_server has the code, but only turns it on for the
+        # interface that it embeds itself.
+        cg.add_define("USE_WEBSERVER_CAPTIVE")
+        web_server_base.add_captive_dns_library()
+
     sections = await _assign_topics(config[CONF_TOPICS])
 
-    read_only = f"window.LXP_READ_ONLY={json.dumps(config[CONF_READ_ONLY])};\n"
+    options = {
+        "LXP_READ_ONLY": config[CONF_READ_ONLY],
+        "LXP_SET_CLOCK": config[CONF_SET_CLOCK],
+        "LXP_HOTSPOT": hotspot,
+    }
+    options = "".join(f"window.{name}={json.dumps(value)};\n" for name, value in options.items())
 
-    script = _icon_preload() + _registers() + sections + read_only + _v3_app()
+    script = _icon_preload() + _registers() + sections + options + _v3_app()
     _add_gzipped("LXP_WEBUI_APP", script)
     colors = CORE.relative_config_path(config[CONF_COLORS])
     _add_gzipped("LXP_WEBUI_COLORS", colors.read_text("utf-8"))
