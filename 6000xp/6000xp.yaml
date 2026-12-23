@@ -49,8 +49,6 @@ substitutions:
   EqualizationTime_internal: false
   BatLowVoltage_internal: false
   BatLowSOC_internal: false
-  SystemChargeSOCLimit_internal: false
-  SystemChargeVoltLimit_internal: false
   RecoveryThresholdSOC_internal: false
   RecoveryThresholdVolt_internal: false
   LeadAcidCapacity_internal: false
@@ -89,13 +87,13 @@ substitutions:
   # Grid (../common/grid.yaml).
   ACInputType_human_internal: false
   ACInputType_internal: false
-  MaxGridInputPower_internal: false
+  FunctionEn1_CTSampleRatio_internal: true
   wCT_PowerOffset_internal: false
   LineMode_internal: false
   GridCTConnection_internal: false
   VgridL1N_address: 193
   VgridL2N_address: 194
-  MaxGridInputPower_max: 8  # manual says 9, firmware enforces 8
+  MaxGridInputPower_max: 8  # internal here; manual says 9, firmware enforces 8
   MaxGridInputPower_kw_since: 0x12  # whole W on ccaa-xx0Dxx and -xx10xx, 0.1 kW from ccaa-xx12xx
 
   # PV (../common/pv.yaml).

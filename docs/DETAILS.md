@@ -54,7 +54,7 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   The generator voltages (total, L1-N and L2-N) and *Generator frequency* are diagnostic on every
   model, by choice, and so are all the EPS sensors, the grid leg voltages and the grid import energies.
 * *Import from grid power limit* (HR 176) shows kW whatever the firmware.  The register itself is whole watts
-  on older firmware, and 0.1 kW from ceaa-07xx (6000XP: ccaa-xx12xx).
+  on older firmware, and 0.1 kW from ceaa-07xx.
 * *Generator input power limit* (HR 177) is 18000 W by default before ceaa-07xx, so it can show more
   than the 15000 W that can be set here, which is the limit in EG4's manuals since v1.1.4.
 
@@ -106,7 +106,9 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 * *Generator L1-N voltage* / *Generator L2-N voltage* (IR 195/196) are the LCD's Gen1/Gen2 pages.
 * *Battery protocol (raw)* is a number: none of the brand values is proven on the 6000XP.
 * Write ranges are the narrower of what the 6000XP manual says and what the factory accepts (e.g. charge
-  current 0-110 A, *Import from grid power limit* to 8.0 kW, *AC charge start voltage* to 52 V).
+  current 0-110 A, *AC charge start voltage* to 52 V).
+* *Import from grid power limit*, *CT ratio* and the two *System charge* limits aren't there: the panel has them, but no
+  6000XP manual describes them, so the analysis rates them medium.
 * There is no *Grid connect delay* or *Grid reconnect delay* (HR 23/24, user override, also not on the
   12000XP): this firmware saves them but its DSP ignores them.
 * HR 11 always reads 0 on the 6000XP, but its commands work in emulation, so *Reset all settings to default*

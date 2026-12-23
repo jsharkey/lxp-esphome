@@ -1074,6 +1074,11 @@ In `fields.md`, a unit, scale or decimals that differs by model reads
   on a newer 12000XP release (a `080a` beta has been reported).
 - **6000XP CT settings added** (2026-12): *CT ratio* (HR 110 bits 5-6) and *Grid CT
   connection* (HR 226 bit 2) are high there now, from LCD setting 23.
+- **Four 6000XP settings hidden** (2026-12): *Import from grid power limit* (HR 176), *CT ratio*
+  (HR 110 bits 5-6) and *System charge SOC / voltage limit* (HR 227, 228) are medium there now, so
+  they are internal (rule 3). The analysis no longer counts EG4's general Monitor Center Overview
+  as evidence (owner decision), and the 6000XP manual doesn't describe them. A Monitor Center
+  settings page fetched for a real 6000XP, or a user override, would bring them back.
 - **Second serial number removed** (2026-12, owner decision): IR 115-119 is the
   same RAM as the HR 2-6 *Serial number*, so it left all three models.
 - **Export settings removed from the 12000XP** (2026-12, user override): HR 21
