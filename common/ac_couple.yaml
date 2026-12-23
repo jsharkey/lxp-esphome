@@ -32,9 +32,9 @@ sensor:
     #       enabled and engaged (IR 77 bit 2). 18kPV: the GEN-port power (IR 123's RAM) while the
     #       `AC couple` setting is on, zeroed below 135 W. 6000XP: as the 12000XP; its ARM filters
     #       the positive part of the same DSP field, which its DSP sends with the opposite sign.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: Other ESPHome projects may have labeled this Pac_couple
     # note: 18kPV: unsigned by construction (inbound magnitude only). Same value as IR 123 while
     #       AC couple is enabled
@@ -53,8 +53,8 @@ sensor:
     modbus_controller_id: inverter_1
     # what: 12000XP: AC-couple energy today, 0.1 kWh, the inverter's own integral of IR 153; the
     #       same on the 6000XP. Not on the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: Provisional user override in the analysis
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     id: Eaccouple_day
@@ -74,8 +74,8 @@ sensor:
     modbus_controller_id: inverter_1
     # what: 12000XP: lifetime AC-couple energy, 0.1 kWh, u32 (IR 234 low word, IR 235 high), same
     #       integral as IR 233; the same on the 6000XP. Not on the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: Provisional user override in the analysis
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     id: Eaccouple_all
@@ -99,9 +99,9 @@ binary_sensor:
     #       engaged (start/end SOC or voltage limits, state gates); it gates the home-screen
     #       AC-couple block. 18kPV: a plain copy of the HR 179 b11 enable. 6000XP: as the 12000XP; it
     #       adds the AC-couple power page to the LCD's grid area.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: Other ESPHome projects may have labeled this ac_couple_enabled
     # note: The analysis names the register (ACInputType) but not this bit, hence _b2
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it only repeats the
@@ -121,9 +121,9 @@ number:
     #       6000XP). 12000XP editor 0 … min(HR 221, 101); 18kPV writes 0-100; 6000XP writes 0 to HR
     #       221. On the 12000XP the controller acts only in Battery off-grid, unless HR 21 b15
     #       export is on.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: The factory refuses a start above the end SOC (default 90 on the 12000XP and 6000XP), so
     #       raise the end first
     # note: 12000XP, 18kPV: 99 % is the start SOC the 18kPV manual gives for frequency
@@ -149,9 +149,9 @@ number:
     # what: AC coupling stops when SOC is at or above this, 1 %, default 90 (12000XP, 6000XP; 6000XP
     #       writes HR 220-101). On the 18kPV the default is 255 and writes are 101-255; whether that
     #       means "off" is not settled.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: 18kPV: the factory default is 255, above this range, so it can't be set back from here
     # note: 6000XP: what 101 means isn't traced
     id: ACCoupleEndSOC
@@ -175,9 +175,9 @@ number:
     # what: AC coupling starts when battery voltage is at or below this (Volt mode), 0.1 V, default
     #       50.0 V. 12000XP editor 40.0 V … min(HR 223, 59.0 V); 18kPV writes 40.0-59.5 V; 6000XP
     #       writes 40.0 V to HR 223.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: 18kPV: the factory default is 59.5 V, above this range, so it can't be set back from
     #       here
     id: ACCoupleStartVolt
@@ -203,9 +203,9 @@ number:
     # what: AC coupling stops when battery voltage is at or above this, 0.1 V, default 54.0 V
     #       (12000XP, 6000XP; 6000XP writes HR 222 to 59.0 V). The 18kPV accepts 61.5-80.0 V, above
     #       the other models' range; why is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: Writes must lie above the start voltage. 18kPV: the factory default is 80.0 V, above
     #       this range, so it can't be set back from here
     id: ACCoupleEndVolt
@@ -233,9 +233,9 @@ switch:
     # what: AC-couple enable for a grid-tie inverter on the GEN/smart-load port; on the 12000XP it
     #       turns on the AC-couple controller (IR 77 b2, IR 153). Can't be set together with b13
     #       (write refused, exception 3).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#6000xp
     # note: Other ESPHome projects may have labeled this FunctionEn2_ACCoupling
     # note: The factory refuses a write with both AC couple (bit 11) and Smart load (bit 13) on; the
     #       re-read shows the value it kept

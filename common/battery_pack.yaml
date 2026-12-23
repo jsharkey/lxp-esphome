@@ -20,9 +20,9 @@ text_sensor:
     #       firmware sends `Battery_ID_` plus the pack's number, or on some images the pack's
     #       stored serial number when it has a valid one, so treat it as private. The high byte of
     #       IR 5026 isn't text: it's the pack number, from 0.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     # note: IR 5019-5025 and the low byte of IR 5026, whose high byte is the pack number
     id: PP_S5_S6_${n}
     device_id: battery_pack_${n}
@@ -43,9 +43,9 @@ text_sensor:
   - platform: template
     # what: The two numbers of the battery's firmware version: high byte `Zxx`, low byte `Txx`
     #       (`0x0203` live = Z02T03).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     id: PP_S4_W2_${n}
     device_id: battery_pack_${n}
     name: 'Firmware version'
@@ -63,9 +63,9 @@ binary_sensor:
   - platform: template
     # what: Low byte = number of packs in the stack. High byte: bit 7 = charging allowed, bit 6 =
     #       discharging allowed (`0xc002` live = 2 packs, both allowed).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     # note: Bit 7 of the high byte of IR 5002
     id: PP_S0_W2_b15_${n}
     device_id: battery_pack_${n}
@@ -82,9 +82,9 @@ binary_sensor:
   - platform: template
     # what: Low byte = number of packs in the stack. High byte: bit 7 = charging allowed, bit 6 =
     #       discharging allowed (`0xc002` live = 2 packs, both allowed).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     # note: Bit 6 of the high byte of IR 5002
     id: PP_S0_W2_b14_${n}
     device_id: battery_pack_${n}
@@ -102,9 +102,9 @@ binary_sensor:
 sensor:
   - platform: template
     # what: The pack's own voltage, 0.01 V (finer than the aggregate IR 4's 0.1 V).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     id: PP_S2_W0_${n}
     device_id: battery_pack_${n}
     name: 'Total voltage'
@@ -120,9 +120,9 @@ sensor:
     accuracy_decimals: 2
   - platform: template
     # what: The pack's SOC in the low byte and SOH in the high byte, whole %.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     # note: Low byte of IR 5010 (the high byte is PP_S2_W2_hi, SOH)
     id: PP_S2_W2_lo_${n}
     device_id: battery_pack_${n}
@@ -138,9 +138,9 @@ sensor:
     accuracy_decimals: 0
   - platform: template
     # what: The pack's SOC in the low byte and SOH in the high byte, whole %.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     # note: High byte of IR 5010
     id: PP_S2_W2_hi_${n}
     device_id: battery_pack_${n}
@@ -157,9 +157,9 @@ sensor:
   - platform: template
     # what: The pack's cycle count (the larger pack value equals IR 106); what counts as one cycle
     #       is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     id: PP_S2_W3_${n}
     device_id: battery_pack_${n}
     name: 'Cycle count'
@@ -174,9 +174,9 @@ sensor:
   - platform: template
     # what: The pack's highest cell temperature, 0.1 °C (its max across packs equals IR 103); sign
     #       not exercised.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     # note: Read signed like IR 103; the sign was not exercised
     id: PP_S3_W0_${n}
     device_id: battery_pack_${n}
@@ -194,9 +194,9 @@ sensor:
   - platform: template
     # what: The pack's lowest cell temperature, 0.1 °C (its min across packs equals IR 104); sign
     #       not exercised.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     # note: Read signed like IR 104; the sign was not exercised
     id: PP_S3_W1_${n}
     device_id: battery_pack_${n}
@@ -213,9 +213,9 @@ sensor:
     accuracy_decimals: 1
   - platform: template
     # what: The pack's highest cell voltage, in mV (tracks IR 101).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     id: PP_S3_W2_${n}
     device_id: battery_pack_${n}
     name: 'Cell voltage maximum'
@@ -231,9 +231,9 @@ sensor:
     accuracy_decimals: 3
   - platform: template
     # what: The pack's lowest cell voltage, in mV (tracks IR 102).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     id: PP_S3_W3_${n}
     device_id: battery_pack_${n}
     name: 'Cell voltage minimum'
@@ -249,9 +249,9 @@ sensor:
     accuracy_decimals: 3
   - platform: template
     # what: The pack's capacity, whole Ah (280 live).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     id: PP_S0_W3_${n}
     device_id: battery_pack_${n}
     name: 'Capacity'
@@ -266,9 +266,9 @@ sensor:
     accuracy_decimals: 0
   - platform: template
     # what: The pack's charge-current limit, 0.1 A.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     id: PP_S1_W1_${n}
     device_id: battery_pack_${n}
     name: 'Charge current maximum'
@@ -284,9 +284,9 @@ sensor:
     accuracy_decimals: 1
   - platform: template
     # what: The pack's discharge-current limit, 0.1 A.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     id: PP_S1_W2_${n}
     device_id: battery_pack_${n}
     name: 'Discharge current maximum'
@@ -303,9 +303,9 @@ sensor:
   - platform: template
     # what: The pack's discharge cut-off voltage, 0.1 V: fixed per cell count, 45.0 V for 16 cells (450
     #       live).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     id: PP_S1_W3_${n}
     device_id: battery_pack_${n}
     name: 'Discharge end voltage'
@@ -322,9 +322,9 @@ sensor:
   - platform: template
     # what: The pack's current, signed, 0.1 A. Positive is charging, as IR 98 (read from the battery
     #       firmware).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     # note: Neither the scale nor the sign has been checked on a real battery under load
     id: PP_S2_W1_${n}
     device_id: battery_pack_${n}
@@ -341,9 +341,9 @@ sensor:
     accuracy_decimals: 1
   - platform: template
     # what: Which cell has the highest (low byte) and lowest (high byte) voltage, numbered from 1.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     # note: Low byte of IR 5017
     id: PP_S4_W1_lo_${n}
     device_id: battery_pack_${n}
@@ -358,9 +358,9 @@ sensor:
     accuracy_decimals: 0
   - platform: template
     # what: Which cell has the highest (low byte) and lowest (high byte) voltage, numbered from 1.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md#6000xp
     # note: High byte of IR 5017
     id: PP_S4_W1_hi_${n}
     device_id: battery_pack_${n}

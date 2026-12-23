@@ -5,17 +5,17 @@
 sensor:
   # what: Internal copy of the whole HR 178 word, for read-modify-write of its fields or as a
   #       template source (Fan1Slope, Fan1MaxSpeed, Fan2Slope, Fan2MaxSpeed).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
   # note: Whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr178_internal, name: 'HR 178 internal', internal: true, register_type: holding, address: 178, value_type: U_WORD, accuracy_decimals: 0}
   # what: Internal copy of the whole HR 246 word, for read-modify-write of its fields or as a
   #       template source (Fan3Slope, Fan3MaxSpeed, Fan4Slope, Fan4MaxSpeed).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
   # note: Whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr246_internal, name: 'HR 246 internal', internal: true, register_type: holding, address: 246, value_type: U_WORD, accuracy_decimals: 0}
   # what: Internal copy of the whole HR 247 word, for read-modify-write of its fields or as a
   #       template source (Fan5Slope, Fan5MaxSpeed).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
   # note: Whole-register copy for read-modify-write
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr247_internal, name: 'HR 247 internal', internal: true, register_type: holding, address: 247, value_type: U_WORD, accuracy_decimals: 0}
 
@@ -25,7 +25,7 @@ number:
     # what: Fan 1 maximum speed, integer % (`byte >> 1`). 12000XP: 10-100 % on HMI and Modbus (HMI
     #       in 5 % steps); a boot below 11 % resets to 70 %. 6000XP writes accept 20-100 %, default
     #       70 %. Not served on the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
     id: Fan1MaxSpeed
     name: 'Fan 1 max speed'
     icon: mdi:fan
@@ -50,7 +50,7 @@ number:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Fan 2 maximum speed, integer %, same rules as fan 1 (high byte).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
     id: Fan2MaxSpeed
     name: 'Fan 2 max speed'
     icon: mdi:fan
@@ -75,7 +75,7 @@ number:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Fan 4 max speed, 1 %, 10-100, 12000XP only.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
     id: Fan4MaxSpeed
     name: 'Fan 4 max speed'
     icon: mdi:fan
@@ -100,7 +100,7 @@ number:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Fan 5 max speed, 1 %, 10-100, 12000XP only.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
     id: Fan5MaxSpeed
     name: 'Fan 5 max speed'
     icon: mdi:fan
@@ -129,7 +129,7 @@ select:
     # what: Lithium brand preset, used when bits 8-9 = 2: picks the battery protocol preset (CAN on
     #       the 12000XP). Codes 0-31; names differ by source (12000XP HMI 1 `HinaESS`, while EG4
     #       manuals say 1 for EG4 batteries; unresolved), so use the HMI/Lux tables for names.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
     # note: Other ESPHome projects may have labeled this lithium_battery_brand or
     #       hold_lithium_battery_brand
     # note: HR 0 bits 10-14, which mean Lead-acid capacity with a lead-acid battery (the
@@ -217,7 +217,7 @@ select:
     #       127/220 V option; default 220 at cold boot); 6000XP: the same six (default 240 on a US
     #       profile; 127 isn't in its manual); 18kPV: 202, 208, 220, 230, 240 (default 230). Other
     #       values, including the Modbus PDF's 277, are refused.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR090_091-EPS-output.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     # note: Other ESPHome projects may have labeled this hold_eps_voltage_set
     id: EPSVoltageSet
     name: 'EPS nominal voltage'
@@ -242,7 +242,7 @@ select:
     #       register is the LCD's rated `Grid Freq`, and writing 60 also reloads the 60 Hz
     #       grid-protection table (HR 25-62) and HR 21. Default 50 at cold boot on the 12000XP and
     #       6000XP (60 on a 6000XP US profile).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR090_091-EPS-output.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     # note: Other ESPHome projects may have labeled this hold_eps_frequency_set
     id: EPSFreqSet
     name: 'EPS nominal frequency'
@@ -264,7 +264,7 @@ select:
     #       refused. 18kPV: 0 `2 x 208 master`, 1 `1 phase master` (also a single unit), 2 slave, 3
     #       `3 phase master`; a write of 0 is refused (4 stores 0). On the 12000XP a write also sets
     #       HR 110 bit 3, HR 113, HR 176 and HR 177.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR112-SetSystemType.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md
     # note: side effects: 0/1 force HR 113 = 1; 1/3 set Battery Shared, 0 clears it.
     id: SetSystemType
     name: 'Parallel system type'
@@ -287,7 +287,7 @@ select:
     #       1-3) or HR 112 = 1 (then only 1), and an HR 112 write of 0/1 forces it to 1; default 1.
     #       18kPV: writes are acknowledged but don't change the stored phase. The grid-detection
     #       override and the wrong-phase error are not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR113-SetComposedPhase.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md
     # note: accepted only when Set System Type is Three phase (or Single phase, value 1 only).
     id: SetComposedPhase
     name: 'Parallel composed phase'
@@ -310,7 +310,7 @@ select:
     #       12000XP and 6000XP, not in the Modbus PDF). The 12000XP folds 6+ to 1 at boot. On the
     #       18kPV only bit 1 is used: 1 starts charging from the SOC/voltage start threshold (HR 160
     #       / HR 158), 0 charges whenever below the stop limit; values 2-7 act as 0.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
     # note: Other ESPHome projects may have labeled this ACChargeType, ac_charge_type or
     #       hold_ac_charge_type
     id: stSysEnable_ACChargeType
@@ -351,11 +351,11 @@ select:
     #       switches which threshold rows the 12000XP HMI shows. The Modbus PDF's 2 (both) isn't
     #       offered: the 12000XP rewrites it at boot, and the 6000XP LCD shows bit 4 only. Stored
     #       but not shown on the 18kPV, whose `Operating Mode` selector is another setting.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
     # note: Other ESPHome projects may have labeled this DischgCtrlType, discharge_control_type or
     #       hold_discharge_control_type
     # note: Also picks the thresholds for Smart load (HR 213-216) and AC couple (HR 220-223), which
-    #       have no selector of their own (IR153_235-beyond-spec.md, smart-load port controllers)
+    #       have no selector of their own (topics/ac-couple-smart-load.md, smart-load port controllers)
     id: stSysEnable_DischgCtrlType
     name: 'Battery discharge control based on'
     icon: mdi:battery-arrow-down
@@ -386,7 +386,7 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Buzzer (alarm) enable, not named by the Modbus PDF. 12000XP and 6000XP show it; the
     #       18kPV stores it only.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
     # note: Other ESPHome projects may have labeled this buzzer_enable or flag_buzzer
     # note: The analysis names the register (FunctionEn1) but not this bit, hence _b7
     id: FunctionEn1_b7
@@ -408,7 +408,7 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Green function (idle power saving) enable, not named by the Modbus PDF. 12000XP HMI and
     #       6000XP manual. The 60 W / 10 min cut-off is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
     # note: Other ESPHome projects may have labeled this green_mode or flag_green_mode
     # note: The analysis names the register (FunctionEn1) but not this bit, hence _b14
     id: FunctionEn1_b14
@@ -430,7 +430,7 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Fan 1 custom-cap enable: when set, the fan task caps fan 1 at `Fan1MaxSpeed`; when
     #       clear, the cap is 100 %. 12000XP and 6000XP; the 18kPV doesn't serve HR 178.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
     id: Fan1Slope
     name: 'Fan 1 slope'
     icon: mdi:fan-chevron-up
@@ -449,7 +449,7 @@ switch:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Fan 2 custom-cap enable, same as fan 1 (high byte).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
     id: Fan2Slope
     name: 'Fan 2 slope'
     icon: mdi:fan-chevron-up
@@ -469,7 +469,7 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Rapid shutdown **disable**: 1 = RSD off, 0 = RSD on (default). A switch labelled "RSD
     #       Enable" must invert it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
     # note: Other ESPHome projects may have labeled this FunctionEn2_RSDDisable
     # note: register bit 14 is RSDDisable; this switch shows it inverted, as the HMI does.
     id: RSDDisable
@@ -496,7 +496,7 @@ switch:
     #       manuals; the relay action is not traced). 6000XP factory restore leaves it clear (off),
     #       which agrees with Lux p.35 and not with the 6000XP manual v1.7.3's "Enable" default. No
     #       18kPV screen.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
     # note: Other ESPHome projects may have labeled this FunctionEn3_NPeRlyEn
     # note: HR 226 bit 15 is a runtime quick-charge flag; this write preserves it as last read.
     id: NPEConnectInner
@@ -518,7 +518,7 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Fan 4 slope enable (bit 0 of HR 246 high byte), 12000XP only. HR 246 is accepted only if
     #       both bytes have a max speed of 10-100 %.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
     id: Fan4Slope
     name: 'Fan 4 slope'
     icon: mdi:fan-chevron-up
@@ -538,7 +538,7 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Fan 5 slope enable (bit 0 of HR 247), 12000XP only. HR 247 checks and stores only its
     #       low byte.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
     id: Fan5Slope
     name: 'Fan 5 slope'
     icon: mdi:fan-chevron-up

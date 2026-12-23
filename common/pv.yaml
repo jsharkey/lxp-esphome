@@ -35,9 +35,9 @@ sensor:
     # what: PV input 1 (MPPT 1) voltage, 0.1 V per count, shown with 1 dp. On the 12000XP it is the
     #       safety CPU's own sample relayed to the ARM, not the MPPT controller's reading. Served on
     #       all three models.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#6000xp
     # note: Other ESPHome projects may have labeled this pv1_volt, lux_current_solar_voltage_1 or
     #       pv1_voltage
     id: Vpv1
@@ -55,9 +55,9 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: PV input 2 (MPPT 2) voltage, 0.1 V per count, 1 dp; same source and models as IR 1.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#6000xp
     # note: Other ESPHome projects may have labeled this pv2_volt, lux_current_solar_voltage_2 or
     #       pv2_voltage
     id: Vpv2
@@ -76,7 +76,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: PV input 3 (MPPT 3) voltage, 0.1 V per count, 1 dp. Live on the 18kPV only: the 12000XP
     #       serves a constant 0 and the 6000XP (two MPPTs) a RAM value with no PV3 input behind it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR001_003-Vpv1_Vpv3.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
     # note: Other ESPHome projects may have labeled this lux_current_solar_voltage_3 or pv3_voltage
     # note: Published where supports_pv3 is true: the 18kPV. Internal on the 12000XP and 6000XP: the
     #       12000XP serves a constant 0 there and the 6000XP a RAM value with no PV3 input behind it
@@ -99,9 +99,9 @@ sensor:
     #       W and the register is that value ÷ 10, truncated. The 12000XP ARM computes it from
     #       voltage × current; the 18kPV receives it in a telemetry frame (a negative value serves
     #       as `0xFFFF`).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#6000xp
     # note: Other ESPHome projects may have labeled this pv1_pow, lux_current_solar_output_1 or
     #       pv1_power
     # note: 18kPV: the LCD shows this word as kW with one decimal (docs/31 Q16); the register is W,
@@ -120,9 +120,9 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: PV input 2 (MPPT 2) power, 1 W per count; same handling and models as IR 7.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#6000xp
     # note: Other ESPHome projects may have labeled this pv2_pow, lux_current_solar_output_2 or
     #       pv2_power
     # note: 18kPV: the LCD shows this word as kW with one decimal (docs/31 Q16); the register is W,
@@ -142,7 +142,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: PV input 3 (MPPT 3) power, 1 W per count. Live on the 18kPV only; the 12000XP and 6000XP
     #       serve a constant 0.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
     # note: Other ESPHome projects may have labeled this lux_current_solar_output_3 or pv3_power
     # note: The LCD shows this word as kW with one decimal (docs/31 Q16); the register is W, as on
     #       the 12000XP.
@@ -163,9 +163,9 @@ sensor:
   - platform: template
     # what: Ppv_calc = Ppv1 + Ppv2, + Ppv3 where supports_pv3 is true: the sum of the PV strings.
     #       The inverter serves no total PV power
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#6000xp
     # note: Other ESPHome projects may have labeled this Ppv, pv_total_pow or
     #       lux_current_solar_output
     id: Ppv_calc
@@ -181,9 +181,9 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: PV input 1 energy today, 0.1 kWh per count. Served on all three models.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this pv_th_energy_today, lux_daily_solar_array_1
     #       or pv1_energy_today
     id: Epv1_day
@@ -201,9 +201,9 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: PV input 2 energy today, 0.1 kWh per count. Served on all three models.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this pv_cp_energy_today, lux_daily_solar_array_2
     #       or pv2_energy_today
     id: Epv2_day
@@ -222,7 +222,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: PV input 3 energy today, 0.1 kWh per count. Live on the 18kPV only; the 12000XP and
     #       6000XP serve a constant 0.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     # note: Other ESPHome projects may have labeled this lux_daily_solar_array_3 or pv3_energy_today
     # note: Published where supports_pv3 is true: the 18kPV. Internal on the 12000XP and 6000XP:
     #       they have two PV inputs
@@ -242,9 +242,9 @@ sensor:
   - platform: template
     # what: Epv_day_calc = Epv1_day + Epv2_day, + Epv3_day where supports_pv3 is true: the sum of
     #       the PV string counters (MAPPING.md rule 21)
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this Epv_day, pv_total_energy_today or
     #       lux_daily_solar
     id: Epv_day_calc
@@ -261,9 +261,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: PV input 1 lifetime energy, u32 in 0.1 kWh (IR 40 low word, IR 41 high word). Served on
     #       all three models.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_total_solar_array_1, total_pv1_energy
     #       or pv1_energy_total
     id: Epv1_all
@@ -281,9 +281,9 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: PV input 2 lifetime energy, u32 in 0.1 kWh (IR 42 low, IR 43 high).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_total_solar_array_2 or total_pv2_energy
     id: Epv2_all
     name: 'PV2 energy lifetime'
@@ -301,7 +301,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: PV input 3 lifetime energy, u32 in 0.1 kWh (IR 44 low, IR 45 high). Live on the 18kPV
     #       only.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     # note: Other ESPHome projects may have labeled this lux_total_solar_array_3 or total_pv3_energy
     # note: Published where supports_pv3 is true: the 18kPV. Internal on the 12000XP and 6000XP:
     #       they have two PV inputs
@@ -321,9 +321,9 @@ sensor:
   - platform: template
     # what: Epv_all_calc = Epv1_all + Epv2_all, + Epv3_all where supports_pv3 is true: the sum of
     #       the PV string counters (MAPPING.md rule 21)
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this Epv_all or lux_total_solar
     id: Epv_all_calc
     name: "PV energy lifetime"
@@ -337,32 +337,32 @@ sensor:
       return id(Epv1_all).state + id(Epv2_all).state${" + id(Epv3_all).state" if supports_pv3 else ""};
   # what: Internal copy of the whole HR 76 word, for read-modify-write of its fields or as a
   #       template source (ChgFirstStart/End{Hour,Minute}{,1,2}).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr076_internal, name: 'HR 76 internal', internal: true, register_type: holding, address: 76, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ChgFirstStart}}
   # what: Internal copy of the whole HR 77 word, for read-modify-write of its fields or as a
   #       template source (ChgFirstStart/End{Hour,Minute}{,1,2}).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr077_internal, name: 'HR 77 internal', internal: true, register_type: holding, address: 77, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ChgFirstEnd}}
   # what: Internal copy of the whole HR 78 word, for read-modify-write of its fields or as a
   #       template source (ChgFirstStart/End{Hour,Minute}{,1,2}).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr078_internal, name: 'HR 78 internal', internal: true, register_type: holding, address: 78, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ChgFirstStart1}}
   # what: Internal copy of the whole HR 79 word, for read-modify-write of its fields or as a
   #       template source (ChgFirstStart/End{Hour,Minute}{,1,2}).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr079_internal, name: 'HR 79 internal', internal: true, register_type: holding, address: 79, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ChgFirstEnd1}}
   # what: Internal copy of the whole HR 80 word, for read-modify-write of its fields or as a
   #       template source (ChgFirstStart/End{Hour,Minute}{,1,2}).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr080_internal, name: 'HR 80 internal', internal: true, register_type: holding, address: 80, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ChgFirstStart2}}
   # what: Internal copy of the whole HR 81 word, for read-modify-write of its fields or as a
   #       template source (ChgFirstStart/End{Hour,Minute}{,1,2}).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr081_internal, name: 'HR 81 internal', internal: true, register_type: holding, address: 81, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ChgFirstEnd2}}
 
@@ -372,8 +372,8 @@ binary_sensor:
     # what: Latched arc alarm, bit *n* = channel *n*+1, set when that channel's arc level exceeds HR
     #       180 and masked by the channel-enable byte (default: CH2/CH4 only); raises W002, warning
     #       only; clears on PV Arc Fault Clear, AFCI off or boot, not on link loss.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/arc-fault.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/arc-fault.md#6000xp
     # note: One sensor for bits 0-3: the latched-alarm meaning is high, but which bit is which
     #       channel is only medium, so the bits are not split by channel. Other configs of ours
     #       split it as AFCIFlag_Arc_CH1-4
@@ -395,7 +395,7 @@ number:
     #       V), narrower than the Modbus PDF's 900-5000. The 12000XP and 6000XP serve a constant 65
     #       here and the 12000XP refuses writes, so the setting isn't reachable through this
     #       register on those models.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR022-StartPVVolt.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_pv_start_voltage
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which serve a constant 65
     #       here
@@ -422,7 +422,7 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: PV charge-first (charge priority) power limit, 0.1 kW, capped at the rated
     #       power. Not served on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this priority_charge_rate
     # note: Unit is 0.1 kW on the 18kPV (the PDF says %); the factory caps it at the rated power
     #       (12.0 kW for model code 6).
@@ -455,7 +455,7 @@ number:
     #       hybrid mode (HR 110 bit 10); 101 never stops. With HR 0 bits 0-4 = 1 or 5 (hybrid mode
     #       locked out) the 12000XP and newer 6000XP firmware ignore it, and older 6000XP firmware
     #       wastes the PV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this priority_charge_soc
     # note: Published where supports_pv_charge_priority is true: the 18kPV. See the top of this file
     # note: The 12000XP and 6000XP serve it, but it's hidden there by user override: without hybrid
@@ -484,7 +484,7 @@ number:
     #       partner is HR 75. On the 12000XP and 6000XP it acts only inside an AC First window (HR
     #       152-157), where PV then powers the loads instead of the battery, which needs hybrid mode;
     #       see HR 75 for the firmware that ignores it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Published where supports_pv_charge_priority is true: the 18kPV. See the top of this file
     # note: The 12000XP and 6000XP serve it, but it's hidden there by user override: without hybrid
     #       mode it's ignored or wastes PV (MAPPING.md, Settled)
@@ -515,8 +515,8 @@ select:
     #       both MPPTs on one string, 4 two independent strings (the manuals' default); 1-2 have no
     #       label (12000XP resets them to 4 at boot). 18kPV: the three-input 0-7 list (0 no PV … 7
     #       all three independent).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR020-PVInputModel.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR020-PVInputModel.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#6000xp
     # note: Other ESPHome projects may have labeled this pv_input_mode or hold_pv_input_mode
     # note: 12000XP: factory also accepts 1, 2, 5-7 but they are meaningless and reset to 4 at boot.
     # note: 6000XP: options in the words the 12000XP uses; the LCD's setting 02 shows dc, P and S.
@@ -541,9 +541,9 @@ button:
   - platform: template
     # what: PV arc-fault clear, write 1 to clear: the 12000XP firmware clears the latched arc fault
     #       (IR 144) and resets the bit, so it reads back 0.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#6000xp
     # note: Other ESPHome projects may have labeled this FunctionEn2_AFCIAlarmClr
     # note: HR 179 bit 2.  12000XP: the HMI's PV Arc Fault Clear action sets this bit
     # note: 18kPV: the LCD shows the bit as a checkbox, and only a restart, a factory reset or the
@@ -572,8 +572,8 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: PV insulation-resistance check enable (12000XP `ISO Enable`, 6000XP `PV Isolation
     #       Protection`); default off. Live on the 12000XP (pushed to the DSP).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it isn't proven
     id: FuncEn_ISOEn
     name: 'PV isolation protection'
@@ -595,9 +595,9 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: PV arc-fault (AFCI) detection enable. 6000XP manual default is enable, but
     #       the emulated code default is 0.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#6000xp
     # note: Other ESPHome projects may have labeled this FunctionEn2_PVArcEn
     id: PVArcEn
     name: 'PV arc-fault protection'
@@ -620,7 +620,7 @@ switch:
     #       the Modbus PDF's "force charge" name. The 12000XP and 6000XP pass it to their DSPs, which
     #       never act on it; their PV charge priority is AC First (HR 152-157). See bit 10 for the
     #       both-set rule.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
     # note: Other ESPHome projects may have labeled this charge_priority or flag_forced_charge
     # note: Published where supports_pv_charge_priority is true: the 18kPV. See the top of this file
     id: FuncEn_ForcedChgEn
@@ -644,7 +644,7 @@ datetime:
   - platform: template
     # what: 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high
     #       byte minute. Not served on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_forced_charge_start_1
     # note: Analysis fields ChgFirstStartHour (HR 76 low byte) and ChgFirstStartMinute (HR 76 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
@@ -674,7 +674,7 @@ datetime:
   - platform: template
     # what: 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high
     #       byte minute. Not served on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_forced_charge_end_1
     # note: Analysis fields ChgFirstEndHour (HR 77 low byte) and ChgFirstEndMinute (HR 77 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
@@ -704,7 +704,7 @@ datetime:
   - platform: template
     # what: 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high
     #       byte minute. Not served on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_forced_charge_start_2
     # note: Analysis fields ChgFirstStartHour1 (HR 78 low byte) and ChgFirstStartMinute1 (HR 78 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
@@ -734,7 +734,7 @@ datetime:
   - platform: template
     # what: 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high
     #       byte minute. Not served on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_forced_charge_end_2
     # note: Analysis fields ChgFirstEndHour1 (HR 79 low byte) and ChgFirstEndMinute1 (HR 79 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
@@ -764,7 +764,7 @@ datetime:
   - platform: template
     # what: 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high
     #       byte minute. Not served on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_forced_charge_start_3
     # note: Analysis fields ChgFirstStartHour2 (HR 80 low byte) and ChgFirstStartMinute2 (HR 80 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
@@ -794,7 +794,7 @@ datetime:
   - platform: template
     # what: 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high
     #       byte minute. Not served on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_forced_charge_end_3
     # note: Analysis fields ChgFirstEndHour2 (HR 81 low byte) and ChgFirstEndMinute2 (HR 81 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have

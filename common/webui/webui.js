@@ -334,7 +334,7 @@ const BASIS = "Battery discharge control based on";
 const basisNote = html("p", { class: "topic-note", hidden: "" });
 function drawBasis(list, topic) {
   const basis = list.entities.find(entity => entity.name === BASIS);
-  // Only proven where it's HR 120, on the 12000XP and 6000XP (IR153_235-beyond-spec.md).
+  // Only proven where it's HR 120, on the 12000XP and 6000XP (topics/ac-couple-smart-load.md).
   const shown = basis && /^HR 120\b/.test(globalThis.LXP_REGISTERS?.[BASIS] ?? "") &&
     topic === list.entities.find(entity => entity.name === "AC couple")?.sorting_group;
   basisNote.hidden = !shown;

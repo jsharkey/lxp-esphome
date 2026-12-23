@@ -14,7 +14,7 @@ text_sensor:
     #       sets `0x01` on DSP link loss and `0x02` during an update. It adds `0x60`, off-grid with
     #       AC-coupled charging, which no document names. The 18kPV LCD shows the number only; the
     #       6000XP shows it in hex.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/operating-state.md#6000xp
     # note: Other ESPHome projects may have labeled this state, status_string or lux_status_text
     # note: Texts for the twelve codes of the 6000XP manual's status table (p.54 §13.1), which the
     #       LCD shows as `STA nn`: 0x00, 0x02, 0x08, 0x10, 0x11, 0x14, 0x19, 0x20, 0x40, 0x80, 0x88,
@@ -59,7 +59,7 @@ text_sensor:
     #       sets `0x01` on DSP link loss and `0x02` during an update. It adds `0x60`, off-grid with
     #       AC-coupled charging, which no document names. The 18kPV LCD shows the number only; the
     #       6000XP shows it in hex.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR000-State.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/operating-state.md#6000xp
     # note: Other ESPHome projects may have labeled this State_code or the raw-hex State
     # note: Shown as 0xNN, as the code tables write it
     id: State
@@ -83,7 +83,7 @@ text_sensor:
     #       follows). The word comes mostly from another processor over a serial link; on the
     #       12000XP bits 0 and 17 are set by the ARM itself. Per-bit names and model differences are
     #       in the bit tables below.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/faults.md#6000xp
     # note: Other ESPHome projects may have labeled this fault, fault_code_l, fault_code_h or
     #       lux_fault_code
     # note: IR 60 is bits 0-15 and IR 61 bits 16-31. Published as 0xHHHHLLLL text, not a number: a
@@ -111,7 +111,7 @@ text_sensor:
     #       follows). The word comes mostly from another processor over a serial link; on the
     #       12000XP bits 0 and 17 are set by the ARM itself. Per-bit names and model differences are
     #       in the bit tables below.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/faults.md#6000xp
     # note: Codes only: the doc's per-bit table rates the names on the 12000XP and 18kPV, not on the
     #       6000XP, whose LCD shows just the two-digit code. So every set bit shows its code alone
     #       (rule 23), e.g. E016 is the manual's code 16
@@ -147,7 +147,7 @@ text_sensor:
     #       call `AlarmCode`: bit n set = the warning with that number (bit 8 = W008). On the
     #       12000XP bits 0-9 are computed by the ARM (e.g. W008, firmware-version mismatch) and the
     #       rest relayed.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/faults.md#6000xp
     # note: Other ESPHome projects may have labeled this warning, warning_code_l, warning_code_h or
     #       lux_warning_code
     # note: IR 62 is bits 0-15 and IR 63 bits 16-31. Published as 0xHHHHLLLL text, not a number: a
@@ -174,7 +174,7 @@ text_sensor:
     #       call `AlarmCode`: bit n set = the warning with that number (bit 8 = W008). On the
     #       12000XP bits 0-9 are computed by the ARM (e.g. W008, firmware-version mismatch) and the
     #       rest relayed.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/faults.md#6000xp
     # note: Codes only: the doc's per-bit table rates the names on the 12000XP and 18kPV, not on the
     #       6000XP, whose LCD shows just the two-digit code. So every set bit shows its code alone
     #       (rule 23), e.g. W016 is the manual's code 16
@@ -208,7 +208,7 @@ text_sensor:
     modbus_controller_id: inverter_1
     # what: Two debug codes: high byte `Run_Trace`, low byte `NextStatus`. No source lists the
     #       values.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR020_025-EPS-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
     # note: Other ESPHome projects may have labeled this eps_voltage_s; those projects mean the EPS
     #       S-phase voltage, which this register doesn't carry here
     # note: Shown as 0xRRNN: RR is Run_Trace, NN is NextStatus. Two codes in one word, so the
@@ -230,7 +230,7 @@ text_sensor:
   - platform: template
     # what: The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T).
     #       Despite the name it isn't single-vs-three-phase.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#6000xp
     # note: Codes 1/2/3 as U/V/W, the words the other models use (the 6000XP LCD and manual write
     #       P1/P2/P3, p.27 and setting 21); any other value shows as raw hex
     id: SingleOrThreePhase_human
@@ -254,7 +254,7 @@ sensor:
     #       17, 27, 26 and 153: the equation the 12000XP firmware uses for IR 170, and the 6000XP's
     #       too (rules 19, 21): its IR 170 serves the same value in 70/70 parity runs. IR 170 itself
     #       is low on both models (the 12000XP's by user override)
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
     #  via: lxp-firmware/docs/56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12
     # note: All terms are high or very high on the 6000XP; IR 153 Paccouple only by provisional user
     #       override
@@ -279,8 +279,8 @@ sensor:
     #       36, 35 and 233: the inverter's own counters for the terms of Pload_calc, so power and
     #       energy agree term for term (rule 21). The firmware keeps no load-energy counter (IR
     #       171-173 read 0 on the 12000XP; not served on the 6000XP)
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#how-the-counters-accumulate
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#how-the-counters-accumulate
     # note: The counters accumulate only in some modes, which differ per term, so the sum can drift
     #       from the live load (e.g. in mode 0x19)
     # note: A 0.1 kWh step in a subtracted counter would lower the sum, which Home Assistant reads
@@ -311,8 +311,8 @@ sensor:
     #       48/49, 58/59, 56/57, 54/55 and 234/235: the inverter's own counters for the terms of
     #       Pload_calc, so power and energy agree term for term (rule 21). The firmware keeps no
     #       load-energy counter (IR 171-173 read 0 on the 12000XP; not served on the 6000XP)
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#how-the-counters-accumulate
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#how-the-counters-accumulate
     # note: The counters accumulate only in some modes, which differ per term, so the sum can drift
     #       from the live load (e.g. in mode 0x19)
     # note: A 0.1 kWh step in a subtracted counter would lower the sum, which Home Assistant reads
@@ -343,7 +343,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T).
     #       Despite the name it isn't single-vs-three-phase.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#6000xp
     id: SingleOrThreePhase
     name: 'Parallel phase (raw)'
     icon: mdi:sine-wave
@@ -357,7 +357,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Number of inverters in the parallel system, a plain count in the high byte (bits 8-15).
     #       The 18kPV manual allows 1-10 units, the 6000XP up to 16.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#6000xp
     id: ParallelNum
     name: 'Parallel inverter count'
     icon: mdi:counter
@@ -371,7 +371,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Negative-half DC bus voltage, 0.1 V raw (the HMI's `VbusN` row reads the same RAM).
     #       Served by the 12000XP and 6000XP only; the 18kPV refuses IR 500-4999.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR521_598-extended-block.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/diagnostics.md#6000xp
     id: VbusN
     name: 'DC bus negative voltage'
     icon: mdi:current-dc
@@ -392,7 +392,7 @@ binary_sensor:
     #       follows). The word comes mostly from another processor over a serial link; on the
     #       12000XP bits 0 and 17 are set by the ARM itself. Per-bit names and model differences are
     #       in the bit tables below.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/faults.md#6000xp
     # note: On when any bit of the 32-bit FaultCode word is set, named or not
     id: FaultCode_summary
     name: "Fault codes summary"
@@ -406,7 +406,7 @@ binary_sensor:
     #       call `AlarmCode`: bit n set = the warning with that number (bit 8 = W008). On the
     #       12000XP bits 0-9 are computed by the ARM (e.g. W008, firmware-version mismatch) and the
     #       rest relayed.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/faults.md#6000xp
     # note: On when any bit of the 32-bit WarningCode word is set, named or not
     id: WarningCode_summary
     name: "Warning codes summary"

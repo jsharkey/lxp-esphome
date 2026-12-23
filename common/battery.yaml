@@ -27,7 +27,7 @@
 # entities of one pack.
 #
 # How the inverter serves the packs (the "Paging" section of
-# https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md):
+# https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/topics/battery-packs.md):
 #   - IR 5000-5119 is four slots of 30 registers, so four packs at a time.  With more
 #     packs, each read of the whole range shows the next four.
 #   - The high byte of a slot's register 26 is the pack's number, from 0.  Values are filed
@@ -157,7 +157,7 @@ text_sensor:
     # what: The inverter's battery-state summary (12000XP HMI `BatState`, shown as a decimal
     #       integer). Bits seen in black-box CAN tests: `0x10` from the BMS's `0x35C` bits 4/5,
     #       `0x02` from bit 6, `0x01` from bit 7; lead-acid gives 3. Not served on the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     # note: Other ESPHome projects may have labeled this battery_status_inv or
     #       lux_battery_status_text
     # note: Published on the 12000XP. Internal on the 6000XP, where it is rated low (it differed
@@ -182,9 +182,9 @@ text_sensor:
     # what: The BMS's fault/protection word, passed through raw (screens call it `BMSEvent1` and
     #       show it as a decimal number); on the 12000XP its bits are the `0x359` protection bits
     #       (black-box only).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: The bits are the battery's own CAN 0x359 protection/alarm flags, which depend on the
     #       battery, so there's no _human list (rule 23). Published as 0xNNNN text, like FaultCode
     #       and WarningCode
@@ -208,9 +208,9 @@ text_sensor:
     modbus_controller_id: inverter_1
     # what: The BMS's warning/alarm word, raw (`BMSEvent2`); on the 12000XP the `0x359` alarm bits
     #       (black-box only).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: The bits are the battery's own CAN 0x359 protection/alarm flags, which depend on the
     #       battery, so there's no _human list (rule 23). Published as 0xNNNN text, like FaultCode
     #       and WarningCode
@@ -239,9 +239,9 @@ sensor:
     #       inverter's own sample (the same value as IR 107); no battery → 0. A battery-sharing
     #       parallel slave serves the master's value. The 18kPV LCD Menu Map describes the same BMS
     #       / lead-acid split; on the 18kPV and 6000XP the switch isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR004-Vbat.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR004-Vbat.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR004-Vbat.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_battery_voltage or battery_voltage
     id: Vbat
     name: 'Battery voltage'
@@ -260,9 +260,9 @@ sensor:
     #       lithium battery with BMS comms it is the BMS's value from CAN; on lead-acid the 12000XP
     #       estimates it from the battery voltage; with no battery it is 0 (12000XP trace; the other
     #       models' lead-acid path isn't traced).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#6000xp
     # note: Other ESPHome projects may have labeled this bat_soc, lux_battery_percent or battery_soc
     id: SOC
     name: 'Battery SOC'
@@ -279,9 +279,9 @@ sensor:
     # what: Battery state of health, whole %, from the BMS (CAN), in the high byte. On the 12000XP
     #       it is refreshed only on lithium with BMS comms; on lead-acid or no battery it keeps its
     #       last value.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR005-SOC_SOH.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#6000xp
     # note: Other ESPHome projects may have labeled this battery_health
     # note: 12000XP: very high only with a lithium battery (the BMS reports it); medium for other
     #       battery types. Kept because the rating is per battery type, not a split attribute
@@ -303,9 +303,9 @@ sensor:
     #       inverter holds it at 0.1 W and the register is that ÷ 10, truncated. Which current it is
     #       computed from on the 12000XP (BMS or the inverter's sample) isn't traced; on the 18kPV
     #       it is published only in modes that charge (see IR 0).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#6000xp
     # note: Other ESPHome projects may have labeled this bat_charge, lux_battery_charge,
     #       charge_power or battery_charge_power
     id: Pcharge
@@ -322,9 +322,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Battery discharging power, 1 W per count, 0 dp, unsigned (0 while charging); same
     #       handling as IR 10. On the 18kPV it is published only in battery-discharge modes.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR010_011-Pcharge_Pdischarge.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#6000xp
     # note: Other ESPHome projects may have labeled this bat_discharge, lux_battery_discharge,
     #       discharge_power or battery_discharge_power
     id: Pdischarge
@@ -342,9 +342,9 @@ sensor:
     # what: Battery charge energy today, the integral of the charge power (IR 10), 0.1 kWh per
     #       count; counted only in certain states (12000XP primary modes `0x08`, `0x10`, `0x19`,
     #       `0x40`; 18kPV: the charging states).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_daily_battery_charge or charging_today
     # note: Normal on every model by owner decision, though no home page shows it on the 12000XP or
     #       6000XP (MAPPING.md rule 11). Not a mistake
@@ -364,9 +364,9 @@ sensor:
     # what: Battery discharge energy today, the integral of the discharge power (IR 11), 0.1 kWh per
     #       count; counted only in certain states (12000XP primary modes `0x08`, `0x10`, `0x19`,
     #       `0x40`; 18kPV: `0x10`, `0x14`, `0x40`, `0xC0`).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_daily_battery_discharge or
     #       discharging_today
     # note: Normal on every model by owner decision, though no model's home page shows it
@@ -386,9 +386,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lifetime battery charge energy, u32 in 0.1 kWh (IR 50 low, IR 51 high); same gating as
     #       IR 33.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_total_battery_charge or total_charged
     # note: Diagnostic on every model by owner decision, though the 18kPV home page shows it
     #       (MAPPING.md rule 11). Not a mistake
@@ -408,9 +408,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lifetime battery discharge energy, u32 in 0.1 kWh (IR 52 low, IR 53 high); same gating
     #       as IR 34.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_total_battery_discharge or
     #       total_discharged
     id: Edischg_all
@@ -431,9 +431,9 @@ sensor:
     #       render 0.1 A; the Modbus PDF's 0.01 A doesn't hold). 12000XP and 6000XP: a working value
     #       that moves slowly toward the BMS's limit and is cut back as the battery nears full. With
     #       lead-acid on the 12000XP it comes from the settings (HR 101).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: Other ESPHome projects may have labeled this max_charge_cur, lux_bms_limit_charge or
     #       max_charge_current
     # note: 12000XP, 6000XP: it can read well below what the battery asked for, since it's tapered
@@ -455,9 +455,9 @@ sensor:
     # what: The battery's discharge-current limit, in 0.1 A (as IR 81). 12000XP and 6000XP: a
     #       working value that moves slowly toward the BMS's limit. Lead-acid on the 12000XP: from
     #       HR 102.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: Other ESPHome projects may have labeled this max_discharge_current or
     #       lux_bms_limit_discharge
     id: MaxDischgCurr
@@ -477,9 +477,9 @@ sensor:
     # what: Working charge voltage, 0.1 V: on the 12000XP (and the 6000XP, by parity) it's the lower
     #       of the BMS's charge-voltage limit and the HR 99 setting, not the raw BMS recommendation.
     #       With lead-acid on the 12000XP it follows HR 99 / HR 144 / HR 149 by charge stage.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: Other ESPHome projects may have labeled this charge_voltage_ref
     # note: HR 99 has the same field name; its entity is ChargeVoltRef_holding (the lead-acid absorb
     #       voltage setting)
@@ -500,9 +500,9 @@ sensor:
     # what: Discharge cut-off voltage, 0.1 V, as the BMS reports it. On the 12000XP and 6000XP only
     #       some battery protocols fill it in; it reads 0 with the others, EG4-LL packs included.
     #       Lead-acid on the 12000XP: a constant 30.0 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: Other ESPHome projects may have labeled this discharge_cutoff_voltage; one project also
     #       uses that ID for HR 100 (CutVoltForDischg)
     id: DischgCutVolt
@@ -521,9 +521,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Battery-bank capacity in whole Ah (12000XP live: 560 for two 280 Ah packs). With
     #       lead-acid it's the HR 147 setting (12000XP; 18kPV's lead-acid source not traced).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: Other ESPHome projects may have labeled this bat_cap, lux_battery_capacity_ah or
     #       battery_capacity
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
@@ -546,9 +546,9 @@ sensor:
     #       `0x356` current on unscaled, and the 18kPV LCD shows it as 0.1 A. The Modbus PDF's 0.01
     #       A doesn't hold. Positive is charging in the pack's own frame. With some battery
     #       protocols it reads 0 on the 12000XP and 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: Other ESPHome projects may have labeled this bat_cur, lux_battery_current or
     #       battery_current
     # note: Published by user override (high) on the 12000XP and 6000XP: owner decision 2026-12, no
@@ -571,9 +571,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Highest cell voltage across the bank, in mV (0.001 V); the 12000XP HMI truncates it to
     #       0.1 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: Other ESPHome projects may have labeled this cell_max_volt, max_cell_volt or
     #       max_cell_voltage
     id: MaxCellVolt_BMS
@@ -591,9 +591,9 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Lowest cell voltage across the bank, in mV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: Other ESPHome projects may have labeled this min_cell_volt or min_cell_voltage
     id: MinCellVolt_BMS
     name: 'Battery cell voltage minimum'
@@ -610,9 +610,9 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Highest cell temperature across the bank, 0.1 °C, signed.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: Other ESPHome projects may have labeled this cell_max_temp or max_cell_temp
     id: MaxCellTemp_BMS
     name: 'Battery cell temperature maximum'
@@ -630,9 +630,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lowest cell temperature across the bank, 0.1 °C, signed (negative values proven on the
     #       12000XP HMI).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: Other ESPHome projects may have labeled this min_cell_temp
     id: MinCellTemp_BMS
     name: 'Battery cell temperature minimum'
@@ -650,9 +650,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Battery charge/discharge cycle count from the BMS; on the 12000XP live capture it's the
     #       largest of the packs' counts.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_battery_cycle_count or cycle_count
     id: CycleCnt_BMS
     name: 'Battery cycle count'
@@ -668,9 +668,9 @@ sensor:
     # what: Pack voltage as measured by the inverter itself (not the BMS figure), in 0.1 V. The
     #       register is the USART2 bank word (0.01 V) divided by 10; on lead-acid systems IR 4 Vbat
     #       serves the same value.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR107-BatVoltSample_INV.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR107-BatVoltSample_INV.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR107-BatVoltSample_INV.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#6000xp
     id: BatVoltSample_INV
     name: 'Battery voltage (inverter sample)'
     icon: mdi:battery-high
@@ -689,9 +689,9 @@ binary_sensor:
     # what: The BMS's fault/protection word, passed through raw (screens call it `BMSEvent1` and
     #       show it as a decimal number); on the 12000XP its bits are the `0x359` protection bits
     #       (black-box only).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: On when any bit of FaultCode_BMS is set
     id: FaultCode_BMS_summary
     name: "Battery fault codes summary"
@@ -704,9 +704,9 @@ binary_sensor:
   - platform: template
     # what: The BMS's warning/alarm word, raw (`BMSEvent2`); on the 12000XP the `0x359` alarm bits
     #       (black-box only).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
     # note: On when any bit of WarningCode_BMS is set
     id: WarningCode_BMS_summary
     name: "Battery warning codes summary"
@@ -724,9 +724,9 @@ number:
     #       charge-voltage request (IR 83 = min(pack limit, HR 99)), so it matters with lithium too.
     #       Default 57.4 V (56.4 V after selecting lead-acid); write range is per model (12000XP up
     #       to 59.0 V with no floor at 50 V; 18kPV 54.0-59.0 V; 6000XP 48.0-59.0 V).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
     # note: Other ESPHome projects may have labeled this charge_voltage
     # note: 12000XP, 6000XP: lead-acid setting; also caps the BMS charge voltage (IR 83 = min(pack,
     #       HR 99))
@@ -753,9 +753,9 @@ number:
     # what: Off-grid discharge cut-off voltage, 0.1 V, used when discharge control is by voltage.
     #       Default 42.0 V; the 12000XP accepts 40.0-49.9 V, the 18kPV only its default 40.0 V, the
     #       6000XP 40.0 V up to the lower of HR 169 / HR 162.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
     # note: Other ESPHome projects may have labeled this discharge_cutoff_voltage; one project also
     #       uses that ID for IR 84 (DischgCutVolt)
     # note: The factory accepts 40.0 V up to the on-grid end voltage (HR 169; on the 12000XP and
@@ -784,9 +784,9 @@ number:
     #       applies to lithium as well as lead-acid. 12000XP and 18kPV 0-250 A (12000XP default
     #       250), 6000XP 0-110 A (default 110). In a battery-shared parallel system the 12000XP
     #       master's value is a system total, capped at 3520 A.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
     # note: Other ESPHome projects may have labeled this charge_current_limit
     id: ChargeCurr
     name: 'Battery charge current limit'
@@ -809,9 +809,9 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: Battery discharge-current limit, whole amps. 12000XP and 18kPV accept up to 250 A
     #       (12000XP default 250), 6000XP 0-110 A (default 110). Parallel behaviour as HR 101.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
     # note: Other ESPHome projects may have labeled this discharge_current_limit
     # note: 6000XP: the 10 A minimum is the v1.7.3 manual's. Its 140 A top is above what the
     #       inverter takes, and v1.6.3 and the Lux manual give 110 A
@@ -840,9 +840,9 @@ number:
     #       and 6000XP manual say 90). Defaults: 15 % (12000XP, 6000XP), 10 % (18kPV). Only the SOC
     #       form is this register; the voltage form is HR 169, and which is used follows Discharge
     #       Control (HR 120 bits 4-5). The 6000XP manual's 10 % resume hysteresis is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR105-EOD.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR105-EOD.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR105-EOD.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
     # note: Other ESPHome projects may have labeled this on_grid_eod_soc or discharge_cutoff_soc;
     #       another project uses discharge_cutoff_soc for HR 125 (SOCLowLimitForEPSDischg)
     # note: 12000XP, 6000XP: the factory accepts from the higher of 10 % and HR 125
@@ -866,7 +866,7 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: Grid import power, whole W, above which the battery starts discharging to cover load.
     #       Served on the 18kPV only (12000XP and 6000XP read 0); the 18kPV accepts any word.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which read 0 here
     id: PtoUserStartdischg
     name: 'Battery discharge start import power'
@@ -891,7 +891,7 @@ number:
     # what: Lead-acid battery voltage, 0.1 V, below which discharge power is derated. Served on the
     #       18kPV only (writes 40.0-52.9 V); 12000XP and 6000XP read 0. The derate curve is not
     #       traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which read 0 here
     id: VbatStartDerating
     name: 'Battery discharge derate start voltage (lead-acid)'
@@ -917,9 +917,9 @@ number:
     # what: Off-grid (EPS) discharge cut-off SOC, whole %, used when discharge control is by SOC.
     #       Must not exceed the on-grid cut-off (HR 105); on the 12000XP and 6000XP also ≤ HR 164.
     #       Default 15 % (12000XP, 6000XP). The SOC-mode counterpart of HR 100.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR121_125-reactive-derate-eps.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR121_125-reactive-derate-eps.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR121_125-reactive-derate-eps.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/reactive-power.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/reactive-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/reactive-power.md#6000xp
     # note: Other ESPHome projects may have labeled this discharge_cutoff_soc or
     #       offgrid_discharge_cutoff_soc; another project uses discharge_cutoff_soc for HR 105 (EOD)
     # note: 12000XP, 6000XP: the factory accepts 0 % up to the lower of HR 105 and HR 164
@@ -945,9 +945,9 @@ number:
     # what: Lead-acid float voltage, 0.1 V, at or below the charge voltage (HR 99). Default 54.0 V.
     #       Writes are refused unless the battery type is lead-acid (12000XP, 6000XP); then 48.0 V
     #       up to HR 99 (12000XP also ≤ 58.0 V); the 18kPV accepts 50.0-55.0 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
     # note: Other ESPHome projects may have labeled this hold_floating_voltage
     # note: 12000XP, 6000XP: the factory refuses every write unless Battery type is Lead-Acid; then
     #       at most the charge voltage (HR 99)
@@ -977,8 +977,8 @@ number:
     #       and is overwritten by the next HR 0 change unless the index is custom. Selecting
     #       lead-acid loads 350 Ah. In lead-acid mode IR 97 reads it back. The 18kPV doesn't serve
     #       it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
     # note: Other ESPHome projects may have labeled this BatCapacity_holding or
     #       hold_battery_capacity
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
@@ -1010,8 +1010,8 @@ number:
     # what: Lead-acid equalization charge voltage, 0.1 V: the charge target during the equalize
     #       stage (shown then as `Vchgref` / IR 83). 12000XP and 6000XP accept 48.0-59.0 V (0
     #       refused), default 58.8 V; the 18kPV doesn't serve it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
     # note: Other ESPHome projects may have labeled this equalization_voltage or
     #       hold_equalization_voltage
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
@@ -1040,8 +1040,8 @@ number:
     # what: Days between equalization cycles, counted from a date stamp written when HR 151 is set
     #       (the date link is inferred). 12000XP and 6000XP accept 0-365, default 30; the 18kPV
     #       doesn't serve it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
     # note: Other ESPHome projects may have labeled this equalization_period or
     #       hold_equalization_period
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
@@ -1069,8 +1069,8 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: Length of the equalize stage in hours (the hour rate isn't measured); 0 disables
     #       equalization. 12000XP and 6000XP accept 0-24, default 0; the 18kPV doesn't serve it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR149_151-equalization.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
     # note: Other ESPHome projects may have labeled this equalization_time or hold_equalization_time
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     # note: Lead-acid only (12000XP manual p.68, 6000XP manual v1.6.3 p.29, rule 8). Length of the
@@ -1101,8 +1101,8 @@ number:
     #       used when discharge control (HR 120 bits 4-5) is by voltage. Writes accept `max(40.0 V,
     #       HR 100)` to 56.0 V on the 12000XP and 6000XP (default 44.0 V); not served on the 18kPV.
     #       The alarm path that consumes it is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR162_165-BatLow-discharge-cutoff.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR162_165-BatLow-discharge-cutoff.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
     # note: Other ESPHome projects may have labeled this battery_warning_voltage
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     # note: The factory accepts HR 100 (at least 40.0 V) up to 56.0 V
@@ -1131,8 +1131,8 @@ number:
     #       discharge control is by SOC. Writes accept `HR 125` to 100 % on the 12000XP and 6000XP
     #       (default 20 %), wider than the manuals' 0-90 %; not served on the 18kPV. The alarm path
     #       is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR162_165-BatLow-discharge-cutoff.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR162_165-BatLow-discharge-cutoff.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
     # note: Other ESPHome projects may have labeled this battery_warning_soc
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     # note: The factory accepts no less than HR 125
@@ -1160,9 +1160,9 @@ number:
     #       Bounded below by HR 100 (and 40.0 V); max 58.0 V on the 12000XP HMI and 6000XP, 56.0 V
     #       on 18kPV writes; default 42.0 V (12000XP, 6000XP), 40.0 V (18kPV). The Modbus PDF's
     #       TakeLoadTogether gate is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
     # note: Other ESPHome projects may have labeled this ongrid_eod_voltage
     # note: 12000XP: the HMI minimum is max(HR 100, 40.0 V)
     # note: 6000XP: the factory accepts HR 100 up to 58.0 V, the manual's top
@@ -1189,8 +1189,8 @@ number:
     # what: Whole-system cap on battery SOC during charging, 1 %, 10-101, where 101 (the default)
     #       means no limit. 12000XP and 6000XP (LCD setting 36); 18kPV stores a byte (default 101,
     #       writes 10-255) with no screen. Enforcement is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which rates it low
     # note: 101 (the default) means no limit. How the cap is enforced isn't traced
     id: SystemChargeSOCLimit
@@ -1214,8 +1214,8 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: Whole-system cap on battery voltage during charging, 0.1 V, 40.0-59.5 V, default 59.5 V
     #       on all three models. Enforcement is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which rates it low
     # note: The default is 59.5 V. How the cap is enforced isn't traced
     id: SystemChargeVoltLimit
@@ -1242,8 +1242,8 @@ number:
     # what: SOC margin above the discharge cut-off that must be regained before discharge resumes, 1
     #       %. Boot 10 % on the 12000XP and 6000XP (= 6000XP manual's +10 %); editor / writes 2-100
     #       %. Not the Modbus PDF's `BatLowBack*` (HR 163/165). Not served on the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
     # note: Other ESPHome projects may have labeled this hysteresis_soc
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     # note: A margin above the discharge cut-off SOC that must be regained before discharge resumes,
@@ -1271,8 +1271,8 @@ number:
     # what: Voltage margin above the discharge cut-off before discharge resumes, 0.1 V. Boot 3.0 V
     #       on the 12000XP and 6000XP (= 6000XP manual's +3 V); range 1.0-25.0 V. Not served on the
     #       18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     # note: A margin above the discharge cut-off voltage before discharge resumes, not an absolute
     #       level
@@ -1303,9 +1303,9 @@ select:
     # what: Battery type: 0 no battery, 1 lead-acid, 2 lithium; 3 is refused (12000XP, 6000XP and
     #       18kPV). A change reloads battery defaults (12000XP loader; 6000XP HR 99/120/147/204; the
     #       18kPV loads none).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
     # note: Other ESPHome projects may have labeled this battery_type or hold_battery_type
     # note: HR 0 bits 8-9, written read-modify-write via hr000_internal. The factory refuses 3
     # note: 12000XP: a change runs the battery defaults loader, which resets the battery settings
@@ -1345,9 +1345,9 @@ select:
     # what: The same bits, read as a lead-acid capacity index when bits 8-9 = 1 (12000XP, 6000XP): n
     #       → 50 × (n + 1) Ah, 31 = custom (then HR 147 holds the Ah). The 18kPV doesn't use these
     #       bits this way; its capacity is HR 204.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#6000xp
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md#how-the-battery-type-is-selected
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#how-the-battery-type-is-selected
     # note: Other ESPHome projects may have labeled this lead_acid_capacity or
     #       hold_lead_acid_capacity
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which rates it low
@@ -1452,9 +1452,9 @@ switch:
     # what: Battery-shared enable for a parallel system on one battery bank. On the 12000XP, writing
     #       HR 112 = 1 or 3 sets it and HR 112 = 0 clears it, and with HR 112 ≠ 0 it widens the HR
     #       101/102 limits to system totals. The master-broadcast behaviour is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
     # note: Other ESPHome projects may have labeled this FunctionEn1_BatShared, battery_shared or
     #       flag_battery_shared
     id: FunctionEn1_ubBatShared
@@ -1476,7 +1476,7 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Charge-last enable: battery charging gets the lowest priority for solar. Shown on the
     #       18kPV only; stored on the others. Priority behaviour not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
     # note: Other ESPHome projects may have labeled this charge_last or flag_charge_last
     # note: Published on the 18kPV. Internal on the 12000XP, which rates it low, and on the 6000XP,
     #       which doesn't use it
@@ -1503,8 +1503,8 @@ switch:
     # what: Battery ECO enable: bypass once the battery reaches On-Grid EOD with AC charging off.
     #       Not named by the Modbus PDF. 12000XP HMI and 6000XP manual. The bypass behaviour is not
     #       traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which rates it low
     # note: The analysis names the register (FunctionEn1) but not this bit, hence _b15
     id: FunctionEn1_b15
