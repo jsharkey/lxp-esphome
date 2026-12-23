@@ -3,6 +3,11 @@
 #include <algorithm>
 #include <string>
 
+#include <esp_http_server.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+#include <sys/socket.h>
+
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
@@ -94,10 +99,35 @@ void LxpWebUi::handleRequest(AsyncWebServerRequest *request) {
   }
 }
 
+// Runs in a task of its own, for one response.
+void LxpWebUi::send_task(void *arg) {
+  auto *send = static_cast<GzipSend *>(arg);
+  // After a partial response, the browser has to start over on a new connection.  The web server closes
+  // this one itself as soon as it has the request back.
+  if (httpd_resp_send(send->request, reinterpret_cast<const char *>(send->data), send->size) != ESP_OK)
+    shutdown(httpd_req_to_sockfd(send->request), SHUT_RDWR);
+  httpd_req_async_handler_complete(send->request);
+  delete send;  // NOLINT(cppcoreguidelines-owning-memory)
+  vTaskDelete(nullptr);
+}
+
 void LxpWebUi::send_gzip_(AsyncWebServerRequest *request, const char *type, const uint8_t *data, size_t size) {
-  auto *response = request->beginResponse(200, type, data, size);
-  response->addHeader("Content-Encoding", "gzip");
-  request->send(response);
+  // The web server has only one task, and sending waits for the browser to take the data.  The interface is
+  // bigger than the socket's buffer, so one browser that drops off the Wi-Fi halfway would keep every other
+  // request waiting until the send times out: 10 seconds or more.  So send it from another task.
+  httpd_req_t *req = *request;
+  httpd_resp_set_type(req, type);
+  httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
+  httpd_req_t *copy = nullptr;
+  if (httpd_req_async_handler_begin(req, &copy) == ESP_OK) {
+    auto *send = new GzipSend{copy, data, size};  // NOLINT(cppcoreguidelines-owning-memory)
+    if (xTaskCreate(send_task, "webui_send", SEND_TASK_STACK, send, uxTaskPriorityGet(nullptr), nullptr) == pdPASS)
+      return;
+    delete send;  // NOLINT(cppcoreguidelines-owning-memory)
+    httpd_req_async_handler_complete(copy);
+  }
+  // Not enough memory for a task: send it from here after all.
+  httpd_resp_send(req, reinterpret_cast<const char *>(data), size);
 }
 
 // {"online":true,"fault":false,...,"pv_power":1234,...}, with null for a value not read yet.

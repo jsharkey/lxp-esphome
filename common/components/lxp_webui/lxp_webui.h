@@ -67,8 +67,16 @@ class LxpWebUi final : public PollingComponent, public AsyncWebHandler {
     sensor::Sensor *sensor;
   };
 
+  struct GzipSend {
+    httpd_req_t *request;
+    const uint8_t *data;
+    size_t size;
+  };
+  static constexpr uint32_t SEND_TASK_STACK = 3072;
+
   void accumulate_();
   void store_sample_();
+  static void send_task(void *arg);
   void send_gzip_(AsyncWebServerRequest *request, const char *type, const uint8_t *data, size_t size);
   void send_live_(AsyncWebServerRequest *request);
   void send_history_(AsyncWebServerRequest *request);
