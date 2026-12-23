@@ -1,9 +1,9 @@
 # Register mapping rules
 
 How the AI-generated model configs (`12000xp/12000xp.yaml`, `18kpv/18kpv.yaml`,
-`6000xp/6000xp.yaml`, each with its `_ir.yaml` and `_hr.yaml` package beside it) turn the
-[lxp-firmware](https://github.com/jsharkey/lxp-firmware) register analysis into
-ESPHome entities. Follow these when you add, change or regenerate a register entity.
+`6000xp/6000xp.yaml`, each with its `_only.yaml` package beside it, and the files they
+share in `common/`) turn the [lxp-firmware](https://github.com/jsharkey/lxp-firmware)
+register analysis into ESPHome entities. Follow these when you add, change or regenerate a register entity.
 If a rule doesn't fit, raise it and change this file before you break it in a YAML.
 
 Each rule is marked:
@@ -47,7 +47,7 @@ Each rule is marked:
      Anything else shows the raw value (see rule 9).
 
 3a. **Per-pack battery readings are sub-devices, on every model** (current, user
-   override 2026-12). `common/battery.yaml` reads the per-pack BMS bank
+   override 2026-12). `common/battery_packs.yaml` reads the per-pack BMS bank
    (IR 5000 + 30 × slot + field) and `common/battery_pack.yaml` holds the
    entities of one pack, as an ESPHome sub-device. It's included once per pack:
    `total_battery_packs` in `dongle.yaml`, 0 (the default) to 28.
@@ -67,8 +67,8 @@ Each rule is marked:
    - IDs are the analysis field names plus `_<pack>`, counting from 1
      (`PP_S2_W0_1`). Names leave out the pack, since the sub-device carries it.
    - The inverter's own battery readings and settings (IR 4, 5, 81-107, HR 99-102
-     and so on), which cover the whole bank, are in `battery.yaml` too, but
-     as an ordinary shared group (rule 4a), each model on its own rating.
+     and so on), which cover the whole bank, are ordinary shared groups (`battery.yaml`,
+     `battery_setup.yaml` and `discharge.yaml`, rule 4a), each model on its own rating.
 
 3b. **HR 15 `ComAddr` (the inverter's Modbus address) is never exposed or written** (current,
    owner decision 2026-12). A write moves the inverter to the new address at once, and the
@@ -146,39 +146,44 @@ Each rule is marked:
    - For a template entity, `via:` names the doc of the register(s) it's built
      from.
 
-4a. **A shared group keeps all its entities in one file** (current, owner decision
-   2026-12). `common/<group>.yaml` (`generator.yaml`, `grid.yaml`,
-   `eps.yaml`, `pv.yaml`, `battery.yaml`, `ac_first.yaml`,
-   `ac_charge.yaml`, `ac_couple.yaml`, `smart_load.yaml`, `inverter.yaml`) holds every
-   entity of the group, for every model, including the ones only some models
-   publish. `common/core.yaml` includes them all. What differs comes from
-   `substitutions:` in each model YAML, named `<id>_<key>`. `dongle.yaml`, the file
-   that's built, includes `core.yaml` first and the model YAML last, so the model's
-   values replace the shared files' defaults. Substitutions are global: a name means
-   the same thing in every file.
+4a. **The subject picks the file, and the model picks which files load** (current, owner decision
+   2026-12). `common/<group>.yaml` holds every entity of one subject, whatever registers it's in, for
+   every model, including the ones only some models publish.
+   [DETAILS.md](DETAILS.md#file-layout) lists the groups, which started from the topics in the
+   analysis. `dongle.yaml`, the file that's built, includes `core.yaml` first and the model YAML last,
+   so the model's values replace the shared files' defaults.
 
-   - `<id>_internal` is `internal:` on an entity that not every model publishes. It
+   **Loading a group**
+
+   - `core.yaml` includes each group on the `condition:` `supports_<group>`, which is `false` until the
+     model YAML says `true`. So a new model, or a forgotten line, leaves a group out.
+   - A group is left out where a model has nothing of it, or only registers that do nothing there: its
+     hidden entities would only add reads. A model must also leave out a group whose registers it
+     refuses (rule 16: `bus_negative.yaml` on the 18kPV) or uses for something else
+     (`diagnostics.yaml` on the 12000XP and 6000XP).
+   - Split a group in two when a model has one part of it and nothing of the other: that is why
+     `pv_charge_priority.yaml` isn't in `pv.yaml`.
+
+   **What differs within a group** comes from `substitutions:` in each model YAML, named `<id>_<key>`.
+   Substitutions are global: a name means the same thing in every file.
+
+   - `<id>_internal` is `internal:` on an entity that not every model with the group publishes. It
      defaults to `true` in the shared file, and a model sets it to `false` only
      where the field passes rule 3 there. So a new model, or a forgotten line,
      hides an entity and never publishes an unproven one. A `note:` says where it's
      published, and why it's internal elsewhere.
-   - `supports_<feature>` is one switch for entities that always come and go together,
-     used instead of an `<id>_internal` for each. It defaults to `false` in the shared
-     file, and each entity has `internal: ${not supports_<feature>}`. `pv.yaml`
-     has `supports_pv_charge_priority` (HR 21 bit 11, HR 74-81, HR 201; 18kPV) and
-     `supports_pv3` (the third PV input and its share of the PV sums; 18kPV).
-   - A group that a model has nothing of is left out for it, instead of hiding every entity
-     (owner decision 2026-12). Its line in `core.yaml` has a `condition:` on `supports_<group>`,
-     which every model YAML sets, with a comment saying why where it's `false`. The 18kPV
-     leaves out `ac_first.yaml` (IR 126 bit 8, HR 152-157): it has no AC First windows.
-   - A range, unit, step or the like that differs between models (`GenChgStartVolt_max`,
-     `GenRatePower_unit`) has no default, so a model never takes another model's
-     value (rule 2). Leaving out a number fails the build, but a
+   - `supports_<feature>` inside a group is one switch for entities that always come and go
+     together, used instead of an `<id>_internal` for each: `supports_pv3` in `pv.yaml` (the third PV
+     input and its share of the PV sums; 18kPV).
+   - A range, unit, step, option list or the like that differs between models (`GenChgStartVolt_max`,
+     `GenRatePower_unit`, `EPSVoltageSet_options`) has no default, so a model never takes another
+     model's value (rule 2). Leaving out a number fails the build, but a
      missing unit only prints an *is undefined* warning, so read the output of
      `esphome config`. Set them for an internal entity too.
    - The exception is an entity only one model publishes: that model's numbers are written
-     in place, with no substitution, since the others never show it (the 18kPV's grid connect and
-     trip settings in `grid.yaml`). A second model that publishes it needs a substitution first.
+     in place, with no substitution, since the others never show it. A second model that publishes it
+     needs a substitution first. Limits that follow the size of the inverter or the voltage of its
+     battery are substitutions even so (`PVChgFirstStopVolt_max`), as every new model will differ.
    - `<id>_kw_since` is for a register whose unit changed in a firmware update: the first
      communication firmware (HR 9 high byte) with the new unit. The entity shows one unit
      either way. HR 176 `MaxGridInputPower` is whole W before ceaa-07xx (12000XP) and
@@ -186,9 +191,25 @@ Each rule is marked:
    - `<id>_address` is for the same reading at another register on one model:
      `VgridL1N` / `VgridL2N` are IR 193/194 on the 12000XP and 6000XP, IR 140/141 on the
      18kPV (see rule 5).
-   - A field that means something else on one model, and is published there, is a
-     separate entity in that model's own file (18kPV `NoDisChgReason`). If the other
-     models publish the register from the shared file, that one is internal there.
+   - `<id>_name` and `<id>_icon` are for a field with one meaning more on some model: HR 91
+     `EPSFreqSet` is also the rated grid frequency on the 18kPV.
+   - `State_human_cases`, `FaultCode_names` and `WarningCode_names` are the parts of a lambda that
+     differ: the texts each model has proven (rule 23).
+
+   **Which file**
+
+   - A field that means something else on one model, and is published there, is a separate entity
+     with its own ID (18kPV `NoDisChgReason`). If the other models publish the register from a
+     shared file, that one is internal there.
+   - An ID that two models use for entities of another type or meaning can't be in a shared file. It
+     goes in `<model>/<model>_only.yaml`, one copy per model: *Battery protocol* (HR 0 bits 10-14), what
+     AC charging is based on (HR 120 bits 1-3), the parallel settings (HR 112-113), RSD (HR 179 bit
+     14) and `ExitReason1`. An entity that only one model has, in a group with nothing else to load it
+     by, goes there too: fans 4 and 5, and HR 204.
+   - A field that also controls something outside the group on one model stays in
+     that model's own file, with a `note:` in both files: the 18kPV's HR 179 bit 9
+     (`ACChgOperatingMode`) selects for grid and generator charging alike, so it's
+     in `18kpv_only.yaml`, not `generator.yaml` or `ac_charge.yaml`.
    - A register that only repeats another one is left out, even at high, with a
      `note:` on the one we keep: IR 13 `GenVoltMirror` on the 12000XP and 6000XP is the
      same RAM as IR 121 `GenVolt`. Where only one model repeats it, it's internal
@@ -197,42 +218,18 @@ Each rule is marked:
      2026-12): it only says that bit 4 is on and IR 232 `Psmart` isn't zero, so IR 232
      already tells you. Bit 4 (smart load active) is different: it tells a port that is on
      with nothing drawing from one that is held off, which both read 0 W.
-   - A field that also controls something outside the group on one model stays in
-     that model's own file, with a `note:` in both files: the 18kPV's HR 179 bit 9
-     (`ACChgOperatingMode`) selects for grid and generator charging alike, so it's
-     in `18kpv_hr.yaml`, not `generator.yaml` or `ac_charge.yaml`. HR 91 `EPSFreqSet` is per-model
-     for the same reason: on the 18kPV it's also the rated grid frequency.
-   - **Not in `grid.yaml`**: HR 91 (above), grid peak-shaving, AC charging from
-     the grid (`ac_charge.yaml`) and HR 59-62, which are groups of their own.
-   - **Not in `battery.yaml`**: `LithiumType` (HR 0 bits 10-14), a named list on
-     the 12000XP, a raw number on the 6000XP and not published on the 18kPV;
-     `BatCapacityMirror` (HR 204), published only on the 18kPV (on the others
-     it only repeats HR 147); and the discharge-control
-     selector, a different register on the 18kPV (HR 179 bit 10, `DischgOperatingMode`)
-     than on the others (HR 120 bits 4-5, `stSysEnable_DischgCtrlType`). They stay in
-     each model's `_hr.yaml`.
-   - **Not in `ac_charge.yaml`**: the selectors of what AC charging is based on. HR 120
-     bits 1-3 (`stSysEnable_ACChargeType`) is a select with six options on the 12000XP and
-     6000XP but a switch on the 18kPV, and HR 179 bit 9 (above) is the 18kPV's alone. They
-     stay in each model's `_hr.yaml`. The rectifier readings (IR 17, 32, 48-49) aren't
-     settings, and are in `inverter.yaml`.
-   - **Not in `inverter.yaml`**: `VbusN` (IR 554), the same on the 12000XP and 6000XP, which
-     stays in their `_ir.yaml`. The 18kPV answers IR 500-4999 with an exception, so a shared
-     entity would break its reads even while internal (rule 16).
-   - **Not in `ac_couple.yaml` or `smart_load.yaml`**: the selector of SOC or voltage
-     thresholds, which is the discharge-control one above. The two groups share a port, but
-     each has its own file.
+   - The energy counters go with the power reading they add up, not in a group of their own, and
+     time windows go with the feature they control.
+   - The selector of SOC or voltage thresholds is in `discharge.yaml`, though `ac_couple.yaml` and
+     `smart_load.yaml` follow it too. Those two share a port, but each has its own file.
+   - The rectifier readings (IR 17, 32, 48-49) aren't settings, so they're in `inverter.yaml`, not
+     `ac_charge.yaml`.
    - **`hrNNN_internal` copies**: a register whose fields are in several groups (HR 0, 1, 21,
-     110, 120, 179, 226) has its one copy in `core.yaml`, so no shared file depends on a model
-     YAML for it. A register that only one group uses has its copy in that group's file, or in
-     the model's `_hr.yaml` if its settings are there.
-   - **In `core.yaml` itself, not a group file** (owner decision 2026-12): the serial number, model,
-     firmware version, *Standby* and the HR 11 buttons. They're the same on every model.
-   - **EPS exceptions** (owner decision 2026-12): `eps.yaml` holds only what is
-     the same on every model, so it takes no substitutions. HR 90 `EPSVoltageSet` stays in
-     each model's `_hr.yaml`, where its option list is easier to manage. HR 21 bits 0
-     and 8 (`FuncEn_EPSEn`, `FuncEn_SWSeamlesslyEn`) stay in `18kpv_hr.yaml`: the
-     12000XP and 6000XP store them, but nothing in their firmware was found to use them.
+     110, 120, 179, 226) has its one copy in `inverter_core.yaml`, so no shared file depends on a model
+     YAML for it. A register that only one file uses has its copy in that file.
+   - **In `core.yaml` itself**: the serial number, the firmware version and the clock, which any device
+     on this bus has. `core.yaml` has to build with every group left out. The model, *Standby*, the HR 11
+     buttons and the switches for the whole unit are in `inverter_core.yaml`.
 
 ## Naming
 
@@ -524,7 +521,7 @@ Neither do `datetime` entities (rule 14).
      each model's unit.
    - **PV charge priority** (the 6000XP manual's wording) names the HR 75 /
      HR 201 end thresholds: *PV charge priority end SOC* and *… end voltage*. The
-     group is only published on the 18kPV (`supports_pv_charge_priority`, rule 4a),
+     group is only on the 18kPV (`supports_pv_charge_priority`, rule 4a),
      whose `Charge first(PV)` settings take the name too: HR
      21 bit 11 *PV charge priority*, HR 74 *… power limit*, HR 76-81 *… P1
      start* and so on.

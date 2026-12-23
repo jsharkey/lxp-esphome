@@ -139,75 +139,89 @@ includes three packages, in this order:
 
 1. `hardware/<hardware>.yaml`: the board, logger and RS485 UART pins, such as
    `hardware/m5stack-atom-tail485.yaml`.
-1. `common/core.yaml`: everything the models share, with one more file per group of entities.
+1. `common/core.yaml`: the device itself, and one more file per group of entities.
 1. `<model>/<model>.yaml`: what is particular to your model.
 
 Where a shared file differs by model, it takes the value from a substitution, such as
 `ChargeCurr_max`.  The shared file's default comes first, then the model's value, then anything
 you set in `dongle.yaml`.  That's why the model has to come last.
 
-Each model's directory has three files:
+Each model's directory has two files:
 
-* `12000xp/12000xp.yaml`: the model's values for the shared files, such as the ranges, and which
-  of their entities it publishes; the rest stay internal.
-* `12000xp/12000xp_ir.yaml`: the model's own input-register (telemetry) entities on `inverter_1`,
-  and the template entities built from them.
-* `12000xp/12000xp_hr.yaml`: its own holding-register (settings) entities on `inverter_1_hold`, and
-  the template entities built from them.
+* `12000xp/12000xp.yaml`: which groups of entities the model has (`supports_<group>`), its values for
+  the shared files, such as the ranges, and which of their entities it publishes; the rest stay
+  internal.
+* `12000xp/12000xp_only.yaml`: the few entities that only this model has, or that another model has
+  too differently to share.  [MAPPING.md](MAPPING.md) rule 4a says when that is.
 
-The shared files:
+`common/core.yaml` has the device itself: its name, API, OTA, Wi-Fi, the Modbus bus and controllers, the
+settings-refresh scripts, the `write_holding` script that makes every write, the serial number and
+firmware version, and the inverter clock (HR 12-14): its daily sync, a sync 5 minutes after a DST
+change, and *Force sync time*.  `sync_inverter_clock: false` stops the two syncs but keeps the
+button, unless the settings are read-only.  It includes all the files below.
 
-* `common/core.yaml`: the device's name, API, OTA, Wi-Fi, the Modbus bus and controllers, the
-  settings-refresh scripts, the `write_holding` script that makes every write, the
-  `hrNNN_internal` copies of the registers that several groups share (HR 0, 1, 21, 110, 120, 179
-  and 226) and the inverter clock (HR 12-14): its daily sync, a sync 5 minutes after a DST change,
-  and *Force sync time*.  `sync_inverter_clock: false` stops the two syncs but keeps the button, unless
-  the settings are read-only.  It also has the serial number, model code and firmware version, the
-  *Standby* switch, and the HR 11 command buttons *Restart inverter* and *Reset all settings to
-  default*.  It includes all the files below.
-* `common/generator.yaml`, shared by every model: all the generator entities.
-* `common/grid.yaml`, shared by every model: the grid readings, CT and grid settings, the
-  grid connect window and the trip table.
-* `common/inverter.yaml`, shared by every model: the inverter and rectifier power and energy, the
-  DC bus voltages and the temperatures.  *DC bus negative voltage* is in the 12000XP's and 6000XP's
-  own `_ir.yaml`, since the 18kPV refuses to have that register read.  *Temperature (T0)* and *(T3)*
-  are published on the 18kPV only.
-* `common/eps.yaml`, shared by every model: the EPS entities that are the same on all of
-  them.  *EPS nominal voltage* (HR 90), HR 91 and the 18kPV's *EPS output* and *EPS
-  seamless switchover* are in the model's own `_hr.yaml`.
-* `common/pv.yaml`, shared by every model: all the PV entities except *PV off-grid without
-  battery*, which is in `eps.yaml`.  It has two switches for whole groups:
-  `supports_pv_charge_priority` and `supports_pv3`, both on for the 18kPV only.
-* `common/ac_charge.yaml`, shared by every model: the settings for charging the battery from
-  the grid.  *AC charge based on* and the 18kPV's *AC charge wait for start threshold* differ too much and
-  are in the model's own `_hr.yaml`.  On the 18kPV, *AC charge based on* chooses SOC or voltage for
+Each of the others in `common/` is a group: one subject, whatever registers it is in.  A model loads the
+ones it sets `supports_<group>: true` for, and "All" is every model.
+
+| Group | On | What it has |
+|---|---|---|
+| `inverter_core` | All | Model code, *Standby*, *Buzzer*, *Green function*, *Restart inverter*, *Reset all settings to default*, and the `hrNNN_internal` copies of the registers that several groups share (HR 0, 1, 21, 110, 120, 179 and 226) |
+| `status` | All | Operating mode, faults and warnings |
+| `diagnostics` | 18kPV | Reason codes, status words and counters |
+| `inverter` | All | Inverter and rectifier power and energy, DC bus voltages, temperatures.  *Temperature (T0)* and *(T3)* are published on the 18kPV only |
+| `bus_negative` | 12000XP, 6000XP | *DC bus negative voltage*: the 18kPV refuses to have that register read |
+| `fans` | 12000XP, 6000XP | Speed limits of fans 1 and 2 |
+| `battery` | All | The bank's readings, and what the battery reports |
+| `battery_setup` | All | Battery type and capacity, charge current and voltages, equalization, low-battery alarms |
+| `battery_packs` | All | The readings of each pack (below) |
+| `discharge` | All | Discharge current, end-of-discharge limits, *Battery discharge control based on* |
+| `forced_discharge` | 18kPV | Forced discharge windows and limits |
+| `peak_shaving` | 18kPV | Peak-shaving windows and limits |
+| `pv` | All | PV readings and settings.  `supports_pv3` adds the third input (18kPV) |
+| `pv_charge_priority` | 18kPV | PV charge priority windows and limits |
+| `grid` | All | Grid readings, CT and grid settings |
+| `grid_protection` | 18kPV | Grid connect window, trip table, grid type and standard, output limits |
+| `ac_charge` | All | Charging the battery from the grid (below) |
+| `ac_first` | 12000XP, 6000XP | The three AC First windows (HR 152-157) and *AC first window active* (IR 126 bit 8).  The 18kPV has no AC First |
+| `generator` | All | Generator readings and settings, and micro-grid |
+| `ac_couple` | All | AC couple (below) |
+| `smart_load` | All | Smart load (below) |
+| `eps` | All | The backup output, its nominal voltage and frequency, and *PV off-grid without battery* |
+| `load` | 18kPV | Load power and energy, as the inverter gives them |
+| `load_calc` | 12000XP, 6000XP | Load power and energy, calculated |
+| `parallel` | All | This unit's phase and role, and how many there are.  The parallel settings are in each `_only.yaml` |
+
+Some of them need a word more:
+
+* `battery_packs` reads the per-pack battery registers, and includes `common/battery_pack.yaml` (one
+  pack's sub-device and entities) once per pack.  `total_battery_packs` in `dongle.yaml` sets how
+  many; changing it means flashing again.  A pack that hasn't been found for five reads in a row
+  (about 5 minutes, at the default `telemetry_interval`) goes to unknown, and its device stays.
+* `ac_charge`: *AC charge based on* and the 18kPV's *AC charge wait for start threshold* are in each
+  `_only.yaml`.  On the 18kPV, *AC charge based on* chooses SOC or voltage for
   generator charging too.  *AC charge wait for start threshold* on means charging waits for *AC charge start
   SOC* or *AC charge start voltage*; off, it starts whenever the battery is below the end SOC, or
   2.0 V below the end voltage.
-* `common/ac_couple.yaml`, shared by every model: the AC couple readings and settings.  *AC
-  couple active* (IR 77 bit 2) means enabled and engaged, on the 12000XP and 6000XP.  It's hidden on
-  the 18kPV, where it only repeats the *AC couple* switch.
-* `common/smart_load.yaml`, shared by every model: the smart load readings and settings.
-  *Smart load active* (IR 77 bit 4) means the port is switched on, whether or not anything draws
-  power; *Smart load power* (IR 232) says how much.  Both are hidden on the 18kPV, and read 0 on
-  12000XP firmware before ceaa-07xx even while the port is on.  They are provisional, pending a test
-  on a real unit with a smart load.
-* `common/ac_first.yaml`, shared by the 12000XP and 6000XP: the three AC First windows (HR
-  152-157) and *AC first window active* (IR 126 bit 8).  The 18kPV has no AC First, so `18kpv.yaml`
-  sets `supports_ac_first: false`, which leaves it out.
-* `common/battery.yaml`, shared by every model: the battery readings and settings.  *Battery
-  protocol*, *Battery discharge control based on* and the 18kPV's HR 204 lead-acid capacity differ too much
-  and are in the model's own `_hr.yaml`.  It also reads the per-pack battery registers, and includes
-  `common/battery_pack.yaml` (one pack's sub-device and entities) once per pack.
-  `total_battery_packs` in `dongle.yaml` sets how many; changing it means flashing again.  A pack
-  that hasn't been found for five reads in a row (about 5 minutes, at the default
-  `telemetry_interval`) goes to unknown, and its device stays.
-* `common/webui.yaml`, shared by every model: the optional web interface, which `core.yaml` includes only when
+* `ac_couple`: *AC couple active* (IR 77 bit 2) means enabled and engaged, on the 12000XP and 6000XP.
+  It's hidden on the 18kPV, where it only repeats the *AC couple* switch.
+* `smart_load`: *Smart load active* (IR 77 bit 4) means the port is switched on, whether or not
+  anything draws power; *Smart load power* (IR 232) says how much.  Both are hidden on the 18kPV, and
+  read 0 on 12000XP firmware before ceaa-07xx even while the port is on.  They are provisional,
+  pending a test on a real unit with a smart load.
+* `common/webui.yaml` is not a group but the optional web interface, which `core.yaml` includes only when
   `web_interface` is true.  Its page is in `common/webui/` and its component in `common/components/`.
 
-`18kpv/` and `6000xp/` are split the same way.  Ids are shared across all the files, so a template in
-one can read an entity in another.  Keep the directories side by side, as they are here, since the
-includes are relative.
+Ids are shared across all the files, so a template in one can read an entity in another.  Keep the
+directories side by side, as they are here, since the includes are relative.
+
+## Checking a change
+
+* `python3 tools/check_writes.py`: every write goes through `write_holding`.
+* `python3 tools/entities.py`: every published entity still has the name, icon, category, unit and range
+  that `docs/entities.yaml` records.  If you meant the change, run it with `--update` and commit the
+  file.  It needs ESPHome and PyYAML.
+* `python3 tools/entities.py --compare <directory>`: everything that differs from another checkout,
+  internal entities and comments included.  Use it when you move entities between files.
 
 ## Web interface
 

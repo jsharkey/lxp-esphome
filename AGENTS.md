@@ -8,5 +8,9 @@ For every agent and human here.
   writes any other way would change settings on an inverter that its owner made read-only.  The
   easy one to miss is a `number` or `select` with no `write_lambda`: it builds and works, but
   ESPHome writes the register itself.
+* **Then run `python3 tools/entities.py`** (it needs ESPHome and PyYAML).  It fails if a published
+  entity's name, icon or range is no longer what `docs/entities.yaml` records.  Home Assistant knows an
+  entity by its name, so a changed one loses its history.  Use `--update` only for a change
+  that was asked for.
 * [docs/MAPPING.md](docs/MAPPING.md) has the rules for how registers become entities (rule 12 is
   the one on writes), and [docs/DETAILS.md](docs/DETAILS.md) how the files are laid out.
