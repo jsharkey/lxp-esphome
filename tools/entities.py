@@ -35,6 +35,7 @@ VARIANTS = (
     {"settings_read_only": "true"},
     {"settings_read_only": "true", "sync_inverter_clock": "false"},
     {"web_interface": "false"},
+    {"wifi_mode": "hotspot"},
 )
 HEADER = """\
 # Every published entity: its type, ID, name, icon, category, unit, range, options and register.

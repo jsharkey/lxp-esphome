@@ -141,6 +141,13 @@ dialog::backdrop { background: #0008; }
 dialog p { margin: 0 0 20px; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
 dialog form { display: block; margin: 0; padding: 0; background: none; border: 0; }
 dialog div { display: flex; justify-content: flex-end; gap: 10px; }
+dialog label { display: block; margin: 0 0 20px; font-size: 14px; color: var(--muted); }
+/* 16px, or iPhones zoom in on it. */
+dialog input {
+  display: block; box-sizing: border-box; width: 100%; height: 40px; margin-top: 4px; padding: 0 8px;
+  font-family: inherit; font-size: 16px;
+}
+dialog .problem { font-size: 14px; color: var(--fault); }
 dialog button {
   min-height: 40px; min-width: 90px; border: 1px solid var(--accent); border-radius: 4px;
   font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
@@ -208,7 +215,7 @@ dialog button[value=""] { color: var(--text); background: none; border-color: va
 #overview .status[data-state=Normal] i { background: var(--normal); }
 #overview .status[data-state=Warning] i { background: var(--warning); }
 #overview .status[data-state=Fault] i { background: var(--fault); }
-#overview .top button { margin-left: auto; }
+#overview .top .status { margin-right: auto; }
 
 #overview .legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
 #overview .legend button {
