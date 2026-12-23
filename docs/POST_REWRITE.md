@@ -27,8 +27,6 @@ once that is settled.
 
 ## Before another model
 
-- **`webui.yaml`** expects an inverter: its overview needs the battery and PV sensors, so a device
-  with neither has to set `web_interface: false` for now.
 - **`core.yaml`** builds with every group left out.  Keep it so.
 
 ## In lxp-firmware

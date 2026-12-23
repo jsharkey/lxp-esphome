@@ -1,0 +1,406 @@
+# One smart port of the GridBOSS that has an AC-coupled inverter on it: its power and energy, and when
+# it is on. gridboss_smart_ports.yaml includes it for each port that dongle.yaml calls ac_couple, with
+# n the port.
+#
+# The port goes on at or below the start threshold and off at or above the end.
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Active power of L1 at this smart port, signed by its mode: a smart load reads 0 or positive
+    #       (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    # note: Turned around here, so that positive is in from the AC-coupled inverter
+    id: Pport${n}_L1
+    device_id: smart_port_${n}
+    name: 'L1 power'
+    icon: mdi:swap-horizontal
+    entity_category: diagnostic
+    register_type: read
+    address: ${32 + 2 * n}
+    value_type: S_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      # The GridBOSS gives it as negative.  Adding 0 turns -0 into 0.
+      - lambda: 'return -x + 0.0f;'
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Active power of L2 at this smart port, signed by its mode: a smart load reads 0 or positive
+    #       (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    # note: Turned around here, so that positive is in from the AC-coupled inverter
+    id: Pport${n}_L2
+    device_id: smart_port_${n}
+    name: 'L2 power'
+    icon: mdi:swap-horizontal
+    entity_category: diagnostic
+    register_type: read
+    address: ${33 + 2 * n}
+    value_type: S_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      # The GridBOSS gives it as negative.  Adding 0 turns -0 into 0.
+      - lambda: 'return -x + 0.0f;'
+  - platform: template
+    # what: Power in from the AC-coupled inverter on this port, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    id: Pport${n}_calc
+    device_id: smart_port_${n}
+    name: 'Power'
+    icon: mdi:swap-horizontal
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      return id(Pport${n}_L1).state + id(Pport${n}_L2).state;
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Today's energy taken in by this smart port while it is an AC couple, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-energy.md#gridboss
+    id: Eport${n}_ac_day
+    device_id: smart_port_${n}
+    name: 'Energy today'
+    icon: mdi:swap-horizontal
+    register_type: read
+    address: ${58 + 2 * n}
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Lifetime energy taken in by this smart port while it is an AC couple, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-energy.md#gridboss
+    id: Eport${n}_ac_all
+    device_id: smart_port_${n}
+    name: 'Energy lifetime'
+    icon: mdi:swap-horizontal
+    register_type: read
+    address: ${100 + 4 * n}
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  # what: Internal copy of the whole register, for read-modify-write of its two halves.
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: 'hr${241 + n}_internal', name: 'HR ${241 + n} internal', internal: true, register_type: holding, address: '${241 + n}', value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole register, as the source of a time.
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: 'hr${288 + 6 * n}_internal', name: 'HR ${288 + 6 * n} internal', internal: true, register_type: holding, address: '${288 + 6 * n}', value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: 'ACCoupleT1Start_${n}'}}
+  # what: Internal copy of the whole register, as the source of a time.
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: 'hr${289 + 6 * n}_internal', name: 'HR ${289 + 6 * n} internal', internal: true, register_type: holding, address: '${289 + 6 * n}', value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: 'ACCoupleT1End_${n}'}}
+  # what: Internal copy of the whole register, as the source of a time.
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: 'hr${290 + 6 * n}_internal', name: 'HR ${290 + 6 * n} internal', internal: true, register_type: holding, address: '${290 + 6 * n}', value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: 'ACCoupleT2Start_${n}'}}
+  # what: Internal copy of the whole register, as the source of a time.
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: 'hr${291 + 6 * n}_internal', name: 'HR ${291 + 6 * n} internal', internal: true, register_type: holding, address: '${291 + 6 * n}', value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: 'ACCoupleT2End_${n}'}}
+  # what: Internal copy of the whole register, as the source of a time.
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: 'hr${292 + 6 * n}_internal', name: 'HR ${292 + 6 * n} internal', internal: true, register_type: holding, address: '${292 + 6 * n}', value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: 'ACCoupleT3Start_${n}'}}
+  # what: Internal copy of the whole register, as the source of a time.
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: 'hr${293 + 6 * n}_internal', name: 'HR ${293 + 6 * n} internal', internal: true, register_type: holding, address: '${293 + 6 * n}', value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: 'ACCoupleT3End_${n}'}}
+
+switch:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: One bit per port. Only a port in AC-couple mode keeps its bit.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: The port also needs a time window: the default, 00:00 to 00:00, keeps it off
+    id: ACCoupleEnable_${n}
+    device_id: smart_port_${n}
+    name: 'AC couple'
+    icon: mdi:swap-horizontal
+    entity_category: config
+    register_type: holding
+    address: 229
+    bitmask: ${2 ** (n + 7)}
+    write_lambda: |-
+      // The register packs other settings: read-modify-write via hr229_internal.
+      if (std::isnan(id(hr229_internal).state)) { ESP_LOGW("lxp", "HR 229 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr229_internal).state & ~${2 ** (n + 7)}) | ((x ? ${2 ** (n + 7)} : 0) & ${2 ** (n + 7)});
+      id(write_holding).execute(item->write_address(), word);
+      id(hr229_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+
+number:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: AC coupling goes on at or below this SOC, when it goes by SOC.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: The GridBOSS refuses a start and an end that are less than 5 apart
+    id: ACCoupleStartSOC_${n}
+    device_id: smart_port_${n}
+    name: 'AC couple start SOC'
+    icon: mdi:swap-horizontal
+    entity_category: config
+    register_type: holding
+    address: ${241 + n}
+    bitmask: 0x00FF
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 100  # manual silent, firmware enforces 250, EG4's site and app say 100
+    step: 1
+    write_lambda: |-
+      // The register packs other settings: read-modify-write via hr${241 + n}_internal.
+      if (std::isnan(id(hr${241 + n}_internal).state)) { ESP_LOGW("lxp", "HR ${241 + n} not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr${241 + n}_internal).state & ~0x00FF) | ((((uint16_t) lroundf(x)) << 0) & 0x00FF);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr${241 + n}_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: AC coupling goes off at or above this SOC, when it goes by SOC.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: The GridBOSS refuses a start and an end that are less than 5 apart
+    id: ACCoupleEndSOC_${n}
+    device_id: smart_port_${n}
+    name: 'AC couple end SOC'
+    icon: mdi:swap-horizontal
+    entity_category: config
+    register_type: holding
+    address: ${241 + n}
+    bitmask: 0xFF00
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 5  # manual silent, firmware enforces 5
+    max_value: 100  # manual silent, firmware enforces 255, EG4's site and app say 100
+    step: 1
+    write_lambda: |-
+      // The register packs other settings: read-modify-write via hr${241 + n}_internal.
+      if (std::isnan(id(hr${241 + n}_internal).state)) { ESP_LOGW("lxp", "HR ${241 + n} not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr${241 + n}_internal).state & ~0xFF00) | ((((uint16_t) lroundf(x)) << 8) & 0xFF00);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr${241 + n}_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: AC coupling goes on at or below this battery voltage, when it goes by voltage.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: The GridBOSS refuses a start and an end that are less than 2.0 V apart. Change first the
+    #       one that widens the gap
+    id: ACCoupleStartVolt_${n}
+    device_id: smart_port_${n}
+    name: 'AC couple start voltage'
+    icon: mdi:swap-horizontal
+    entity_category: config
+    register_type: holding
+    address: ${244 + 2 * n}
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 40  # manual silent, firmware enforces 40
+    max_value: 52  # manual silent, firmware enforces 57, EG4's site and app say 52
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: AC coupling goes off at or above this battery voltage, when it goes by voltage.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: The GridBOSS refuses a start and an end that are less than 2.0 V apart. Change first the
+    #       one that widens the gap
+    id: ACCoupleEndVolt_${n}
+    device_id: smart_port_${n}
+    name: 'AC couple end voltage'
+    icon: mdi:swap-horizontal
+    entity_category: config
+    register_type: holding
+    address: ${245 + 2 * n}
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 48  # manual silent, firmware enforces 42, EG4's site and app say 48
+    max_value: 59  # manual silent, firmware enforces 59
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+
+datetime:
+  - platform: template
+    # what: AC couple window 1 start, low byte hour, high byte minute. A window has its start in it
+    #       but not its end, and one that ends before it starts runs past midnight.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: Analysis fields ACCoupleT1StartHour (low byte) and ACCoupleT1StartMinute (high byte)
+    # note: 00:00 to 00:00, the default, is never active. For all day use 00:00 to 23:59
+    id: ACCoupleT1Start_${n}
+    device_id: smart_port_${n}
+    name: 'AC couple P1 start'
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr${288 + 6 * n}_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr${288 + 6 * n}_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(${288 + 6 * n}, w);
+          id(hr${288 + 6 * n}_internal).publish_state(w);
+  - platform: template
+    # what: AC couple window 1 end, low byte hour, high byte minute. A window has its start in it
+    #       but not its end, and one that ends before it starts runs past midnight.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: Analysis fields ACCoupleT1EndHour (low byte) and ACCoupleT1EndMinute (high byte)
+    # note: 00:00 to 00:00, the default, is never active. For all day use 00:00 to 23:59
+    id: ACCoupleT1End_${n}
+    device_id: smart_port_${n}
+    name: 'AC couple P1 end'
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr${289 + 6 * n}_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr${289 + 6 * n}_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(${289 + 6 * n}, w);
+          id(hr${289 + 6 * n}_internal).publish_state(w);
+  - platform: template
+    # what: AC couple window 2 start, low byte hour, high byte minute. A window has its start in it
+    #       but not its end, and one that ends before it starts runs past midnight.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: Analysis fields ACCoupleT2StartHour (low byte) and ACCoupleT2StartMinute (high byte)
+    # note: 00:00 to 00:00, the default, is never active. For all day use 00:00 to 23:59
+    id: ACCoupleT2Start_${n}
+    device_id: smart_port_${n}
+    name: 'AC couple P2 start'
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr${290 + 6 * n}_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr${290 + 6 * n}_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(${290 + 6 * n}, w);
+          id(hr${290 + 6 * n}_internal).publish_state(w);
+  - platform: template
+    # what: AC couple window 2 end, low byte hour, high byte minute. A window has its start in it
+    #       but not its end, and one that ends before it starts runs past midnight.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: Analysis fields ACCoupleT2EndHour (low byte) and ACCoupleT2EndMinute (high byte)
+    # note: 00:00 to 00:00, the default, is never active. For all day use 00:00 to 23:59
+    id: ACCoupleT2End_${n}
+    device_id: smart_port_${n}
+    name: 'AC couple P2 end'
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr${291 + 6 * n}_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr${291 + 6 * n}_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(${291 + 6 * n}, w);
+          id(hr${291 + 6 * n}_internal).publish_state(w);
+  - platform: template
+    # what: AC couple window 3 start, low byte hour, high byte minute. A window has its start in it
+    #       but not its end, and one that ends before it starts runs past midnight.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: Analysis fields ACCoupleT3StartHour (low byte) and ACCoupleT3StartMinute (high byte)
+    # note: 00:00 to 00:00, the default, is never active. For all day use 00:00 to 23:59
+    id: ACCoupleT3Start_${n}
+    device_id: smart_port_${n}
+    name: 'AC couple P3 start'
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr${292 + 6 * n}_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr${292 + 6 * n}_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(${292 + 6 * n}, w);
+          id(hr${292 + 6 * n}_internal).publish_state(w);
+  - platform: template
+    # what: AC couple window 3 end, low byte hour, high byte minute. A window has its start in it
+    #       but not its end, and one that ends before it starts runs past midnight.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: Analysis fields ACCoupleT3EndHour (low byte) and ACCoupleT3EndMinute (high byte)
+    # note: 00:00 to 00:00, the default, is never active. For all day use 00:00 to 23:59
+    id: ACCoupleT3End_${n}
+    device_id: smart_port_${n}
+    name: 'AC couple P3 end'
+    icon: mdi:clock-outline
+    entity_category: config
+    type: time
+    update_interval: never
+    lambda: |-
+      if (std::isnan(id(hr${293 + 6 * n}_internal).state)) return {};
+      uint16_t w = (uint16_t) id(hr${293 + 6 * n}_internal).state;
+      ESPTime v{};
+      v.hour = w & 0xFF;
+      v.minute = w >> 8;
+      v.second = 0;
+      return v;
+    set_action:
+      - lambda: |-
+          uint16_t w = (uint16_t) (x.hour | (x.minute << 8));
+          id(write_holding).execute(${293 + 6 * n}, w);
+          id(hr${293 + 6 * n}_internal).publish_state(w);

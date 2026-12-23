@@ -9,7 +9,16 @@ It supports:
 * EG4 12000XP (LuxPower SNA-US 12K)
 * EG4 18kPV-12LV (LuxPower LXP-LB-US 12K)
 * EG4 6000XP (LuxPower SNA-US 6000)
-* EG4 XR 60 (FlexBOSS Pro): new, and [not yet tried on a real one](docs/DETAILS.md#eg4-xr-60)
+* EG4 XR 60 (FlexBOSS Pro): **experimental**
+* EG4 GridBOSS (MID): **experimental**
+
+> [!WARNING]
+> **XR 60 and GridBOSS support is experimental.**  It comes from studying the factory firmware and EG4's
+> own app, and **nobody has tried it on a real unit yet**.  Readings can be wrong, and a wrong setting
+> can switch off your loads or damage equipment.  We strongly recommend `settings_read_only: true` in
+> `dongle.yaml`, which [blocks every settings change](#read-only).  Keep it on until you have compared
+> the readings with EG4's app, and tell us what you find.  More about the
+> [XR 60](docs/DETAILS.md#eg4-xr-60) and the [GridBOSS](docs/DETAILS.md#eg4-gridboss).
 
 <p>
   <img src="images/webui-overview.png" alt="Overview: PV, battery, grid and load, with a graph of the last 24 hours" width="64%">
@@ -55,8 +64,10 @@ Other boards work too: see [Other hardware](#other-hardware).
 
 1. Copy `secrets.yaml.example` to `secrets.yaml` (git ignores it), and fill in your Wi-Fi, the
    API/OTA key (`openssl rand -base64 32`), and a `web_password` of your own for the web interface.
-1. Edit `dongle.yaml`: your inverter's `model` (`12000xp`, `18kpv`, `6000xp` or `xr60`), its timezone, how
-   many battery packs to show, and a name if you want your own.
+1. Edit `dongle.yaml`: your inverter's `model` (`12000xp`, `18kpv`, `6000xp`, `xr60` or `gridboss`), its
+   timezone, how many battery packs to show, and a name if you want your own.
+   **For an XR 60 or GridBOSS, also set `settings_read_only: true`**: they are experimental.  A GridBOSS
+   needs its `smart_port_1` to `smart_port_4` too.
 1. With [ESPHome](https://esphome.io/guides/installing_esphome) 2026.12 or later installed, and the ATOM
    plugged into your computer by USB, build and flash it:
 
@@ -78,6 +89,9 @@ Later changes can be flashed over Wi-Fi with the same command.
       first, and don't rely on the 12000XP's wire colors.
     * **XR 60:** we haven't confirmed which port or pins to use, or tried it.  Check your unit's manual
       first, and see [what isn't proven yet](docs/DETAILS.md#eg4-xr-60).
+    * **GridBOSS:** it needs an ESP32 of its own, besides the inverter's.  We haven't confirmed which port or
+      pins to use, or tried it.  The only one we found is the Wi-Fi dongle's, so you would probably have to
+      unplug EG4's dongle.  See [the details](docs/DETAILS.md#eg4-gridboss).
 
 Here it is in a 12000XP (left, using its 12V/GND quick-connectors) and an 18kPV (right):
 
@@ -103,6 +117,8 @@ The page is in the style of the EG4 Monitor Center.  Its Overview tab has PV, ba
 now, today and lifetime, and a graph of the last 24 hours.  Its Advanced tab has every entity and
 setting by topic (PV, Battery, Grid, Charge, ...), each with the IR or HR number it comes from.
 
+On a GridBOSS, the Overview tab has the grid, backup and non-backup loads, generator and smart ports instead.
+
 Anyone on your network can look at the page, including its log.  Every change needs the `web_password` from your
 `secrets.yaml`.  The page asks for it with your first change, and remembers it until you close or reload the
 page.  To leave the page out of the firmware, set `web_interface: false`.  `color_scheme` picks its colors: `eg4`, like the EG4 Monitor
@@ -111,7 +127,8 @@ the device restarts.  More in [DETAILS.md](docs/DETAILS.md#web-interface).
 
 ### Read-only
 
-To never change a setting on the inverter, set `settings_read_only: true`.  The web interface then shows
+To never change a setting on the inverter, set `settings_read_only: true`.  We strongly recommend it on
+the XR 60 and GridBOSS, which are experimental.  The web interface then shows
 settings as plain values, an edit in Home Assistant snaps back to the real value, and only the
 inverter's clock is still written.  Set `sync_inverter_clock: false` as well to write nothing at all.
 [DETAILS.md](docs/DETAILS.md#read-only-settings) has more.
@@ -130,7 +147,9 @@ hotspot, named after itself, such as `18kpv`:
   and the inverter's from your phone.  The device then keeps the inverter's clock set as usual, until it
   restarts.
 * Home Assistant can't connect in this mode.
-* To flash a change, join the hotspot with your computer and run `esphome run dongle.yaml` as usual.
+* To flash a change, run `esphome compile dongle.yaml` while your computer still has internet.  Then join the
+  hotspot and run `esphome upload dongle.yaml --device 192.168.4.1`.  This also works for switching to
+  `wifi_mode: network`: fill in `wifi_ssid` and `wifi_password` first, and keep the same `api_key`.
 
 **If your Wi-Fi is only down sometimes**, keep the default, `wifi_mode: network`.  When the device can't join
 your Wi-Fi for 90 seconds, it brings up the same hotspot until it can.  Join it with the `wifi_password` from your
@@ -195,7 +214,8 @@ thorough, evidence-first study of each inverter:
 * **Each field rated per model.**  Every field gets a confidence rating on each model from that
   evidence (very high, high, medium, low, conflict).  One model's rating is never evidence for
   another.  Only fields rated **high** or **very high** on a model are published to Home Assistant.
-  The XR 60 has no screen to trace, so EG4's own app and Monitor Center take its place there.
+  The XR 60 and GridBOSS have no screen to trace, so EG4's own app, Monitor Center or manual take its
+  place there.
 
 Every register entity carries a `via:` link to its doc in
 [`docs/wiring/ARM-UART5-dongle/`](https://github.com/jsharkey/lxp-firmware/tree/main/docs/wiring/ARM-UART5-dongle),

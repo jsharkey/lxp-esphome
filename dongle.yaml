@@ -3,7 +3,9 @@
 # The Wi-Fi details and the API key go in secrets.yaml, copied from secrets.yaml.example.
 
 substitutions:
-  # Your inverter: 18kpv, 12000xp, 6000xp or xr60.
+  # Your inverter: 18kpv, 12000xp, 6000xp or xr60.  Or gridboss, for a dongle on a GridBOSS.
+  # xr60 and gridboss are EXPERIMENTAL: nobody has tried them on a real unit yet.  With either, set
+  # settings_read_only to true, below.
   model: 12000xp
 
   # The board it runs on: a file in hardware/, without the .yaml.  For other hardware, add
@@ -22,6 +24,14 @@ substitutions:
   # none and reads nothing.  Counts the packs wired to this inverter's battery port.  Leave it
   # at 0 for lead-acid, or if the battery doesn't talk to the inverter over CAN.
   total_battery_packs: 0
+
+  # GridBOSS only: what each of its smart ports is used for, unused, smart_load or ac_couple.  Set
+  # them as they are in the GridBOSS, which this never changes: each port only gets the readings and
+  # settings for its use.  Changing one here means flashing again.
+  smart_port_1: unused
+  smart_port_2: unused
+  smart_port_3: unused
+  smart_port_4: unused
 
   # Set to true to never change a setting on the inverter.  The controls stay in Home
   # Assistant, but an edit is ignored and snaps back to the real value.  The inverter's clock

@@ -190,11 +190,10 @@ dialog button[value=""] { color: var(--text); background: none; border-color: va
   font-size: 14px;
   font-weight: 600;
 }
-/* PV, battery, grid and load. */
-#overview .card:nth-child(1) h2 { background: var(--title-pv); color: var(--title-pv-text); }
-#overview .card:nth-child(2) h2 { background: var(--title-battery); color: var(--title-battery-text); }
-#overview .card:nth-child(3) h2 { background: var(--title-grid); color: var(--title-grid-text); }
-#overview .card:nth-child(4) h2 { background: var(--title-load); color: var(--title-load-text); }
+#overview .card.t-pv h2 { background: var(--title-pv); color: var(--title-pv-text); }
+#overview .card.t-battery h2 { background: var(--title-battery); color: var(--title-battery-text); }
+#overview .card.t-grid h2 { background: var(--title-grid); color: var(--title-grid-text); }
+#overview .card.t-load h2 { background: var(--title-load); color: var(--title-load-text); }
 #overview .card .body {
   display: grid; grid-template-columns: auto 1fr; align-items: center;
   gap: 2px 14px; padding: 10px 14px;
@@ -202,6 +201,9 @@ dialog button[value=""] { color: var(--text); background: none; border-color: va
 #overview .card iconify-icon { font-size: 52px; grid-row: span 2; }
 #overview .card .now { text-align: right; }
 #overview .card .now b { font-size: 24px; }
+#overview .card .alert, #overview .card .hint { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; }
+#overview .card .hint { color: var(--muted); }
+#overview .card .alert::before { content: "⚠ "; color: var(--fault); }
 
 #overview .panel { margin-top: 12px; padding: 12px 14px; position: relative; }
 #overview .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
@@ -242,6 +244,12 @@ dialog button[value=""] { color: var(--text); background: none; border-color: va
 #overview .s-load { stroke: var(--load); }
 #overview .s-ac { stroke: var(--ac); }
 #overview .s-soc { stroke: var(--soc); }
+/* The GridBOSS's.  Loads look like the load, and what brings power in like PV and AC couple. */
+#overview .s-backup { stroke: var(--load); }
+#overview .s-nonbackup { stroke: var(--nonbackup, var(--muted)); }
+#overview .s-generator { stroke: var(--ac); }
+#overview .s-ports-load { stroke: var(--battery); }
+#overview .s-ports-ac { stroke: var(--pv); }
 
 #overview .tip {
   position: absolute; pointer-events: none; z-index: 2;

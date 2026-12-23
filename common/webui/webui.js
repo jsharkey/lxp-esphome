@@ -20,8 +20,18 @@ Element.prototype.attachShadow = function (options) {
 };
 
 // ---- Data ----
-// In the order of SERIES in components/lxp_webui/__init__.py; scale is to W, or to % for SOC.
-const SERIES = [
+// The lines of the graph, for each overview page, in the order of its series in OVERVIEWS in
+// components/lxp_webui/__init__.py; scale is to W, or to % for SOC, which is always last.
+const GRIDBOSS = globalThis.LXP_OVERVIEW === "gridboss";
+const SERIES = GRIDBOSS ? [
+  { key: "grid", name: "Grid", scale: 10, plus: "exporting", minus: "importing", dash: "6 4" },
+  { key: "backup", name: "Backup load", scale: 10 },
+  { key: "nonbackup", name: "Non-backup load", scale: 10, dash: "1 5" },
+  { key: "generator", name: "Generator", scale: 10 },
+  { key: "ports-load", name: "Smart loads", scale: 10 },
+  { key: "ports-ac", name: "AC couple", scale: 10 },
+  { key: "soc", name: "SOC", scale: 1 },
+] : [
   { key: "pv", name: "PV", scale: 10 },
   { key: "battery", name: "Battery", scale: 10, plus: "discharging", minus: "charging" },
   { key: "grid", name: "Grid", scale: 10, plus: "exporting", minus: "importing", dash: "6 4" },
@@ -29,12 +39,18 @@ const SERIES = [
   { key: "ac", name: "AC couple", scale: 10 },
   { key: "soc", name: "SOC", scale: 1 },
 ];
-const SOC = 5;
+const SOC = SERIES.length - 1;
+// The sensors each line adds up, with their signs.  Empty when no smart port is used that way.
+const TERMS = globalThis.LXP_SERIES;
+const used = s => Object.keys(TERMS[s]).length > 0;
+// The GridBOSS only gives a SOC on some firmware.  Without one, there is no line and no strip for it.
+const hasSoc = () => !GRIDBOSS || known(live?.battery_soc) || points.some(p => known(p.values[SOC]));
+const drawn = s => used(s) && !hidden.has(s) && (s !== SOC || hasSoc());
 const DAY = 24 * 3600 * 1000;
 const NO_DATA = -32768;
 
 let live = null;      // the last /webui/live, or null when the device doesn't answer
-let points = [];      // [{ time, values: [W, W, W, W, W, %] }], null where there's no data
+let points = [];      // [{ time, values: [W, W, ..., %] }], null where there's no data
 let interval = 300e3; // between points, in ms
 const hidden = new Set();
 
@@ -56,20 +72,10 @@ function parseHistory(buffer) {
 // The current values, in the same order and with the same signs as the history.
 function liveValues() {
   if (!live?.online) return SERIES.map(() => null);
-  const sum = (plus, minus) => {
-    const terms = [live[plus], minus && live[minus] !== undefined ? -live[minus] : 0];
-    return live[plus] === null || (minus && live[minus] === null) ? null : (terms[0] ?? 0) + terms[1];
-  };
-  const ac = live.ac_couple_power === null || live.generator_power === null
-    ? null : (live.ac_couple_power ?? 0) + (live.generator_power ?? 0);
-  return [
-    live.pv_power,
-    sum("battery_discharge_power", "battery_charge_power"),
-    sum("export_power", "import_power"),
-    live.load_power,
-    ac,
-    live.battery_soc,
-  ];
+  return TERMS.map(terms => {
+    const values = Object.entries(terms).map(([key, sign]) => known(live[key]) ? live[key] * sign : null);
+    return !values.length || values.includes(null) ? null : values.reduce((a, b) => a + b);
+  });
 }
 
 // ---- Formatting ----
@@ -179,7 +185,7 @@ tableButton.onclick = () => {
 };
 
 clockButton.onclick = async () => {
-  const done = await ask(() => `Set the inverter's clock from this device, to ${clock(Date.now())}?`, "Set clock",
+  const done = await ask(() => `Set the ${GRIDBOSS ? "GridBOSS" : "inverter"}'s clock from this device, to ${clock(Date.now())}?`, "Set clock",
     () => `/webui/clock?epoch=${Math.round(Date.now() / 1000)}`);
   if (done) refreshLive();
 };
@@ -194,8 +200,8 @@ const legendItems = SERIES.map((series, s) => {
     button.setAttribute("aria-pressed", String(!hidden.has(s)));
     drawChart();
   };
-  legend.append(button);
-  return { name, value, way };
+  if (used(s)) legend.append(button);
+  return { button, name, value, way };
 });
 
 const BATTERY_ICONS = {
@@ -207,44 +213,101 @@ const GRID_ICONS = {
   exporting: "mdi:transmission-tower-import", importing: "mdi:transmission-tower-export", "": "mdi:transmission-tower",
 };
 
+// Labels are the entity names (MAPPING.md rule 7), so a value has the same name everywhere.
+// icons: by direction, which the icon says instead of words.  "" is for neither.
+// look: which of the card titles' colors it has.  rows: a table's.
+function card({ title, icons, color, look, value, way = "", rows, alert, hint }) {
+  const icon = icons[way] ?? icons[""];
+  return html("article", { class: `card t-${look}` }, html("h2", {}, title), html("div", { class: "body" },
+    html("iconify-icon", {
+      icon, style: `color:var(--icon-${color}, var(--${color}, var(--muted)))`, role: "img", title: way, "aria-label": way || title,
+    }),
+    html("div", { class: "now" }, html("b", {}, value)),
+    html("table", {}, ...rows),
+    ...(alert || hint ? [html("p", { class: alert ? "alert" : "hint" }, alert || hint)] : [])));
+}
+// [label, key of today's kWh, key of the lifetime kWh]
+function energyRows(...rows) {
+  const energy = key => html("td", {}, known(live?.[key]) ? number(live[key], 1) : "–");
+  return [
+    html("tr", {}, html("th", {}, "kWh"), html("th", {}, "Today"), html("th", {}, "Lifetime")),
+    ...rows.map(([label, today, total]) => html("tr", {}, html("th", {}, label), energy(today), energy(total)))];
+}
+
 function drawCards() {
-  // Labels are the entity names (MAPPING.md rule 7), so a value has the same name everywhere.
-  // rows: [label, key of today's kWh, key of the lifetime kWh]
-  // icons: by direction, which the icon says instead of words.  "" is for neither.
-  const card = (title, icons, color, s, rows) => {
-    const value = liveValues()[s];
-    const way = direction(s, value);
-    const icon = icons[way] ?? icons[""];
-    const energy = key => html("td", {}, known(live?.[key]) ? number(live[key], 1) : "–");
-    return html("article", { class: "card" }, html("h2", {}, title), html("div", { class: "body" },
-      html("iconify-icon", { icon, style: `color:var(--icon-${color})`, role: "img", title: way, "aria-label": way || title }),
-      html("div", { class: "now" }, html("b", {}, format(s, value))),
-      html("table", {},
-        html("tr", {}, html("th", {}, "kWh"), html("th", {}, "Today"), html("th", {}, "Lifetime")),
-        ...rows.map(([label, today, total]) =>
-          html("tr", {}, html("th", {}, label), energy(today), energy(total))))));
-  };
+  cards.replaceChildren(...(GRIDBOSS ? gridbossCards() : inverterCards()));
+}
+
+function inverterCards() {
+  const values = liveValues();
+  const power = (title, icons, color, s, ...rows) => card({
+    title, icons, color, look: color, value: format(s, values[s]), way: direction(s, values[s]), rows: energyRows(...rows),
+  });
   // Models that can't sell back have no export sensors.
   const exports = live && "export_today" in live;
-  cards.replaceChildren(
-    card("PV", { "": "mdi:solar-power-variant" }, "pv", 0, [["Energy", "pv_today", "pv_lifetime"]]),
-    card("Battery", BATTERY_ICONS, "battery", 1, [
+  return [
+    power("PV", { "": "mdi:solar-power-variant" }, "pv", 0, ["Energy", "pv_today", "pv_lifetime"]),
+    power("Battery", BATTERY_ICONS, "battery", 1,
       ["Discharged", "battery_discharged_today", "battery_discharged_lifetime"],
-      ["Charged", "battery_charged_today", "battery_charged_lifetime"]]),
-    card("Grid", GRID_ICONS, "grid", 2, [
+      ["Charged", "battery_charged_today", "battery_charged_lifetime"]),
+    power("Grid", GRID_ICONS, "grid", 2,
       ...(exports ? [["Export to grid", "export_today", "export_lifetime"]] : []),
-      ["Import from grid", "import_today", "import_lifetime"]]),
-    card("Load", { "": "mdi:home-lightning-bolt" }, "load", 3, [["Energy", "load_today", "load_lifetime"]]));
+      ["Import from grid", "import_today", "import_lifetime"]),
+    power("Load", { "": "mdi:home-lightning-bolt" }, "load", 3, ["Energy", "load_today", "load_lifetime"])];
+}
+
+function gridbossCards() {
+  const values = liveValues();
+  // Nothing old: a card shows no power while the GridBOSS doesn't answer, as the graph.
+  const now = key => live?.online ? live[key] : null;
+  const watts = value => known(value) ? `${number(value)} W` : "–";
+  const power = (title, icon, color, look, key) => card({
+    title, icons: { "": icon }, color, look, value: watts(now(`${key}_power`)),
+    rows: energyRows(["Energy", `${key}_today`, `${key}_lifetime`]),
+  });
+  const way = direction(0, values[0]);
+  const row = (label, value) => html("tr", {}, html("th", {}, label), html("td", {}, value));
+  const volts = now("battery_voltage");
+  const ports = [1, 2, 3, 4].flatMap(n => {
+    const use = ["load", "ac"].find(use => live && `port${n}_${use}_power` in live);
+    // An unused port only shows when the GridBOSS uses it after all.
+    const differs = live?.[`port${n}_differs`];
+    if (!use && !differs) return [];
+    return [card({
+      title: `Smart port ${n}: ${{ load: "smart load", ac: "AC couple" }[use] ?? "unused"}`,
+      icons: { "": use === "ac" ? "mdi:swap-horizontal" : "mdi:power-socket" },
+      color: use === "ac" ? "pv" : "battery", look: use === "ac" ? "pv" : "battery",
+      value: use ? watts(now(`port${n}_${use}_power`)) : "–",
+      rows: use ? energyRows(["Energy", `port${n}_${use}_today`, `port${n}_${use}_lifetime`]) : [],
+      alert: differs && `The GridBOSS uses this port for something else. Set smart_port_${n} in dongle.yaml to match, and flash again.`,
+    })];
+  });
+  return [
+    card({
+      title: "Grid", icons: GRID_ICONS, color: "grid", look: "grid", value: format(0, values[0]), way,
+      rows: energyRows(["Export to grid", "export_today", "export_lifetime"], ["Import from grid", "import_today", "import_lifetime"]),
+    }),
+    power("Backup load", "mdi:power-plug-battery", "load", "load", "backup"),
+    power("Non-backup load", "mdi:home-lightning-bolt", "nonbackup", "load", "nonbackup"),
+    power("Generator", "mdi:engine", "ac", "grid", "generator"),
+    card({
+      title: "Battery and PV, from the inverter", icons: BATTERY_ICONS, color: "soc", look: "battery",
+      value: `SOC ${format(SOC, values[SOC])}`,
+      rows: [row("Battery voltage", known(volts) ? `${number(volts, 1)} V` : "–"), row("PV power", watts(now("pv_power")))],
+      hint: live?.online && ["battery_soc", "battery_voltage", "pv_power"].every(key => !known(live[key])) &&
+        "Not read yet, or not available: only IAAB-16 firmware is supported for these.",
+    }),
+    ...ports];
 }
 
 function drawStatus() {
-  // The inverter's codes and the battery's.  null: not read yet.
-  const flags = [live?.fault, live?.battery_fault, live?.warning, live?.battery_warning];
-  const state = !live?.online ? "Offline" : flags[0] || flags[1] ? "Fault" : flags[2] || flags[3] ? "Warning" :
-    flags.every(known) ? "Normal" : "Waiting for data";
+  // The device's codes and, on an inverter, the battery's.  null: not read yet; undefined: not on this one.
+  const faults = [live?.fault, live?.battery_fault], warnings = [live?.warning, live?.battery_warning];
+  const state = !live?.online ? "Offline" : faults.some(Boolean) ? "Fault" : warnings.some(Boolean) ? "Warning" :
+    [...faults, ...warnings].includes(null) ? "Waiting for data" : "Normal";
   if (status.dataset.state === state) return;
   status.dataset.state = state;
-  status.title = live && !live.online ? "The inverter isn't answering" : "";
+  status.title = live && !live.online ? `The ${GRIDBOSS ? "GridBOSS" : "inverter"} isn't answering` : "";
   status.replaceChildren(html("i"), state);
 }
 
@@ -268,7 +331,8 @@ function signInNote() {
 }
 
 function drawLegend() {
-  SERIES[4].name = live && "generator_power" in live ? "AC couple/Generator" : "AC couple";
+  if (!GRIDBOSS) SERIES[4].name = live && "generator_power" in live ? "AC couple/Generator" : "AC couple";
+  legendItems[SOC].button.hidden = !hasSoc();
   liveValues().forEach((value, s) => {
     legendItems[s].name.textContent = SERIES[s].name;
     legendItems[s].value.textContent = format(s, value);
@@ -283,9 +347,11 @@ let scale = null; // set by drawChart: { start, x, y: one function per series }
 
 function drawChart() {
   const width = Math.max(chart.clientWidth, 300);
+  const plotBottom = hasSoc() ? SOC_TOP + SOC_HEIGHT : POWER_TOP + POWER_HEIGHT;
+  const height = plotBottom + HEIGHT - SOC_TOP - SOC_HEIGHT;
   const end = Date.now(), start = end - DAY;
   const x = time => LEFT + (time - start) / DAY * (width - LEFT - RIGHT);
-  const shown = SERIES.map((_, s) => s).filter(s => !hidden.has(s));
+  const shown = SERIES.map((_, s) => s).filter(drawn);
 
   // Power range: round steps, always with 0 in it.
   const all = points.flatMap(p => shown.filter(s => s !== SOC).map(s => p.values[s])).filter(known);
@@ -303,7 +369,7 @@ function drawChart() {
     rule(yPower(w), w === 0);
     label(`${number(w / 1000, step % 1000 ? (step % 500 ? 2 : 1) : 0)} kW`, LEFT - 6, yPower(w) + 4, "end");
   }
-  for (const percent of [0, 50, 100]) {
+  for (const percent of hasSoc() ? [0, 50, 100] : []) {
     rule(ySoc(percent), percent === 0);
     label(`${percent} %`, LEFT - 6, ySoc(percent) + 4, "end");
   }
@@ -314,8 +380,8 @@ function drawChart() {
   for (tick.setHours(tick.getHours() + 1); tick <= end; tick.setHours(tick.getHours() + 1)) {
     if (tick.getHours() % hours) continue;
     const px = x(tick.getTime());
-    grid.append(svg("line", { class: "tick", x1: px, x2: px, y1: SOC_TOP + SOC_HEIGHT, y2: SOC_TOP + SOC_HEIGHT + 4 }));
-    if (px > LEFT + 14 && px < width - RIGHT - 14) label(clock(tick, { hour: "numeric" }), px, HEIGHT - 6, "middle");
+    grid.append(svg("line", { class: "tick", x1: px, x2: px, y1: plotBottom, y2: plotBottom + 4 }));
+    if (px > LEFT + 14 && px < width - RIGHT - 14) label(clock(tick, { hour: "numeric" }), px, height - 6, "middle");
   }
 
   const lines = shown.map(s => {
@@ -330,9 +396,9 @@ function drawChart() {
     }
     return svg("path", { class: `s-${SERIES[s].key}`, d, "stroke-dasharray": SERIES[s].dash ?? "none" });
   });
-  const cross = svg("line", { class: "cross", y1: POWER_TOP, y2: SOC_TOP + SOC_HEIGHT, visibility: "hidden" });
-  chart.setAttribute("viewBox", `0 0 ${width} ${HEIGHT}`);
-  chart.setAttribute("height", HEIGHT);
+  const cross = svg("line", { class: "cross", y1: POWER_TOP, y2: plotBottom, visibility: "hidden" });
+  chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  chart.setAttribute("height", height);
   chart.replaceChildren(grid, ...lines, cross);
   if (focused) showTip(focused);
 }
@@ -343,7 +409,8 @@ function drawNote() {
     text.push(points.length ? "History starts when the device last restarted." :
       `The first point appears about ${interval / 60000} minutes after the device starts.`);
   }
-  text.push("Battery is above zero when discharging.",
+  if (GRIDBOSS) text.push("Grid is above zero when exporting. Power under 80 W on a leg reads as 0.");
+  else text.push("Battery is above zero when discharging.",
     live && "export_power" in live ? "Grid is above zero when exporting." : "Grid is below zero when importing.");
   note.textContent = text.join(" ");
 }
@@ -352,10 +419,10 @@ function drawTable() {
   if (table.hidden) return;
   const rows = points.filter((_, i) => (points.length - 1 - i) % Math.round(3600e3 / interval) === 0).reverse();
   table.replaceChildren(html("table", {},
-    html("thead", {}, html("tr", {}, html("th", {}, "Time"), ...SERIES.map((series, s) =>
-      html("th", {}, `${series.name} (${s === SOC ? "%" : "W"})`)))),
+    html("thead", {}, html("tr", {}, html("th", {}, "Time"), ...SERIES.filter((_, s) => used(s)).map(series =>
+      html("th", {}, `${series.name} (${series.key === "soc" ? "%" : "W"})`)))),
     html("tbody", {}, ...rows.map(point => html("tr", {}, html("td", {}, clock(point.time)),
-      ...point.values.map(value => html("td", {}, known(value) ? number(value) : "–")))))));
+      ...point.values.filter((_, s) => used(s)).map(value => html("td", {}, known(value) ? number(value) : "–")))))));
 }
 
 // Crosshair and tooltip: the nearest point to the mouse, or the arrow keys.
@@ -369,7 +436,7 @@ function showTip(point) {
   const px = scale.x(point.time);
   cross.setAttribute("x1", px);
   cross.setAttribute("x2", px);
-  tip.replaceChildren(html("b", {}, clock(point.time)), ...SERIES.map((_, s) => s).filter(s => !hidden.has(s)).map(s =>
+  tip.replaceChildren(html("b", {}, clock(point.time)), ...SERIES.map((_, s) => s).filter(drawn).map(s =>
     html("div", {}, swatch(s), html("b", {}, format(s, point.values[s])),
       html("span", {}, [SERIES[s].name, direction(s, point.values[s])].filter(Boolean).join(", ")))));
   const inPanel = chart.getBoundingClientRect(), outer = panel.getBoundingClientRect();
@@ -469,7 +536,7 @@ function drawTabs(app) {
         for (const node of label.childNodes) if (node.data === `[${entity.device}] `) node.data = "";
       }
       // Shown by webui.css.  Attributes, because the list redraws its own content.
-      const registers = entity.device ? null : globalThis.LXP_REGISTERS?.[entity.name];
+      const registers = globalThis.LXP_REGISTERS?.[name];
       if (registers) label.dataset.registers = registers;
       label.title = [name, registers].filter(Boolean).join(": ");
       // A heading where a new section starts.
@@ -507,6 +574,9 @@ function current(entity) {
   const time = sent.get(entity);
   return time && time.before === entity.value ? time.value : entity.value;
 }
+
+// On a sub-device, such as a smart port, the name alone doesn't say which one.
+const fullName = entity => entity.device ? `${entity.device}: ${entity.name}` : entity.name;
 
 function describe(entity, value) {
   if (unknown(value)) return "unknown";
@@ -608,7 +678,7 @@ function startConfirming(list) {
     const [, key, value] = action.match(/^set\?(\w+)=(.*)$/s) ?? [];
     const to = key ? decodeURIComponent(value) : { turn_on: "ON", turn_off: "OFF" }[action];
     if (to === undefined) {
-      await ask(() => `${entity.name}: are you sure?`, "Yes", () => address(entity, action));
+      await ask(() => `${fullName(entity)}: are you sure?`, "Yes", () => address(entity, action));
       return;
     }
     const from = current(entity);
@@ -616,7 +686,7 @@ function startConfirming(list) {
       : describe(entity, to) === describe(entity, from);
     if (to === "" || same) return restore(field, entity);
     const question = () =>
-      `${entity.name}: change from ${describe(entity, from)} to ${describe(entity, to)}?`;
+      `${fullName(entity)}: change from ${describe(entity, from)} to ${describe(entity, to)}?`;
     if (!await ask(question, "Change", () => address(entity, action))) return restore(field, entity);
     if (entity.domain === "time") sent.set(entity, { before: entity.value, value: to });
   };

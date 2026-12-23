@@ -1,0 +1,280 @@
+# The GridBOSS's backup and non-backup load ports: their readings and energy (IR 2, 6-7, 12-13, 16-17,
+# 28-29, 32-33, 42-45, 68-75), folded in by core.yaml on the models that set supports_gridboss_load:
+# true.
+#
+# On an inverter these registers are something else, so an inverter must never load this file.
+#
+# There is no total of the two: the smart ports hang on the backup side, and whether the backup
+# reading has their power in it isn't traced.
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS voltage between L1 and L2 at the backup (UPS) output. Measured on its own input, not
+    #       added up from the two legs.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Vups
+    name: 'Backup voltage'
+    icon: mdi:power-plug-battery
+    entity_category: diagnostic
+    register_type: read
+    address: 2
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS voltage of L1 to neutral at the backup (UPS) output.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Vups_L1
+    name: 'Backup L1-N voltage'
+    icon: mdi:power-plug-battery
+    entity_category: diagnostic
+    register_type: read
+    address: 6
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS voltage of L2 to neutral at the backup (UPS) output.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Vups_L2
+    name: 'Backup L2-N voltage'
+    icon: mdi:power-plug-battery
+    entity_category: diagnostic
+    register_type: read
+    address: 7
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS current in L1 of the backup load (UPS) port. Never negative: it doesn't show the
+    #       direction.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Iups_L1
+    name: 'Backup load L1 current'
+    icon: mdi:power-plug-battery
+    entity_category: diagnostic
+    register_type: read
+    address: 16
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS current in L2 of the backup load (UPS) port. Never negative: it doesn't show the
+    #       direction.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Iups_L2
+    name: 'Backup load L2 current'
+    icon: mdi:power-plug-battery
+    entity_category: diagnostic
+    register_type: read
+    address: 17
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Active power of L1 at the backup load (UPS) port. Never negative. Under 80 W it reads 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    id: Pups_L1
+    name: 'Backup load L1 power'
+    icon: mdi:power-plug-battery
+    entity_category: diagnostic
+    register_type: read
+    address: 32
+    value_type: S_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Active power of L2 at the backup load (UPS) port. Never negative. Under 80 W it reads 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    id: Pups_L2
+    name: 'Backup load L2 power'
+    icon: mdi:power-plug-battery
+    entity_category: diagnostic
+    register_type: read
+    address: 33
+    value_type: S_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS current in L1 of the non-backup load port. Never negative: it doesn't show the
+    #       direction.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Iload_L1
+    name: 'Non-backup load L1 current'
+    icon: mdi:home-lightning-bolt
+    entity_category: diagnostic
+    register_type: read
+    address: 12
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS current in L2 of the non-backup load port. Never negative: it doesn't show the
+    #       direction.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Iload_L2
+    name: 'Non-backup load L2 current'
+    icon: mdi:home-lightning-bolt
+    entity_category: diagnostic
+    register_type: read
+    address: 13
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Active power of L1 at the non-backup load port. Never negative. Under 80 W it reads 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    id: Pload_L1
+    name: 'Non-backup load L1 power'
+    icon: mdi:home-lightning-bolt
+    entity_category: diagnostic
+    register_type: read
+    address: 28
+    value_type: S_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Active power of L2 at the non-backup load port. Never negative. Under 80 W it reads 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    id: Pload_L2
+    name: 'Non-backup load L2 power'
+    icon: mdi:home-lightning-bolt
+    entity_category: diagnostic
+    register_type: read
+    address: 29
+    value_type: S_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    # what: Power out to the backup load port, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    id: Pups_calc
+    name: 'Backup load power'
+    icon: mdi:power-plug-battery
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      return id(Pups_L1).state + id(Pups_L2).state;
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    # what: Power out to the non-backup load port, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    # note: Reads 0 while there is no grid
+    id: PloadNB_calc
+    name: 'Non-backup load power'
+    icon: mdi:home-lightning-bolt
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      return id(Pload_L1).state + id(Pload_L2).state;
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Today's energy delivered to the backup load (UPS) port, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-energy.md#gridboss
+    id: Eups_day
+    name: 'Backup load energy today'
+    icon: mdi:power-plug-battery
+    register_type: read
+    address: 44
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Lifetime energy delivered to the backup load (UPS) port, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-energy.md#gridboss
+    id: Eups_all
+    name: 'Backup load energy lifetime'
+    icon: mdi:power-plug-battery
+    register_type: read
+    address: 72
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Today's energy delivered to the non-backup load port, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-energy.md#gridboss
+    id: EloadNB_day
+    name: 'Non-backup load energy today'
+    icon: mdi:home-lightning-bolt
+    register_type: read
+    address: 42
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Lifetime energy delivered to the non-backup load port, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-energy.md#gridboss
+    id: EloadNB_all
+    name: 'Non-backup load energy lifetime'
+    icon: mdi:home-lightning-bolt
+    register_type: read
+    address: 68
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]

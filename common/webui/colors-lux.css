@@ -32,6 +32,9 @@
   --icon-battery: light-dark(#43a366, #5cb983);
   --icon-grid: light-dark(#43a366, #5cb983);
   --icon-load: light-dark(#43a366, #5cb983);
+  --icon-nonbackup: light-dark(#43a366, #5cb983);
+  --icon-ac: light-dark(#43a366, #5cb983);
+  --icon-soc: light-dark(#43a366, #5cb983);
 
   /* Status dot */
   --normal: #2f9e60;
@@ -46,5 +49,6 @@
   --grid: light-dark(#ea5a5f, #ee7378);
   --load: light-dark(#ee9a3a, #d98a35);
   --ac: light-dark(#5a35dd, #8f74f0);
+  --nonbackup: light-dark(#ad1f91, #d025ae);  /* the GridBOSS's non-backup load */
   --soc: light-dark(#8e1f96, #c56fcb);
 }

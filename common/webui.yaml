@@ -15,17 +15,18 @@
 #   scheme, records the history, and checks the password of every change.  Not local: true, which embeds a page that ignores the two includes above and
 #   downloads its icons from the internet.
 #
-# The webui_* substitutions name the entities that differ by model, and are set in the model YAML.
-# Only published ones (MAPPING.md rule 3): webui_export_* and webui_generator_power stay empty on
-# models that keep those sensors internal.
+# What the overview shows depends on the device: webui_inverter.yaml or webui_gridboss.yaml, picked by
+# webui_overview in the model YAML.
 
 substitutions:
   # The directory with this file, relative to the YAML being built.
   webui_common_dir: common
-  webui_export_power: ""
-  webui_export_today: ""
-  webui_export_lifetime: ""
-  webui_generator_power: ""
+  # The overview page: inverter or gridboss.
+  webui_overview: inverter
+
+packages:
+  # The sensors that page shows.
+  webui_overview: !include webui_${webui_overview}.yaml
 
 external_components:
   - source:
@@ -53,9 +54,10 @@ web_server:
     - {id: topic_load, name: "Load and EPS", sorting_weight: 9}
     - {id: topic_generator, name: "Generator", sorting_weight: 10}
     - {id: topic_ac_couple, name: "AC couple and smart load", sorting_weight: 11}
-    - {id: topic_parallel, name: "Parallel", sorting_weight: 12}
-    - {id: topic_inverter, name: "Inverter internals", sorting_weight: 13}
-    - {id: topic_system, name: "System", sorting_weight: 14}
+    - {id: topic_ports, name: "Smart ports", sorting_weight: 12}
+    - {id: topic_parallel, name: "Parallel", sorting_weight: 13}
+    - {id: topic_inverter, name: "Inverter internals", sorting_weight: 14}
+    - {id: topic_system, name: "System", sorting_weight: 15}
   # No firmware uploads from the page: updates stay on the encrypted ota: in core.yaml.
   ota: false
   # No auth: here, which would ask for a login just to look.  lxp_webui asks for the password instead,
@@ -72,31 +74,7 @@ lxp_webui:
   set_clock: ${settings_read_only|string|lower == "false" or sync_inverter_clock|string|lower == "true"}
   on_set_clock:
     - script.execute: sync_time
-  pv_power: Ppv_calc
-  pv_today: Epv_day_calc
-  pv_lifetime: Epv_all_calc
-  battery_charge_power: Pcharge
-  battery_discharge_power: Pdischarge
-  battery_charged_today: Echg_day
-  battery_charged_lifetime: Echg_all
-  battery_discharged_today: Edischg_day
-  battery_discharged_lifetime: Edischg_all
-  battery_soc: SOC
-  import_power: Ptouser
-  import_today: Etouser_day
-  import_lifetime: Etouser_all
-  load_power: ${webui_load_power}
-  load_today: ${webui_load_today}
-  load_lifetime: ${webui_load_lifetime}
-  export_power: ${webui_export_power}
-  export_today: ${webui_export_today}
-  export_lifetime: ${webui_export_lifetime}
-  ac_couple_power: Paccouple
-  generator_power: ${webui_generator_power}
-  fault: FaultCode_summary
-  warning: WarningCode_summary
-  battery_fault: FaultCode_BMS_summary
-  battery_warning: WarningCode_BMS_summary
+  overview: ${webui_overview}
   # What goes where, by entity name.  Each name is a regular expression for the whole name, and the
   # first one that matches takes the entity.  A build warns about names that none does.
   #
@@ -248,9 +226,14 @@ lxp_webui:
           names:
             - 'Import from grid power'
             - 'Export to grid power'
+            - 'Grid power'
+            - 'Grid L1 power'
+            - 'Grid L2 power'
             - 'Grid voltage'
             - 'Grid L1-N voltage'
             - 'Grid L2-N voltage'
+            - 'Grid L1 current'
+            - 'Grid L2 current'
             - 'Grid frequency'
             - 'AC input source'
         - title: Energy
@@ -333,6 +316,27 @@ lxp_webui:
             - 'Inverter reactive power setpoint'
     - sorting_group_id: topic_load
       sections:
+        - title: Backup load
+          names:
+            - 'Backup load power'
+            - 'Backup load L1 power'
+            - 'Backup load L2 power'
+            - 'Backup voltage'
+            - 'Backup L1-N voltage'
+            - 'Backup L2-N voltage'
+            - 'Backup load L1 current'
+            - 'Backup load L2 current'
+            - 'Backup load energy today'
+            - 'Backup load energy lifetime'
+        - title: Non-backup load
+          names:
+            - 'Non-backup load power'
+            - 'Non-backup load L1 power'
+            - 'Non-backup load L2 power'
+            - 'Non-backup load L1 current'
+            - 'Non-backup load L2 current'
+            - 'Non-backup load energy today'
+            - 'Non-backup load energy lifetime'
         - title: Load
           names:
             - 'Load power'
@@ -375,9 +379,13 @@ lxp_webui:
         - title: Now
           names:
             - 'Generator power'
+            - 'Generator L1 power'
+            - 'Generator L2 power'
             - 'Generator voltage'
             - 'Generator L1-N voltage'
             - 'Generator L2-N voltage'
+            - 'Generator L1 current'
+            - 'Generator L2 current'
             - 'Generator frequency'
         - title: Energy
           names:
@@ -387,9 +395,13 @@ lxp_webui:
           names:
             - 'Generator input power limit'
             - 'Generator boost'
+            - 'Generator remote start'
+            - 'Generator remote start duration'
+            - 'Generator warm-up time'
             - 'Generator cool-down time'
         - title: Charge
           names:
+            - 'Generator start by SOC or voltage'
             - 'Generator charge based on'
             - 'Generator charge current limit'
             - 'Generator charge start SOC'
@@ -505,6 +517,51 @@ lxp_webui:
             - 'Smart load end SOC'
             - 'Smart load start voltage'
             - 'Smart load end voltage'
+    # So are the GridBOSS's smart ports, but for the two settings that all of them share.
+    - sorting_group_id: topic_ports
+      names:
+        - 'Generator and AC couple thresholds'
+        - 'Smart load thresholds'
+        - '\[port\] Mode'
+        - '\[port\] Mode differs from dongle\.yaml'
+        - '\[port\] Power'
+        - '\[port\] L1 power'
+        - '\[port\] L2 power'
+        - '\[port\] L1 current'
+        - '\[port\] L2 current'
+        - '\[port\] Energy today'
+        - '\[port\] Energy lifetime'
+        - '\[port\] Smart load'
+        - '\[port\] AC couple'
+        - '\[port\] Smart load always on with grid'
+        - '\[port\] Smart load based on'
+        - '\[port\] Smart load start SOC'
+        - '\[port\] Smart load end SOC'
+        - '\[port\] Smart load start voltage'
+        - '\[port\] Smart load end voltage'
+        - '\[port\] Smart load P1 start'
+        - '\[port\] Smart load P1 end'
+        - '\[port\] Smart load P2 start'
+        - '\[port\] Smart load P2 end'
+        - '\[port\] Smart load P3 start'
+        - '\[port\] Smart load P3 end'
+        - '\[port\] AC couple start SOC'
+        - '\[port\] AC couple end SOC'
+        - '\[port\] AC couple start voltage'
+        - '\[port\] AC couple end voltage'
+        - '\[port\] AC couple P1 start'
+        - '\[port\] AC couple P1 end'
+        - '\[port\] AC couple P2 start'
+        - '\[port\] AC couple P2 end'
+        - '\[port\] AC couple P3 start'
+        - '\[port\] AC couple P3 end'
+        - '\[port\] Smart load shedding'
+        - '\[port\] Smart load shedding start PV power'
+        - '\[port\] Smart load shedding start SOC'
+        - '\[port\] Smart load shedding end SOC'
+        - '\[port\] Smart load shedding start voltage'
+        - '\[port\] Smart load shedding end voltage'
+        - '\[port\] .*'
     - sorting_group_id: topic_parallel
       sections:
         - title: Now

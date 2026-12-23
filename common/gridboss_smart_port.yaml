@@ -1,0 +1,88 @@
+# One smart port of the GridBOSS, whatever it is used for: its Home Assistant sub-device, its mode and
+# its currents. gridboss_smart_ports.yaml includes it four times, with n from 1 to 4 and mode what
+# dongle.yaml says.
+
+esphome:
+  devices:
+    - id: smart_port_${n}
+      name: "Smart port ${n}"
+      relation: via
+
+text_sensor:
+  - platform: template
+    # what: What the smart port is used for, as set in the GridBOSS (HR 20, two bits a port).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: Read-only: gridboss_smart_ports.yaml says why
+    id: SmartPort${n}Mode_human
+    device_id: smart_port_${n}
+    name: 'Mode'
+    icon: mdi:electric-switch-closed
+    entity_category: diagnostic
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      if (std::isnan(id(hr020_internal).state)) return {};
+      switch (((unsigned) id(hr020_internal).state >> (2 * (${n} - 1))) & 3) {
+        case 0: return {"Unused"};
+        case 1: return {"Smart load"};
+        case 2: return {"AC couple"};
+      }
+      return {"Unknown (3)"};
+
+binary_sensor:
+  - platform: template
+    # what: Whether the port is used for something else than dongle.yaml says.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: On means smart_port_${n} in dongle.yaml is wrong for this unit: the port shows the wrong
+    #       entities, and the GridBOSS ignores its switch
+    id: SmartPort${n}Mode_differs
+    device_id: smart_port_${n}
+    name: 'Mode differs from dongle.yaml'
+    device_class: problem
+    entity_category: diagnostic
+    lambda: |-
+      constexpr std::string_view mode{"${mode}"};
+      static_assert(mode == "unused" || mode == "smart_load" || mode == "ac_couple",
+                    "smart_port_${n} in dongle.yaml must be unused, smart_load or ac_couple");
+      if (std::isnan(id(hr020_internal).state)) return {};
+      const unsigned want = mode == "smart_load" ? 1 : mode == "ac_couple" ? 2 : 0;
+      return (((unsigned) id(hr020_internal).state >> (2 * (${n} - 1))) & 3) != want;
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS current in L1 of this smart port. Never negative: it doesn't show the direction.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: No sign. It also shows power flowing the wrong way for the mode, which the power reads
+    #       as 0
+    id: Iport${n}_L1
+    device_id: smart_port_${n}
+    name: 'L1 current'
+    icon: mdi:current-ac
+    entity_category: diagnostic
+    register_type: read
+    address: ${16 + 2 * n}
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS current in L2 of this smart port. Never negative: it doesn't show the direction.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: No sign. It also shows power flowing the wrong way for the mode, which the power reads
+    #       as 0
+    id: Iport${n}_L2
+    device_id: smart_port_${n}
+    name: 'L2 current'
+    icon: mdi:current-ac
+    entity_category: diagnostic
+    register_type: read
+    address: ${17 + 2 * n}
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]

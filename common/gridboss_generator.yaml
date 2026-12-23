@@ -1,0 +1,422 @@
+# The GridBOSS's generator port: its readings and energy (IR 3, 8-9, 14-15, 30-31, 50, 84-85, 130) and
+# settings (HR 177, 194-198, 224-228), folded in by core.yaml on the models that set
+# supports_gridboss_generator: true.
+#
+# On an inverter most of these registers are something else, so an inverter must never load this file.
+# generator.yaml is the inverters'.
+#
+# Whether the generator starts by SOC or voltage is ACChgOperatingMode in gridboss_smart_ports.yaml,
+# as the AC couple ports follow it too.
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Voltage at the generator port.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: GenVolt
+    name: 'Generator voltage'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 3
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS voltage of L1 to neutral at the generator.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Vgen_L1
+    name: 'Generator L1-N voltage'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 8
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS voltage of L2 to neutral at the generator.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Vgen_L2
+    name: 'Generator L2-N voltage'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 9
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS current in L1 of the generator port. Never negative: it doesn't show the direction.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Igen_L1
+    name: 'Generator L1 current'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 14
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS current in L2 of the generator port. Never negative: it doesn't show the direction.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Igen_L2
+    name: 'Generator L2 current'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 15
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Frequency at the generator port.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
+    id: GenFreq
+    name: 'Generator frequency'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 130
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    state_class: measurement
+    accuracy_decimals: 2
+    filters: [{multiply: 0.01}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Active power of L1 at the generator port. Never negative; 0 while the generator relay is
+    #       open. Under 80 W it reads 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    id: Pgen_L1
+    name: 'Generator L1 power'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 30
+    value_type: S_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Active power of L2 at the generator port. Never negative; 0 while the generator relay is
+    #       open. Under 80 W it reads 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    id: Pgen_L2
+    name: 'Generator L2 power'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 31
+    value_type: S_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    # what: Power in from the generator, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    id: Pgen_calc
+    name: 'Generator power'
+    icon: mdi:engine
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      return id(Pgen_L1).state + id(Pgen_L2).state;
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Today's energy at the GEN port, from the same power as GenPower.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-energy.md#gridboss
+    id: Egen_day
+    name: 'Generator energy today'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 50
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Lifetime energy at the GEN port, counted as Egen_day.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-energy.md#gridboss
+    id: Egen_all
+    name: 'Generator energy lifetime'
+    icon: mdi:engine
+    entity_category: diagnostic
+    register_type: read
+    address: 84
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  # what: Internal copy of the whole register, for read-modify-write of its fields.
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr224_internal, name: 'HR 224 internal', internal: true, register_type: holding, address: 224, value_type: U_WORD, accuracy_decimals: 0}
+
+number:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: The most power to take from the generator. The unit depends on the model.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#gridboss
+    # note: The GridBOSS sends it to the inverters
+    id: GenRatePower
+    name: 'Generator input power limit'
+    icon: mdi:engine
+    entity_category: config
+    register_type: holding
+    address: 177
+    value_type: U_WORD
+    unit_of_measurement: 'kW'
+    device_class: power
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 25.5  # manual says 25.5, firmware enforces 25.5
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Generator charging starts below this battery voltage, when it goes by voltage.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#gridboss
+    # note: The generator starts below it, if it goes by voltage
+    id: GenChgStartVolt
+    name: 'Generator charge start voltage'
+    icon: mdi:engine
+    entity_category: config
+    register_type: holding
+    address: 194
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 40  # manual silent, firmware enforces 40
+    max_value: 52  # manual silent, firmware enforces 57, EG4's app says 52
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Generator charging stops at or above this battery voltage, when it goes by voltage.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#gridboss
+    id: GenChgEndVolt
+    name: 'Generator charge end voltage'
+    icon: mdi:engine
+    entity_category: config
+    register_type: holding
+    address: 195
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 48  # manual silent, firmware enforces 42, EG4's app says 48
+    max_value: 59  # manual silent, firmware enforces 59
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Generator charging starts below this SOC, when it goes by SOC.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#gridboss
+    # note: The generator starts below it, if it goes by SOC
+    id: GenChgStartSOC
+    name: 'Generator charge start SOC'
+    icon: mdi:engine
+    entity_category: config
+    register_type: holding
+    address: 196
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0  # manual silent, firmware enforces 0
+    max_value: 90  # manual silent, firmware enforces 95, EG4's app says 90
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Generator charging stops at or above this SOC, when it goes by SOC.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#gridboss
+    id: GenChgEndSOC
+    name: 'Generator charge end SOC'
+    icon: mdi:engine
+    entity_category: config
+    register_type: holding
+    address: 197
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 20  # manual silent, firmware enforces 5, EG4's app says 20
+    max_value: 100  # manual silent, firmware enforces 100
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: The most battery current while charging from the generator.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#gridboss
+    # note: The GridBOSS sends it to the inverters
+    id: MaxGenChgBatCurr
+    name: 'Generator charge current limit'
+    icon: mdi:engine
+    entity_category: config
+    register_type: holding
+    address: 198
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 250  # manual says 250, firmware enforces 4000
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the generator's output must be good before the generator relay closes.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    id: GenWarmUpTime
+    name: 'Generator warm-up time'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 226
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    mode: box
+    min_value: 30  # manual says 30, firmware enforces 30
+    max_value: 600  # manual says 600, firmware enforces 600
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: How long the generator keeps running after the stop condition.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    id: GenCoolDownTime
+    name: 'Generator cool-down time'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 227
+    value_type: U_WORD
+    unit_of_measurement: 's'
+    mode: box
+    min_value: 30  # manual silent, firmware enforces 30
+    max_value: 600  # manual silent, firmware enforces 600
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Run time after which a remote start (HR 225) ends by itself.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: The generator that *Generator remote start* started stops after it
+    id: GenRemoteOffTime
+    name: 'Generator remote start duration'
+    icon: mdi:timer-outline
+    entity_category: config
+    register_type: holding
+    address: 228
+    value_type: U_WORD
+    unit_of_measurement: 'min'
+    mode: box
+    min_value: 5  # manual says 5, firmware enforces 5
+    max_value: 20  # manual says 20, firmware enforces 30
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+
+switch:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Lets battery SOC or voltage start and stop the generator, using the thresholds in HR
+    #       194-197.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    id: GenSOCVoltEnable
+    name: 'Generator start by SOC or voltage'
+    icon: mdi:engine
+    entity_category: config
+    register_type: holding
+    address: 224
+    bitmask: 0x0001
+    write_lambda: |-
+      // The register packs other settings: read-modify-write via hr224_internal.
+      if (std::isnan(id(hr224_internal).state)) { ESP_LOGW("lxp", "HR 224 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr224_internal).state & ~0x0001) | ((x ? 0x0001 : 0) & 0x0001);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr224_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Write 1 to start the generator, 0 to stop it. Goes back to 0 by itself after the time in
+    #       HR 228. A command, not a stored setting.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+    # note: This starts the real generator, through its two-wire start contacts
+    id: GenRemoteStart
+    name: 'Generator remote start'
+    icon: mdi:engine
+    entity_category: config
+    register_type: holding
+    address: 225
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), x ? 1 : 0);
+      item->publish_state(x);
+      return {};
