@@ -22,6 +22,11 @@
 substitutions:
   # The directory with this file, relative to the YAML being built.
   webui_common_dir: common
+  # false leaves out the overview, for a device that isn't an inverter: just the list of entities.
+  webui_overview: true
+  webui_load_power: ""
+  webui_load_today: ""
+  webui_load_lifetime: ""
   webui_export_power: ""
   webui_export_today: ""
   webui_export_lifetime: ""
@@ -53,9 +58,10 @@ web_server:
     - {id: topic_load, name: "Load and EPS", sorting_weight: 9}
     - {id: topic_generator, name: "Generator", sorting_weight: 10}
     - {id: topic_ac_couple, name: "AC couple and smart load", sorting_weight: 11}
-    - {id: topic_parallel, name: "Parallel", sorting_weight: 12}
-    - {id: topic_inverter, name: "Inverter internals", sorting_weight: 13}
-    - {id: topic_system, name: "System", sorting_weight: 14}
+    - {id: topic_ports, name: "Smart ports", sorting_weight: 12}
+    - {id: topic_parallel, name: "Parallel", sorting_weight: 13}
+    - {id: topic_inverter, name: "Inverter internals", sorting_weight: 14}
+    - {id: topic_system, name: "System", sorting_weight: 15}
   # No firmware uploads from the page: updates stay on the encrypted ota: in core.yaml.
   ota: false
   # The page can change every inverter setting, so it always asks for a login.
@@ -69,6 +75,7 @@ lxp_webui:
   colors: ${webui_common_dir}/webui/colors-${color_scheme}.css
   script: ${webui_common_dir}/webui/webui.js
   read_only: ${settings_read_only}   # shows the settings, but not as fields to edit
+  overview: ${webui_overview}   # false: everything down to battery_warning is ignored
   pv_power: Ppv_calc
   pv_today: Epv_day_calc
   pv_lifetime: Epv_all_calc
@@ -245,9 +252,14 @@ lxp_webui:
           names:
             - 'Import from grid power'
             - 'Export to grid power'
+            - 'Grid power'
+            - 'Grid L1 power'
+            - 'Grid L2 power'
             - 'Grid voltage'
             - 'Grid L1-N voltage'
             - 'Grid L2-N voltage'
+            - 'Grid L1 current'
+            - 'Grid L2 current'
             - 'Grid frequency'
             - 'AC input source'
         - title: Energy
@@ -330,6 +342,27 @@ lxp_webui:
             - 'Inverter reactive power setpoint'
     - sorting_group_id: topic_load
       sections:
+        - title: Backup load
+          names:
+            - 'Backup load power'
+            - 'Backup load L1 power'
+            - 'Backup load L2 power'
+            - 'Backup voltage'
+            - 'Backup L1-N voltage'
+            - 'Backup L2-N voltage'
+            - 'Backup load L1 current'
+            - 'Backup load L2 current'
+            - 'Backup load energy today'
+            - 'Backup load energy lifetime'
+        - title: Non-backup load
+          names:
+            - 'Non-backup load power'
+            - 'Non-backup load L1 power'
+            - 'Non-backup load L2 power'
+            - 'Non-backup load L1 current'
+            - 'Non-backup load L2 current'
+            - 'Non-backup load energy today'
+            - 'Non-backup load energy lifetime'
         - title: Load
           names:
             - 'Load power'
@@ -372,9 +405,13 @@ lxp_webui:
         - title: Now
           names:
             - 'Generator power'
+            - 'Generator L1 power'
+            - 'Generator L2 power'
             - 'Generator voltage'
             - 'Generator L1-N voltage'
             - 'Generator L2-N voltage'
+            - 'Generator L1 current'
+            - 'Generator L2 current'
             - 'Generator frequency'
         - title: Energy
           names:
@@ -384,9 +421,13 @@ lxp_webui:
           names:
             - 'Generator input power limit'
             - 'Generator boost'
+            - 'Generator remote start'
+            - 'Generator remote start duration'
+            - 'Generator warm-up time'
             - 'Generator cool-down time'
         - title: Charge
           names:
+            - 'Generator start by SOC or voltage'
             - 'Generator charge based on'
             - 'Generator charge current limit'
             - 'Generator charge start SOC'
@@ -502,6 +543,51 @@ lxp_webui:
             - 'Smart load end SOC'
             - 'Smart load start voltage'
             - 'Smart load end voltage'
+    # So are the GridBOSS's smart ports, but for the two settings that all of them share.
+    - sorting_group_id: topic_ports
+      names:
+        - 'Generator and AC couple thresholds'
+        - 'Smart load thresholds'
+        - '\[port\] Mode'
+        - '\[port\] Mode differs from dongle\.yaml'
+        - '\[port\] Power'
+        - '\[port\] L1 power'
+        - '\[port\] L2 power'
+        - '\[port\] L1 current'
+        - '\[port\] L2 current'
+        - '\[port\] Energy today'
+        - '\[port\] Energy lifetime'
+        - '\[port\] Smart load'
+        - '\[port\] AC couple'
+        - '\[port\] Smart load always on with grid'
+        - '\[port\] Smart load based on'
+        - '\[port\] Smart load start SOC'
+        - '\[port\] Smart load end SOC'
+        - '\[port\] Smart load start voltage'
+        - '\[port\] Smart load end voltage'
+        - '\[port\] Smart load P1 start'
+        - '\[port\] Smart load P1 end'
+        - '\[port\] Smart load P2 start'
+        - '\[port\] Smart load P2 end'
+        - '\[port\] Smart load P3 start'
+        - '\[port\] Smart load P3 end'
+        - '\[port\] AC couple start SOC'
+        - '\[port\] AC couple end SOC'
+        - '\[port\] AC couple start voltage'
+        - '\[port\] AC couple end voltage'
+        - '\[port\] AC couple P1 start'
+        - '\[port\] AC couple P1 end'
+        - '\[port\] AC couple P2 start'
+        - '\[port\] AC couple P2 end'
+        - '\[port\] AC couple P3 start'
+        - '\[port\] AC couple P3 end'
+        - '\[port\] Smart load shedding'
+        - '\[port\] Smart load shedding start PV power'
+        - '\[port\] Smart load shedding start SOC'
+        - '\[port\] Smart load shedding end SOC'
+        - '\[port\] Smart load shedding start voltage'
+        - '\[port\] Smart load shedding end voltage'
+        - '\[port\] .*'
     - sorting_group_id: topic_parallel
       sections:
         - title: Now

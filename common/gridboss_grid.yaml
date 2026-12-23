@@ -1,0 +1,220 @@
+# The GridBOSS's grid port: its readings and energy (IR 1, 4-5, 10-11, 26-27, 46-48, 76-81, 129),
+# folded in by core.yaml on the models that set supports_gridboss_grid: true.
+#
+# On an inverter these registers are something else, so an inverter must never load this file.
+#
+# Its grid protection (HR 23-53) isn't here. The trip times are rated high, but the voltage and
+# frequency limits that they go with are only medium. HR 110, 203 and 205 change that protection too,
+# and must never be added.
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS voltage between L1 and L2 at the grid. Measured on its own input, not added up from
+    #       the two legs.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Vgrid
+    name: 'Grid voltage'
+    icon: mdi:transmission-tower
+    entity_category: diagnostic
+    register_type: read
+    address: 1
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS voltage of L1 to neutral at the grid.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Vgrid_L1
+    name: 'Grid L1-N voltage'
+    icon: mdi:transmission-tower
+    entity_category: diagnostic
+    register_type: read
+    address: 4
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS voltage of L2 to neutral at the grid.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    id: Vgrid_L2
+    name: 'Grid L2-N voltage'
+    icon: mdi:transmission-tower
+    entity_category: diagnostic
+    register_type: read
+    address: 5
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS current in L1 of the grid port. Never negative: it doesn't show the direction.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: No sign: the power says which way it flows
+    id: Igrid_L1
+    name: 'Grid L1 current'
+    icon: mdi:transmission-tower
+    entity_category: diagnostic
+    register_type: read
+    address: 10
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: RMS current in L2 of the grid port. Never negative: it doesn't show the direction.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: No sign: the power says which way it flows
+    id: Igrid_L2
+    name: 'Grid L2 current'
+    icon: mdi:transmission-tower
+    entity_category: diagnostic
+    register_type: read
+    address: 11
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Measured frequency at the grid port; 0 when there is no grid.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
+    id: Fgrid
+    name: 'Grid frequency'
+    icon: mdi:transmission-tower
+    entity_category: diagnostic
+    register_type: read
+    address: 129
+    value_type: U_WORD
+    unit_of_measurement: 'Hz'
+    device_class: frequency
+    state_class: measurement
+    accuracy_decimals: 2
+    filters: [{multiply: 0.01}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Active power of L1 at the grid port, signed: positive is import (from the grid),
+    #       negative is export. Under 80 W it reads 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Positive is import, negative is export
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    id: Pgrid_L1
+    name: 'Grid L1 power'
+    icon: mdi:transmission-tower
+    entity_category: diagnostic
+    register_type: read
+    address: 26
+    value_type: S_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Active power of L2 at the grid port, signed: positive is import (from the grid),
+    #       negative is export. Under 80 W it reads 0.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Positive is import, negative is export
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    id: Pgrid_L2
+    name: 'Grid L2 power'
+    icon: mdi:transmission-tower
+    entity_category: diagnostic
+    register_type: read
+    address: 27
+    value_type: S_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    # what: Power at the grid port, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#gridboss
+    # note: Positive is import, negative is export, as the GridBOSS gives it
+    # note: Each leg reads 0 below 80 W, so small loads are missing
+    id: Pgrid_calc
+    name: 'Grid power'
+    icon: mdi:transmission-tower
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      return id(Pgrid_L1).state + id(Pgrid_L2).state;
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Today's energy taken from the grid, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-energy.md#gridboss
+    id: Eimport_day
+    name: 'Import from grid energy today'
+    icon: mdi:transmission-tower-export
+    register_type: read
+    address: 48
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Lifetime energy taken from the grid, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-energy.md#gridboss
+    id: Eimport_all
+    name: 'Import from grid energy lifetime'
+    icon: mdi:transmission-tower-export
+    register_type: read
+    address: 80
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Today's energy sent to the grid, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-energy.md#gridboss
+    id: Eexport_day
+    name: 'Export to grid energy today'
+    icon: mdi:transmission-tower-import
+    register_type: read
+    address: 46
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Lifetime energy sent to the grid, L1 + L2.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-energy.md#gridboss
+    id: Eexport_all
+    name: 'Export to grid energy lifetime'
+    icon: mdi:transmission-tower-import
+    register_type: read
+    address: 76
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]

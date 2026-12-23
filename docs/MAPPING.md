@@ -1,8 +1,8 @@
 # Register mapping rules
 
 How the AI-generated model configs (`12000xp/12000xp.yaml`, `18kpv/18kpv.yaml`,
-`6000xp/6000xp.yaml`, `xr60/xr60.yaml`, each with its `_only.yaml` package beside it, and the files they
-share in `common/`) turn the [lxp-firmware](https://github.com/jsharkey/lxp-firmware)
+`6000xp/6000xp.yaml`, `xr60/xr60.yaml`, each with its `_only.yaml` package beside it, `gridboss/gridboss.yaml`,
+and the files they share in `common/`) turn the [lxp-firmware](https://github.com/jsharkey/lxp-firmware)
 register analysis into ESPHome entities. Follow these when you add, change or regenerate a register entity.
 If a rule doesn't fit, raise it and change this file before you break it in a YAML.
 
@@ -26,8 +26,9 @@ Each rule is marked:
 
 2. **Each model is rated on its own** (current). `12000xp.yaml` uses the
    *12000XP confidence* column, `18kpv.yaml` the *18kPV confidence* column
-   `6000xp.yaml` the *6000XP confidence* column and `xr60.yaml` the *XR 60 confidence* column. In a register's own doc they
-   are the tables in its `## 12000XP`, `## 18kPV`, `## 6000XP` and `## XR 60` sections, each with
+   `6000xp.yaml` the *6000XP confidence* column and `xr60.yaml` the *XR 60 confidence* column.
+   `gridboss.yaml` uses the analysis's own table for it, `fields-gridboss.md`. In a register's own doc they
+   are the tables in its `## 12000XP`, `## 18kPV`, `## 6000XP`, `## XR 60` and `## GridBOSS` sections, each with
    that model's unit, scale and decimals too. One model's
    rating is never evidence for another, and neither is its manual
    ([provenance.md](https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/provenance.md)).
@@ -754,6 +755,7 @@ Neither do `datetime` entities (rule 14).
       | 12000XP | v1.2.3: HMI settings pp.52-57, portal pp.65-68 |
       | 18kPV | v2.7.6 (few ranges: spec p.2, AC coupling section 7.5), then v2.4.2 portal pp.46-53 |
       | XR 60 | none gives a range |
+      | GridBOSS | v2.0.8: a few, such as the generator's times and current |
       | 6000XP | v1.7.3 LCD settings pp.41-52, then v1.6.3 portal pp.29-32, then the LuxPower SNA-US 6000 |
 
     - Where the choice needs a reason:
@@ -768,6 +770,8 @@ Neither do `datetime` entities (rule 14).
         what EG4's app and site offer for this model. Some firmware limits alone would be no help, such as
         2240 A, or any word for the generator's kW. Where EG4 offers more than the firmware takes, the
         firmware's limit stands.
+      - GridBOSS, every number: the same. The shedding voltages go by the firmware alone, as EG4 offers the
+        AC couple's ranges there, which leave out the default start of 54.0 V.
       - `ACChgBatCurrent` (HR 168), 12000XP: the manual says 0-250 A twice (HMI text, portal
         screenshot) and 0-100 A once (portal text, p.65). We use 250.
       - AC couple (HR 220-223), 18kPV: the factory defaults (100 %, 255 %, 59.5 V, 80 V) lie above the
@@ -1030,11 +1034,29 @@ Neither do `datetime` entities (rule 14).
       (12000XP and 6000XP `AFCIFlag_ArcAlarm` *PV arc-fault alarm*) is a rule 13 bit
       entity, named for what it flags.
 
+## The GridBOSS
+
+24. **The GridBOSS shares only `core.yaml`** (current, owner decision 2026-12). It isn't an inverter, and
+    most of its registers mean something else than on one.
+    - Its groups are its own, `common/gridboss_*.yaml`, and no inverter may load them. Nor may it load an
+      inverter's, `inverter_core.yaml` included.
+    - **Each smart port is a sub-device**, like a battery pack. `gridboss_smart_port.yaml` is one port,
+      included with `n` from 1 to 4, and the addresses are sums with `n`. IDs end in `_<n>`, unless the
+      analysis has a field per port.
+    - **What a port is used for comes from `dongle.yaml`** (`smart_port_<n>`), and picks the file with the
+      settings: `gridboss_smart_load.yaml` or `gridboss_ac_couple.yaml`. HR 20 itself is only shown, as
+      writing it also switches the port off and it has to match the wiring. *Mode differs from
+      dongle.yaml* says when the two don't agree.
+    - **What moves between firmware versions is shown only where it's right**: IR 580-582 on IAAB-16, by HR 9's
+      high byte.
+    - **Never add an entity that writes** HR 110, 203, 205, 319, 320, 322, 2100 or 4097 up. They change the
+      grid protection, restart the unit or alter its calibration.
+
 ## Keeping up with the analysis
 
 The YAMLs were last brought in line with lxp-firmware `main` at:
 
-    analysis-base: 471c112
+    analysis-base: 3e9bf82
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 If later commits are applied out of turn, list them on an `ahead of base:` line

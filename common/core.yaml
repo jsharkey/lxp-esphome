@@ -60,6 +60,12 @@ substitutions:
   supports_inverter: false
   supports_bus_negative: false
   supports_fans: false
+  # The GridBOSS's own, for that model only: an inverter has other things at these registers.
+  supports_gridboss_grid: false
+  supports_gridboss_load: false
+  supports_gridboss_generator: false
+  supports_gridboss_status: false
+  supports_gridboss_smart_ports: false
 
 packages:
   inverter_core: !include {file: inverter_core.yaml, condition: "${supports_inverter_core}"}
@@ -87,6 +93,11 @@ packages:
   inverter: !include {file: inverter.yaml, condition: "${supports_inverter}"}
   bus_negative: !include {file: bus_negative.yaml, condition: "${supports_bus_negative}"}
   fans: !include {file: fans.yaml, condition: "${supports_fans}"}
+  gridboss_grid: !include {file: gridboss_grid.yaml, condition: "${supports_gridboss_grid}"}
+  gridboss_load: !include {file: gridboss_load.yaml, condition: "${supports_gridboss_load}"}
+  gridboss_generator: !include {file: gridboss_generator.yaml, condition: "${supports_gridboss_generator}"}
+  gridboss_status: !include {file: gridboss_status.yaml, condition: "${supports_gridboss_status}"}
+  gridboss_smart_ports: !include {file: gridboss_smart_ports.yaml, condition: "${supports_gridboss_smart_ports}"}
   webui: !include {file: webui.yaml, condition: "${web_interface}"}
 
 esphome:

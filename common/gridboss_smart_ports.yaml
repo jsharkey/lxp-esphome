@@ -1,0 +1,108 @@
+# The GridBOSS's four smart ports, each a Home Assistant sub-device: "Smart port 1" to 4. Folded in by
+# core.yaml on the models that set supports_gridboss_smart_ports: true.
+#
+# What each port is wired for is smart_port_1 to smart_port_4 in dongle.yaml, and decides which
+# entities it gets: gridboss_smart_port.yaml is for every port, gridboss_smart_load.yaml and
+# gridboss_ac_couple.yaml for that mode. ESPHome fixes the entities when it compiles, so changing one
+# means flashing again.
+#
+# HR 20, the mode in the GridBOSS itself, is only shown. Writing it also switches the port off, and it
+# has to match what is wired to the port. On an inverter HR 20 is the PV input mode, and HR 224 up are
+# charge limits and fans: an inverter must never load this file.
+#
+# These must never be added: HR 320 and 2100, which restart the unit, and HR 4097 up, its calibration
+# and relay tests. HR 2002-2100 repeat the registers used here.
+
+substitutions:
+  # Set in dongle.yaml.
+  smart_port_1: unused
+  smart_port_2: unused
+  smart_port_3: unused
+  smart_port_4: unused
+
+packages:
+  port_1: !include {file: gridboss_smart_port.yaml, vars: {n: 1, mode: "${smart_port_1}"}}
+  smart_load_1: !include {file: gridboss_smart_load.yaml, vars: {n: 1}, condition: "${smart_port_1 == 'smart_load'}"}
+  ac_couple_1: !include {file: gridboss_ac_couple.yaml, vars: {n: 1}, condition: "${smart_port_1 == 'ac_couple'}"}
+  port_2: !include {file: gridboss_smart_port.yaml, vars: {n: 2, mode: "${smart_port_2}"}}
+  smart_load_2: !include {file: gridboss_smart_load.yaml, vars: {n: 2}, condition: "${smart_port_2 == 'smart_load'}"}
+  ac_couple_2: !include {file: gridboss_ac_couple.yaml, vars: {n: 2}, condition: "${smart_port_2 == 'ac_couple'}"}
+  port_3: !include {file: gridboss_smart_port.yaml, vars: {n: 3, mode: "${smart_port_3}"}}
+  smart_load_3: !include {file: gridboss_smart_load.yaml, vars: {n: 3}, condition: "${smart_port_3 == 'smart_load'}"}
+  ac_couple_3: !include {file: gridboss_ac_couple.yaml, vars: {n: 3}, condition: "${smart_port_3 == 'ac_couple'}"}
+  port_4: !include {file: gridboss_smart_port.yaml, vars: {n: 4, mode: "${smart_port_4}"}}
+  smart_load_4: !include {file: gridboss_smart_load.yaml, vars: {n: 4}, condition: "${smart_port_4 == 'smart_load'}"}
+  ac_couple_4: !include {file: gridboss_ac_couple.yaml, vars: {n: 4}, condition: "${smart_port_4 == 'ac_couple'}"}
+
+sensor:
+  # what: Internal copy of the whole register, which has every port's mode.
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr020_internal, name: 'HR 20 internal', internal: true, register_type: holding, address: 20, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole register, for read-modify-write of its fields.
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#gridboss
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr179_internal, name: 'HR 179 internal', internal: true, register_type: holding, address: 179, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole register, which has every port's switches, for read-modify-write.
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr229_internal, name: 'HR 229 internal', internal: true, register_type: holding, address: 229, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole register, which has every port's basis, for read-modify-write.
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md#gridboss
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr2101_internal, name: 'HR 2101 internal', internal: true, register_type: holding, address: 2101, value_type: U_WORD, accuracy_decimals: 0}
+
+select:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: What starts and stops charging from the grid and from the generator. The Modbus PDF
+    #       doesn't name this bit.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#gridboss
+    # note: One choice for the generator and all the AC couple ports
+    id: ACChgOperatingMode
+    name: 'Generator and AC couple thresholds'
+    icon: mdi:battery-charging-high
+    entity_category: config
+    address: 179
+    value_type: U_WORD
+    optionsmap:
+      'SOC': 0
+      'Voltage': 1
+    lambda: |-
+      switch ((x & 0x0200) >> 9) {
+        case 0: return std::string("SOC");
+        case 1: return std::string("Voltage");
+      }
+      return {};
+    write_lambda: |-
+      // The register packs other settings: read-modify-write via hr179_internal.
+      if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0200) | ((((uint16_t) (value)) << 9) & 0x0200);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr179_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: What stops the battery's discharge. The Modbus PDF doesn't name this bit.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#gridboss
+    # note: One choice for all the smart load ports
+    id: DischgOperatingMode
+    name: 'Smart load thresholds'
+    icon: mdi:power-socket
+    entity_category: config
+    address: 179
+    value_type: U_WORD
+    optionsmap:
+      'SOC': 0
+      'Voltage': 1
+    lambda: |-
+      switch ((x & 0x0400) >> 10) {
+        case 0: return std::string("SOC");
+        case 1: return std::string("Voltage");
+      }
+      return {};
+    write_lambda: |-
+      // The register packs other settings: read-modify-write via hr179_internal.
+      if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0400) | ((((uint16_t) (value)) << 10) & 0x0400);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr179_internal).publish_state(word);
+      item->publish_state(x);
+      return {};

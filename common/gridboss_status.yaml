@@ -1,0 +1,247 @@
+# The GridBOSS's faults and warnings (IR 122-125), and what the inverter tells it about the battery
+# and PV (IR 580-582), folded in by core.yaml on the models that set supports_gridboss_status: true.
+#
+# On an inverter these registers are something else, so an inverter must never load this file.
+# status.yaml is the inverters'.
+
+text_sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits
+    #       follow their cause and don't latch. What a bit means depends on the model.
+    #       generated/fault-codes.md lists them.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
+    # note: IR 122 is bits 0-15 and IR 123 bits 16-31. Published as 0xHHHHLLLL text, not a number: a
+    #       32-bit word does not fit a float sensor exactly
+    id: FaultCode
+    name: 'Fault codes (raw)'
+    icon: mdi:alert-octagon
+    entity_category: diagnostic
+    register_type: read
+    address: 122
+    response_size: 4
+    raw_encode: HEXBYTES
+    lambda: |-
+      if (x.size() < 8) return {};
+      return "0x" + x.substr(4, 4) + x.substr(0, 4);
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits
+    #       follow their cause and don't latch. What a bit means depends on the model.
+    #       generated/fault-codes.md lists them.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
+    # note: The bit is the code number in GridBOSS manual v2.0.8. Older manuals number the faults
+    #       two lower
+    # note: Names only for the bits whose cause is proven or read on both ends; any other bit shows
+    #       its code alone
+    id: FaultCode_human
+    name: 'Fault codes'
+    icon: mdi:alert-octagon
+    register_type: read
+    address: 122
+    response_size: 4
+    raw_encode: HEXBYTES
+    lambda: |-
+      static const char *const NAMES[32] = {
+        nullptr,
+        nullptr,
+        nullptr,
+        nullptr,
+        "Inverter firmware mismatch",
+        "NEC protection",
+        "Grid over-current",
+        "Non-backup load over-current",
+        "Generator over-current",
+        "Backup load over-current",
+        "Smart port 1 over-current",
+        "Smart port 2 over-current",
+        "Smart port 3 over-current",
+        "Smart port 4 over-current",
+      };
+      if (x.size() < 8) return {};
+      uint32_t w = strtoul(x.substr(0, 4).c_str(), nullptr, 16) |
+                   (strtoul(x.substr(4, 4).c_str(), nullptr, 16) << 16);
+      if (w == 0) return {std::string("None")};
+      std::string out;
+      for (int b = 0; b < 32; b++) {
+        if (!(w & (1UL << b))) continue;
+        char code[8];
+        snprintf(code, sizeof(code), "E%03d", b);
+        std::string item = code;
+        if (NAMES[b] != nullptr) { item += " "; item += NAMES[b]; }
+        std::string sep = out.empty() ? "" : ", ";
+        // Keep within 255 bytes, room left for the ellipsis (3 bytes in UTF-8).
+        if (out.size() + sep.size() + item.size() > 252) { out += "…"; break; }
+        out += sep + item;
+      }
+      return {out};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits
+    #       follow their cause and don't latch. What a bit means depends on the model.
+    #       generated/fault-codes.md lists them.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
+    # note: IR 124 is bits 0-15 and IR 125 bits 16-31. Published as 0xHHHHLLLL text, not a number: a
+    #       32-bit word does not fit a float sensor exactly
+    id: WarningCode
+    name: 'Warning codes (raw)'
+    icon: mdi:alert
+    entity_category: diagnostic
+    register_type: read
+    address: 124
+    response_size: 4
+    raw_encode: HEXBYTES
+    lambda: |-
+      if (x.size() < 8) return {};
+      return "0x" + x.substr(4, 4) + x.substr(0, 4);
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits
+    #       follow their cause and don't latch. What a bit means depends on the model.
+    #       generated/fault-codes.md lists them.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
+    # note: The bit is the code number in GridBOSS manual v2.0.8. Older manuals number the faults
+    #       two lower
+    # note: Names only for the bits whose cause is proven or read on both ends; any other bit shows
+    #       its code alone
+    id: WarningCode_human
+    name: 'Warning codes'
+    icon: mdi:alert
+    register_type: read
+    address: 124
+    response_size: 4
+    raw_encode: HEXBYTES
+    lambda: |-
+      static const char *const NAMES[32] = {
+        "No inverter communication",
+        nullptr,
+        nullptr,
+        "Smart load over the shedding limit",
+        nullptr,
+        nullptr,
+        "RSD active",
+        nullptr,
+        nullptr,
+        nullptr,
+        nullptr,
+        nullptr,
+        nullptr,
+        nullptr,
+        nullptr,
+        "Generator voltage or frequency out of range",
+        "No grid",
+        "Grid voltage out of range",
+        "Grid frequency out of range",
+      };
+      if (x.size() < 8) return {};
+      uint32_t w = strtoul(x.substr(0, 4).c_str(), nullptr, 16) |
+                   (strtoul(x.substr(4, 4).c_str(), nullptr, 16) << 16);
+      if (w == 0) return {std::string("None")};
+      std::string out;
+      for (int b = 0; b < 32; b++) {
+        if (!(w & (1UL << b))) continue;
+        char code[8];
+        snprintf(code, sizeof(code), "W%03d", b);
+        std::string item = code;
+        if (NAMES[b] != nullptr) { item += " "; item += NAMES[b]; }
+        std::string sep = out.empty() ? "" : ", ";
+        // Keep within 255 bytes, room left for the ellipsis (3 bytes in UTF-8).
+        if (out.size() + sep.size() + item.size() > 252) { out += "…"; break; }
+        out += sep + item;
+      }
+      return {out};
+
+binary_sensor:
+  - platform: template
+    # what: One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits
+    #       follow their cause and don't latch. What a bit means depends on the model.
+    #       generated/fault-codes.md lists them.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
+    # note: On when any bit is set, named or not
+    id: FaultCode_summary
+    name: 'Fault codes summary'
+    device_class: problem
+    lambda: |-
+      const std::string &s = id(FaultCode).state;
+      if (s.size() != 10) return {};
+      return s != "0x00000000";
+  - platform: template
+    # what: One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits
+    #       follow their cause and don't latch. What a bit means depends on the model.
+    #       generated/fault-codes.md lists them.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
+    # note: On when any bit is set, named or not
+    id: WarningCode_summary
+    name: 'Warning codes summary'
+    device_class: problem
+    lambda: |-
+      const std::string &s = id(WarningCode).state;
+      if (s.size() != 10) return {};
+      return s != "0x00000000";
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Battery SOC received from the inverter.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
+    # note: It comes from the inverter, so it goes stale when that link is lost (warning W000)
+    # note: Unknown on any firmware but IAAB-16: IAAB-13 has it one register higher, and IAAB-11
+    #       somewhere else (docs/DETAILS.md)
+    id: BatterySOC
+    name: 'Battery SOC'
+    icon: mdi:battery-high
+    register_type: read
+    address: 580
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    device_class: battery
+    state_class: measurement
+    accuracy_decimals: 0
+    lambda: |-
+      // Where it is depends on the firmware: this is right for IAAB-16 (HR 9 high byte) only.
+      if (std::isnan(id(hr009_internal).state) || ((unsigned) id(hr009_internal).state >> 8) != 0x16) return NAN;
+      return x;
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Battery voltage received from the inverter.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
+    # note: It comes from the inverter, so it goes stale when that link is lost (warning W000)
+    # note: Unknown on any firmware but IAAB-16: IAAB-13 has it one register higher, and IAAB-11
+    #       somewhere else (docs/DETAILS.md)
+    id: BatteryVoltage
+    name: 'Battery voltage'
+    icon: mdi:battery-high
+    entity_category: diagnostic
+    register_type: read
+    address: 581
+    value_type: S_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+    lambda: |-
+      // Where it is depends on the firmware: this is right for IAAB-16 (HR 9 high byte) only.
+      if (std::isnan(id(hr009_internal).state) || ((unsigned) id(hr009_internal).state >> 8) != 0x16) return NAN;
+      return x;
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: PV power received from the inverter. Low 16 bits only, so it wraps at 65 536 W.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
+    # note: It comes from the inverter, so it goes stale when that link is lost (warning W000)
+    # note: Unknown on any firmware but IAAB-16: IAAB-13 has it one register higher, and IAAB-11
+    #       somewhere else (docs/DETAILS.md)
+    id: PVPower
+    name: 'PV power'
+    icon: mdi:solar-power
+    register_type: read
+    address: 582
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    lambda: |-
+      // Where it is depends on the firmware: this is right for IAAB-16 (HR 9 high byte) only.
+      if (std::isnan(id(hr009_internal).state) || ((unsigned) id(hr009_internal).state >> 8) != 0x16) return NAN;
+      return x;

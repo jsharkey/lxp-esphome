@@ -116,8 +116,8 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 
 `xr60/xr60.yaml` comes from the lxp-firmware XR 60 pass: the factory firmware (`FCAA-07xx`) run in
 emulation, EG4's own app and Monitor Center, and the Modbus protocol PDF.  Each register entity links to
-its doc's `## XR 60` section.  **It hasn't been tried on a real XR 60**, so try it with
-`settings_read_only: true` first and compare the readings with EG4's app.
+its doc's `## XR 60` section.  **It hasn't been tried on a real XR 60**, so it is
+experimental: use `settings_read_only: true`, and compare the readings with EG4's app first.
 
 It is close to the 18kPV, and most entities are the same.  What to know:
 
@@ -136,6 +136,36 @@ It is close to the 18kPV, and most entities are the same.  What to know:
 * **The battery packs** are published as on every model (MAPPING.md rule 3a).
 * **Parallel system type** offers *2 x 208 master* as 4.  We don't know if the inverter then reads back 4,
   or 0 as the 18kPV does.  A 0 shows nothing.
+
+## EG4 GridBOSS
+
+`gridboss/gridboss.yaml` comes from the lxp-firmware GridBOSS pass: the factory firmware (`IAAB-16xx` and
+`IAAB-13xx`) run in emulation, its manual, and EG4's app and Monitor Center.  Each register entity links to
+its doc's `## GridBOSS` section.  **It hasn't been tried on a real GridBOSS**, so it is experimental: use
+`settings_read_only: true`, and compare the readings with EG4's app first.
+
+It isn't an inverter, and shares only the device itself with the other models.  What to know:
+
+* **It needs its own ESP32**, with a `dongle.yaml` of its own
+  ([how](../README.md#more-than-one-inverter)).
+* **How to connect it isn't confirmed.**  The only port we found in the manual is the one for the Wi-Fi
+  dongle.  Using it probably means giving up EG4's dongle, and with it the app and Monitor Center for the
+  GridBOSS.  Confirm the pins on your own unit before you connect anything.
+* **Smart ports.**  Say in `dongle.yaml` what each is used for: `smart_port_1: smart_load`, `ac_couple` or
+  `unused`.  Each port is a device in Home Assistant, and gets the entities for its use.  *Mode* shows what
+  the GridBOSS itself has, and *Mode differs from dongle.yaml* turns on when it's something else.
+* **The mode can't be changed here.**  Changing it also switches the port off, and it has to match what is
+  wired to the port.  Use EG4's app.
+* **A port's time windows** are never active at 00:00 to 00:00, which is the default.  An AC couple always needs
+  one.
+* **Power under 80 W reads 0**, on each leg.  *Grid power* is positive when importing.  An AC couple port's
+  power is positive when it comes in.
+* **Battery SOC, battery voltage and PV power** come from the inverter, and stop changing when that link is
+  lost.  They show only on `IAAB-16` firmware: `IAAB-13` has them one register higher.
+* **Older firmware than `IAAB-13` isn't supported.**
+* **Not there:** the grid connect and trip settings, whose limits aren't proven; the nominal grid
+  frequency; the busbar rating; and *Reset all settings to default*, which would switch off the smart ports.
+* **Web interface:** no Overview tab, as that is made for an inverter.
 
 ## Read-only settings
 
@@ -171,7 +201,7 @@ Where a shared file differs by model, it takes the value from a substitution, su
 `ChargeCurr_max`.  The shared file's default comes first, then the model's value, then anything
 you set in `dongle.yaml`.  That's why the model has to come last.
 
-Each model's directory has two files:
+Each model's directory has two files, but for `gridboss/`, which needs only the first:
 
 * `12000xp/12000xp.yaml`: which groups of entities the model has (`supports_<group>`), its values for
   the shared files, such as the ranges, and which of their entities it publishes; the rest stay
@@ -186,7 +216,8 @@ change, and *Force sync time*.  `sync_inverter_clock: false` stops the two syncs
 button, unless the settings are read-only.  It includes all the files below.
 
 Each of the others in `common/` is a group: one subject, whatever registers it is in.  A model loads the
-ones it sets `supports_<group>: true` for, and "All" is every model.
+ones it sets `supports_<group>: true` for, and "All" is every inverter.  The GridBOSS isn't one: it loads
+only the `gridboss_*` groups, as its registers mean other things.
 
 | Group | On | What it has |
 |---|---|---|
@@ -215,6 +246,11 @@ ones it sets `supports_<group>: true` for, and "All" is every model.
 | `load` | 18kPV | Load power and energy, as the inverter gives them |
 | `load_calc` | 12000XP, 6000XP, XR 60 | Load power and energy, calculated |
 | `parallel` | All but the XR 60 | This unit's phase and role, and how many there are.  The parallel settings are in each `_only.yaml` |
+| `gridboss_grid` | GridBOSS | The grid port's readings and energy |
+| `gridboss_load` | GridBOSS | The backup and non-backup load ports' readings and energy |
+| `gridboss_generator` | GridBOSS | The generator port's readings and energy, and its settings |
+| `gridboss_status` | GridBOSS | Faults and warnings, and the battery and PV figures it gets from the inverter |
+| `gridboss_smart_ports` | GridBOSS | The four smart ports (below) |
 
 Some of them need a word more:
 
@@ -229,6 +265,8 @@ Some of them need a word more:
   2.0 V below the end voltage.
 * `ac_couple`: *AC couple active* (IR 77 bit 2) means enabled and engaged, on the 12000XP and 6000XP.
   It's hidden on the 18kPV, where it only repeats the *AC couple* switch.
+* `gridboss_smart_ports` includes `common/gridboss_smart_port.yaml` once per port, and
+  `gridboss_smart_load.yaml` or `gridboss_ac_couple.yaml` by what `dongle.yaml` says the port is used for.
 * `smart_load`: *Smart load active* (IR 77 bit 4) means the port is switched on, whether or not
   anything draws power; *Smart load power* (IR 232) says how much.  Both are hidden on the 18kPV, and
   read 0 on 12000XP firmware before ceaa-07xx even while the port is on.  They are provisional,

@@ -26,7 +26,10 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RECORD = ROOT / "docs" / "entities.yaml"
-MODELS = ("12000xp", "6000xp", "18kpv", "xr60")
+MODELS = ("12000xp", "6000xp", "18kpv", "xr60", "gridboss")
+INVERTERS = MODELS[:-1]
+# The GridBOSS has the entities of what its smart ports are used for, so record both uses.
+PORTS = {"smart_port_1": "smart_load", "smart_port_2": "ac_couple"}
 TYPES = ("sensor", "binary_sensor", "text_sensor", "number", "select", "switch", "datetime", "button")
 # What dongle.yaml can turn on and off, for --compare.
 VARIANTS = (
@@ -41,7 +44,8 @@ HEADER = """\
 # Written by tools/entities.py --update, never by hand.  tools/entities.py checks it, so a name or an
 # icon can't change by accident: Home Assistant knows an entity by its type and name.
 #
-# "all" is every model.  Battery packs are shown once, as pack 1.
+# "all" is every model, and "inverters" all but the GridBOSS.  Battery packs are shown once, as pack 1.
+# The GridBOSS's smart ports are as a smart load (port 1), an AC couple (port 2) and unused (3 and 4).
 """
 
 
@@ -64,7 +68,7 @@ def resolve(root, model, settings):
             f'api_key: "{key}"\nwifi_ssid: "x"\nwifi_password: "xxxxxxxx1"\nweb_password: "xxxxxxxx2"\n'
         )
         text = (tree / "dongle.yaml").read_text()
-        for name, value in {"model": model, **settings}.items():
+        for name, value in {"model": model, **(PORTS if model == "gridboss" else {}), **settings}.items():
             # The first one: packages: below has a model: too.
             text, found = re.subn(rf"(?m)^  {name}:.*$", f"  {name}: {value}", text, count=1)
             if not found:
@@ -123,7 +127,7 @@ def record():
             for model, what in by_model.items():
                 groups.setdefault(json.dumps(what), []).append(model)
             out.setdefault(kind, {})[name] = {
-                "all" if len(models) == len(MODELS) else ", ".join(models): json.loads(what)
+                "all" if len(models) == len(MODELS) else "inverters" if tuple(models) == INVERTERS else ", ".join(models): json.loads(what)
                 for what, models in groups.items()
             }
     return out

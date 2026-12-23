@@ -2,39 +2,44 @@
 # Written by tools/entities.py --update, never by hand.  tools/entities.py checks it, so a name or an
 # icon can't change by accident: Home Assistant knows an entity by its type and name.
 #
-# "all" is every model.  Battery packs are shown once, as pack 1.
+# "all" is every model, and "inverters" all but the GridBOSS.  Battery packs are shown once, as pack 1.
+# The GridBOSS's smart ports are as a smart load (port 1), an AC couple (port 2) and unused (3 and 4).
 
 sensor:
   ACInputType:
-    all: {"name": "AC input source (raw)", "icon": "mdi:transmission-tower", "category": "diagnostic", "decimals": 0, "register": "IR 77 & 0x1"}
+    inverters: {"name": "AC input source (raw)", "icon": "mdi:transmission-tower", "category": "diagnostic", "decimals": 0, "register": "IR 77 & 0x1"}
   BatCapacity:
-    all: {"name": "Battery capacity", "icon": "mdi:battery-high", "category": "diagnostic", "unit": "Ah", "decimals": 0, "register": "IR 97"}
+    inverters: {"name": "Battery capacity", "icon": "mdi:battery-high", "category": "diagnostic", "unit": "Ah", "decimals": 0, "register": "IR 97"}
   BatCurrent_BMS:
-    all: {"name": "Battery current", "icon": "mdi:current-dc", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 98"}
+    inverters: {"name": "Battery current", "icon": "mdi:current-dc", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 98"}
+  BatterySOC:
+    gridboss: {"name": "Battery SOC", "icon": "mdi:battery-high", "class": "battery", "unit": "%", "decimals": 0, "register": "IR 580"}
+  BatteryVoltage:
+    gridboss: {"name": "Battery voltage", "icon": "mdi:battery-high", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 581"}
   BatVoltSample_INV:
-    all: {"name": "Battery voltage (inverter sample)", "icon": "mdi:battery-high", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 107"}
+    inverters: {"name": "Battery voltage (inverter sample)", "icon": "mdi:battery-high", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 107"}
   ChargeVoltRef:
-    all: {"name": "Battery charge voltage reference", "icon": "mdi:battery-arrow-up", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 83"}
+    inverters: {"name": "Battery charge voltage reference", "icon": "mdi:battery-arrow-up", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 83"}
   CycleCnt_BMS:
-    all: {"name": "Battery cycle count", "icon": "mdi:battery-sync", "category": "diagnostic", "decimals": 0, "register": "IR 106"}
+    inverters: {"name": "Battery cycle count", "icon": "mdi:battery-sync", "category": "diagnostic", "decimals": 0, "register": "IR 106"}
   DischgCutVolt:
-    all: {"name": "Battery discharge end voltage", "icon": "mdi:battery-arrow-down", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 84"}
+    inverters: {"name": "Battery discharge end voltage", "icon": "mdi:battery-arrow-down", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 84"}
   Eaccouple_all:
     12000xp, 6000xp: {"name": "AC couple energy lifetime", "icon": "mdi:solar-power-variant", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 234"}
   Eaccouple_day:
     12000xp, 6000xp: {"name": "AC couple energy today", "icon": "mdi:solar-power-variant", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 233"}
   Echg_all:
-    all: {"name": "Battery charged energy lifetime", "icon": "mdi:battery-arrow-up", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 50"}
+    inverters: {"name": "Battery charged energy lifetime", "icon": "mdi:battery-arrow-up", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 50"}
   Echg_day:
-    all: {"name": "Battery charged energy today", "icon": "mdi:battery-arrow-up", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 33"}
+    inverters: {"name": "Battery charged energy today", "icon": "mdi:battery-arrow-up", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 33"}
   Edischg_all:
-    all: {"name": "Battery discharged energy lifetime", "icon": "mdi:battery-arrow-down", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 52"}
+    inverters: {"name": "Battery discharged energy lifetime", "icon": "mdi:battery-arrow-down", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 52"}
   Edischg_day:
-    all: {"name": "Battery discharged energy today", "icon": "mdi:battery-arrow-down", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 34"}
+    inverters: {"name": "Battery discharged energy today", "icon": "mdi:battery-arrow-down", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 34"}
   Eeps_all:
-    all: {"name": "EPS energy lifetime", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 54"}
+    inverters: {"name": "EPS energy lifetime", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 54"}
   Eeps_day:
-    all: {"name": "EPS energy today", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 35"}
+    inverters: {"name": "EPS energy today", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 35"}
   EepsL1N_all:
     12000xp, 6000xp, 18kpv: {"name": "EPS L1-N energy lifetime", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 135"}
   EepsL1N_day:
@@ -43,14 +48,24 @@ sensor:
     12000xp, 6000xp, 18kpv: {"name": "EPS L2-N energy lifetime", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 137"}
   EepsL2N_day:
     12000xp, 6000xp, 18kpv: {"name": "EPS L2-N energy today", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 134"}
+  Eexport_all:
+    gridboss: {"name": "Export to grid energy lifetime", "icon": "mdi:transmission-tower-import", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 76"}
+  Eexport_day:
+    gridboss: {"name": "Export to grid energy today", "icon": "mdi:transmission-tower-import", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 46"}
   Egen_all:
     18kpv, xr60: {"name": "Generator energy lifetime", "icon": "mdi:engine", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 125"}
+    gridboss: {"name": "Generator energy lifetime", "icon": "mdi:engine", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 84"}
   Egen_day:
     18kpv, xr60: {"name": "Generator energy today", "icon": "mdi:engine", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 124"}
+    gridboss: {"name": "Generator energy today", "icon": "mdi:engine", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 50"}
+  Eimport_all:
+    gridboss: {"name": "Import from grid energy lifetime", "icon": "mdi:transmission-tower-export", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 80"}
+  Eimport_day:
+    gridboss: {"name": "Import from grid energy today", "icon": "mdi:transmission-tower-export", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 48"}
   Einv_all:
-    all: {"name": "Inverter energy lifetime", "icon": "mdi:current-ac", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 46"}
+    inverters: {"name": "Inverter energy lifetime", "icon": "mdi:current-ac", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 46"}
   Einv_day:
-    all: {"name": "Inverter energy today", "icon": "mdi:current-ac", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 31"}
+    inverters: {"name": "Inverter energy today", "icon": "mdi:current-ac", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 31"}
   Eload_all:
     18kpv: {"name": "Load energy lifetime", "icon": "mdi:home-lightning-bolt", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 172"}
   Eload_all_calc:
@@ -59,54 +74,106 @@ sensor:
     18kpv: {"name": "Load energy today", "icon": "mdi:home-lightning-bolt", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 171"}
   Eload_day_calc:
     12000xp, 6000xp, xr60: {"name": "Load energy today", "icon": "mdi:home-lightning-bolt", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1}
+  EloadNB_all:
+    gridboss: {"name": "Non-backup load energy lifetime", "icon": "mdi:home-lightning-bolt", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 68"}
+  EloadNB_day:
+    gridboss: {"name": "Non-backup load energy today", "icon": "mdi:home-lightning-bolt", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 42"}
+  Eport1_load_all:
+    gridboss: {"name": "Energy lifetime", "icon": "mdi:power-socket", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 88"}
+  Eport1_load_day:
+    gridboss: {"name": "Energy today", "icon": "mdi:power-socket", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 52"}
+  Eport2_ac_all:
+    gridboss: {"name": "Energy lifetime", "icon": "mdi:swap-horizontal", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 108"}
+  Eport2_ac_day:
+    gridboss: {"name": "Energy today", "icon": "mdi:swap-horizontal", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 62"}
   EPSVoltL1N:
-    all: {"name": "EPS L1-N voltage", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 127"}
+    inverters: {"name": "EPS L1-N voltage", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 127"}
   EPSVoltL2N:
-    all: {"name": "EPS L2-N voltage", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 128"}
+    inverters: {"name": "EPS L2-N voltage", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 128"}
   Epv1_all:
-    all: {"name": "PV1 energy lifetime", "icon": "mdi:solar-power", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 40"}
+    inverters: {"name": "PV1 energy lifetime", "icon": "mdi:solar-power", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 40"}
   Epv1_day:
-    all: {"name": "PV1 energy today", "icon": "mdi:solar-power", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 28"}
+    inverters: {"name": "PV1 energy today", "icon": "mdi:solar-power", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 28"}
   Epv2_all:
-    all: {"name": "PV2 energy lifetime", "icon": "mdi:solar-power", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 42"}
+    inverters: {"name": "PV2 energy lifetime", "icon": "mdi:solar-power", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 42"}
   Epv2_day:
-    all: {"name": "PV2 energy today", "icon": "mdi:solar-power", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 29"}
+    inverters: {"name": "PV2 energy today", "icon": "mdi:solar-power", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 29"}
   Epv3_all:
     18kpv, xr60: {"name": "PV3 energy lifetime", "icon": "mdi:solar-power", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 44"}
   Epv3_day:
     18kpv, xr60: {"name": "PV3 energy today", "icon": "mdi:solar-power", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 30"}
   Epv_all_calc:
-    all: {"name": "PV energy lifetime", "icon": "mdi:solar-power", "class": "energy", "unit": "kWh", "decimals": 1}
+    inverters: {"name": "PV energy lifetime", "icon": "mdi:solar-power", "class": "energy", "unit": "kWh", "decimals": 1}
   Epv_day_calc:
-    all: {"name": "PV energy today", "icon": "mdi:solar-power", "class": "energy", "unit": "kWh", "decimals": 1}
+    inverters: {"name": "PV energy today", "icon": "mdi:solar-power", "class": "energy", "unit": "kWh", "decimals": 1}
   Erec_all:
-    all: {"name": "Rectifier energy lifetime", "icon": "mdi:current-dc", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 48"}
+    inverters: {"name": "Rectifier energy lifetime", "icon": "mdi:current-dc", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 48"}
   Erec_day:
-    all: {"name": "Rectifier energy today", "icon": "mdi:current-dc", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 32"}
+    inverters: {"name": "Rectifier energy today", "icon": "mdi:current-dc", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 32"}
   Etogrid_all:
     18kpv, xr60: {"name": "Export to grid energy lifetime", "icon": "mdi:transmission-tower-import", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 56"}
   Etogrid_day:
     18kpv, xr60: {"name": "Export to grid energy today", "icon": "mdi:transmission-tower-import", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 36"}
   Etouser_all:
-    all: {"name": "Import from grid energy lifetime", "icon": "mdi:transmission-tower-export", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 58"}
+    inverters: {"name": "Import from grid energy lifetime", "icon": "mdi:transmission-tower-export", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 58"}
   Etouser_day:
-    all: {"name": "Import from grid energy today", "icon": "mdi:transmission-tower-export", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 37"}
+    inverters: {"name": "Import from grid energy today", "icon": "mdi:transmission-tower-export", "category": "diagnostic", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 37"}
+  Eups_all:
+    gridboss: {"name": "Backup load energy lifetime", "icon": "mdi:power-plug-battery", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 72"}
+  Eups_day:
+    gridboss: {"name": "Backup load energy today", "icon": "mdi:power-plug-battery", "class": "energy", "unit": "kWh", "decimals": 1, "register": "IR 44"}
   Fac:
-    all: {"name": "Grid frequency", "icon": "mdi:transmission-tower", "class": "frequency", "unit": "Hz", "decimals": 2, "register": "IR 15"}
+    inverters: {"name": "Grid frequency", "icon": "mdi:transmission-tower", "class": "frequency", "unit": "Hz", "decimals": 2, "register": "IR 15"}
   Feps:
-    all: {"name": "EPS frequency", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "frequency", "unit": "Hz", "decimals": 2, "register": "IR 23"}
+    inverters: {"name": "EPS frequency", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "frequency", "unit": "Hz", "decimals": 2, "register": "IR 23"}
+  Fgrid:
+    gridboss: {"name": "Grid frequency", "icon": "mdi:transmission-tower", "category": "diagnostic", "class": "frequency", "unit": "Hz", "decimals": 2, "register": "IR 129"}
   GenFreq:
-    all: {"name": "Generator frequency", "icon": "mdi:engine", "category": "diagnostic", "class": "frequency", "unit": "Hz", "decimals": 2, "register": "IR 122"}
+    inverters: {"name": "Generator frequency", "icon": "mdi:engine", "category": "diagnostic", "class": "frequency", "unit": "Hz", "decimals": 2, "register": "IR 122"}
+    gridboss: {"name": "Generator frequency", "icon": "mdi:engine", "category": "diagnostic", "class": "frequency", "unit": "Hz", "decimals": 2, "register": "IR 130"}
   GenPower:
     18kpv, xr60: {"name": "Generator power", "icon": "mdi:engine", "class": "power", "unit": "W", "decimals": 0, "register": "IR 123"}
   GenVolt:
-    all: {"name": "Generator voltage", "icon": "mdi:engine", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 121"}
+    inverters: {"name": "Generator voltage", "icon": "mdi:engine", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 121"}
+    gridboss: {"name": "Generator voltage", "icon": "mdi:engine", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 3"}
   GenVoltL1N:
     12000xp, 6000xp: {"name": "Generator L1-N voltage", "icon": "mdi:engine", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 195"}
   GenVoltL2N:
     12000xp, 6000xp: {"name": "Generator L2-N voltage", "icon": "mdi:engine", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 196"}
   GridOnOffCount:
     18kpv: {"name": "Grid on-off count", "icon": "mdi:counter", "category": "diagnostic", "decimals": 0, "register": "IR 14"}
+  Igen_L1:
+    gridboss: {"name": "Generator L1 current", "icon": "mdi:engine", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 14"}
+  Igen_L2:
+    gridboss: {"name": "Generator L2 current", "icon": "mdi:engine", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 15"}
+  Igrid_L1:
+    gridboss: {"name": "Grid L1 current", "icon": "mdi:transmission-tower", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 10"}
+  Igrid_L2:
+    gridboss: {"name": "Grid L2 current", "icon": "mdi:transmission-tower", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 11"}
+  Iload_L1:
+    gridboss: {"name": "Non-backup load L1 current", "icon": "mdi:home-lightning-bolt", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 12"}
+  Iload_L2:
+    gridboss: {"name": "Non-backup load L2 current", "icon": "mdi:home-lightning-bolt", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 13"}
+  Iport1_L1:
+    gridboss: {"name": "L1 current", "icon": "mdi:current-ac", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 18"}
+  Iport1_L2:
+    gridboss: {"name": "L2 current", "icon": "mdi:current-ac", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 19"}
+  Iport2_L1:
+    gridboss: {"name": "L1 current", "icon": "mdi:current-ac", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 20"}
+  Iport2_L2:
+    gridboss: {"name": "L2 current", "icon": "mdi:current-ac", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 21"}
+  Iport3_L1:
+    gridboss: {"name": "L1 current", "icon": "mdi:current-ac", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 22"}
+  Iport3_L2:
+    gridboss: {"name": "L2 current", "icon": "mdi:current-ac", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 23"}
+  Iport4_L1:
+    gridboss: {"name": "L1 current", "icon": "mdi:current-ac", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 24"}
+  Iport4_L2:
+    gridboss: {"name": "L2 current", "icon": "mdi:current-ac", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 25"}
+  Iups_L1:
+    gridboss: {"name": "Backup load L1 current", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 16"}
+  Iups_L2:
+    gridboss: {"name": "Backup load L2 current", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 17"}
   LimitReason_hi:
     18kpv: {"name": "Battery discharge or charge limit reason (raw)", "icon": "mdi:information-outline", "category": "diagnostic", "decimals": 0, "register": "IR 144 & 0xFF00"}
   LimitReason_lo:
@@ -114,110 +181,148 @@ sensor:
   MasterOrSlave:
     18kpv: {"name": "Parallel role (raw)", "icon": "mdi:account-supervisor", "category": "diagnostic", "decimals": 0, "register": "IR 113 & 0x3"}
   MaxCellTemp_BMS:
-    all: {"name": "Battery cell temperature maximum", "icon": "mdi:thermometer-high", "category": "diagnostic", "class": "temperature", "unit": "°C", "decimals": 1, "register": "IR 103"}
+    inverters: {"name": "Battery cell temperature maximum", "icon": "mdi:thermometer-high", "category": "diagnostic", "class": "temperature", "unit": "°C", "decimals": 1, "register": "IR 103"}
   MaxCellVolt_BMS:
-    all: {"name": "Battery cell voltage maximum", "icon": "mdi:battery-high", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 3, "register": "IR 101"}
+    inverters: {"name": "Battery cell voltage maximum", "icon": "mdi:battery-high", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 3, "register": "IR 101"}
   MaxChgCurr:
-    all: {"name": "Battery charge current maximum", "icon": "mdi:battery-arrow-up", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 81"}
+    inverters: {"name": "Battery charge current maximum", "icon": "mdi:battery-arrow-up", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 81"}
   MaxDischgCurr:
-    all: {"name": "Battery discharge current maximum", "icon": "mdi:battery-arrow-down", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 82"}
+    inverters: {"name": "Battery discharge current maximum", "icon": "mdi:battery-arrow-down", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1, "register": "IR 82"}
   MinCellTemp_BMS:
-    all: {"name": "Battery cell temperature minimum", "icon": "mdi:thermometer-low", "category": "diagnostic", "class": "temperature", "unit": "°C", "decimals": 1, "register": "IR 104"}
+    inverters: {"name": "Battery cell temperature minimum", "icon": "mdi:thermometer-low", "category": "diagnostic", "class": "temperature", "unit": "°C", "decimals": 1, "register": "IR 104"}
   MinCellVolt_BMS:
-    all: {"name": "Battery cell voltage minimum", "icon": "mdi:battery-low", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 3, "register": "IR 102"}
+    inverters: {"name": "Battery cell voltage minimum", "icon": "mdi:battery-low", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 3, "register": "IR 102"}
   NoDisChgReason:
     18kpv: {"name": "No discharge or charge reason (raw)", "icon": "mdi:information-outline", "category": "diagnostic", "decimals": 0, "register": "IR 13 & 0xFF"}
   OcpCount:
     18kpv: {"name": "Over-current count", "icon": "mdi:counter", "category": "diagnostic", "decimals": 0, "register": "IR 67"}
   Paccouple:
-    all: {"name": "AC couple power", "icon": "mdi:solar-power-variant", "class": "power", "unit": "W", "decimals": 0, "register": "IR 153"}
+    inverters: {"name": "AC couple power", "icon": "mdi:solar-power-variant", "class": "power", "unit": "W", "decimals": 0, "register": "IR 153"}
   ParallelNum:
     12000xp: {"name": "Parallel inverter count", "icon": "mdi:counter", "category": "diagnostic", "decimals": 0, "register": "IR 113 & 0xFF00"}
     6000xp, 18kpv: {"name": "Parallel inverter count", "icon": "mdi:counter", "decimals": 0, "register": "IR 113 & 0xFF00"}
   Pcharge:
-    all: {"name": "Battery charge power", "icon": "mdi:battery-arrow-up", "class": "power", "unit": "W", "decimals": 0, "register": "IR 10"}
+    inverters: {"name": "Battery charge power", "icon": "mdi:battery-arrow-up", "class": "power", "unit": "W", "decimals": 0, "register": "IR 10"}
   Pdischarge:
-    all: {"name": "Battery discharge power", "icon": "mdi:battery-arrow-down", "class": "power", "unit": "W", "decimals": 0, "register": "IR 11"}
+    inverters: {"name": "Battery discharge power", "icon": "mdi:battery-arrow-down", "class": "power", "unit": "W", "decimals": 0, "register": "IR 11"}
   Peps:
-    all: {"name": "EPS power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 24"}
+    inverters: {"name": "EPS power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 24"}
   Peps_L1N:
-    all: {"name": "EPS L1-N power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 129"}
+    inverters: {"name": "EPS L1-N power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 129"}
   Peps_L2N:
-    all: {"name": "EPS L2-N power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 130"}
+    inverters: {"name": "EPS L2-N power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 130"}
   PFeps_calc:
-    all: {"name": "EPS power factor", "icon": "mdi:angle-acute", "category": "diagnostic", "class": "power_factor", "decimals": 2}
+    inverters: {"name": "EPS power factor", "icon": "mdi:angle-acute", "category": "diagnostic", "class": "power_factor", "decimals": 2}
   PFeps_L1N_calc:
-    all: {"name": "EPS L1-N power factor", "icon": "mdi:angle-acute", "category": "diagnostic", "class": "power_factor", "decimals": 2}
+    inverters: {"name": "EPS L1-N power factor", "icon": "mdi:angle-acute", "category": "diagnostic", "class": "power_factor", "decimals": 2}
   PFeps_L2N_calc:
-    all: {"name": "EPS L2-N power factor", "icon": "mdi:angle-acute", "category": "diagnostic", "class": "power_factor", "decimals": 2}
+    inverters: {"name": "EPS L2-N power factor", "icon": "mdi:angle-acute", "category": "diagnostic", "class": "power_factor", "decimals": 2}
+  Pgen_calc:
+    gridboss: {"name": "Generator power", "icon": "mdi:engine", "class": "power", "unit": "W", "decimals": 0}
+  Pgen_L1:
+    gridboss: {"name": "Generator L1 power", "icon": "mdi:engine", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 30"}
+  Pgen_L2:
+    gridboss: {"name": "Generator L2 power", "icon": "mdi:engine", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 31"}
+  Pgrid_calc:
+    gridboss: {"name": "Grid power", "icon": "mdi:transmission-tower", "class": "power", "unit": "W", "decimals": 0}
+  Pgrid_L1:
+    gridboss: {"name": "Grid L1 power", "icon": "mdi:transmission-tower", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 26"}
+  Pgrid_L2:
+    gridboss: {"name": "Grid L2 power", "icon": "mdi:transmission-tower", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 27"}
   Pinv:
-    all: {"name": "Inverter power", "icon": "mdi:current-ac", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 16"}
+    inverters: {"name": "Inverter power", "icon": "mdi:current-ac", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 16"}
   Pload:
     18kpv: {"name": "Load power", "icon": "mdi:home-lightning-bolt", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 170"}
   Pload_calc:
     12000xp, 6000xp, xr60: {"name": "Load power", "icon": "mdi:home-lightning-bolt", "class": "power", "unit": "W", "decimals": 0}
   Pload_home:
     18kpv: {"name": "Load power without EPS", "icon": "mdi:home-lightning-bolt", "class": "power", "unit": "W", "decimals": 0, "register": "IR 114"}
+  Pload_L1:
+    gridboss: {"name": "Non-backup load L1 power", "icon": "mdi:home-lightning-bolt", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 28"}
+  Pload_L2:
+    gridboss: {"name": "Non-backup load L2 power", "icon": "mdi:home-lightning-bolt", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 29"}
+  PloadNB_calc:
+    gridboss: {"name": "Non-backup load power", "icon": "mdi:home-lightning-bolt", "class": "power", "unit": "W", "decimals": 0}
   PP_S0_W3_1:
-    all: {"name": "Capacity", "icon": "mdi:battery-high", "category": "diagnostic", "unit": "Ah", "decimals": 0}
+    inverters: {"name": "Capacity", "icon": "mdi:battery-high", "category": "diagnostic", "unit": "Ah", "decimals": 0}
   PP_S1_W1_1:
-    all: {"name": "Charge current maximum", "icon": "mdi:battery-arrow-up", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1}
+    inverters: {"name": "Charge current maximum", "icon": "mdi:battery-arrow-up", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1}
   PP_S1_W2_1:
-    all: {"name": "Discharge current maximum", "icon": "mdi:battery-arrow-down", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1}
+    inverters: {"name": "Discharge current maximum", "icon": "mdi:battery-arrow-down", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1}
   PP_S1_W3_1:
-    all: {"name": "Discharge end voltage", "icon": "mdi:battery-arrow-down", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1}
+    inverters: {"name": "Discharge end voltage", "icon": "mdi:battery-arrow-down", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1}
   PP_S2_W0_1:
-    all: {"name": "Total voltage", "icon": "mdi:battery-high", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 2}
+    inverters: {"name": "Total voltage", "icon": "mdi:battery-high", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 2}
   PP_S2_W1_1:
-    all: {"name": "Current", "icon": "mdi:current-dc", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1}
+    inverters: {"name": "Current", "icon": "mdi:current-dc", "category": "diagnostic", "class": "current", "unit": "A", "decimals": 1}
   PP_S2_W2_hi_1:
-    all: {"name": "SOH", "icon": "mdi:battery-heart-variant", "category": "diagnostic", "unit": "%", "decimals": 0}
+    inverters: {"name": "SOH", "icon": "mdi:battery-heart-variant", "category": "diagnostic", "unit": "%", "decimals": 0}
   PP_S2_W2_lo_1:
-    all: {"name": "SOC", "category": "diagnostic", "class": "battery", "unit": "%", "decimals": 0}
+    inverters: {"name": "SOC", "category": "diagnostic", "class": "battery", "unit": "%", "decimals": 0}
   PP_S2_W3_1:
-    all: {"name": "Cycle count", "icon": "mdi:battery-sync", "category": "diagnostic", "decimals": 0}
+    inverters: {"name": "Cycle count", "icon": "mdi:battery-sync", "category": "diagnostic", "decimals": 0}
   PP_S3_W0_1:
-    all: {"name": "Cell temperature maximum", "icon": "mdi:thermometer-high", "category": "diagnostic", "class": "temperature", "unit": "°C", "decimals": 1}
+    inverters: {"name": "Cell temperature maximum", "icon": "mdi:thermometer-high", "category": "diagnostic", "class": "temperature", "unit": "°C", "decimals": 1}
   PP_S3_W1_1:
-    all: {"name": "Cell temperature minimum", "icon": "mdi:thermometer-low", "category": "diagnostic", "class": "temperature", "unit": "°C", "decimals": 1}
+    inverters: {"name": "Cell temperature minimum", "icon": "mdi:thermometer-low", "category": "diagnostic", "class": "temperature", "unit": "°C", "decimals": 1}
   PP_S3_W2_1:
-    all: {"name": "Cell voltage maximum", "icon": "mdi:battery-high", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 3}
+    inverters: {"name": "Cell voltage maximum", "icon": "mdi:battery-high", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 3}
   PP_S3_W3_1:
-    all: {"name": "Cell voltage minimum", "icon": "mdi:battery-low", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 3}
+    inverters: {"name": "Cell voltage minimum", "icon": "mdi:battery-low", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 3}
   PP_S4_W1_hi_1:
-    all: {"name": "Cell voltage minimum (cell number)", "icon": "mdi:battery-low", "category": "diagnostic", "decimals": 0}
+    inverters: {"name": "Cell voltage minimum (cell number)", "icon": "mdi:battery-low", "category": "diagnostic", "decimals": 0}
   PP_S4_W1_lo_1:
-    all: {"name": "Cell voltage maximum (cell number)", "icon": "mdi:battery-high", "category": "diagnostic", "decimals": 0}
+    inverters: {"name": "Cell voltage maximum (cell number)", "icon": "mdi:battery-high", "category": "diagnostic", "decimals": 0}
+  Pport1_calc:
+    gridboss: {"name": "Power", "icon": "mdi:power-socket", "class": "power", "unit": "W", "decimals": 0}
+  Pport1_L1:
+    gridboss: {"name": "L1 power", "icon": "mdi:power-socket", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 34"}
+  Pport1_L2:
+    gridboss: {"name": "L2 power", "icon": "mdi:power-socket", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 35"}
+  Pport2_calc:
+    gridboss: {"name": "Power", "icon": "mdi:swap-horizontal", "class": "power", "unit": "W", "decimals": 0}
+  Pport2_L1:
+    gridboss: {"name": "L1 power", "icon": "mdi:swap-horizontal", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 36"}
+  Pport2_L2:
+    gridboss: {"name": "L2 power", "icon": "mdi:swap-horizontal", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 37"}
   Ppv1:
-    all: {"name": "PV1 power", "icon": "mdi:solar-power", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 7"}
+    inverters: {"name": "PV1 power", "icon": "mdi:solar-power", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 7"}
   Ppv2:
-    all: {"name": "PV2 power", "icon": "mdi:solar-power", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 8"}
+    inverters: {"name": "PV2 power", "icon": "mdi:solar-power", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 8"}
   Ppv3:
     18kpv, xr60: {"name": "PV3 power", "icon": "mdi:solar-power", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 9"}
   Ppv_calc:
-    all: {"name": "PV power", "icon": "mdi:solar-power", "class": "power", "unit": "W", "decimals": 0}
+    inverters: {"name": "PV power", "icon": "mdi:solar-power", "class": "power", "unit": "W", "decimals": 0}
   Prec:
-    all: {"name": "Rectifier power", "icon": "mdi:current-dc", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 17"}
+    inverters: {"name": "Rectifier power", "icon": "mdi:current-dc", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 17"}
   Psmart:
     12000xp, 6000xp: {"name": "Smart load power", "icon": "mdi:power-socket", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 232"}
   Ptogrid:
     18kpv, xr60: {"name": "Export to grid power", "icon": "mdi:transmission-tower-import", "class": "power", "unit": "W", "decimals": 0, "register": "IR 26"}
   Ptouser:
-    all: {"name": "Import from grid power", "icon": "mdi:transmission-tower-export", "class": "power", "unit": "W", "decimals": 0, "register": "IR 27"}
+    inverters: {"name": "Import from grid power", "icon": "mdi:transmission-tower-export", "class": "power", "unit": "W", "decimals": 0, "register": "IR 27"}
+  Pups_calc:
+    gridboss: {"name": "Backup load power", "icon": "mdi:power-plug-battery", "class": "power", "unit": "W", "decimals": 0}
+  Pups_L1:
+    gridboss: {"name": "Backup load L1 power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 32"}
+  Pups_L2:
+    gridboss: {"name": "Backup load L2 power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "power", "unit": "W", "decimals": 0, "register": "IR 33"}
+  PVPower:
+    gridboss: {"name": "PV power", "icon": "mdi:solar-power", "class": "power", "unit": "W", "decimals": 0, "register": "IR 582"}
   Seps:
-    all: {"name": "EPS apparent power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "apparent_power", "unit": "VA", "decimals": 0, "register": "IR 25"}
+    inverters: {"name": "EPS apparent power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "apparent_power", "unit": "VA", "decimals": 0, "register": "IR 25"}
   Seps_L1N:
-    all: {"name": "EPS L1-N apparent power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "apparent_power", "unit": "VA", "decimals": 0, "register": "IR 131"}
+    inverters: {"name": "EPS L1-N apparent power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "apparent_power", "unit": "VA", "decimals": 0, "register": "IR 131"}
   Seps_L2N:
-    all: {"name": "EPS L2-N apparent power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "apparent_power", "unit": "VA", "decimals": 0, "register": "IR 132"}
+    inverters: {"name": "EPS L2-N apparent power", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "apparent_power", "unit": "VA", "decimals": 0, "register": "IR 132"}
   SetComposedPhase:
     18kpv, xr60: {"name": "Parallel composed phase (raw)", "icon": "mdi:sine-wave", "category": "diagnostic", "decimals": 0, "register": "HR 113"}
   SingleOrThreePhase:
     12000xp, 6000xp, 18kpv: {"name": "Parallel phase (raw)", "icon": "mdi:sine-wave", "category": "diagnostic", "decimals": 0, "register": "IR 113 & 0xC"}
   SOC:
-    all: {"name": "Battery SOC", "class": "battery", "unit": "%", "decimals": 0, "register": "IR 5 & 0xFF"}
+    inverters: {"name": "Battery SOC", "class": "battery", "unit": "%", "decimals": 0, "register": "IR 5 & 0xFF"}
   SOH:
-    all: {"name": "Battery SOH", "icon": "mdi:battery-heart-variant", "category": "diagnostic", "unit": "%", "decimals": 0, "register": "IR 5 & 0xFF00"}
+    inverters: {"name": "Battery SOH", "icon": "mdi:battery-heart-variant", "category": "diagnostic", "unit": "%", "decimals": 0, "register": "IR 5 & 0xFF00"}
   StatusPre:
     18kpv: {"name": "Status pre (raw)", "icon": "mdi:information-outline", "category": "diagnostic", "decimals": 0, "register": "IR 145 & 0xFF"}
   SubStatus:
@@ -227,23 +332,33 @@ sensor:
   Tinner:
     18kpv, xr60: {"name": "Temperature (T0)", "icon": "mdi:thermometer", "category": "diagnostic", "class": "temperature", "unit": "°C", "decimals": 0, "register": "IR 64"}
   Tradiator1:
-    all: {"name": "Temperature (T1)", "icon": "mdi:thermometer", "category": "diagnostic", "class": "temperature", "unit": "°C", "decimals": 0, "register": "IR 65"}
+    inverters: {"name": "Temperature (T1)", "icon": "mdi:thermometer", "category": "diagnostic", "class": "temperature", "unit": "°C", "decimals": 0, "register": "IR 65"}
   Tradiator2:
-    all: {"name": "Temperature (T2)", "icon": "mdi:thermometer", "category": "diagnostic", "class": "temperature", "unit": "°C", "decimals": 0, "register": "IR 66"}
+    inverters: {"name": "Temperature (T2)", "icon": "mdi:thermometer", "category": "diagnostic", "class": "temperature", "unit": "°C", "decimals": 0, "register": "IR 66"}
   VacR:
-    all: {"name": "Grid voltage", "icon": "mdi:transmission-tower", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 12"}
+    inverters: {"name": "Grid voltage", "icon": "mdi:transmission-tower", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 12"}
   Vbat:
-    all: {"name": "Battery voltage", "icon": "mdi:battery-high", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 4"}
+    inverters: {"name": "Battery voltage", "icon": "mdi:battery-high", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 4"}
   Vbus1:
-    all: {"name": "DC bus 1 voltage", "icon": "mdi:current-dc", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 38"}
+    inverters: {"name": "DC bus 1 voltage", "icon": "mdi:current-dc", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 38"}
   Vbus2:
-    all: {"name": "DC bus 2 voltage", "icon": "mdi:current-dc", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 39"}
+    inverters: {"name": "DC bus 2 voltage", "icon": "mdi:current-dc", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 39"}
   VbusN:
     12000xp, 6000xp: {"name": "DC bus negative voltage", "icon": "mdi:current-dc", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 554"}
   VBusP:
-    all: {"name": "DC bus positive voltage", "icon": "mdi:current-dc", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 120"}
+    inverters: {"name": "DC bus positive voltage", "icon": "mdi:current-dc", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 120"}
   VepsR:
-    all: {"name": "EPS voltage", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 20"}
+    inverters: {"name": "EPS voltage", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 20"}
+  Vgen_L1:
+    gridboss: {"name": "Generator L1-N voltage", "icon": "mdi:engine", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 8"}
+  Vgen_L2:
+    gridboss: {"name": "Generator L2-N voltage", "icon": "mdi:engine", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 9"}
+  Vgrid:
+    gridboss: {"name": "Grid voltage", "icon": "mdi:transmission-tower", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 1"}
+  Vgrid_L1:
+    gridboss: {"name": "Grid L1-N voltage", "icon": "mdi:transmission-tower", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 4"}
+  Vgrid_L2:
+    gridboss: {"name": "Grid L2-N voltage", "icon": "mdi:transmission-tower", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 5"}
   VgridL1N:
     12000xp, 6000xp: {"name": "Grid L1-N voltage", "icon": "mdi:transmission-tower", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 193"}
     18kpv: {"name": "Grid L1-N voltage", "icon": "mdi:transmission-tower", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 140"}
@@ -251,11 +366,17 @@ sensor:
     12000xp, 6000xp: {"name": "Grid L2-N voltage", "icon": "mdi:transmission-tower", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 194"}
     18kpv: {"name": "Grid L2-N voltage", "icon": "mdi:transmission-tower", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 141"}
   Vpv1:
-    all: {"name": "PV1 voltage", "icon": "mdi:solar-power", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 1"}
+    inverters: {"name": "PV1 voltage", "icon": "mdi:solar-power", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 1"}
   Vpv2:
-    all: {"name": "PV2 voltage", "icon": "mdi:solar-power", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 2"}
+    inverters: {"name": "PV2 voltage", "icon": "mdi:solar-power", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 2"}
   Vpv3:
     18kpv, xr60: {"name": "PV3 voltage", "icon": "mdi:solar-power", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 3"}
+  Vups:
+    gridboss: {"name": "Backup voltage", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 2"}
+  Vups_L1:
+    gridboss: {"name": "Backup L1-N voltage", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 6"}
+  Vups_L2:
+    gridboss: {"name": "Backup L2-N voltage", "icon": "mdi:power-plug-battery", "category": "diagnostic", "class": "voltage", "unit": "V", "decimals": 1, "register": "IR 7"}
   wifi_signal_db:
     all: {"name": "Wi-Fi signal", "icon": "mdi:wifi", "category": "diagnostic", "class": "signal_strength", "unit": "dBm", "decimals": 0}
 binary_sensor:
@@ -268,20 +389,28 @@ binary_sensor:
   AFCIFlag_ArcAlarm:
     12000xp, 6000xp: {"name": "PV arc-fault alarm", "category": "diagnostic", "class": "problem", "register": "IR 144 & 0xF"}
   FaultCode_BMS_summary:
-    all: {"name": "Battery fault codes summary", "category": "diagnostic", "class": "problem"}
+    inverters: {"name": "Battery fault codes summary", "category": "diagnostic", "class": "problem"}
   FaultCode_summary:
     all: {"name": "Fault codes summary", "class": "problem"}
   PP_S0_W2_b14_1:
-    all: {"name": "Discharge allowed", "icon": "mdi:battery-arrow-down", "category": "diagnostic"}
+    inverters: {"name": "Discharge allowed", "icon": "mdi:battery-arrow-down", "category": "diagnostic"}
   PP_S0_W2_b15_1:
-    all: {"name": "Charge allowed", "icon": "mdi:battery-arrow-up", "category": "diagnostic"}
+    inverters: {"name": "Charge allowed", "icon": "mdi:battery-arrow-up", "category": "diagnostic"}
+  SmartPort1Mode_differs:
+    gridboss: {"name": "Mode differs from dongle.yaml", "category": "diagnostic", "class": "problem"}
+  SmartPort2Mode_differs:
+    gridboss: {"name": "Mode differs from dongle.yaml", "category": "diagnostic", "class": "problem"}
+  SmartPort3Mode_differs:
+    gridboss: {"name": "Mode differs from dongle.yaml", "category": "diagnostic", "class": "problem"}
+  SmartPort4Mode_differs:
+    gridboss: {"name": "Mode differs from dongle.yaml", "category": "diagnostic", "class": "problem"}
   WarningCode_BMS_summary:
-    all: {"name": "Battery warning codes summary", "category": "diagnostic", "class": "problem"}
+    inverters: {"name": "Battery warning codes summary", "category": "diagnostic", "class": "problem"}
   WarningCode_summary:
     all: {"name": "Warning codes summary", "class": "problem"}
 text_sensor:
   ACInputType_human:
-    all: {"name": "AC input source", "icon": "mdi:transmission-tower"}
+    inverters: {"name": "AC input source", "icon": "mdi:transmission-tower"}
   BatStatus_INV:
     12000xp: {"name": "Battery status (inverter summary) (raw)", "icon": "mdi:battery-heart-variant", "category": "diagnostic", "register": "IR 95"}
   ExitReason1:
@@ -290,21 +419,23 @@ text_sensor:
   ExitReason2:
     18kpv: {"name": "Exit reason 2 (raw)", "icon": "mdi:information-outline", "category": "diagnostic", "register": "IR 22"}
   FaultCode:
-    all: {"name": "Fault codes (raw)", "icon": "mdi:alert-octagon", "category": "diagnostic", "register": "IR 60"}
+    inverters: {"name": "Fault codes (raw)", "icon": "mdi:alert-octagon", "category": "diagnostic", "register": "IR 60"}
+    gridboss: {"name": "Fault codes (raw)", "icon": "mdi:alert-octagon", "category": "diagnostic", "register": "IR 122"}
   FaultCode_BMS:
-    all: {"name": "Battery fault codes (raw)", "icon": "mdi:battery-alert", "category": "diagnostic", "register": "IR 99"}
+    inverters: {"name": "Battery fault codes (raw)", "icon": "mdi:battery-alert", "category": "diagnostic", "register": "IR 99"}
   FaultCode_human:
-    all: {"name": "Fault codes", "icon": "mdi:alert-octagon", "register": "IR 60"}
+    inverters: {"name": "Fault codes", "icon": "mdi:alert-octagon", "register": "IR 60"}
+    gridboss: {"name": "Fault codes", "icon": "mdi:alert-octagon", "register": "IR 122"}
   FWVersion_calc:
     all: {"name": "Firmware version", "icon": "mdi:chip", "category": "diagnostic"}
   MasterOrSlave_human:
     18kpv: {"name": "Parallel role", "icon": "mdi:account-supervisor"}
   Model:
-    all: {"name": "Model", "icon": "mdi:identifier", "category": "diagnostic"}
+    inverters: {"name": "Model", "icon": "mdi:identifier", "category": "diagnostic"}
   PP_S4_W2_1:
-    all: {"name": "Firmware version", "icon": "mdi:chip", "category": "diagnostic"}
+    inverters: {"name": "Firmware version", "icon": "mdi:chip", "category": "diagnostic"}
   PP_S5_S6_1:
-    all: {"name": "ID", "icon": "mdi:identifier", "category": "diagnostic"}
+    inverters: {"name": "ID", "icon": "mdi:identifier", "category": "diagnostic"}
   RunTrace_NextStatus:
     12000xp, 6000xp: {"name": "Run trace and next status (raw)", "icon": "mdi:information-outline", "category": "diagnostic", "register": "IR 21"}
   SetComposedPhase_human:
@@ -312,18 +443,28 @@ text_sensor:
   SingleOrThreePhase_human:
     12000xp: {"name": "Parallel phase", "icon": "mdi:sine-wave", "category": "diagnostic"}
     6000xp, 18kpv: {"name": "Parallel phase", "icon": "mdi:sine-wave"}
+  SmartPort1Mode_human:
+    gridboss: {"name": "Mode", "icon": "mdi:electric-switch-closed", "category": "diagnostic"}
+  SmartPort2Mode_human:
+    gridboss: {"name": "Mode", "icon": "mdi:electric-switch-closed", "category": "diagnostic"}
+  SmartPort3Mode_human:
+    gridboss: {"name": "Mode", "icon": "mdi:electric-switch-closed", "category": "diagnostic"}
+  SmartPort4Mode_human:
+    gridboss: {"name": "Mode", "icon": "mdi:electric-switch-closed", "category": "diagnostic"}
   SN:
-    12000xp, 6000xp, 18kpv: {"name": "Serial number", "icon": "mdi:identifier", "category": "diagnostic", "register": "HR 2"}
+    12000xp, 6000xp, 18kpv, gridboss: {"name": "Serial number", "icon": "mdi:identifier", "category": "diagnostic", "register": "HR 2"}
   State:
-    all: {"name": "Operating mode (raw)", "icon": "mdi:state-machine", "category": "diagnostic", "register": "IR 0"}
+    inverters: {"name": "Operating mode (raw)", "icon": "mdi:state-machine", "category": "diagnostic", "register": "IR 0"}
   State_human:
-    all: {"name": "Operating mode", "icon": "mdi:state-machine", "register": "IR 0"}
+    inverters: {"name": "Operating mode", "icon": "mdi:state-machine", "register": "IR 0"}
   WarningCode:
-    all: {"name": "Warning codes (raw)", "icon": "mdi:alert", "category": "diagnostic", "register": "IR 62"}
+    inverters: {"name": "Warning codes (raw)", "icon": "mdi:alert", "category": "diagnostic", "register": "IR 62"}
+    gridboss: {"name": "Warning codes (raw)", "icon": "mdi:alert", "category": "diagnostic", "register": "IR 124"}
   WarningCode_BMS:
-    all: {"name": "Battery warning codes (raw)", "icon": "mdi:battery-alert-variant-outline", "category": "diagnostic", "register": "IR 100"}
+    inverters: {"name": "Battery warning codes (raw)", "icon": "mdi:battery-alert-variant-outline", "category": "diagnostic", "register": "IR 100"}
   WarningCode_human:
-    all: {"name": "Warning codes", "icon": "mdi:alert", "register": "IR 62"}
+    inverters: {"name": "Warning codes", "icon": "mdi:alert", "register": "IR 62"}
+    gridboss: {"name": "Warning codes", "icon": "mdi:alert", "register": "IR 124"}
 number:
   ACChgBatCurrent:
     12000xp: {"name": "AC charge current limit", "icon": "mdi:battery-charging-high", "category": "config", "class": "current", "unit": "A", "range": "0 to 250, step 1", "register": "HR 168"}
@@ -351,18 +492,26 @@ number:
     12000xp: {"name": "AC couple end SOC", "icon": "mdi:solar-power-variant", "category": "config", "unit": "%", "range": "0 to 100, step 1", "register": "HR 221"}
     6000xp: {"name": "AC couple end SOC", "icon": "mdi:solar-power-variant", "category": "config", "unit": "%", "range": "0 to 101, step 1", "register": "HR 221"}
     18kpv, xr60: {"name": "AC couple end SOC", "icon": "mdi:solar-power-variant", "category": "config", "unit": "%", "range": "1 to 100, step 1", "register": "HR 221"}
+  ACCoupleEndSOC_2:
+    gridboss: {"name": "AC couple end SOC", "icon": "mdi:swap-horizontal", "category": "config", "unit": "%", "range": "5 to 100, step 1", "register": "HR 243 & 0xFF00"}
   ACCoupleEndVolt:
     12000xp: {"name": "AC couple end voltage", "icon": "mdi:solar-power-variant", "category": "config", "class": "voltage", "unit": "V", "range": "42 to 59, step 0.1", "register": "HR 223"}
     6000xp: {"name": "AC couple end voltage", "icon": "mdi:solar-power-variant", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 59, step 0.1", "register": "HR 223"}
     18kpv: {"name": "AC couple end voltage", "icon": "mdi:solar-power-variant", "category": "config", "class": "voltage", "unit": "V", "range": "42 to 56, step 0.1", "register": "HR 223"}
     xr60: {"name": "AC couple end voltage", "icon": "mdi:solar-power-variant", "category": "config", "class": "voltage", "unit": "V", "range": "80 to 118, step 0.1", "register": "HR 223"}
+  ACCoupleEndVolt_2:
+    gridboss: {"name": "AC couple end voltage", "icon": "mdi:swap-horizontal", "category": "config", "class": "voltage", "unit": "V", "range": "48 to 59, step 0.1", "register": "HR 249"}
   ACCoupleStartSOC:
     12000xp, 18kpv, xr60: {"name": "AC couple start SOC", "icon": "mdi:solar-power-variant", "category": "config", "unit": "%", "range": "0 to 99, step 1", "register": "HR 220"}
     6000xp: {"name": "AC couple start SOC", "icon": "mdi:solar-power-variant", "category": "config", "unit": "%", "range": "0 to 101, step 1", "register": "HR 220"}
+  ACCoupleStartSOC_2:
+    gridboss: {"name": "AC couple start SOC", "icon": "mdi:swap-horizontal", "category": "config", "unit": "%", "range": "0 to 100, step 1", "register": "HR 243 & 0xFF"}
   ACCoupleStartVolt:
     12000xp, 6000xp: {"name": "AC couple start voltage", "icon": "mdi:solar-power-variant", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 59, step 0.1", "register": "HR 222"}
     18kpv: {"name": "AC couple start voltage", "icon": "mdi:solar-power-variant", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 52, step 0.1", "register": "HR 222"}
     xr60: {"name": "AC couple start voltage", "icon": "mdi:solar-power-variant", "category": "config", "class": "voltage", "unit": "V", "range": "75 to 113, step 0.1", "register": "HR 222"}
+  ACCoupleStartVolt_2:
+    gridboss: {"name": "AC couple start voltage", "icon": "mdi:swap-horizontal", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 52, step 0.1", "register": "HR 248"}
   ActivePowerPercentCMD:
     18kpv: {"name": "Inverter active power limit", "icon": "mdi:percent", "category": "config", "unit": "%", "range": "0 to 100, step 1", "register": "HR 60"}
   BatCapacityMirror:
@@ -428,21 +577,24 @@ number:
     18kpv: {"name": "Forced discharge end voltage", "icon": "mdi:battery-arrow-down", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 56, step 0.1", "register": "HR 202"}
     xr60: {"name": "Forced discharge end voltage", "icon": "mdi:battery-arrow-down", "category": "config", "class": "voltage", "unit": "V", "range": "75 to 115, step 0.1", "register": "HR 202"}
   GenChgEndSOC:
-    12000xp, 6000xp, xr60: {"name": "Generator charge end SOC", "icon": "mdi:engine", "category": "config", "unit": "%", "range": "20 to 100, step 1", "register": "HR 197"}
+    12000xp, 6000xp, xr60, gridboss: {"name": "Generator charge end SOC", "icon": "mdi:engine", "category": "config", "unit": "%", "range": "20 to 100, step 1", "register": "HR 197"}
     18kpv: {"name": "Generator charge end SOC", "icon": "mdi:engine", "category": "config", "unit": "%", "range": "1 to 100, step 1", "register": "HR 197"}
   GenChgEndVolt:
-    12000xp, 6000xp: {"name": "Generator charge end voltage", "icon": "mdi:engine", "category": "config", "class": "voltage", "unit": "V", "range": "48 to 59, step 0.1", "register": "HR 195"}
+    12000xp, 6000xp, gridboss: {"name": "Generator charge end voltage", "icon": "mdi:engine", "category": "config", "class": "voltage", "unit": "V", "range": "48 to 59, step 0.1", "register": "HR 195"}
     18kpv: {"name": "Generator charge end voltage", "icon": "mdi:engine", "category": "config", "class": "voltage", "unit": "V", "range": "42 to 59, step 0.1", "register": "HR 195"}
     xr60: {"name": "Generator charge end voltage", "icon": "mdi:engine", "category": "config", "class": "voltage", "unit": "V", "range": "80 to 118, step 0.1", "register": "HR 195"}
   GenChgStartSOC:
     12000xp, 6000xp: {"name": "Generator charge start SOC", "icon": "mdi:engine", "category": "config", "unit": "%", "range": "1 to 90, step 1", "register": "HR 196"}
     18kpv: {"name": "Generator charge start SOC", "icon": "mdi:engine", "category": "config", "unit": "%", "range": "0 to 99, step 1", "register": "HR 196"}
-    xr60: {"name": "Generator charge start SOC", "icon": "mdi:engine", "category": "config", "unit": "%", "range": "0 to 90, step 1", "register": "HR 196"}
+    xr60, gridboss: {"name": "Generator charge start SOC", "icon": "mdi:engine", "category": "config", "unit": "%", "range": "0 to 90, step 1", "register": "HR 196"}
   GenChgStartVolt:
     12000xp: {"name": "Generator charge start voltage", "icon": "mdi:engine", "category": "config", "class": "voltage", "unit": "V", "range": "38.4 to 57, step 0.1", "register": "HR 194"}
     6000xp: {"name": "Generator charge start voltage", "icon": "mdi:engine", "category": "config", "class": "voltage", "unit": "V", "range": "38.4 to 52, step 0.1", "register": "HR 194"}
     18kpv: {"name": "Generator charge start voltage", "icon": "mdi:engine", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 57, step 0.1", "register": "HR 194"}
     xr60: {"name": "Generator charge start voltage", "icon": "mdi:engine", "category": "config", "class": "voltage", "unit": "V", "range": "75 to 113, step 0.1", "register": "HR 194"}
+    gridboss: {"name": "Generator charge start voltage", "icon": "mdi:engine", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 52, step 0.1", "register": "HR 194"}
+  GenCoolDownTime:
+    gridboss: {"name": "Generator cool-down time", "icon": "mdi:timer-outline", "category": "config", "unit": "s", "range": "30 to 600, step 1", "register": "HR 227"}
   GenCoolTime:
     12000xp, 6000xp: {"name": "Generator cool-down time", "icon": "mdi:engine", "category": "config", "class": "duration", "unit": "min", "range": "0 to 25.5, step 0.1", "register": "HR 237"}
     18kpv, xr60: {"name": "Generator cool-down time", "icon": "mdi:engine", "category": "config", "class": "duration", "unit": "min", "range": "0.1 to 25.5, step 0.1", "register": "HR 237"}
@@ -451,6 +603,11 @@ number:
     6000xp: {"name": "Generator input power limit", "icon": "mdi:engine", "category": "config", "class": "power", "unit": "W", "range": "0 to 7369, step 1", "register": "HR 177"}
     18kpv: {"name": "Generator input power limit", "icon": "mdi:engine", "category": "config", "class": "power", "unit": "kW", "range": "0 to 21.6, step 0.1", "register": "HR 177"}
     xr60: {"name": "Generator input power limit", "icon": "mdi:engine", "category": "config", "class": "power", "unit": "kW", "range": "0 to 19, step 0.1", "register": "HR 177"}
+    gridboss: {"name": "Generator input power limit", "icon": "mdi:engine", "category": "config", "class": "power", "unit": "kW", "range": "0 to 25.5, step 0.1", "register": "HR 177"}
+  GenRemoteOffTime:
+    gridboss: {"name": "Generator remote start duration", "icon": "mdi:timer-outline", "category": "config", "unit": "min", "range": "5 to 20, step 1", "register": "HR 228"}
+  GenWarmUpTime:
+    gridboss: {"name": "Generator warm-up time", "icon": "mdi:timer-outline", "category": "config", "unit": "s", "range": "30 to 600, step 1", "register": "HR 226"}
   GridFreqConnHigh:
     18kpv: {"name": "Grid connect frequency high", "icon": "mdi:transmission-tower", "category": "config", "class": "frequency", "unit": "Hz", "range": "50.01 to 67, step 0.01", "register": "HR 28"}
   GridFreqConnLow:
@@ -517,7 +674,7 @@ number:
   MaxGenChgBatCurr:
     12000xp: {"name": "Generator charge current limit", "icon": "mdi:engine", "category": "config", "class": "current", "unit": "A", "range": "1 to 250, step 1", "register": "HR 198"}
     6000xp: {"name": "Generator charge current limit", "icon": "mdi:engine", "category": "config", "class": "current", "unit": "A", "range": "1 to 110, step 1", "register": "HR 198"}
-    18kpv: {"name": "Generator charge current limit", "icon": "mdi:engine", "category": "config", "class": "current", "unit": "A", "range": "0 to 250, step 1", "register": "HR 198"}
+    18kpv, gridboss: {"name": "Generator charge current limit", "icon": "mdi:engine", "category": "config", "class": "current", "unit": "A", "range": "0 to 250, step 1", "register": "HR 198"}
     xr60: {"name": "Generator charge current limit", "icon": "mdi:engine", "category": "config", "class": "current", "unit": "A", "range": "0 to 2240, step 1", "register": "HR 198"}
   MaxGridInputPower:
     12000xp: {"name": "Import from grid power limit", "icon": "mdi:transmission-tower-export", "category": "config", "class": "power", "unit": "kW", "range": "0 to 24, step 0.1", "register": "HR 176"}
@@ -557,25 +714,43 @@ number:
     12000xp, 6000xp: {"name": "Battery discharge recovery margin SOC", "icon": "mdi:battery-arrow-up-outline", "category": "config", "unit": "%", "range": "2 to 100, step 1", "register": "HR 253"}
   RecoveryThresholdVolt:
     12000xp, 6000xp: {"name": "Battery discharge recovery margin voltage", "icon": "mdi:battery-arrow-up-outline", "category": "config", "class": "voltage", "unit": "V", "range": "1 to 25, step 0.1", "register": "HR 254"}
+  SheddingEndSOC_1:
+    gridboss: {"name": "Smart load shedding end SOC", "icon": "mdi:power-socket", "category": "config", "unit": "%", "range": "0 to 95, step 1", "register": "HR 258 & 0xFF00"}
+  SheddingEndVolt_1:
+    gridboss: {"name": "Smart load shedding end voltage", "icon": "mdi:power-socket", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 57, step 0.1", "register": "HR 263"}
+  SheddingStartPVPower_1:
+    gridboss: {"name": "Smart load shedding start PV power", "icon": "mdi:solar-power", "category": "config", "class": "power", "unit": "kW", "range": "0 to 25.5, step 0.1", "register": "HR 254"}
+  SheddingStartSOC_1:
+    gridboss: {"name": "Smart load shedding start SOC", "icon": "mdi:power-socket", "category": "config", "unit": "%", "range": "5 to 100, step 1", "register": "HR 258 & 0xFF"}
+  SheddingStartVolt_1:
+    gridboss: {"name": "Smart load shedding start voltage", "icon": "mdi:power-socket", "category": "config", "class": "voltage", "unit": "V", "range": "42 to 59, step 0.1", "register": "HR 262"}
   SmartLoadEndSOC:
-    all: {"name": "Smart load end SOC", "icon": "mdi:power-socket", "category": "config", "unit": "%", "range": "0 to 95, step 1", "register": "HR 216"}
+    inverters: {"name": "Smart load end SOC", "icon": "mdi:power-socket", "category": "config", "unit": "%", "range": "0 to 95, step 1", "register": "HR 216"}
+  SmartLoadEndSOC_1:
+    gridboss: {"name": "Smart load end SOC", "icon": "mdi:power-socket", "category": "config", "unit": "%", "range": "0 to 95, step 1", "register": "HR 230 & 0xFF00"}
   SmartLoadEndVolt:
     12000xp, 6000xp, 18kpv: {"name": "Smart load end voltage", "icon": "mdi:power-socket", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 57, step 0.1", "register": "HR 214"}
     xr60: {"name": "Smart load end voltage", "icon": "mdi:power-socket", "category": "config", "class": "voltage", "unit": "V", "range": "75 to 113, step 0.1", "register": "HR 214"}
+  SmartLoadEndVolt_1:
+    gridboss: {"name": "Smart load end voltage", "icon": "mdi:power-socket", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 57, step 0.1", "register": "HR 235"}
   SmartLoadStartPVPower:
-    all: {"name": "Smart load start PV power", "icon": "mdi:power-socket", "category": "config", "class": "power", "unit": "kW", "range": "0 to 25.5, step 0.1", "register": "HR 217"}
+    inverters: {"name": "Smart load start PV power", "icon": "mdi:power-socket", "category": "config", "class": "power", "unit": "kW", "range": "0 to 25.5, step 0.1", "register": "HR 217"}
   SmartLoadStartSOC:
-    all: {"name": "Smart load start SOC", "icon": "mdi:power-socket", "category": "config", "unit": "%", "range": "5 to 100, step 1", "register": "HR 215"}
+    inverters: {"name": "Smart load start SOC", "icon": "mdi:power-socket", "category": "config", "unit": "%", "range": "5 to 100, step 1", "register": "HR 215"}
+  SmartLoadStartSOC_1:
+    gridboss: {"name": "Smart load start SOC", "icon": "mdi:power-socket", "category": "config", "unit": "%", "range": "5 to 100, step 1", "register": "HR 230 & 0xFF"}
   SmartLoadStartVolt:
     12000xp, 6000xp, 18kpv: {"name": "Smart load start voltage", "icon": "mdi:power-socket", "category": "config", "class": "voltage", "unit": "V", "range": "42 to 59, step 0.1", "register": "HR 213"}
     xr60: {"name": "Smart load start voltage", "icon": "mdi:power-socket", "category": "config", "class": "voltage", "unit": "V", "range": "80 to 118, step 0.1", "register": "HR 213"}
+  SmartLoadStartVolt_1:
+    gridboss: {"name": "Smart load start voltage", "icon": "mdi:power-socket", "category": "config", "class": "voltage", "unit": "V", "range": "42 to 59, step 0.1", "register": "HR 234"}
   SOCLowLimitForEPSDischg:
-    all: {"name": "Battery discharge off-grid end SOC", "icon": "mdi:battery-alert-variant-outline", "category": "config", "unit": "%", "range": "0 to 90, step 1", "register": "HR 125"}
+    inverters: {"name": "Battery discharge off-grid end SOC", "icon": "mdi:battery-alert-variant-outline", "category": "config", "unit": "%", "range": "0 to 90, step 1", "register": "HR 125"}
   StartPVVolt:
     18kpv: {"name": "PV start voltage", "icon": "mdi:solar-panel", "category": "config", "class": "voltage", "unit": "V", "range": "140 to 450, step 0.1", "register": "HR 22"}
     xr60: {"name": "PV start voltage", "icon": "mdi:solar-panel", "category": "config", "class": "voltage", "unit": "V", "range": "100 to 370, step 0.1", "register": "HR 22"}
   SystemChargeSOCLimit:
-    all: {"name": "System charge SOC limit", "icon": "mdi:battery-charging-high", "category": "config", "unit": "%", "range": "10 to 101, step 1", "register": "HR 227"}
+    inverters: {"name": "System charge SOC limit", "icon": "mdi:battery-charging-high", "category": "config", "unit": "%", "range": "10 to 101, step 1", "register": "HR 227"}
   SystemChargeVoltLimit:
     12000xp, 6000xp, 18kpv: {"name": "System charge voltage limit", "icon": "mdi:battery-charging-high", "category": "config", "class": "voltage", "unit": "V", "range": "40 to 59.5, step 0.1", "register": "HR 228"}
     xr60: {"name": "System charge voltage limit", "icon": "mdi:battery-charging-high", "category": "config", "class": "voltage", "unit": "V", "range": "75 to 118, step 0.1", "register": "HR 228"}
@@ -587,12 +762,14 @@ number:
 select:
   ACChgOperatingMode:
     18kpv: {"name": "AC charge based on", "icon": "mdi:battery-charging-high", "category": "config", "options": {"SOC": 0, "Voltage": 1}, "register": "HR 179"}
+    gridboss: {"name": "Generator and AC couple thresholds", "icon": "mdi:battery-charging-high", "category": "config", "options": {"SOC": 0, "Voltage": 1}, "register": "HR 179"}
   AFCIPollEn:
     18kpv: {"name": "Meter or CT", "icon": "mdi:meter-electric", "category": "config", "options": {"Meter": 0, "CT": 1}, "register": "HR 1"}
   BatteryType:
-    all: {"name": "Battery type", "icon": "mdi:battery-unknown", "category": "config", "options": {"No battery": 0, "Lead-acid": 1, "Lithium": 2}, "register": "HR 0"}
+    inverters: {"name": "Battery type", "icon": "mdi:battery-unknown", "category": "config", "options": {"No battery": 0, "Lead-acid": 1, "Lithium": 2}, "register": "HR 0"}
   DischgOperatingMode:
     18kpv: {"name": "Battery discharge control based on", "icon": "mdi:battery-arrow-down", "category": "config", "options": {"SOC": 0, "Voltage": 1}, "register": "HR 179"}
+    gridboss: {"name": "Smart load thresholds", "icon": "mdi:power-socket", "category": "config", "options": {"SOC": 0, "Voltage": 1}, "register": "HR 179"}
   EPSFreqSet:
     12000xp, 6000xp: {"name": "EPS nominal frequency", "icon": "mdi:power-plug-battery", "category": "config", "options": {"50 Hz": 50, "60 Hz": 60}, "register": "HR 91"}
     18kpv, xr60: {"name": "Grid nominal frequency", "icon": "mdi:sine-wave", "category": "config", "options": {"50 Hz": 50, "60 Hz": 60}, "register": "HR 91"}
@@ -601,7 +778,7 @@ select:
     6000xp: {"name": "EPS nominal voltage", "icon": "mdi:power-plug-battery", "category": "config", "options": {"200 V": 200, "208 V": 208, "220 V": 220, "230 V": 230, "240 V": 240, "220/127 V": 127}, "register": "HR 90"}
     18kpv, xr60: {"name": "EPS nominal voltage", "icon": "mdi:power-plug-battery", "category": "config", "options": {"202 V": 202, "208 V": 208, "220 V": 220, "230 V": 230, "240 V": 240}, "register": "HR 90"}
   FunctionEn1_CTSampleRatio:
-    all: {"name": "CT ratio", "icon": "mdi:current-ac", "category": "config", "options": {"1000:1": 0, "3000:1": 1, "2000:1": 2}, "register": "HR 110"}
+    inverters: {"name": "CT ratio", "icon": "mdi:current-ac", "category": "config", "options": {"1000:1": 0, "3000:1": 1, "2000:1": 2}, "register": "HR 110"}
   GridRegulation:
     18kpv: {"name": "Grid regulation profile", "icon": "mdi:transmission-tower", "category": "config", "options": {"UL 1741 & IEEE 1547": 0, "HECO (Hawaii)": 1, "California Rule 21": 2, "South Africa": 3, "General": 4, "LUMA (Puerto Rico)": 5, "KIUC (Kauai)": 6, "VDE 0126": 7, "AS 4777 (Australia)": 8, "New Zealand": 9, "CGC (China)": 10, "G99 (UK)": 11, "G98 (UK)": 12, "VDE-AR-N 4105 (Germany)": 13, "CEI 0-21 (Italy)": 14, "EN 50438": 15, "EN 50438 (Finland)": 16, "Japan": 17, "PEA (Thailand)": 18, "MEA (Thailand)": 19, "EN 50438 (Ireland)": 20, "Czech Republic": 21, "Barbados": 22, "CEI 0-21 Areti (Italy)": 23, "EN 50549": 24, "Denmark": 25, "Regulation 1": 26, "Regulation 2": 27, "Regulation 3": 28, "Regulation 4": 29, "Regulation 5": 30, "Regulation 6": 31}, "register": "HR 203"}
   GridType:
@@ -623,6 +800,8 @@ select:
     12000xp, 6000xp: {"name": "Parallel system type", "icon": "mdi:account-supervisor", "category": "config", "options": {"Not parallel": 0, "Single phase": 1, "Three phase": 3}, "register": "HR 112"}
     18kpv: {"name": "Parallel system type", "icon": "mdi:account-supervisor", "category": "config", "options": {"2 x 208 master": 0, "Single phase master": 1, "Slave": 2, "Three phase master": 3}, "register": "HR 112"}
     xr60: {"name": "Parallel system type", "icon": "mdi:account-supervisor", "category": "config", "options": {"Single phase master": 1, "Slave": 2, "Three phase master": 3, "2 x 208 master": 4}, "register": "HR 112"}
+  SmartLoadBasis_1:
+    gridboss: {"name": "Smart load based on", "icon": "mdi:power-socket", "category": "config"}
   stSysEnable_ACChargeType:
     12000xp, 6000xp: {"name": "AC charge based on", "icon": "mdi:battery-charging-high", "category": "config", "options": {"Disable": 0, "Time": 1, "Voltage": 2, "SOC": 3, "Voltage and time": 4, "SOC and time": 5}, "register": "HR 120"}
     xr60: {"name": "AC charge based on", "icon": "mdi:battery-charging-high", "category": "config", "options": {"Time": 0, "SOC or voltage": 1, "Time and SOC or voltage": 2}, "register": "HR 120"}
@@ -632,7 +811,9 @@ select:
     12000xp, 6000xp: {"name": "Generator charge based on", "icon": "mdi:engine", "category": "config", "options": {"Voltage": 0, "SOC": 1}, "register": "HR 120"}
 switch:
   ACCoupleEn:
-    all: {"name": "AC couple", "icon": "mdi:solar-power-variant", "category": "config", "register": "HR 179 & 0x800"}
+    inverters: {"name": "AC couple", "icon": "mdi:solar-power-variant", "category": "config", "register": "HR 179 & 0x800"}
+  ACCoupleEnable_2:
+    gridboss: {"name": "AC couple", "icon": "mdi:swap-horizontal", "category": "config", "register": "HR 229 & 0x200"}
   ACCTDirection:
     18kpv, xr60: {"name": "CT direction reversed", "icon": "mdi:current-ac", "category": "config", "register": "HR 179 & 0x1"}
   Fan1Slope:
@@ -656,7 +837,7 @@ switch:
   FuncEn_ISOEn:
     12000xp, 6000xp: {"name": "PV isolation protection", "icon": "mdi:shield-check-outline", "category": "config", "register": "HR 21 & 0x1000"}
   FuncEn_SetToStandby:
-    all: {"name": "Standby", "icon": "mdi:power-standby", "category": "config", "register": "HR 21 & 0x200"}
+    inverters: {"name": "Standby", "icon": "mdi:power-standby", "category": "config", "register": "HR 21 & 0x200"}
   FuncEn_SWSeamlesslyEn:
     18kpv, xr60: {"name": "EPS seamless switchover", "icon": "mdi:swap-horizontal", "category": "config", "register": "HR 21 & 0x100"}
   FunctionEn1_b14:
@@ -676,9 +857,13 @@ switch:
   FunctionEn1_ubPVGridOffEn:
     12000xp, 6000xp, 18kpv: {"name": "PV off-grid without battery", "icon": "mdi:battery-off-outline", "category": "config", "register": "HR 110 & 0x1"}
   GenBoostEn:
-    all: {"name": "Generator boost", "icon": "mdi:engine", "category": "config", "register": "HR 179 & 0x100"}
+    inverters: {"name": "Generator boost", "icon": "mdi:engine", "category": "config", "register": "HR 179 & 0x100"}
+  GenRemoteStart:
+    gridboss: {"name": "Generator remote start", "icon": "mdi:engine", "category": "config", "register": "HR 225"}
+  GenSOCVoltEnable:
+    gridboss: {"name": "Generator start by SOC or voltage", "icon": "mdi:engine", "category": "config", "register": "HR 224 & 0x1"}
   GridAlwaysOn:
-    all: {"name": "Smart load always on with grid", "icon": "mdi:transmission-tower", "category": "config", "register": "HR 179 & 0x8000"}
+    inverters: {"name": "Smart load always on with grid", "icon": "mdi:transmission-tower", "category": "config", "register": "HR 179 & 0x8000"}
   GridCTConnection:
     12000xp, 6000xp: {"name": "CT connected", "icon": "mdi:current-ac", "category": "config", "register": "HR 226 & 0x4"}
   GridPeakShavingEn:
@@ -686,30 +871,48 @@ switch:
   NPEConnectInner:
     12000xp, 6000xp: {"name": "Neutral-ground bond", "icon": "mdi:electric-switch-closed", "category": "config", "register": "HR 226 & 0x10"}
   PVArcEn:
-    all: {"name": "PV arc-fault protection", "icon": "mdi:flash-alert", "category": "config", "register": "HR 179 & 0x1000"}
+    inverters: {"name": "PV arc-fault protection", "icon": "mdi:flash-alert", "category": "config", "register": "HR 179 & 0x1000"}
   RSDDisable:
     12000xp, xr60: {"name": "RSD enable", "icon": "mdi:fire-alert", "category": "config", "register": "HR 179 & 0x4000"}
     6000xp: {"name": "RSD function", "icon": "mdi:fire-alert", "category": "config", "register": "HR 179 & 0x4000"}
     18kpv: {"name": "RSD disable", "icon": "mdi:fire-alert", "category": "config", "register": "HR 179 & 0x4000"}
   RunWithoutGrid:
     18kpv: {"name": "Run without grid", "icon": "mdi:transmission-tower-off", "category": "config", "register": "HR 226 & 0x8"}
+  SheddingEnable_1:
+    gridboss: {"name": "Smart load shedding", "icon": "mdi:power-socket", "category": "config", "register": "HR 229 & 0x1000"}
   SmartLoadEn:
-    all: {"name": "Smart load", "icon": "mdi:power-socket", "category": "config", "register": "HR 179 & 0x2000"}
+    inverters: {"name": "Smart load", "icon": "mdi:power-socket", "category": "config", "register": "HR 179 & 0x2000"}
+  SmartLoadEnable_1:
+    gridboss: {"name": "Smart load", "icon": "mdi:power-socket", "category": "config", "register": "HR 229 & 0x1"}
+  SmartLoadGridAlwaysOn_1:
+    gridboss: {"name": "Smart load always on with grid", "icon": "mdi:power-socket", "category": "config", "register": "HR 229 & 0x10"}
   stSysEnable_ACChargeType:
     18kpv: {"name": "AC charge wait for start threshold", "icon": "mdi:battery-charging-high", "category": "config", "register": "HR 120 & 0xE"}
 datetime:
   ACChgEnd:
-    all: {"name": "AC charge P1 end", "icon": "mdi:clock-outline", "category": "config"}
+    inverters: {"name": "AC charge P1 end", "icon": "mdi:clock-outline", "category": "config"}
   ACChgEnd1:
-    all: {"name": "AC charge P2 end", "icon": "mdi:clock-outline", "category": "config"}
+    inverters: {"name": "AC charge P2 end", "icon": "mdi:clock-outline", "category": "config"}
   ACChgEnd2:
-    all: {"name": "AC charge P3 end", "icon": "mdi:clock-outline", "category": "config"}
+    inverters: {"name": "AC charge P3 end", "icon": "mdi:clock-outline", "category": "config"}
   ACChgStart:
-    all: {"name": "AC charge P1 start", "icon": "mdi:clock-outline", "category": "config"}
+    inverters: {"name": "AC charge P1 start", "icon": "mdi:clock-outline", "category": "config"}
   ACChgStart1:
-    all: {"name": "AC charge P2 start", "icon": "mdi:clock-outline", "category": "config"}
+    inverters: {"name": "AC charge P2 start", "icon": "mdi:clock-outline", "category": "config"}
   ACChgStart2:
-    all: {"name": "AC charge P3 start", "icon": "mdi:clock-outline", "category": "config"}
+    inverters: {"name": "AC charge P3 start", "icon": "mdi:clock-outline", "category": "config"}
+  ACCoupleT1End_2:
+    gridboss: {"name": "AC couple P1 end", "icon": "mdi:clock-outline", "category": "config"}
+  ACCoupleT1Start_2:
+    gridboss: {"name": "AC couple P1 start", "icon": "mdi:clock-outline", "category": "config"}
+  ACCoupleT2End_2:
+    gridboss: {"name": "AC couple P2 end", "icon": "mdi:clock-outline", "category": "config"}
+  ACCoupleT2Start_2:
+    gridboss: {"name": "AC couple P2 start", "icon": "mdi:clock-outline", "category": "config"}
+  ACCoupleT3End_2:
+    gridboss: {"name": "AC couple P3 end", "icon": "mdi:clock-outline", "category": "config"}
+  ACCoupleT3Start_2:
+    gridboss: {"name": "AC couple P3 start", "icon": "mdi:clock-outline", "category": "config"}
   ACFirstEnd:
     12000xp, 6000xp: {"name": "AC first P1 end", "icon": "mdi:clock-outline", "category": "config"}
   ACFirstEnd1:
@@ -754,12 +957,24 @@ datetime:
     18kpv, xr60: {"name": "Peak-shaving P2 end", "icon": "mdi:clock-outline", "category": "config"}
   PeakShavingT2Start:
     18kpv, xr60: {"name": "Peak-shaving P2 start", "icon": "mdi:clock-outline", "category": "config"}
+  SmartLoadT1End_1:
+    gridboss: {"name": "Smart load P1 end", "icon": "mdi:clock-outline", "category": "config"}
+  SmartLoadT1Start_1:
+    gridboss: {"name": "Smart load P1 start", "icon": "mdi:clock-outline", "category": "config"}
+  SmartLoadT2End_1:
+    gridboss: {"name": "Smart load P2 end", "icon": "mdi:clock-outline", "category": "config"}
+  SmartLoadT2Start_1:
+    gridboss: {"name": "Smart load P2 start", "icon": "mdi:clock-outline", "category": "config"}
+  SmartLoadT3End_1:
+    gridboss: {"name": "Smart load P3 end", "icon": "mdi:clock-outline", "category": "config"}
+  SmartLoadT3Start_1:
+    gridboss: {"name": "Smart load P3 start", "icon": "mdi:clock-outline", "category": "config"}
 button:
   AFCIAlarmClr:
-    all: {"name": "Clear PV arc fault", "icon": "mdi:flash-alert", "category": "config"}
+    inverters: {"name": "Clear PV arc fault", "icon": "mdi:flash-alert", "category": "config"}
   force_sync_time:
     all: {"name": "Force sync time", "icon": "mdi:clock-check-outline", "category": "config"}
   ResetSetting_AlltoDefault:
-    all: {"name": "Reset all settings to default", "icon": "mdi:backup-restore", "category": "config"}
+    inverters: {"name": "Reset all settings to default", "icon": "mdi:backup-restore", "category": "config"}
   ResetSetting_InvReboot:
-    all: {"name": "Restart inverter", "icon": "mdi:restart", "category": "config", "class": "restart"}
+    inverters: {"name": "Restart inverter", "icon": "mdi:restart", "category": "config", "class": "restart"}

@@ -54,6 +54,7 @@ CONF_BITMASK = "bitmask"
 CONF_COLORS = "colors"
 CONF_MODBUS_CONTROLLER_ID = "modbus_controller_id"
 CONF_NAMES = "names"
+CONF_OVERVIEW = "overview"
 CONF_READ_ONLY = "read_only"
 CONF_SCRIPT = "script"
 CONF_SECTIONS = "sections"
@@ -116,9 +117,21 @@ SERIES = (
 
 
 def _drop_empty(config):
-    """Treat an optional sensor set to "" as left out: a package can't leave out a key by model."""
+    """Treat an optional sensor set to "" as left out: a package can't leave out a key by model.
+    Without the overview, leave out everything it shows: the model may not have those sensors."""
     if isinstance(config, dict):
+        if not cv.boolean(config.get(CONF_OVERVIEW, True)):
+            shown = (*REQUIRED_SENSORS, *OPTIONAL_SENSORS, *BINARY_SENSORS)
+            return {k: v for k, v in config.items() if k not in shown}
         return {k: v for k, v in config.items() if k not in OPTIONAL_SENSORS or v != ""}
+    return config
+
+
+def _check_overview(config):
+    if config[CONF_OVERVIEW]:
+        for key in (*REQUIRED_SENSORS, *BINARY_SENSORS):
+            if key not in config:
+                raise cv.Invalid(f"The overview needs {key}.  Without it, set overview: false.")
     return config
 
 
@@ -127,9 +140,9 @@ CONFIG_SCHEMA = cv.All(_drop_empty, cv.Schema(
         cv.GenerateID(): cv.declare_id(LxpWebUi),
         cv.GenerateID(CONF_WEB_SERVER_BASE_ID): cv.use_id(web_server_base.WebServerBase),
         cv.Required(CONF_MODBUS_CONTROLLER_ID): cv.use_id(modbus_controller.ModbusController),
-        **{cv.Required(key): cv.use_id(sensor.Sensor) for key in REQUIRED_SENSORS},
-        **{cv.Optional(key): cv.use_id(sensor.Sensor) for key in OPTIONAL_SENSORS},
-        **{cv.Required(key): cv.use_id(binary_sensor.BinarySensor) for key in BINARY_SENSORS},
+        cv.Optional(CONF_OVERVIEW, default=True): cv.boolean,
+        **{cv.Optional(key): cv.use_id(sensor.Sensor) for key in REQUIRED_SENSORS + OPTIONAL_SENSORS},
+        **{cv.Optional(key): cv.use_id(binary_sensor.BinarySensor) for key in BINARY_SENSORS},
         cv.Required(CONF_COLORS): cv.file_,
         cv.Required(CONF_SCRIPT): cv.file_,
         # Anything but false is read-only, as in the write_holding script.
@@ -150,7 +163,7 @@ CONFIG_SCHEMA = cv.All(_drop_empty, cv.Schema(
             )
         ),
     }
-).extend(cv.polling_component_schema("30s")))
+).extend(cv.polling_component_schema("30s")), _check_overview)
 
 
 def _check_password(config):
@@ -249,7 +262,8 @@ def _registers_of(entity, by_id, seen=()) -> set[tuple[str, int, str]]:
 
 
 def _registers() -> str:
-    """A script line with the registers behind each entity, by name."""
+    """A script line with the registers behind each entity, by name; "[device] name" on a sub-device."""
+    devices = {str(d[CONF_ID]): d[CONF_NAME] for d in CORE.config["esphome"].get("devices", [])}
     by_id = {
         str(entity[CONF_ID]): entity
         for domain in ENTITY_DOMAINS
@@ -258,7 +272,9 @@ def _registers() -> str:
     registers = {}
     for entity in _published_entities():
         if found := sorted(_registers_of(entity, by_id)):
-            registers[entity[CONF_NAME]] = ", ".join(f"{k} {n}{rest}" for k, n, rest in found)
+            device = devices.get(str(entity.get("device_id")))
+            name = f"[{device}] {entity[CONF_NAME]}" if device else entity[CONF_NAME]
+            registers[name] = ", ".join(f"{k} {n}{rest}" for k, n, rest in found)
     return f"window.LXP_REGISTERS={json.dumps(registers, separators=(',', ':'))};\n"
 
 
@@ -276,9 +292,10 @@ async def _assign_topics(topics) -> str:
     titles, unsorted = {}, []
     for entity in _published_entities():
         name = entity[CONF_NAME]
-        # The battery packs are sub-devices, with names that only make sense together.
+        # The battery packs and smart ports are sub-devices, with names that only make sense together.
         device = str(entity.get("device_id") or "")
-        found = next((p for p in patterns if p[0].fullmatch(f"[pack] {name}" if device else name)), None)
+        kind = "pack" if device.startswith("battery_pack_") else "port"
+        found = next((p for p in patterns if p[0].fullmatch(f"[{kind}] {name}" if device else name)), None)
         if not found:
             unsorted.append(name)
             continue
@@ -316,7 +333,8 @@ async def to_code(config):
         if key in config:
             cg.add(var.add_value(key, await cg.get_variable(config[key])))
     for key in BINARY_SENSORS:
-        cg.add(var.add_flag(key, await cg.get_variable(config[key])))
+        if key in config:
+            cg.add(var.add_flag(key, await cg.get_variable(config[key])))
     for index, terms in enumerate(SERIES):
         for key, sign in terms.items():
             if key in config:
@@ -326,7 +344,9 @@ async def to_code(config):
 
     read_only = f"window.LXP_READ_ONLY={json.dumps(config[CONF_READ_ONLY])};\n"
 
-    script = _icon_preload() + _registers() + sections + read_only + _v3_app()
+    overview = f"window.LXP_OVERVIEW={json.dumps(config[CONF_OVERVIEW])};\n"
+
+    script = _icon_preload() + _registers() + sections + read_only + overview + _v3_app()
     _add_gzipped("LXP_WEBUI_APP", script)
     colors = CORE.relative_config_path(config[CONF_COLORS])
     _add_gzipped("LXP_WEBUI_COLORS", colors.read_text("utf-8"))

@@ -320,6 +320,8 @@ chart.addEventListener("keydown", event => {
 const ALL = "All";
 const tabs = html("nav", { class: "tabs", "aria-label": "Views" });
 const topics = html("nav", { class: "topics", "aria-label": "Topics" });
+// A device that isn't an inverter is built without the overview, and opens at its first topic.
+const HAS_OVERVIEW = () => globalThis.LXP_OVERVIEW !== false;
 const chosen = () => decodeURIComponent(location.hash.slice(1));
 let lastTopic = null; // where Advanced opens again
 const entityOf = new WeakMap(); // by row
@@ -356,7 +358,7 @@ function drawTabs(app) {
   const list = main.querySelector("esp-entity-table");
   const headers = [...list.shadowRoot.querySelectorAll(".tab-header")];
   const names = headers.map(header => header.textContent.trim());
-  const topic = chosen();
+  const topic = chosen() || (HAS_OVERVIEW() ? "" : names[0] ?? ALL);
   // An unknown topic, such as an old bookmark, shows everything.
   const current = topic && (names.includes(topic) || !names.length ? topic : ALL);
   if (current) lastTopic = current;
@@ -364,6 +366,7 @@ function drawTabs(app) {
   main.hidden = topics.hidden = !current;
   drawBasis(list, current);
   readOnly.hidden = !current || !globalThis.LXP_READ_ONLY;
+  tabs.hidden = !HAS_OVERVIEW();
   tabs.replaceChildren(
     link("Overview", "", !current), link("Advanced", lastTopic ?? names[0] ?? ALL, Boolean(current)));
   topics.replaceChildren(...[...names, ALL].map(name => link(name, name, name === current)));
@@ -390,7 +393,7 @@ function drawTabs(app) {
         for (const node of label.childNodes) if (node.data === `[${entity.device}] `) node.data = "";
       }
       // Shown by webui.css.  Attributes, because the list redraws its own content.
-      const registers = entity.device ? null : globalThis.LXP_REGISTERS?.[entity.name];
+      const registers = globalThis.LXP_REGISTERS?.[name];
       if (registers) label.dataset.registers = registers;
       label.title = [name, registers].filter(Boolean).join(": ");
       // A heading where a new section starts.
@@ -428,6 +431,9 @@ function current(entity) {
   const time = sent.get(entity);
   return time && time.before === entity.value ? time.value : entity.value;
 }
+
+// On a sub-device, such as a smart port, the name alone doesn't say which one.
+const fullName = entity => entity.device ? `${entity.device}: ${entity.name}` : entity.name;
 
 function describe(entity, value) {
   if (unknown(value)) return "unknown";
@@ -472,7 +478,7 @@ function startConfirming(list) {
     const [, key, value] = action.match(/^set\?(\w+)=(.*)$/s) ?? [];
     const to = key ? decodeURIComponent(value) : { turn_on: "ON", turn_off: "OFF" }[action];
     if (to === undefined) {
-      if (await ask(`${entity.name}: are you sure?`, "Yes")) send.call(list, entity, action);
+      if (await ask(`${fullName(entity)}: are you sure?`, "Yes")) send.call(list, entity, action);
       return;
     }
     const from = current(entity);
@@ -480,7 +486,7 @@ function startConfirming(list) {
       : describe(entity, to) === describe(entity, from);
     if (to === "" || same) return restore(field, entity);
     const question =
-      `${entity.name}: change from ${describe(entity, from)} to ${describe(entity, to)}?`;
+      `${fullName(entity)}: change from ${describe(entity, from)} to ${describe(entity, to)}?`;
     if (!await ask(question, "Change")) return restore(field, entity);
     if (entity.domain === "time") sent.set(entity, { before: entity.value, value: to });
     send.call(list, entity, action);
@@ -563,9 +569,11 @@ const list = app.shadowRoot.querySelector("esp-entity-table");
 await list.updateComplete;
 startConfirming(list);
 startTabs(app);
-new ResizeObserver(() => { if (chart.clientWidth) drawChart(); }).observe(panel);
-await refreshLive();
-await refreshHistory();
-every(15e3, refreshLive);
-every(60e3, refreshHistory);
+if (HAS_OVERVIEW()) {
+  new ResizeObserver(() => { if (chart.clientWidth) drawChart(); }).observe(panel);
+  await refreshLive();
+  await refreshHistory();
+  every(15e3, refreshLive);
+  every(60e3, refreshHistory);
+}
 every(5e3, () => drawBasis(list, chosen()));

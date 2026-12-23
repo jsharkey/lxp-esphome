@@ -27,8 +27,8 @@ once that is settled.
 
 ## Before another model
 
-- **`webui.yaml`** expects an inverter: its overview needs the battery and PV sensors, so a device
-  with neither has to set `web_interface: false` for now.
+- **The GridBOSS has no overview** in the web interface (`webui_overview: false`): that page is made for an
+  inverter.  It could have one of its own: grid, backup, non-backup, generator and the four ports.
 - **`core.yaml`** builds with every group left out.  Keep it so.
 
 ## In lxp-firmware
