@@ -1,0 +1,119 @@
+# Running inverters in parallel, for every inverter: this unit's phase and role and how many there are
+# (IR 113), folded in by core.yaml; ids are shared across the files.
+#
+# What differs between models comes from substitutions, set in the model YAML and named <id>_<key>.
+# <id>_internal: false publishes an entity that not every model publishes; the default below hides it
+# (MAPPING.md rules 3 and 18).
+# <id>_category is the entity's category, which has no default: '' is none.
+#
+# The settings (HR 112-113) are in each model's own _only.yaml, as they differ too much.
+
+substitutions:
+  MasterOrSlave_internal: true
+  MasterOrSlave_human_internal: true
+
+text_sensor:
+  - platform: template
+    # what: The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T).
+    #       Despite the name it isn't single-vs-three-phase.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#6000xp
+    # note: 12000XP: Codes 1/2/3 as the HMI writes them (U/V/W); any other value shows as raw hex
+    # note: 6000XP: Codes 1/2/3 as U/V/W, the words the other models use (the 6000XP LCD and manual
+    #       write P1/P2/P3, p.27 and setting 21); any other value shows as raw hex
+    # note: 18kPV: 1/2/3 as the LCD and the 18kPV manual write them (U/V/W); any other value shows
+    #       as raw hex
+    id: SingleOrThreePhase_human
+    name: "Parallel phase"
+    icon: mdi:sine-wave
+    entity_category: ${SingleOrThreePhase_human_category}
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      if (std::isnan(id(SingleOrThreePhase).state)) return {};
+      switch ((int) id(SingleOrThreePhase).state) {
+        case 1: return {"U"};
+        case 2: return {"V"};
+        case 3: return {"W"};
+      }
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%02X", (unsigned) id(SingleOrThreePhase).state);
+      return {std::string(buf)};
+  - platform: template
+    # what: Parallel role status. 18kPV: 1 master / 2 slave from the configured role. 12000XP and
+    #       6000XP: a master reports its HR 112 system type (0, 1 or 3) and any other role reports
+    #       2, so decode 2 as "not master". What a standalone unit's peer sends is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#18kpv
+    # note: 1 = master (P), 2 = slave (S), as the LCD home page writes them; any other value shows
+    #       as raw hex
+    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which use the codes another
+    #       way
+    id: MasterOrSlave_human
+    name: "Parallel role"
+    internal: ${MasterOrSlave_human_internal}
+    icon: mdi:account-supervisor
+    update_interval: ${telemetry_interval}
+    lambda: |-
+      if (std::isnan(id(MasterOrSlave).state)) return {};
+      switch ((int) id(MasterOrSlave).state) {
+        case 1: return {"Master"};
+        case 2: return {"Slave"};
+      }
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%02X", (unsigned) id(MasterOrSlave).state);
+      return {std::string(buf)};
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T).
+    #       Despite the name it isn't single-vs-three-phase.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#6000xp
+    # note: 18kPV: SingleOrThreePhase_human shows it as the LCD does (U / V / W)
+    id: SingleOrThreePhase
+    name: 'Parallel phase (raw)'
+    icon: mdi:sine-wave
+    entity_category: diagnostic
+    register_type: read
+    address: 113
+    bitmask: 0x000C
+    value_type: U_WORD
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Number of inverters in the parallel system, a plain count in the high byte (bits 8-15).
+    #       The 18kPV manual allows 1-10 units, the 6000XP up to 16.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#6000xp
+    id: ParallelNum
+    name: 'Parallel inverter count'
+    icon: mdi:counter
+    entity_category: ${ParallelNum_category}
+    register_type: read
+    address: 113
+    bitmask: 0xFF00
+    value_type: U_WORD
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Parallel role status. 18kPV: 1 master / 2 slave from the configured role. 12000XP and
+    #       6000XP: a master reports its HR 112 system type (0, 1 or 3) and any other role reports
+    #       2, so decode 2 as "not master". What a standalone unit's peer sends is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#18kpv
+    # note: MasterOrSlave_human shows it as the LCD does (P / S)
+    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which use the codes another
+    #       way
+    id: MasterOrSlave
+    name: "Parallel role (raw)"
+    internal: ${MasterOrSlave_internal}
+    icon: mdi:account-supervisor
+    entity_category: diagnostic
+    register_type: read
+    address: 113
+    bitmask: 0x0003
+    value_type: U_WORD
+    accuracy_decimals: 0

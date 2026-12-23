@@ -1,15 +1,21 @@
-# The EPS (backup output) entities that are the same on every model (IR 20, IR 23-25, IR 35,
-# IR 54-55, IR 127-138, HR 110 bit 0), folded in by core.yaml; ids are shared across the
-# files.  Nothing here varies by model, so it takes no substitutions.
+# The EPS (backup output): its readings (IR 20, IR 23-25, IR 35, IR 54-55, IR 127-138) and settings (HR 21
+# bits 0 and 8, HR 90-91, HR 110 bit 0, HR 226 bit 4), for every inverter, folded in by core.yaml; ids
+# are shared across the files.
+#
+# What differs between models comes from substitutions, set in the model YAML and named <id>_<key>.
+# <id>_internal: false publishes an entity that not every model publishes; the default below hides it
+# (MAPPING.md rules 3 and 18).
+# EPSVoltageSet_options and EPSFreqSet_name and _icon have no default, so that a model has to give its own.
+#
+# HR 91 EPSFreqSet is also the rated grid frequency on the 18kPV, and has that name there.
 #
 # All the telemetry is diagnostic on every model by owner decision, though each home page
 # shows some of it (MAPPING.md rule 11).  Not a mistake.
-#
-# These EPS settings are in each model's own _hr.yaml on purpose (MAPPING.md rule 4a):
-# - HR 90 EPSVoltageSet: the option list differs by model.
-# - HR 91 EPSFreqSet: on the 18kPV it is also the rated grid frequency.
-# - HR 21 bits 0 and 8 (FuncEn_EPSEn, FuncEn_SWSeamlesslyEn): 18kPV only.  The 12000XP and
-#   6000XP store and serve both bits, but nothing in their firmware was found to use them.
+
+substitutions:
+  FuncEn_EPSEn_internal: true
+  FuncEn_SWSeamlesslyEn_internal: true
+  NPEConnectInner_internal: true
 
 sensor:
   - platform: modbus_controller
@@ -370,6 +376,58 @@ sensor:
     accuracy_decimals: 1
     filters: [{multiply: 0.1}]
 
+select:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Off-grid (EPS) output voltage, in whole volts, from a fixed option list that differs by
+    #       model. 12000XP: 208, 220, 230, 240, 200, 127 (127 is the L-N value of the three-phase
+    #       127/220 V option; default 220 at cold boot); 6000XP: the same six (default 240 on a US
+    #       profile; 127 isn't in its manual); 18kPV: 202, 208, 220, 230, 240 (default 230). Other
+    #       values, including the Modbus PDF's 277, are refused.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    # note: Other ESPHome projects may have labeled this hold_eps_voltage_set
+    # note: 6000XP: The six values the factory accepts and the LCD's setting 04 shows; 127 V isn't
+    #       in the manual
+    # note: 18kPV: The factory refuses any other value. Writing Grid nominal voltage 240/120 V (HR
+    #       205 = 0) also sets this to 240
+    id: EPSVoltageSet
+    name: 'EPS nominal voltage'
+    icon: mdi:power-plug-battery
+    entity_category: config
+    address: 90
+    value_type: U_WORD
+    optionsmap: ${EPSVoltageSet_options}
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Off-grid output frequency, 50 or 60 Hz; other values are refused. On the 18kPV the same
+    #       register is the LCD's rated `Grid Freq`, and writing 60 also reloads the 60 Hz
+    #       grid-protection table (HR 25-62) and HR 21. Default 50 at cold boot on the 12000XP and
+    #       6000XP (60 on a 6000XP US profile).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    # note: Other ESPHome projects may have labeled this hold_eps_frequency_set
+    # note: 18kPV: Writing 60 also reloads the 60 Hz grid-protection defaults
+    id: EPSFreqSet
+    name: ${EPSFreqSet_name}
+    icon: ${EPSFreqSet_icon}
+    entity_category: config
+    address: 91
+    value_type: U_WORD
+    optionsmap:
+      '50 Hz': 50
+      '60 Hz': 60
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), value);
+      item->publish_state(x);
+      return {};
+
 switch:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
@@ -394,5 +452,81 @@ switch:
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0001) | ((((uint16_t) (x ? 1 : 0)) << 0) & 0x0001);
       id(write_holding).execute(item->write_address(), word);
       id(hr110_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Off-grid (backup) output enable: on the 18kPV it is the LCD's `Offgrid output` and
+    #       lights the UPS icon. The 12000XP and 6000XP store and serve it, but no 12000XP reader
+    #       was found (factory default set).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    # note: Other ESPHome projects may have labeled this power_backup_enable or flag_eps_enable
+    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which store it, but nothing
+    #       in their firmware was found to use it
+    id: FuncEn_EPSEn
+    name: 'EPS output'
+    internal: ${FuncEn_EPSEn_internal}
+    icon: mdi:power-plug-battery
+    entity_category: config
+    register_type: holding
+    address: 21
+    bitmask: 0x0001
+    write_lambda: |-
+      // HR 21 packs other settings: read-modify-write via hr021_internal.
+      if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0001) | ((((uint16_t) (x ? 1 : 0)) << 0) & 0x0001);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr021_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Seamless switch to backup output on an outage: the 18kPV LCD's `Seamless switch`. No
+    #       12000XP reader (factory default set).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    # note: Other ESPHome projects may have labeled this seamless_eps_switching
+    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which store it, but nothing
+    #       in their firmware was found to use it
+    id: FuncEn_SWSeamlesslyEn
+    name: 'EPS seamless switchover'
+    internal: ${FuncEn_SWSeamlesslyEn_internal}
+    icon: mdi:swap-horizontal
+    entity_category: config
+    register_type: holding
+    address: 21
+    bitmask: 0x0100
+    write_lambda: |-
+      // HR 21 packs other settings: read-modify-write via hr021_internal.
+      if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0100) | ((((uint16_t) (x ? 1 : 0)) << 8) & 0x0100);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr021_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Turns the inverter's internal neutral-to-ground bond on or off (a fixed bond, per the
+    #       manuals; the relay action is not traced). 6000XP factory restore leaves it clear (off),
+    #       which agrees with Lux p.35 and not with the 6000XP manual v1.7.3's "Enable" default. No
+    #       18kPV screen.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#6000xp
+    # note: Other ESPHome projects may have labeled this FunctionEn3_NPeRlyEn
+    # note: HR 226 bit 15 is a runtime quick-charge flag; this write preserves it as last read.
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which has no screen for it
+    id: NPEConnectInner
+    name: 'Neutral-ground bond'
+    internal: ${NPEConnectInner_internal}
+    icon: mdi:electric-switch-closed
+    entity_category: config
+    register_type: holding
+    address: 226
+    bitmask: 0x0010
+    write_lambda: |-
+      // HR 226 packs other settings: read-modify-write via hr226_internal.
+      if (std::isnan(id(hr226_internal).state)) { ESP_LOGW("lxp", "HR 226 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr226_internal).state & ~0x0010) | ((((uint16_t) (x ? 1 : 0)) << 4) & 0x0010);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr226_internal).publish_state(word);
       item->publish_state(x);
       return {};

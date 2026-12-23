@@ -16,7 +16,7 @@
 # registers may be read, but only by internal entities, which Home Assistant never sees
 # (rule 18): the hrNNN_internal copies that published entities need for read-modify-write,
 # and the entities in a shared file that only other models publish.
-# The per-pack battery sub-devices in ../common/battery.yaml are the exception, by
+# The per-pack battery sub-devices in ../common/battery_packs.yaml are the exception, by
 # user override (rule 3a).
 #
 # Settings are on a second controller, polled every 5 minutes, at boot, when the
@@ -27,25 +27,39 @@
 # This isn't the file to build: ../dongle.yaml is.  With model: 6000xp set there, it
 # includes ../common/core.yaml, which has everything the models share, and then this file, which
 # has what is particular to the 6000XP:
-# - substitutions: below, the values the shared files leave to the model.  They have to come
-#   after the shared files' own defaults, so dongle.yaml includes this file last.
+# - substitutions: below, the groups of entities it has, and the values the shared files leave to the
+#   model.  They have to come after the shared files' own defaults, so dongle.yaml includes this file
+#   last.
 #   <id>_internal: false publishes an entity that not every model publishes; the ones not
 #   listed stay internal.  The rest are the 6000XP's own ranges, units and addresses.
-# - 6000xp_ir.yaml, the input-register (telemetry) entities only this model has, or has
-#   differently, and the templates built from them.
-# - 6000xp_hr.yaml, the same for the holding registers (settings).
+# - 6000xp_only.yaml, the few entities only this model has, or has too differently to share.
 
 substitutions:
   # Set these in dongle.yaml to call the device something else.
   name: 6000xp
   friendly_name: 6000XP
 
+  # The groups of entities (../common/) that it has.
+  supports_inverter_core: true
+  supports_status: true
+  supports_battery: true
+  supports_battery_setup: true
+  supports_battery_packs: true
+  supports_discharge: true
+  supports_pv: true
+  supports_ac_charge: true
+  supports_ac_couple: true
   supports_ac_first: true
-  supports_diagnostics: false
-  supports_grid_protection: false
-  supports_pv_charge_priority: false
-  supports_forced_discharge: false
-  supports_peak_shaving: false
+  supports_generator: true
+  supports_smart_load: true
+  supports_grid: true
+  supports_eps: true
+  supports_load_calc: true
+  supports_parallel: true
+  supports_inverter: true
+  supports_bus_negative: true
+  supports_fans: true
+  # Not: diagnostics, forced_discharge, grid_protection, load, peak_shaving, pv_charge_priority.
 
   # Battery setup (../common/battery_setup.yaml).
   BatteryCapacity_internal: false
@@ -162,6 +176,29 @@ substitutions:
   WarningCode_names: ''
   RunTrace_NextStatus_internal: false
 
+  # Parallel (../common/parallel.yaml).
+  ParallelNum_category: ''
+  SingleOrThreePhase_human_category: ''
+
+  # EPS (../common/eps.yaml).
+  NPEConnectInner_internal: false
+  EPSVoltageSet_options:
+    '200 V': 200
+    '208 V': 208
+    '220 V': 220
+    '230 V': 230
+    '240 V': 240
+    '220/127 V': 127
+  EPSFreqSet_name: 'EPS nominal frequency'
+  EPSFreqSet_icon: mdi:power-plug-battery
+
+  # Fans (../common/fans.yaml).
+  Fan1MaxSpeed_min: 20  # manual says 20, firmware enforces 20
+  Fan2MaxSpeed_min: 20  # manual says 20, firmware enforces 20
+
+  # Inverter core (../common/inverter_core.yaml).
+  FunctionEn1_b7_internal: false
+  FunctionEn1_b14_internal: false
+
 packages:
-  ir: !include 6000xp_ir.yaml
-  hr: !include 6000xp_hr.yaml
+  only: !include 6000xp_only.yaml

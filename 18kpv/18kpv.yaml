@@ -18,7 +18,7 @@
 # and the entities in a shared file that only other models publish.  The 18kPV answers
 # IR 186-499 with zeros and IR 500-4999 with an exception, so nothing here reads that
 # range (rule 16).
-# The per-pack battery sub-devices in ../common/battery.yaml are the exception, by
+# The per-pack battery sub-devices in ../common/battery_packs.yaml are the exception, by
 # user override (rule 3a).
 #
 # Settings are on a second controller, polled every 5 minutes, at boot, when the
@@ -29,26 +29,41 @@
 # This isn't the file to build: ../dongle.yaml is.  With model: 18kpv set there, it
 # includes ../common/core.yaml, which has everything the models share, and then this file, which
 # has what is particular to the 18kPV:
-# - substitutions: below, the values the shared files leave to the model.  They have to come
-#   after the shared files' own defaults, so dongle.yaml includes this file last.
+# - substitutions: below, the groups of entities it has, and the values the shared files leave to the
+#   model.  They have to come after the shared files' own defaults, so dongle.yaml includes this file
+#   last.
 #   <id>_internal: false publishes an entity that not every model publishes; the ones not
 #   listed stay internal.  The rest are the 18kPV's own ranges, units and addresses.
-# - 18kpv_ir.yaml, the input-register (telemetry) entities only this model has, or has
-#   differently, and the templates built from them.
-# - 18kpv_hr.yaml, the same for the holding registers (settings).
+# - 18kpv_only.yaml, the few entities only this model has, or has too differently to share.
 
 substitutions:
   # Set these in dongle.yaml to call the device something else.
   name: 18kpv
   friendly_name: 18kPV
 
-  # The 18kPV has no AC First windows, so ac_first.yaml is left out.
-  supports_ac_first: false
+  # The groups of entities (../common/) that it has.
+  supports_inverter_core: true
+  supports_status: true
   supports_diagnostics: true
-  supports_grid_protection: true
-  supports_pv_charge_priority: true
+  supports_battery: true
+  supports_battery_setup: true
+  supports_battery_packs: true
+  supports_discharge: true
   supports_forced_discharge: true
   supports_peak_shaving: true
+  supports_pv: true
+  supports_pv_charge_priority: true
+  supports_ac_charge: true
+  supports_ac_couple: true
+  supports_generator: true
+  supports_smart_load: true
+  supports_grid: true
+  supports_grid_protection: true
+  supports_eps: true
+  supports_load: true
+  supports_parallel: true
+  supports_inverter: true
+  # Not: ac_first, bus_negative, fans, load_calc.
 
   # Battery setup (../common/battery_setup.yaml).
   FunctionEn1_ubChgLastEn_internal: false
@@ -74,6 +89,7 @@ substitutions:
   GenPower_internal: false
   Egen_day_internal: false
   Egen_all_internal: false
+  FunctionEn1_ubMicroGridEn_internal: false
   GenRatePower_unit: 'kW'
   GenRatePower_max: 21.6  # manual says 21.6, firmware enforces nothing
   GenRatePower_step: 0.1
@@ -199,6 +215,23 @@ substitutions:
     "GFCI module fault", "Battery voltage high", "Battery voltage low", "Battery open",
     "Inverter overload", "Inverter voltage high", nullptr, "Inverter DC voltage high",
 
+  # Parallel (../common/parallel.yaml).
+  ParallelNum_category: ''
+  SingleOrThreePhase_human_category: ''
+  MasterOrSlave_internal: false
+  MasterOrSlave_human_internal: false
+
+  # EPS (../common/eps.yaml).
+  FuncEn_EPSEn_internal: false
+  FuncEn_SWSeamlesslyEn_internal: false
+  EPSVoltageSet_options:
+    '202 V': 202
+    '208 V': 208
+    '220 V': 220
+    '230 V': 230
+    '240 V': 240
+  EPSFreqSet_name: 'Grid nominal frequency'  # the rated grid frequency too
+  EPSFreqSet_icon: mdi:sine-wave
+
 packages:
-  ir: !include 18kpv_ir.yaml
-  hr: !include 18kpv_hr.yaml
+  only: !include 18kpv_only.yaml

@@ -16,6 +16,7 @@ substitutions:
   GenVoltL1N_internal: true
   GenVoltL2N_internal: true
   stSysEnable_GenChargeType_internal: true
+  FunctionEn1_ubMicroGridEn_internal: true
 
 sensor:
   - platform: modbus_controller
@@ -417,7 +418,7 @@ select:
     # note: 18kPV: the setting that does this job is HR 179 bit 9 (ACChgOperatingMode, "AC charge
     #       based on"), with the values the other way round (0 SOC, 1 voltage). It's left out of
     #       this file on purpose: that one bit controls both grid and generator charging, which is
-    #       specific to the 18kPV, so it lives in 18kpv_hr.yaml
+    #       specific to the 18kPV, so it lives in 18kpv_only.yaml
     # note: Other ESPHome projects may have labeled this GenChargeType
     id: stSysEnable_GenChargeType
     name: 'Generator charge based on'
@@ -471,5 +472,28 @@ switch:
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0100) | ((((uint16_t) (x ? 1 : 0)) << 8) & 0x0100);
       id(write_holding).execute(item->write_address(), word);
       id(hr179_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Micro-grid enable, for a generator wired to the grid terminal. Shown on the 18kPV only;
+    #       stored on the others. The "charge from it and never export" behaviour is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    # note: Other ESPHome projects may have labeled this micro_grid or flag_micro_grid
+    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which only store it
+    id: FunctionEn1_ubMicroGridEn
+    name: 'Micro-grid'
+    internal: ${FunctionEn1_ubMicroGridEn_internal}
+    icon: mdi:home-lightning-bolt
+    entity_category: config
+    register_type: holding
+    address: 110
+    bitmask: 0x0004
+    write_lambda: |-
+      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0004) | ((((uint16_t) (x ? 1 : 0)) << 2) & 0x0004);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr110_internal).publish_state(word);
       item->publish_state(x);
       return {};

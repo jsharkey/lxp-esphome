@@ -1,0 +1,25 @@
+# The DC bus's negative half (IR 554), folded in by core.yaml on the models that set
+# supports_bus_negative: true, the 12000XP and 6000XP; ids are shared across the files.
+#
+# A file of its own because the 18kPV must not even read it: it answers IR 500-4999 with an exception
+# (MAPPING.md rule 16).  The other DC bus voltages are in inverter.yaml.
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Negative-half DC bus voltage, 0.1 V raw (the HMI's `VbusN` row reads the same RAM).
+    #       Served by the 12000XP and 6000XP only; the 18kPV refuses IR 500-4999.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/diagnostics.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/diagnostics.md#6000xp
+    id: VbusN
+    name: 'DC bus negative voltage'
+    icon: mdi:current-dc
+    entity_category: diagnostic
+    register_type: read
+    address: 554
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]

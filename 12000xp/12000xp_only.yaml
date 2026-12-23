@@ -1,13 +1,39 @@
-# EG4 12000XP: holding registers (settings), read and written by the inverter_1_hold
-# controller, and the template entities built only from them.  Folded into
-# 12000xp.yaml by its packages: block; ids are shared across the files.
+# The entities that only the 12000XP has, or has under an ID that another model uses for something of
+# another type or meaning.  Folded into 12000xp.yaml by its packages: block; everything else is in the
+# groups in ../common/.  ids are shared across the files.
+#
+# - Exit reason 1 is IR 582 here, and another register on the 18kPV (diagnostics.yaml).
+# - Fans 4 and 5 (HR 246-247) are on this model alone; fans 1 and 2 are in fans.yaml.
+# - Battery protocol (HR 0 bits 10-14) has its own list here.
+# - The parallel settings (HR 112-113): the lists differ, and the 18kPV takes no phase.
+# - What AC charging is based on (HR 120): a list on the 12000XP and 6000XP, a switch on the 18kPV.
+# - RSD (HR 179): the names differ.
+#
+# The 12000XP and 6000XP copies of the last three are close, but the 18kPV uses the same IDs, so a
+# shared file would need conditions for them (docs/POST_REWRITE.md).
+
+text_sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Engineering exit-reason code, raw u16 with no unit; the HMI prints it as hex. Partner of
+    #       ExitReason2 (IR 22). 12000XP and 6000XP only. What the codes mean is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/diagnostics.md
+    id: ExitReason1
+    name: 'Exit reason 1 (raw)'
+    icon: mdi:information-outline
+    entity_category: diagnostic
+    register_type: read
+    address: 582
+    response_size: 2
+    raw_encode: HEXBYTES
+    lambda: |-
+      // HEXBYTES gives the register big-endian, as four hex digits.
+      if (x.size() < 4) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) strtoul(x.substr(0, 4).c_str(), nullptr, 16));
+      return {std::string(buf)};
 
 sensor:
-  # what: Internal copy of the whole HR 178 word, for read-modify-write of its fields or as a
-  #       template source (Fan1Slope, Fan1MaxSpeed, Fan2Slope, Fan2MaxSpeed).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
-  # note: Whole-register copy for read-modify-write
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr178_internal, name: 'HR 178 internal', internal: true, register_type: holding, address: 178, value_type: U_WORD, accuracy_decimals: 0}
   # what: Internal copy of the whole HR 246 word, for read-modify-write of its fields or as a
   #       template source (Fan3Slope, Fan3MaxSpeed, Fan4Slope, Fan4MaxSpeed).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
@@ -20,58 +46,6 @@ sensor:
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr247_internal, name: 'HR 247 internal', internal: true, register_type: holding, address: 247, value_type: U_WORD, accuracy_decimals: 0}
 
 number:
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Fan 1 maximum speed, integer % (`byte >> 1`). 12000XP: 10-100 % on HMI and Modbus (HMI
-    #       in 5 % steps); a boot below 11 % resets to 70 %. 6000XP writes accept 20-100 %, default
-    #       70 %. Not served on the 18kPV.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
-    id: Fan1MaxSpeed
-    name: 'Fan 1 max speed'
-    icon: mdi:fan
-    entity_category: config
-    register_type: holding
-    address: 178
-    bitmask: 0x00FE
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 10  # manual says 10, firmware enforces 10
-    max_value: 100  # manual says 100, firmware enforces 100
-    step: 1
-    write_lambda: |-
-      // HR 178 packs other settings: read-modify-write via hr178_internal.
-      if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr178_internal).state & ~0x00FE) | ((((uint16_t) (x)) << 1) & 0x00FE);
-      id(write_holding).execute(item->write_address(), word);
-      id(hr178_internal).publish_state(word);
-      item->publish_state(x);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Fan 2 maximum speed, integer %, same rules as fan 1 (high byte).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
-    id: Fan2MaxSpeed
-    name: 'Fan 2 max speed'
-    icon: mdi:fan
-    entity_category: config
-    register_type: holding
-    address: 178
-    bitmask: 0xFE00
-    value_type: U_WORD
-    unit_of_measurement: '%'
-    mode: box
-    min_value: 10  # manual says 10, firmware enforces 10
-    max_value: 100  # manual says 100, firmware enforces 100
-    step: 1
-    write_lambda: |-
-      // HR 178 packs other settings: read-modify-write via hr178_internal.
-      if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr178_internal).state & ~0xFE00) | ((((uint16_t) (x)) << 9) & 0xFE00);
-      id(write_holding).execute(item->write_address(), word);
-      id(hr178_internal).publish_state(word);
-      item->publish_state(x);
-      return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: Fan 4 max speed, 1 %, 10-100, 12000XP only.
@@ -212,53 +186,6 @@ select:
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: Off-grid (EPS) output voltage, in whole volts, from a fixed option list that differs by
-    #       model. 12000XP: 208, 220, 230, 240, 200, 127 (127 is the L-N value of the three-phase
-    #       127/220 V option; default 220 at cold boot); 6000XP: the same six (default 240 on a US
-    #       profile; 127 isn't in its manual); 18kPV: 202, 208, 220, 230, 240 (default 230). Other
-    #       values, including the Modbus PDF's 277, are refused.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
-    # note: Other ESPHome projects may have labeled this hold_eps_voltage_set
-    id: EPSVoltageSet
-    name: 'EPS nominal voltage'
-    icon: mdi:power-plug-battery
-    entity_category: config
-    address: 90
-    value_type: U_WORD
-    optionsmap:
-      '208/120 V': 208
-      '220/110 V': 220
-      '230/115 V': 230
-      '240/120 V': 240
-      '200/100 V': 200
-      '220/127 V': 127
-    write_lambda: |-
-      id(write_holding).execute(item->write_address(), value);
-      item->publish_state(x);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Off-grid output frequency, 50 or 60 Hz; other values are refused. On the 18kPV the same
-    #       register is the LCD's rated `Grid Freq`, and writing 60 also reloads the 60 Hz
-    #       grid-protection table (HR 25-62) and HR 21. Default 50 at cold boot on the 12000XP and
-    #       6000XP (60 on a 6000XP US profile).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
-    # note: Other ESPHome projects may have labeled this hold_eps_frequency_set
-    id: EPSFreqSet
-    name: 'EPS nominal frequency'
-    icon: mdi:power-plug-battery
-    entity_category: config
-    address: 91
-    value_type: U_WORD
-    optionsmap:
-      '50 Hz': 50
-      '60 Hz': 60
-    write_lambda: |-
-      id(write_holding).execute(item->write_address(), value);
-      item->publish_state(x);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
     # what: Parallel role / system type, enum, with per-model value sets. 12000XP and 6000XP: 0 not
     #       parallel (default), 1 single-phase parallel, 3 three-phase parallel; 2 (slave) is
     #       refused. 18kPV: 0 `2 x 208 master`, 1 `1 phase master` (also a single unit), 2 slave, 3
@@ -349,89 +276,6 @@ select:
 switch:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: Buzzer (alarm) enable, not named by the Modbus PDF. 12000XP and 6000XP show it; the
-    #       18kPV stores it only.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
-    # note: Other ESPHome projects may have labeled this buzzer_enable or flag_buzzer
-    # note: The analysis names the register (FunctionEn1) but not this bit, hence _b7
-    id: FunctionEn1_b7
-    name: 'Buzzer'
-    icon: mdi:volume-high
-    entity_category: config
-    register_type: holding
-    address: 110
-    bitmask: 0x0080
-    write_lambda: |-
-      // HR 110 packs other settings: read-modify-write via hr110_internal.
-      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0080) | ((((uint16_t) (x ? 1 : 0)) << 7) & 0x0080);
-      id(write_holding).execute(item->write_address(), word);
-      id(hr110_internal).publish_state(word);
-      item->publish_state(x);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Green function (idle power saving) enable, not named by the Modbus PDF. 12000XP HMI and
-    #       6000XP manual. The 60 W / 10 min cut-off is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
-    # note: Other ESPHome projects may have labeled this green_mode or flag_green_mode
-    # note: The analysis names the register (FunctionEn1) but not this bit, hence _b14
-    id: FunctionEn1_b14
-    name: 'Green function'
-    icon: mdi:leaf
-    entity_category: config
-    register_type: holding
-    address: 110
-    bitmask: 0x4000
-    write_lambda: |-
-      // HR 110 packs other settings: read-modify-write via hr110_internal.
-      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x4000) | ((((uint16_t) (x ? 1 : 0)) << 14) & 0x4000);
-      id(write_holding).execute(item->write_address(), word);
-      id(hr110_internal).publish_state(word);
-      item->publish_state(x);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Fan 1 custom-cap enable: when set, the fan task caps fan 1 at `Fan1MaxSpeed`; when
-    #       clear, the cap is 100 %. 12000XP and 6000XP; the 18kPV doesn't serve HR 178.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
-    id: Fan1Slope
-    name: 'Fan 1 slope'
-    icon: mdi:fan-chevron-up
-    entity_category: config
-    register_type: holding
-    address: 178
-    bitmask: 0x0001
-    write_lambda: |-
-      // HR 178 packs other settings: read-modify-write via hr178_internal.
-      if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr178_internal).state & ~0x0001) | ((((uint16_t) (x ? 1 : 0)) << 0) & 0x0001);
-      id(write_holding).execute(item->write_address(), word);
-      id(hr178_internal).publish_state(word);
-      item->publish_state(x);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Fan 2 custom-cap enable, same as fan 1 (high byte).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
-    id: Fan2Slope
-    name: 'Fan 2 slope'
-    icon: mdi:fan-chevron-up
-    entity_category: config
-    register_type: holding
-    address: 178
-    bitmask: 0x0100
-    write_lambda: |-
-      // HR 178 packs other settings: read-modify-write via hr178_internal.
-      if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr178_internal).state & ~0x0100) | ((((uint16_t) (x ? 1 : 0)) << 8) & 0x0100);
-      id(write_holding).execute(item->write_address(), word);
-      id(hr178_internal).publish_state(word);
-      item->publish_state(x);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
     # what: Rapid shutdown **disable**: 1 = RSD off, 0 = RSD on (default). A switch labelled "RSD
     #       Enable" must invert it.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
@@ -453,30 +297,6 @@ switch:
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x4000) | ((((uint16_t) (x ? 0 : 1)) << 14) & 0x4000);
       id(write_holding).execute(item->write_address(), word);
       id(hr179_internal).publish_state(word);
-      item->publish_state(x);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
-    # what: Turns the inverter's internal neutral-to-ground bond on or off (a fixed bond, per the
-    #       manuals; the relay action is not traced). 6000XP factory restore leaves it clear (off),
-    #       which agrees with Lux p.35 and not with the 6000XP manual v1.7.3's "Enable" default. No
-    #       18kPV screen.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
-    # note: Other ESPHome projects may have labeled this FunctionEn3_NPeRlyEn
-    # note: HR 226 bit 15 is a runtime quick-charge flag; this write preserves it as last read.
-    id: NPEConnectInner
-    name: 'Neutral-ground bond'
-    icon: mdi:electric-switch-closed
-    entity_category: config
-    register_type: holding
-    address: 226
-    bitmask: 0x0010
-    write_lambda: |-
-      // HR 226 packs other settings: read-modify-write via hr226_internal.
-      if (std::isnan(id(hr226_internal).state)) { ESP_LOGW("lxp", "HR 226 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr226_internal).state & ~0x0010) | ((((uint16_t) (x ? 1 : 0)) << 4) & 0x0010);
-      id(write_holding).execute(item->write_address(), word);
-      id(hr226_internal).publish_state(word);
       item->publish_state(x);
       return {};
   - platform: modbus_controller

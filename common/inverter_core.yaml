@@ -1,0 +1,226 @@
+# What every inverter has, beyond the device itself in core.yaml: its model, the Standby switch and
+# other switches for the whole unit (HR 21 bit 9, HR 110 bits 7 and 14), the HR 11 commands, and the
+# hrNNN_internal copies of the settings registers that several groups share.  Folded in by core.yaml;
+# ids are shared across the files.
+#
+# The groups with a switch or select in one of those registers need this file.
+#
+# What differs between models comes from substitutions, set in the model YAML and named <id>_<key>.
+# <id>_internal: false publishes an entity that not every model publishes; the default below hides it
+# (MAPPING.md rules 3 and 18).
+
+substitutions:
+  FunctionEn1_b7_internal: true
+  FunctionEn1_b14_internal: true
+
+text_sensor:
+  - platform: template
+    # what: High word of the 32-bit model code (bits below). Shown in hex as the first half of the
+    #       model code on all three models; any word is accepted. Low word of the 32-bit model code,
+    #       a packed bit field (below). Every model shows it in hex as part of the model code
+    #       (12000XP `HHHH-LLLL`, 18kPV 8 digits, 6000XP `CLAL`). Writes are checked per field
+    #       (12000XP: a bad field gets exception 3).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
+    # note: Other ESPHome projects may have labeled this hold_model_high or hold_model_low
+    # note: Shown as HR 1, a dash, then HR 0 on every model (owner decision 2026-12), as the
+    #       12000XP HMI does. The 18kPV LCD prints the same 8 digits with no dash; the 6000XP LCD
+    #       shows them in two halves, `CLAH` then `CLAL`
+    # note: Read-only: a write to HR 0 can reload the grid-protection, rating and battery defaults
+    #       (rule 12). The parts that can be set, such as BatteryType, are entities of their own
+    id: Model
+    name: "Model"
+    icon: mdi:identifier
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (std::isnan(id(hr000_internal).state) || std::isnan(id(hr001_internal).state)) return {};
+      char buf[10];
+      snprintf(buf, sizeof(buf), "%04X-%04X", (unsigned) id(hr001_internal).state, (unsigned) id(hr000_internal).state);
+      return std::string(buf);
+
+# Never published (MAPPING.md rules 5 and 13).  A register that only one group uses has its copy in that
+# group's file.
+
+sensor:
+  # Copies of the settings registers that hold fields of several groups, and of HR 9 and 10 for
+  # the firmware version above.  Never published (MAPPING.md rules 5 and 13).  A register that only one group uses has its copy in that
+  # group's file.
+
+  # what: Internal copy of the whole HR 0 word, for read-modify-write of its fields or as a template
+  #       source (GridDefaultSel, PowerRatingCode, BatteryType, LithiumType, LeadAcidCapacity).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
+  # note: Whole-register copy for read-modify-write and the Model text
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr000_internal, name: 'HR 0 internal', internal: true, register_type: holding, address: 0, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 1 word, for read-modify-write of its fields or as a template
+  #       source (AFCIPollEn).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
+  # note: Whole-register copy for read-modify-write and the Model text
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr001_internal, name: 'HR 1 internal', internal: true, register_type: holding, address: 1, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 21 word, for read-modify-write of its fields or as a
+  #       template source (EPSEn, OVFLoadDerateEn, DRMSEn, LVRTEn, AntiIslandEn, NeutralDetectEn,
+  #       GridOnPowerSSEn, ACChargeEn, SWSeamlesslyEn, SetToStandby, ForcedDischgEn, ForcedChgEn,
+  #       ISOEn, GFCIEn, DCIEn, FeedInGridEn).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr021_internal, name: 'HR 21 internal', internal: true, register_type: holding, address: 21, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 110 word, for read-modify-write of its fields or as a
+  #       template source (ubPVGridOffEn, ubFastZeroExport, ubMicroGridEn, ubBatShared, ubChgLastEn,
+  #       CTSampleRatio, PVCTSampleRatio).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr110_internal, name: 'HR 110 internal', internal: true, register_type: holding, address: 110, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 120 word, for read-modify-write of its fields or as a
+  #       template source (HalfHourACChrStartEn, ACChargeType, DischgCtrlType, OnGridEODType,
+  #       GenChargeType).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr120_internal, name: 'HR 120 internal', internal: true, register_type: holding, address: 120, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 179 word, for read-modify-write of its fields or as a
+  #       template source (ACCTDirection, PVCTDirection, AFCIAlarmClr, BatWakeupEn, VoltWattEn,
+  #       TriptimeUnit, ActPowerCMDEn, GridPeakShavingEn, GenBoostEn, ACChgOperatingMode,
+  #       DischgOperatingMode, ACCoupleEn, PVArcEn, SmartLoadEn, RSDDisable, GridAlwaysOn).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr179_internal, name: 'HR 179 internal', internal: true, register_type: holding, address: 179, value_type: U_WORD, accuracy_decimals: 0}
+  # what: Internal copy of the whole HR 226 word, for read-modify-write of its fields or as a
+  #       template source (GridCTConnection, RunWithoutGrid, NPEConnectInner, GenQuickChargeStart).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr226_internal, name: 'HR 226 internal', internal: true, register_type: holding, address: 226, value_type: U_WORD, accuracy_decimals: 0}
+
+switch:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Run state: 0 Standby, 1 Normal (the Modbus PDF's "power on"). On the 18kPV the
+    #       `Standby:` box is ticked when the bit is 0. The 12000XP boot check forces it back to 1,
+    #       so Standby doesn't survive a reboot there.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
+    # note: Other ESPHome projects may have labeled this normal_or_standby or flag_standby
+    # note: Inverted: on is Standby (bit 0), off is Normal (bit 1), as on the 18kPV LCD, on every
+    #       model (owner decision 2026-12)
+    # note: 12000XP: turns itself off when the inverter reboots
+    id: FuncEn_SetToStandby
+    name: 'Standby'
+    icon: mdi:power-standby
+    entity_category: config
+    register_type: holding
+    address: 21
+    bitmask: 0x0200
+    lambda: |-
+      // Inverted: the bit set means Normal.
+      return !x;
+    write_lambda: |-
+      // HR 21 packs other settings: read-modify-write via hr021_internal.
+      if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0200) | (x ? 0 : 0x0200);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr021_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Buzzer (alarm) enable, not named by the Modbus PDF. 12000XP and 6000XP show it; the
+    #       18kPV stores it only.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
+    # note: Other ESPHome projects may have labeled this buzzer_enable or flag_buzzer
+    # note: The analysis names the register (FunctionEn1) but not this bit, hence _b7
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which has no screen for it
+    id: FunctionEn1_b7
+    name: 'Buzzer'
+    internal: ${FunctionEn1_b7_internal}
+    icon: mdi:volume-high
+    entity_category: config
+    register_type: holding
+    address: 110
+    bitmask: 0x0080
+    write_lambda: |-
+      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0080) | ((((uint16_t) (x ? 1 : 0)) << 7) & 0x0080);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr110_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Green function (idle power saving) enable, not named by the Modbus PDF. 12000XP HMI and
+    #       6000XP manual. The 60 W / 10 min cut-off is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
+    # note: Other ESPHome projects may have labeled this green_mode or flag_green_mode
+    # note: The analysis names the register (FunctionEn1) but not this bit, hence _b14
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which has no screen for it
+    id: FunctionEn1_b14
+    name: 'Green function'
+    internal: ${FunctionEn1_b14_internal}
+    icon: mdi:leaf
+    entity_category: config
+    register_type: holding
+    address: 110
+    bitmask: 0x4000
+    write_lambda: |-
+      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x4000) | ((((uint16_t) (x ? 1 : 0)) << 14) & 0x4000);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr110_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+
+button:
+  - platform: template
+    # what: Write 1 to reboot the inverter (12000XP and 6000XP: a Cortex-M system reset; 18kPV: the
+    #       same reboot request the LCD's `Restart inverter` sets).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md#6000xp
+    # note: A command, not a setting: writes HR 11 = 0x0080 (bit 7 only, so no other reset bit is
+    #       set) and the inverter reboots; the controller's on_online re-reads the settings
+    # note: 6000XP: the communication CPU restarts once any pending settings save has finished
+    id: ResetSetting_InvReboot
+    name: "Restart inverter"
+    icon: mdi:restart
+    device_class: restart
+    entity_category: config
+    internal: ${settings_read_only}
+    on_press:
+      - lambda: |-
+          id(write_holding).execute(11, 0x0080);
+  - platform: template
+    # what: Write 1 to restore the settings defaults (all three images re-run the defaults routine
+    #       and save). It is a command, not a stored bit.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md#6000xp
+    # note: A command, not a setting: writes HR 11 = 0x0002 (bit 1 only, so no other reset bit is
+    #       set). It puts every inverter setting back to its default and saves them to flash; the
+    #       settings re-read afterwards shows the defaults
+    # note: 18kPV, 6000XP: HR 15, the Modbus address, goes back to 1 too. If modbus_address in
+    #       dongle.yaml isn't 1, the dongle loses contact (rule 3b)
+    id: ResetSetting_AlltoDefault
+    name: "Reset all settings to default"
+    icon: mdi:backup-restore
+    entity_category: config
+    internal: ${settings_read_only}
+    on_press:
+      - lambda: |-
+          id(write_holding).execute(11, 0x0002);

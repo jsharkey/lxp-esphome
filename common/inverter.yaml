@@ -7,9 +7,8 @@
 #   below is true: the register is read but the entity never reaches Home Assistant, so a
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
 #
-# DC bus negative voltage (IR 554 VbusN) is in the 12000XP's and 6000XP's own _ir.yaml on
-# purpose: the 18kPV answers IR 500-4999 with an exception, so it can't be read there even by
-# an internal entity (MAPPING.md rule 16).
+# DC bus negative voltage (IR 554 VbusN) is in bus_negative.yaml, on purpose: the 18kPV answers IR 500-4999
+# with an exception, so it can't be read there even by an internal entity (MAPPING.md rule 16).
 
 substitutions:
   Tinner_internal: true

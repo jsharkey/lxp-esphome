@@ -1,0 +1,125 @@
+# The speed limits of fans 1 and 2 (HR 178), folded in by core.yaml on the models that set
+# supports_fans: true, the 12000XP and 6000XP; ids are shared across the files.  The 18kPV doesn't
+# serve them.
+#
+# What differs between models comes from substitutions, set in the model YAML: the slopes are published
+# where <id>_internal is false, and the lowest speeds have no default.
+#
+# Fans 4 and 5 (HR 246-247) are in 12000xp_only.yaml.
+
+substitutions:
+  Fan1Slope_internal: true
+  Fan2Slope_internal: true
+
+sensor:
+  # what: Internal copy of the whole HR 178 word, for read-modify-write of its fields or as a
+  #       template source (Fan1Slope, Fan1MaxSpeed, Fan2Slope, Fan2MaxSpeed).
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#6000xp
+  # note: Whole-register copy for read-modify-write
+  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr178_internal, name: 'HR 178 internal', internal: true, register_type: holding, address: 178, value_type: U_WORD, accuracy_decimals: 0}
+
+number:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Fan 1 maximum speed, integer % (`byte >> 1`). 12000XP: 10-100 % on HMI and Modbus (HMI
+    #       in 5 % steps); a boot below 11 % resets to 70 %. 6000XP writes accept 20-100 %, default
+    #       70 %. Not served on the 18kPV.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#6000xp
+    # note: 6000XP: Range 20-100 %, the factory's and the manual's. Bit 0 of the byte (the fan
+    #       slope, rated medium here) is kept as last read
+    id: Fan1MaxSpeed
+    name: 'Fan 1 max speed'
+    icon: mdi:fan
+    entity_category: config
+    register_type: holding
+    address: 178
+    bitmask: 0x00FE
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: ${Fan1MaxSpeed_min}
+    max_value: 100  # manual says 100, firmware enforces 100
+    step: 1
+    write_lambda: |-
+      // HR 178 packs other settings: read-modify-write via hr178_internal.
+      if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr178_internal).state & ~0x00FE) | ((((uint16_t) (x)) << 1) & 0x00FE);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr178_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Fan 2 maximum speed, integer %, same rules as fan 1 (high byte).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#6000xp
+    # note: 6000XP: Range 20-100 %, the factory's and the manual's. Bit 0 of the byte (the fan
+    #       slope, rated medium here) is kept as last read
+    id: Fan2MaxSpeed
+    name: 'Fan 2 max speed'
+    icon: mdi:fan
+    entity_category: config
+    register_type: holding
+    address: 178
+    bitmask: 0xFE00
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: ${Fan2MaxSpeed_min}
+    max_value: 100  # manual says 100, firmware enforces 100
+    step: 1
+    write_lambda: |-
+      // HR 178 packs other settings: read-modify-write via hr178_internal.
+      if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr178_internal).state & ~0xFE00) | ((((uint16_t) (x)) << 9) & 0xFE00);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr178_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+
+switch:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Fan 1 custom-cap enable: when set, the fan task caps fan 1 at `Fan1MaxSpeed`; when
+    #       clear, the cap is 100 %. 12000XP and 6000XP; the 18kPV doesn't serve HR 178.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
+    # note: Published on the 12000XP. Internal on the 6000XP, where it is rated medium
+    id: Fan1Slope
+    name: 'Fan 1 slope'
+    internal: ${Fan1Slope_internal}
+    icon: mdi:fan-chevron-up
+    entity_category: config
+    register_type: holding
+    address: 178
+    bitmask: 0x0001
+    write_lambda: |-
+      // HR 178 packs other settings: read-modify-write via hr178_internal.
+      if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr178_internal).state & ~0x0001) | ((((uint16_t) (x ? 1 : 0)) << 0) & 0x0001);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr178_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Fan 2 custom-cap enable, same as fan 1 (high byte).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
+    # note: Published on the 12000XP. Internal on the 6000XP, where it is rated medium
+    id: Fan2Slope
+    name: 'Fan 2 slope'
+    internal: ${Fan2Slope_internal}
+    icon: mdi:fan-chevron-up
+    entity_category: config
+    register_type: holding
+    address: 178
+    bitmask: 0x0100
+    write_lambda: |-
+      // HR 178 packs other settings: read-modify-write via hr178_internal.
+      if (std::isnan(id(hr178_internal).state)) { ESP_LOGW("lxp", "HR 178 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr178_internal).state & ~0x0100) | ((((uint16_t) (x ? 1 : 0)) << 8) & 0x0100);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr178_internal).publish_state(word);
+      item->publish_state(x);
+      return {};

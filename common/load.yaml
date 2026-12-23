@@ -1,0 +1,88 @@
+# The load's power and energy, as the inverter itself works them out (IR 114, IR 170-173), folded in by
+# core.yaml on the models that set supports_load: true, the 18kPV; ids are shared across the files.
+#
+# The 12000XP and 6000XP must leave it out and use load_calc.yaml: IR 170 is rated low there, and a
+# model can have only one of the two.
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: 18kPV: the home page's load power in whole W (without the EPS term). Not served on the
+    #       12000XP or 6000XP (constant 0).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/diagnostics.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_home_consumption_2_live, p_load2 or
+    #       home_consumption2
+    # note: The LCD home page's house-icon power (no EPS term). Pload (IR 170) is the figure the
+    #       inverter integrates into Eload; they match only while AC couple is enabled
+    # note: Other configs of ours labeled this Pload_ongrid
+    id: Pload_home
+    name: "Load power without EPS"
+    icon: mdi:home-lightning-bolt
+    register_type: read
+    address: 114
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Total load power, whole W, clamped at 0: on the 12000XP, Peps (IR 24) plus the Grid-tab
+    #       on-grid load, minus AC-couple inflow, filtered; on the 18kPV, one of three branches
+    #       (grid, AC couple, generator), unfiltered, and the figure IR 171-173 integrate. 6000XP:
+    #       served, meaning not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#18kpv
+    # note: Other ESPHome projects may have labeled this p_load_ongrid; despite that name it is the
+    #       total load, not only the on-grid part
+    # note: Published by user override (high): publish IR 170 directly
+    # note: The inverter's own load power, clamped at 0. Generator input: Pgen - Prec + Peps; AC
+    #       couple enabled: IR 114 + Peps; otherwise: Pinv - Prec + Ptouser - Ptogrid + Peps (raw
+    #       inverter/rectifier words). It differs from the LCD's home figures (IR 114 + IR 24)
+    #       except while AC couple is enabled
+    id: Pload
+    name: 'Load power'
+    icon: mdi:home-lightning-bolt
+    entity_category: diagnostic
+    register_type: read
+    address: 170
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: 18kPV only: load energy today, 0.1 kWh, the inverter's own integral of IR 170 (ticks
+    #       with IR 170 ≤ 100 W are skipped). Reads 0 on the 12000XP and 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#18kpv
+    # note: Other ESPHome projects may have labeled this e_load_day
+    # note: The inverter's own integral of IR 170 (ticks at or below 100 W aren't counted, docs/31
+    #       Q21)
+    id: Eload_day
+    name: 'Load energy today'
+    icon: mdi:home-lightning-bolt
+    register_type: read
+    address: 171
+    value_type: U_WORD
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: 18kPV only: lifetime load energy, 0.1 kWh, u32 (IR 172 low word, IR 173 high), same
+    #       integral as IR 171. Reads 0 on the 12000XP and 6000XP.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#18kpv
+    # note: Other ESPHome projects may have labeled this e_load_all_l
+    id: Eload_all
+    name: 'Load energy lifetime'
+    icon: mdi:home-lightning-bolt
+    register_type: read
+    address: 172
+    value_type: U_DWORD_R
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters: [{multiply: 0.1}]

@@ -1,28 +1,7 @@
-# EG4 6000XP: input registers (telemetry), read by the inverter_1 controller, and
-# the template entities built only from them.  Folded into 6000xp.yaml by its
-# packages: block; ids are shared across the files.
-
-text_sensor:
-  - platform: template
-    # what: The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T).
-    #       Despite the name it isn't single-vs-three-phase.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#6000xp
-    # note: Codes 1/2/3 as U/V/W, the words the other models use (the 6000XP LCD and manual write
-    #       P1/P2/P3, p.27 and setting 21); any other value shows as raw hex
-    id: SingleOrThreePhase_human
-    name: "Parallel phase"
-    icon: mdi:sine-wave
-    update_interval: ${telemetry_interval}
-    lambda: |-
-      if (std::isnan(id(SingleOrThreePhase).state)) return {};
-      switch ((int) id(SingleOrThreePhase).state) {
-        case 1: return {"U"};
-        case 2: return {"V"};
-        case 3: return {"W"};
-      }
-      char buf[8];
-      snprintf(buf, sizeof(buf), "0x%02X", (unsigned) id(SingleOrThreePhase).state);
-      return {std::string(buf)};
+# The load's power and energy, calculated here from other readings, folded in by core.yaml on the models
+# that set supports_load_calc: true, the 12000XP and 6000XP; ids are shared across the files.
+#
+# The 18kPV leaves it out: it has the inverter's own figures, in load.yaml.
 
 sensor:
   - platform: template
@@ -32,11 +11,12 @@ sensor:
     #       is low on both models (the 12000XP's by user override)
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
     #  via: lxp-firmware/docs/56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12
-    # note: All terms are high or very high on the 6000XP; IR 153 Paccouple only by provisional user
-    #       override
-    # note: Not the LCD's house figure, which is the load without EPS (power-block +0x70, no
-    #       register)
+    # note: 12000XP: All terms are very high except IR 153 Paccouple, which is high
     # note: Other ESPHome projects may have labeled this Pload
+    # note: 6000XP: All terms are high or very high on the 6000XP; IR 153 Paccouple only by
+    #       provisional user override
+    # note: 6000XP: Not the LCD's house figure, which is the load without EPS (power-block +0x70, no
+    #       register)
     id: Pload_calc
     name: "Load power"
     icon: mdi:home-lightning-bolt
@@ -91,9 +71,10 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#how-the-counters-accumulate
     # note: The counters accumulate only in some modes, which differ per term, so the sum can drift
     #       from the live load (e.g. in mode 0x19)
-    # note: A 0.1 kWh step in a subtracted counter would lower the sum, which Home Assistant reads
-    #       as a meter reset, so it holds its last value unless the added counters fell too (an energy
-    #       clear)
+    # note: A 0.1 kWh step in a subtracted counter would lower the sum, which Home
+    #       Assistant reads as a meter reset, so it holds its last value unless the added counters
+    #       fell too (an energy clear; HR 11 on
+    #       the 12000XP)
     # note: Other ESPHome projects may have labeled this Eload_all
     id: Eload_all_calc
     name: "Load energy lifetime"
@@ -114,48 +95,3 @@ sensor:
       last = e;
       last_pos = pos;
       return e;
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T).
-    #       Despite the name it isn't single-vs-three-phase.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#6000xp
-    id: SingleOrThreePhase
-    name: 'Parallel phase (raw)'
-    icon: mdi:sine-wave
-    entity_category: diagnostic
-    register_type: read
-    address: 113
-    bitmask: 0x000C
-    value_type: U_WORD
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Number of inverters in the parallel system, a plain count in the high byte (bits 8-15).
-    #       The 18kPV manual allows 1-10 units, the 6000XP up to 16.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#6000xp
-    id: ParallelNum
-    name: 'Parallel inverter count'
-    icon: mdi:counter
-    register_type: read
-    address: 113
-    bitmask: 0xFF00
-    value_type: U_WORD
-    state_class: measurement
-    accuracy_decimals: 0
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Negative-half DC bus voltage, 0.1 V raw (the HMI's `VbusN` row reads the same RAM).
-    #       Served by the 12000XP and 6000XP only; the 18kPV refuses IR 500-4999.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/diagnostics.md#6000xp
-    id: VbusN
-    name: 'DC bus negative voltage'
-    icon: mdi:current-dc
-    entity_category: diagnostic
-    register_type: read
-    address: 554
-    value_type: U_WORD
-    unit_of_measurement: 'V'
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
-    filters: [{multiply: 0.1}]
