@@ -66,7 +66,6 @@ substitutions:
   GridRegulation_internal: true
   FuncEn_FeedInGridEn_internal: true
   FunctionEn1_ubFastZeroExport_internal: true
-  FunctionEn1_CTSampleRatio_internal: false
   RunWithoutGrid_internal: true
   GridCTConnection_internal: true
   ACCTDirection_internal: true
@@ -1338,8 +1337,10 @@ number:
     #       999.0 kW once parallel (HR 112 not 0; setting HR 112 to parallel also sets this to
     #       999.0)
     # note: 6000XP: range 0-8.0 kW: the write limit is a runtime maximum that boot sets to 8.0 kW
-    # note: Published on the 12000XP. Internal on the 6000XP, which rates it medium, and on the 18kPV,
-    #       where no scale is traced
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where no scale is
+    #       traced
+    # note: 6000XP: Published by user override (high): its panel shows it (setting 35), but its manual
+    #       doesn't describe it
     id: MaxGridInputPower
     name: 'Import from grid power limit'
     internal: ${MaxGridInputPower_internal}
@@ -1549,10 +1550,10 @@ select:
     # note: HR 110 bits 5-6. Code 3 has no option (the 12000XP HMI renders `-`), so it shows nothing
     # note: 12000XP: the HMI shows this row only while CT connected (HR 226 bit 2) is on
     # note: 6000XP: LCD setting 23 (`CT SET`) shows it as CT r 11000, 13000 or 12000
-    # note: Published on the 12000XP and 18kPV. Internal on the 6000XP, which rates it medium
+    # note: 6000XP: Published by user override (high): its panel shows it (setting 23), but its manual
+    #       doesn't describe it
     id: FunctionEn1_CTSampleRatio
     name: 'CT ratio'
-    internal: ${FunctionEn1_CTSampleRatio_internal}
     icon: mdi:current-ac
     entity_category: config
     address: 110

@@ -1190,7 +1190,9 @@ number:
     #       writes 10-255) with no screen. Enforcement is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
-    # note: Published on the 12000XP. Internal on the 6000XP and 18kPV, which rate it medium
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which rates it medium
+    # note: 6000XP: Published by user override (high): its panel shows it (setting 36), but its manual
+    #       doesn't describe it
     # note: 101 (the default) means no limit. How the cap is enforced isn't traced
     id: SystemChargeSOCLimit
     name: "System charge SOC limit"
@@ -1215,7 +1217,9 @@ number:
     #       on all three models. Enforcement is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
-    # note: Published on the 12000XP. Internal on the 6000XP and 18kPV, which rate it medium
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which rates it medium
+    # note: 6000XP: Published by user override (high): its panel shows it (setting 36), but its manual
+    #       doesn't describe it
     # note: The default is 59.5 V. How the cap is enforced isn't traced
     id: SystemChargeVoltLimit
     name: "System charge voltage limit"
