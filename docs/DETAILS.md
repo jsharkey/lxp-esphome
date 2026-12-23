@@ -144,6 +144,12 @@ It is close to the 18kPV, and most entities are the same.  What to know:
 its doc's `## GridBOSS` section.  **It hasn't been tried on a real GridBOSS**, so it is experimental: use
 `settings_read_only: true`, and compare the readings with EG4's app first.
 
+<p>
+  <img src="../images/webui-gridboss.png" alt="Overview of a GridBOSS: grid, loads, generator, battery and PV, and two smart ports, with a graph of the last 24 hours" width="64%">
+</p>
+
+*The web interface's overview, showing simulated values, with port 1 as a smart load and port 2 as an AC couple.*
+
 It isn't an inverter, and shares only the device itself with the other models.  What to know:
 
 * **It needs its own ESP32**, with a `dongle.yaml` of its own
