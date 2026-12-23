@@ -29,7 +29,7 @@ sensor:
     #       gen_input_volt
     # note: Don't add IR 13 (VacS) as a second generator voltage: on the 12000XP and 6000XP it's
     #       served from the same RAM as this register, so it would only repeat it. On the 18kPV IR 13
-    #       isn't a voltage at all (18kpv_ir.yaml has its low byte as NoDisChgReason)
+    #       isn't a voltage at all (diagnostics.yaml has its low byte as NoDisChgReason)
     # note: 6000XP: not what its LCD shows; its Gen1/Gen2 voltage pages read IR 195/196 (GenVoltL1N,
     #       GenVoltL2N)
     # note: Diagnostic on every model by owner decision, though the 12000XP home page shows it

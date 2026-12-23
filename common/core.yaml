@@ -47,6 +47,8 @@ packages:
   pv_charge_priority: !include {file: pv_charge_priority.yaml, condition: "${supports_pv_charge_priority}"}
   forced_discharge: !include {file: forced_discharge.yaml, condition: "${supports_forced_discharge}"}
   peak_shaving: !include {file: peak_shaving.yaml, condition: "${supports_peak_shaving}"}
+  status: !include status.yaml
+  diagnostics: !include {file: diagnostics.yaml, condition: "${supports_diagnostics}"}
   webui: !include {file: webui.yaml, condition: "${web_interface}"}
 
 esphome:

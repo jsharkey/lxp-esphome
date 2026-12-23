@@ -44,6 +44,7 @@ substitutions:
 
   # The 18kPV has no AC First windows, so ac_first.yaml is left out.
   supports_ac_first: false
+  supports_diagnostics: true
   supports_grid_protection: true
   supports_pv_charge_priority: true
   supports_forced_discharge: true
@@ -158,6 +159,42 @@ substitutions:
   PeakShavingStartVolt1_max: 59  # manual says 59, firmware enforces 59
   PeakShavingStartVolt2_min: 48  # manual says 48, firmware enforces 40.1
   PeakShavingStartVolt2_max: 59  # manual says 59, firmware enforces 59
+
+  # Status (../common/status.yaml).
+  State_human_cases: |-
+    case 0x00: return {"Standby"};
+    case 0x01: return {"Fault"};
+    case 0x02: return {"Firmware updating"};
+    case 0x04: return {"PV on-grid"};
+    case 0x08: return {"PV charge"};
+    case 0x0C: return {"PV charge on-grid"};
+    case 0x10: return {"Battery on-grid"};
+    case 0x14: return {"PV & battery on-grid"};
+    case 0x20: return {"AC charge"};
+    case 0x28: return {"PV & AC charge"};
+    case 0x40: return {"Battery off-grid"};
+    case 0x60: return {"Battery off-grid + AC couple charge"};
+    case 0x80: return {"PV off-grid"};
+    case 0x88: return {"PV charge off-grid"};
+    case 0xC0: return {"PV & battery off-grid"};
+  FaultCode_names: |-
+    "Internal communication fault 1", "Model fault", nullptr, nullptr,
+    nullptr, nullptr, nullptr, nullptr,
+    "Parallel communication fault", "No master", "Parallel rating difference", nullptr,
+    "EPS short circuit", "EPS reverse power", "Bus short circuit", "Parallel phase error",
+    "Relay fault", "Internal communication fault 2", "Internal communication fault 3", "Bus voltage too high",
+    "Load connection fault", "PV voltage too high", "Hardware over-current", "Neutral fault",
+    "PV short circuit", "Temperature over range", "Bus sample fault", "Inconsistent",
+    "Para Gen in accord", "Para sync loss", nullptr, "Internal communication fault 4",
+  WarningCode_names: |-
+    "Battery communication failure", "AFCI communication failure", "AFCI high", "Meter communication failure",
+    "Battery fault", nullptr, "RSD active", "LCD communication failure",
+    "Firmware mismatch", "Fan stuck", nullptr, nullptr,
+    "Parallel phase loss", "Parallel no BM set", "Parallel multiple BM set", nullptr,
+    nullptr, nullptr, nullptr, nullptr,
+    nullptr, "Trip by GFCI high", "DC injection high", "PV short circuit",
+    "GFCI module fault", "Battery voltage high", "Battery voltage low", "Battery open",
+    "Inverter overload", "Inverter voltage high", nullptr, "Inverter DC voltage high",
 
 packages:
   ir: !include 18kpv_ir.yaml

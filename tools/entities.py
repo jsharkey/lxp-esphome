@@ -203,7 +203,8 @@ def comments(root):
             elif more and block:
                 block[-1][1] += " " + more[1]
             elif name:
-                out |= {(name[1], *entry) for entry in map(tuple, block)}
+                # A note can gain or lose its "6000XP: " when copies for several models become one.
+                out |= {(name[1], key, re.sub(r"^((12000XP|6000XP|18kPV)(, |: ))+", "", text)) for key, text in block}
                 block = []
             elif re.match(r"  - |[a-z]", line):
                 block = []

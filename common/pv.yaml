@@ -343,7 +343,7 @@ binary_sensor:
     #       channel is only medium, so the bits are not split by channel. Other configs of ours
     #       split it as AFCIFlag_Arc_CH1-4
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where IR 144 is two
-    #       limit-reason codes, not an arc alarm (LimitReason_lo and LimitReason_hi in 18kpv_ir.yaml)
+    #       limit-reason codes, not an arc alarm (LimitReason_lo and LimitReason_hi in diagnostics.yaml)
     id: AFCIFlag_ArcAlarm
     name: "PV arc-fault alarm"
     internal: ${AFCIFlag_ArcAlarm_internal}

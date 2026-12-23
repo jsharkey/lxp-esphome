@@ -1,0 +1,173 @@
+# Reason codes, status words and counters for troubleshooting (IR 13-14, 21-22, 67, 144-145), folded in
+# by core.yaml on the models that set supports_diagnostics: true, the 18kPV; ids are shared across the
+# files.  Most are raw: no source lists what the codes mean.
+#
+# The 12000XP and 6000XP must leave it out: these registers hold something else there, or nothing.
+
+text_sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: A raw debug code from the DSP. No source lists the values.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
+    # note: Other ESPHome projects may have labeled this eps_voltage_s; those projects mean the EPS
+    #       S-phase voltage, which this register doesn't carry here
+    # note: Shown as 0xNNNN, like the 12000XP's Exit reason 1 (IR 582)
+    id: ExitReason1
+    name: "Exit reason 1 (raw)"
+    icon: mdi:information-outline
+    entity_category: diagnostic
+    register_type: read
+    address: 21
+    response_size: 2
+    raw_encode: HEXBYTES
+    lambda: |-
+      // HEXBYTES gives the register big-endian, as four hex digits.
+      if (x.size() < 4) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) strtoul(x.substr(0, 4).c_str(), nullptr, 16));
+      return {std::string(buf)};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: A raw debug code. 18kPV: the whole word. 12000XP: the upper 12 bits only; a second
+    #       status field, not explained, is spliced into the low nibble. No source lists the values.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
+    # note: Other ESPHome projects may have labeled this eps_voltage_t; those projects mean the EPS
+    #       T-phase voltage, which this register doesn't carry here
+    # note: Shown as 0xNNNN, like the 12000XP's Exit reason 1 (IR 582)
+    id: ExitReason2
+    name: "Exit reason 2 (raw)"
+    icon: mdi:information-outline
+    entity_category: diagnostic
+    register_type: read
+    address: 22
+    response_size: 2
+    raw_encode: HEXBYTES
+    lambda: |-
+      // HEXBYTES gives the register big-endian, as four hex digits.
+      if (x.size() < 4) return {};
+      char buf[8];
+      snprintf(buf, sizeof(buf), "0x%04X", (unsigned) strtoul(x.substr(0, 4).c_str(), nullptr, 16));
+      return {std::string(buf)};
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: A packed byte pair. The low byte is the no-discharge / no-charge reason, shown as two
+    #       digits on the LCD (codes not decoded); the high byte reaches no screen.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#18kpv
+    # note: Low byte of IR 13 only; the high byte reaches no LCD field and is not published, so the
+    #       ID has no _lo. The LCD shows the units digit as the no-discharge reason and the tens
+    #       digit as the no-charge reason; the codes are undocumented
+    # note: Not a voltage on the 18kPV: the Modbus PDF's VacS (S-phase grid voltage) meaning doesn't
+    #       apply
+    # note: Other ESPHome projects may have labeled this VacS, lux_grid_voltage_s or grid_voltage_s;
+    #       the snake_case ones mean the grid S-phase voltage, which this register doesn't carry
+    #       here
+    id: NoDisChgReason
+    name: 'No discharge or charge reason (raw)'
+    icon: mdi:information-outline
+    entity_category: diagnostic
+    register_type: read
+    address: 13
+    bitmask: 0x00FF
+    value_type: U_WORD
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: A count of grid on/off switches (the DSP's state moving between grid-tied and off-grid,
+    #       either way), one u16, raw, wraps at 65535. The OCP count printed next to it on the LCD
+    #       is IR 67.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#18kpv
+    # note: Other ESPHome projects may have labeled this lux_grid_voltage_t or grid_voltage_t; those
+    #       projects mean the grid T-phase voltage, which this register doesn't carry here
+    # note: Not in grid.yaml: IR 14 is status flags on the 12000XP and isn't
+    #       traced on the 6000XP
+    id: GridOnOffCount
+    name: "Grid on-off count"
+    icon: mdi:counter
+    entity_category: diagnostic
+    register_type: read
+    address: 14
+    value_type: U_WORD
+    state_class: total_increasing
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: One 16-bit counter of the DSP's hardware over-current (cycle-by-cycle) trips, raw, no
+    #       unit, wraps at 65535. The grid on/off count printed next to it on the LCD is IR 14.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#18kpv
+    # note: Other ESPHome projects may have labeled this temp_battery or
+    #       lux_battery_temperature_live; those projects mean a battery temperature, which this
+    #       register doesn't carry here
+    id: OcpCount
+    name: "Over-current count"
+    icon: mdi:counter
+    entity_category: diagnostic
+    register_type: read
+    address: 67
+    value_type: U_WORD
+    state_class: total_increasing
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: On the 18kPV, the LCD's `Inv/Rec LimitReason` code (Data › Other), shown as two decimal
+    #       digits; raw, values undocumented. The Modbus PDF's AFCI meaning doesn't apply on this
+    #       model.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/arc-fault.md#18kpv
+    # note: Low byte of IR 144 (the analysis names the register LimitReason but not its bytes); the
+    #       LCD shows it as two decimal digits. Other configs of ours split it as AFCIFlag_Arc /
+    #       AFCIFlag_SelfTest
+    id: LimitReason_lo
+    name: "Inverter or rectifier limit reason (raw)"
+    icon: mdi:information-outline
+    entity_category: diagnostic
+    register_type: read
+    address: 144
+    bitmask: 0x00FF
+    value_type: U_WORD
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: On the 18kPV, the LCD's `Dis/chg LimitReason` code (Data › Other), shown as two decimal
+    #       digits; raw, values undocumented. The Modbus PDF's AFCI meaning doesn't apply on this
+    #       model.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/arc-fault.md#18kpv
+    # note: High byte of IR 144; the LCD shows it as two decimal digits
+    id: LimitReason_hi
+    name: "Battery discharge or charge limit reason (raw)"
+    icon: mdi:information-outline
+    entity_category: diagnostic
+    register_type: read
+    address: 144
+    bitmask: 0xFF00
+    value_type: U_WORD
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Two debug status bytes: low `StatusPre`, high `SubStatus`. The values are undocumented.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/arc-fault.md#18kpv
+    # note: Low byte of IR 145, which the analysis names StatusPre_SubStatus; each byte takes its
+    #       own half of the name
+    id: StatusPre
+    name: "Status pre (raw)"
+    icon: mdi:information-outline
+    entity_category: diagnostic
+    register_type: read
+    address: 145
+    bitmask: 0x00FF
+    value_type: U_WORD
+    accuracy_decimals: 0
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1
+    # what: Two debug status bytes: low `StatusPre`, high `SubStatus`. The values are undocumented.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/arc-fault.md#18kpv
+    # note: High byte of IR 145, named as StatusPre is
+    id: SubStatus
+    name: "Sub status (raw)"
+    icon: mdi:information-outline
+    entity_category: diagnostic
+    register_type: read
+    address: 145
+    bitmask: 0xFF00
+    value_type: U_WORD
+    accuracy_decimals: 0

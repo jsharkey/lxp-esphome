@@ -41,6 +41,7 @@ substitutions:
   friendly_name: 6000XP
 
   supports_ac_first: true
+  supports_diagnostics: false
   supports_grid_protection: false
   supports_pv_charge_priority: false
   supports_forced_discharge: false
@@ -139,6 +140,24 @@ substitutions:
   webui_load_power: Pload_calc
   webui_load_today: Eload_day_calc
   webui_load_lifetime: Eload_all_calc
+
+  # Status (../common/status.yaml).
+  State_human_cases: |-
+    case 0x00: return {"Standby"};
+    case 0x02: return {"Firmware updating"};
+    case 0x08: return {"PV charge"};
+    case 0x10: return {"Battery on-grid"};
+    case 0x11: return {"Bypass"};
+    case 0x14: return {"PV & battery on-grid"};
+    case 0x19: return {"PV charge + bypass"};
+    case 0x20: return {"AC charge"};
+    case 0x40: return {"Battery off-grid"};
+    case 0x80: return {"PV off-grid"};
+    case 0x88: return {"PV charge off-grid"};
+    case 0xC0: return {"PV & battery off-grid"};
+  FaultCode_names: ''
+  WarningCode_names: ''
+  RunTrace_NextStatus_internal: false
 
 packages:
   ir: !include 6000xp_ir.yaml
