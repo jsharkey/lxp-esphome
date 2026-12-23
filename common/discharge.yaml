@@ -1,0 +1,359 @@
+# When and how far the battery discharges (HR 100, 102, 105, 116, 118, 120 bits 4-5, 125, 169, 179 bit
+# 10, 253-254), for every inverter; ids are shared across the files.
+#
+# What differs between models comes from substitutions: in the model YAML, named <id>_<key>:
+# - <id>_internal: false publishes an entity that not every model publishes.  The default
+#   below is true: the register is read but the entity never reaches Home Assistant, so a
+#   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
+# - The ranges have no default, on purpose: a model that leaves one out fails to build
+#   instead of taking another model's.
+# - An entity that only the 18kPV publishes has the 18kPV's own range written in place.
+#
+# Battery discharge control based on is another register on the 18kPV (DischgOperatingMode) than on
+# the 12000XP and 6000XP (stSysEnable_DischgCtrlType).  Both have that name, so a model must publish
+# only one of them.  On the 12000XP and 6000XP it also decides whether the smart load and AC couple
+# thresholds are SOC or voltage.
+#
+# hr120_internal and hr179_internal, the whole-register copies that they are written from, are in
+# inverter_core.yaml.
+#
+# Forced discharge and peak-shaving have their own files.
+
+substitutions:
+  PtoUserStartdischg_internal: true
+  VbatStartDerating_internal: true
+  RecoveryThresholdSOC_internal: true
+  RecoveryThresholdVolt_internal: true
+  stSysEnable_DischgCtrlType_internal: true
+  DischgOperatingMode_internal: true
+
+number:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Battery discharge-current limit, whole amps. 12000XP and 18kPV accept up to 250 A
+    #       (12000XP default 250), 6000XP 0-110 A (default 110). Parallel behaviour as HR 101.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    # note: Other ESPHome projects may have labeled this discharge_current_limit
+    # note: 6000XP: the 10 A minimum is the v1.7.3 manual's. Its 140 A top is above what the
+    #       inverter takes, and v1.6.3 and the Lux manual give 110 A
+    id: DischgCurr
+    name: 'Battery discharge current limit'
+    icon: mdi:battery-arrow-down
+    entity_category: config
+    register_type: holding
+    address: 102
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    mode: box
+    min_value: ${DischgCurr_min}
+    max_value: ${DischgCurr_max}
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: On-grid end-of-discharge SOC, whole %: while the grid is present the battery stops
+    #       discharging at this SOC. The floor is the off-grid cut-off HR 125 (at least 10 %); the
+    #       top is 100 % on the 12000XP and 6000XP firmware and 90 % on the 18kPV (the Modbus PDF
+    #       and 6000XP manual say 90). Defaults: 15 % (12000XP, 6000XP), 10 % (18kPV). Only the SOC
+    #       form is this register; the voltage form is HR 169, and which is used follows Discharge
+    #       Control (HR 120 bits 4-5). The 6000XP manual's 10 % resume hysteresis is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
+    # note: Other ESPHome projects may have labeled this on_grid_eod_soc or discharge_cutoff_soc;
+    #       another project uses discharge_cutoff_soc for HR 125 (SOCLowLimitForEPSDischg)
+    # note: 12000XP, 6000XP: the factory accepts from the higher of 10 % and HR 125
+    id: EOD
+    name: 'Battery discharge on-grid end SOC'
+    icon: mdi:battery-alert-variant-outline
+    entity_category: config
+    register_type: holding
+    address: 105
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: ${EOD_min}
+    max_value: ${EOD_max}
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Off-grid discharge cut-off voltage, 0.1 V, used when discharge control is by voltage.
+    #       Default 42.0 V; the 12000XP accepts 40.0-49.9 V, the 18kPV only its default 40.0 V, the
+    #       6000XP 40.0 V up to the lower of HR 169 / HR 162.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    # note: Other ESPHome projects may have labeled this discharge_cutoff_voltage; one project also
+    #       uses that ID for IR 84 (DischgCutVolt)
+    # note: The factory accepts 40.0 V up to the on-grid end voltage (HR 169; on the 12000XP and
+    #       6000XP also HR 162), so raise that first to go higher
+    id: CutVoltForDischg
+    name: 'Battery discharge off-grid end voltage'
+    icon: mdi:battery-alert-variant-outline
+    entity_category: config
+    register_type: holding
+    address: 100
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 40  # manual says 40, firmware enforces 40
+    max_value: ${CutVoltForDischg_max}
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Off-grid (EPS) discharge cut-off SOC, whole %, used when discharge control is by SOC.
+    #       Must not exceed the on-grid cut-off (HR 105); on the 12000XP and 6000XP also ≤ HR 164.
+    #       Default 15 % (12000XP, 6000XP). The SOC-mode counterpart of HR 100.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/reactive-power.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/reactive-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/reactive-power.md#6000xp
+    # note: Other ESPHome projects may have labeled this discharge_cutoff_soc or
+    #       offgrid_discharge_cutoff_soc; another project uses discharge_cutoff_soc for HR 105 (EOD)
+    # note: 12000XP, 6000XP: the factory accepts 0 % up to the lower of HR 105 and HR 164
+    # note: 18kPV: must not exceed the on-grid end SOC (HR 105)
+    id: SOCLowLimitForEPSDischg
+    name: 'Battery discharge off-grid end SOC'
+    icon: mdi:battery-alert-variant-outline
+    entity_category: config
+    register_type: holding
+    address: 125
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: ${SOCLowLimitForEPSDischg_max}
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: On-grid end-of-discharge voltage, 0.1 V: while grid-connected, battery discharge stops
+    #       at this voltage (the SOC twin is HR 105), used when discharge control is by voltage.
+    #       Bounded below by HR 100 (and 40.0 V); max 58.0 V on the 12000XP HMI and 6000XP, 56.0 V
+    #       on 18kPV writes; default 42.0 V (12000XP, 6000XP), 40.0 V (18kPV). The Modbus PDF's
+    #       TakeLoadTogether gate is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
+    # note: Other ESPHome projects may have labeled this ongrid_eod_voltage
+    # note: 12000XP: the HMI minimum is max(HR 100, 40.0 V)
+    # note: 6000XP: the factory accepts HR 100 up to 58.0 V, the manual's top
+    id: OngridEOD_Voltage
+    name: 'Battery discharge on-grid end voltage'
+    icon: mdi:battery-alert-variant-outline
+    entity_category: config
+    register_type: holding
+    address: 169
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 40  # manual says 40, firmware enforces 40
+    max_value: ${OngridEOD_Voltage_max}
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Grid import power, whole W, above which the battery starts discharging to cover load.
+    #       Served on the 18kPV only (12000XP and 6000XP read 0); the 18kPV accepts any word.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
+    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which read 0 here
+    id: PtoUserStartdischg
+    name: 'Battery discharge start import power'
+    icon: mdi:battery-arrow-down
+    internal: ${PtoUserStartdischg_internal}
+    entity_category: config
+    register_type: holding
+    address: 116
+    value_type: U_WORD
+    unit_of_measurement: 'W'
+    device_class: power
+    mode: box
+    min_value: 50  # manual says 50, firmware enforces 0
+    max_value: 100  # manual says 100, firmware enforces nothing
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Lead-acid battery voltage, 0.1 V, below which discharge power is derated. Served on the
+    #       18kPV only (writes 40.0-52.9 V); 12000XP and 6000XP read 0. The derate curve is not
+    #       traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
+    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which read 0 here
+    id: VbatStartDerating
+    name: 'Battery discharge derate start voltage (lead-acid)'
+    internal: ${VbatStartDerating_internal}
+    icon: mdi:car-battery
+    entity_category: config
+    register_type: holding
+    address: 118
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 40  # manual silent, firmware enforces 40
+    max_value: 56.9  # manual silent, firmware enforces 56.9
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: SOC margin above the discharge cut-off that must be regained before discharge resumes, 1
+    #       %. Boot 10 % on the 12000XP and 6000XP (= 6000XP manual's +10 %); editor / writes 2-100
+    #       %. Not the Modbus PDF's `BatLowBack*` (HR 163/165). Not served on the 18kPV.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
+    # note: Other ESPHome projects may have labeled this hysteresis_soc
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
+    # note: A margin above the discharge cut-off SOC that must be regained before discharge resumes,
+    #       not an absolute level (not HR 163/165)
+    # note: 12000XP: the HMI shows it in SOC discharge mode
+    id: RecoveryThresholdSOC
+    name: "Battery discharge recovery margin SOC"
+    internal: ${RecoveryThresholdSOC_internal}
+    icon: mdi:battery-arrow-up-outline
+    entity_category: config
+    register_type: holding
+    address: 253
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 2  # manual silent, firmware enforces 2
+    max_value: 100  # manual silent, firmware enforces 100
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Voltage margin above the discharge cut-off before discharge resumes, 0.1 V. Boot 3.0 V
+    #       on the 12000XP and 6000XP (= 6000XP manual's +3 V); range 1.0-25.0 V. Not served on the
+    #       18kPV.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
+    # note: A margin above the discharge cut-off voltage before discharge resumes, not an absolute
+    #       level
+    # note: 12000XP: the HMI shows it in voltage discharge mode
+    id: RecoveryThresholdVolt
+    name: "Battery discharge recovery margin voltage"
+    internal: ${RecoveryThresholdVolt_internal}
+    icon: mdi:battery-arrow-up-outline
+    entity_category: config
+    register_type: holding
+    address: 254
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 1  # manual silent, firmware enforces 1
+    max_value: 25  # manual silent, firmware enforces 25
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+
+select:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Whether the discharge limits are read as battery voltage (0) or SOC (1); it also
+    #       switches which threshold rows the 12000XP HMI shows. The Modbus PDF's 2 (both) isn't
+    #       offered: the 12000XP rewrites it at boot, and the 6000XP LCD shows bit 4 only. Stored
+    #       but not shown on the 18kPV, whose `Operating Mode` selector is another setting.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
+    # note: Other ESPHome projects may have labeled this DischgCtrlType, discharge_control_type or
+    #       hold_discharge_control_type
+    # note: 12000XP: Also picks the thresholds for Smart load (HR 213-216) and AC couple (HR
+    #       220-223), which have no selector of their own (topics/ac-couple-smart-load.md,
+    #       smart-load port controllers)
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which uses
+    #       DischgOperatingMode
+    id: stSysEnable_DischgCtrlType
+    name: 'Battery discharge control based on'
+    internal: ${stSysEnable_DischgCtrlType_internal}
+    icon: mdi:battery-arrow-down
+    entity_category: config
+    address: 120
+    value_type: U_WORD
+    optionsmap:
+      'Voltage': 0
+      'SOC': 1
+    lambda: |-
+      // The field is bits 4-5 of HR 120: map it here (select has no bitmask).
+      switch ((x & 0x0030) >> 4) {
+        case 0: return std::string("Voltage");
+        case 1: return std::string("SOC");
+      }
+      return {};
+    write_lambda: |-
+      // HR 120 packs other settings: read-modify-write via hr120_internal.
+      if (std::isnan(id(hr120_internal).state)) { ESP_LOGW("lxp", "HR 120 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr120_internal).state & ~0x0030) | ((((uint16_t) (value)) << 4) & 0x0030);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr120_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: 18kPV: discharge control type, 0 = SOC, 1 = battery voltage. The 12000XP and 6000XP
+    #       store the bit but no screen shows it (the 12000XP uses HR 120 bits 4-5).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
+    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which use
+    #       stSysEnable_DischgCtrlType
+    id: DischgOperatingMode
+    name: 'Battery discharge control based on'
+    internal: ${DischgOperatingMode_internal}
+    icon: mdi:battery-arrow-down
+    entity_category: config
+    address: 179
+    value_type: U_WORD
+    optionsmap:
+      'SOC': 0
+      'Voltage': 1
+    lambda: |-
+      // The field is bits 10-10 of HR 179: map it here (select has no bitmask).
+      switch ((x & 0x0400) >> 10) {
+        case 0: return std::string("SOC");
+        case 1: return std::string("Voltage");
+      }
+      return {};
+    write_lambda: |-
+      // HR 179 packs other settings: read-modify-write via hr179_internal.
+      if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0400) | ((((uint16_t) (value)) << 10) & 0x0400);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr179_internal).publish_state(word);
+      item->publish_state(x);
+      return {};

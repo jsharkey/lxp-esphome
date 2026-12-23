@@ -50,21 +50,24 @@ substitutions:
   supports_forced_discharge: true
   supports_peak_shaving: true
 
-  # Battery (../common/battery.yaml).
-  PtoUserStartdischg_internal: false
-  VbatStartDerating_internal: false
+  # Battery setup (../common/battery_setup.yaml).
   FunctionEn1_ubChgLastEn_internal: false
   ChargeVoltRef_holding_min: 50  # manual silent, firmware enforces 50
   ChargeVoltRef_holding_max: 59  # manual silent, firmware enforces 59
-  CutVoltForDischg_max: 52  # manual says 52, firmware enforces 56
   ChargeCurr_max: 250  # manual says 250, firmware enforces 250
+  FloatChargeVolt_min: 50  # manual silent, firmware enforces 50
+  FloatChargeVolt_max: 59  # manual silent, firmware enforces 59
+
+  # Discharge (../common/discharge.yaml).
+  DischgOperatingMode_internal: false
+  PtoUserStartdischg_internal: false
+  VbatStartDerating_internal: false
+  CutVoltForDischg_max: 52  # manual says 52, firmware enforces 56
   DischgCurr_min: 0  # manual says 0, firmware enforces 0
   DischgCurr_max: 250  # manual says 250, firmware enforces 250
   EOD_min: 0  # manual says 0, firmware enforces 0
   EOD_max: 90  # manual says 90, firmware enforces 90
   SOCLowLimitForEPSDischg_max: 90  # manual says 90, firmware enforces 90
-  FloatChargeVolt_min: 50  # manual silent, firmware enforces 50
-  FloatChargeVolt_max: 59  # manual silent, firmware enforces 59
   OngridEOD_Voltage_max: 56  # manual says 56, firmware enforces 56
 
   # Generator (../common/generator.yaml).

@@ -48,6 +48,8 @@ substitutions:
 
   # Battery (../common/battery.yaml).
   BatStatus_INV_internal: false
+
+  # Battery setup (../common/battery_setup.yaml).
   BatteryCapacity_internal: false
   EqualizationVolt_internal: false
   EqualizationInterval_internal: false
@@ -56,21 +58,24 @@ substitutions:
   BatLowSOC_internal: false
   SystemChargeSOCLimit_internal: false
   SystemChargeVoltLimit_internal: false
-  RecoveryThresholdSOC_internal: false
-  RecoveryThresholdVolt_internal: false
   LeadAcidCapacity_internal: false
   FunctionEn1_b15_internal: false
   ChargeVoltRef_holding_min: 50  # manual says 50, firmware enforces 48
   ChargeVoltRef_holding_max: 59  # manual says 59, firmware enforces 59
-  CutVoltForDischg_max: 56  # manual says 56, firmware enforces 56
   ChargeCurr_max: 250  # manual says 250, firmware enforces 250
+  FloatChargeVolt_min: 50  # manual says 50, firmware enforces 48
+  FloatChargeVolt_max: 58  # manual says 58, firmware enforces 58
+
+  # Discharge (../common/discharge.yaml).
+  stSysEnable_DischgCtrlType_internal: false
+  RecoveryThresholdSOC_internal: false
+  RecoveryThresholdVolt_internal: false
+  CutVoltForDischg_max: 56  # manual says 56, firmware enforces 56
   DischgCurr_min: 1  # manual says 1, firmware enforces 0
   DischgCurr_max: 250  # manual says 250, firmware enforces 250
   EOD_min: 10  # manual says 10, firmware enforces 10
   EOD_max: 90  # manual says 90, firmware enforces 100
   SOCLowLimitForEPSDischg_max: 90  # manual says 90, firmware enforces 100
-  FloatChargeVolt_min: 50  # manual says 50, firmware enforces 48
-  FloatChargeVolt_max: 58  # manual says 58, firmware enforces 58
   OngridEOD_Voltage_max: 58  # manual says 58, firmware enforces 58
 
   # Generator (../common/generator.yaml).

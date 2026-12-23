@@ -1,0 +1,586 @@
+# The battery's type and capacity and how it is charged, whatever the source (HR 0, 99, 101, 110, 144,
+# 147, 149-151, 162, 164, 227-228), for every inverter; ids are shared across the files.
+#
+# What differs between models comes from substitutions: in the model YAML, named <id>_<key>:
+# - <id>_internal: false publishes an entity that not every model publishes.  The default
+#   below is true: the register is read but the entity never reaches Home Assistant, so a
+#   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
+# - The ranges have no default, on purpose: a model that leaves one out fails to build
+#   instead of taking another model's.
+# - An entity that only the 18kPV publishes has the 18kPV's own range written in place.
+#
+# hr000_internal and hr110_internal, the whole-register copies that the packed settings are written
+# from, are in inverter_core.yaml.
+#
+# In the model's own _only.yaml, as they differ too much: Battery protocol (HR 0 bits 10-14), and
+# HR 204, the 18kPV's lead-acid capacity (the other models use HR 147).
+#
+# How far the battery discharges is in discharge.yaml, and what charges it in ac_charge.yaml,
+# ac_first.yaml, generator.yaml and pv_charge_priority.yaml.
+
+substitutions:
+  BatteryCapacity_internal: true
+  EqualizationVolt_internal: true
+  EqualizationInterval_internal: true
+  EqualizationTime_internal: true
+  BatLowVoltage_internal: true
+  BatLowSOC_internal: true
+  SystemChargeSOCLimit_internal: true
+  SystemChargeVoltLimit_internal: true
+  LeadAcidCapacity_internal: true
+  FunctionEn1_ubChgLastEn_internal: true
+  FunctionEn1_b15_internal: true
+
+number:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Battery charge-current limit, whole amps (the 12000XP holds it internally in 0.1 A);
+    #       applies to lithium as well as lead-acid. 12000XP and 18kPV 0-250 A (12000XP default
+    #       250), 6000XP 0-110 A (default 110). In a battery-shared parallel system the 12000XP
+    #       master's value is a system total, capped at 3520 A.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    # note: Other ESPHome projects may have labeled this charge_current_limit
+    id: ChargeCurr
+    name: 'Battery charge current limit'
+    icon: mdi:battery-arrow-up
+    entity_category: config
+    register_type: holding
+    address: 101
+    value_type: U_WORD
+    unit_of_measurement: 'A'
+    device_class: current
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: ${ChargeCurr_max}
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Whole-system cap on battery SOC during charging, 1 %, 10-101, where 101 (the default)
+    #       means no limit. 12000XP and 6000XP (LCD setting 36); 18kPV stores a byte (default 101,
+    #       writes 10-255) with no screen. Enforcement is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated high but
+    #       waits for the owner (docs/UNPUBLISHED.md)
+    # note: 101 (the default) means no limit. How the cap is enforced isn't traced
+    id: SystemChargeSOCLimit
+    name: "System charge SOC limit"
+    internal: ${SystemChargeSOCLimit_internal}
+    icon: mdi:battery-charging-high
+    entity_category: config
+    register_type: holding
+    address: 227
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 10  # manual silent, firmware enforces 10
+    max_value: 101  # manual silent, firmware enforces 101
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Whole-system cap on battery voltage during charging, 0.1 V, 40.0-59.5 V, default 59.5 V
+    #       on all three models. Enforcement is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated high but
+    #       waits for the owner (docs/UNPUBLISHED.md)
+    # note: The default is 59.5 V. How the cap is enforced isn't traced
+    id: SystemChargeVoltLimit
+    name: "System charge voltage limit"
+    internal: ${SystemChargeVoltLimit_internal}
+    icon: mdi:battery-charging-high
+    entity_category: config
+    register_type: holding
+    address: 228
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 40  # manual silent, firmware enforces 40
+    max_value: 59.5  # manual silent, firmware enforces 59.5
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Lead-acid charge (absorb/CV) voltage, 0.1 V. It is also the ceiling on a BMS pack's own
+    #       charge-voltage request (IR 83 = min(pack limit, HR 99)), so it matters with lithium too.
+    #       Default 57.4 V (56.4 V after selecting lead-acid); write range is per model (12000XP up
+    #       to 59.0 V with no floor at 50 V; 18kPV 54.0-59.0 V; 6000XP 48.0-59.0 V).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    # note: Other ESPHome projects may have labeled this charge_voltage
+    # note: 12000XP, 6000XP: lead-acid setting; also caps the BMS charge voltage (IR 83 = min(pack,
+    #       HR 99))
+    id: ChargeVoltRef_holding
+    name: 'Battery absorb voltage (lead-acid)'
+    icon: mdi:car-battery
+    entity_category: config
+    register_type: holding
+    address: 99
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: ${ChargeVoltRef_holding_min}
+    max_value: ${ChargeVoltRef_holding_max}
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Lead-acid float voltage, 0.1 V, at or below the charge voltage (HR 99). Default 54.0 V.
+    #       Writes are refused unless the battery type is lead-acid (12000XP, 6000XP); then 48.0 V
+    #       up to HR 99 (12000XP also ≤ 58.0 V); the 18kPV accepts 50.0-55.0 V.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    # note: Other ESPHome projects may have labeled this hold_floating_voltage
+    # note: 12000XP, 6000XP: the factory refuses every write unless Battery type is Lead-Acid; then
+    #       at most the charge voltage (HR 99)
+    id: FloatChargeVolt
+    name: 'Battery float voltage (lead-acid)'
+    icon: mdi:car-battery
+    entity_category: config
+    register_type: holding
+    address: 144
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: ${FloatChargeVolt_min}
+    max_value: ${FloatChargeVolt_max}
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Battery capacity in whole Ah for a battery without BMS comms (lead-acid). On the 12000XP
+    #       and 6000XP it is normally set from the `Lead-acid Capacity` index in HR 0 bits 10-14 (50
+    #       × (n + 1) Ah; 31 = custom, then HR 147 is set directly); a direct write takes 1-65535
+    #       and is overwritten by the next HR 0 change unless the index is custom. Selecting
+    #       lead-acid loads 350 Ah. In lead-acid mode IR 97 reads it back. The 18kPV doesn't serve
+    #       it.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    # note: Other ESPHome projects may have labeled this BatCapacity_holding or
+    #       hold_battery_capacity
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
+    # note: Lead-acid only (rule 8). 12000XP: the HMI shows it as Lead-acid Capacity only with
+    #       Battery Type Lead-acid. 6000XP: the LCD shows it only on a lead-acid battery with
+    #       Battery capacity preset (lead-acid) set to Custom
+    # note: HR 204 is an exact read-only copy of this on the 12000XP and 6000XP, so it has no
+    #       entity there (MAPPING.md rule 4a)
+    # note: The 10000 Ah top is the Modbus PDF's; the manuals give no range
+    id: BatteryCapacity
+    name: "Battery capacity (lead-acid)"
+    internal: ${BatteryCapacity_internal}
+    icon: mdi:car-battery
+    entity_category: config
+    register_type: holding
+    address: 147
+    value_type: U_WORD
+    unit_of_measurement: 'Ah'
+    mode: box
+    min_value: 1  # manual silent, firmware enforces 1
+    max_value: 10000  # manual silent (Modbus PDF says 10000), firmware enforces 65535
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Lead-acid equalization charge voltage, 0.1 V: the charge target during the equalize
+    #       stage (shown then as `Vchgref` / IR 83). 12000XP and 6000XP accept 48.0-59.0 V (0
+    #       refused), default 58.8 V; the 18kPV doesn't serve it.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    # note: Other ESPHome projects may have labeled this equalization_voltage or
+    #       hold_equalization_voltage
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
+    # note: Lead-acid only (12000XP manual p.68, 6000XP manual v1.6.3 p.29, rule 8)
+    id: EqualizationVolt
+    name: "Battery equalization voltage (lead-acid)"
+    internal: ${EqualizationVolt_internal}
+    icon: mdi:car-battery
+    entity_category: config
+    register_type: holding
+    address: 149
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 50  # manual says 50, firmware enforces 48
+    max_value: 59  # manual says 59, firmware enforces 59
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Days between equalization cycles, counted from a date stamp written when HR 151 is set
+    #       (the date link is inferred). 12000XP and 6000XP accept 0-365, default 30; the 18kPV
+    #       doesn't serve it.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    # note: Other ESPHome projects may have labeled this equalization_period or
+    #       hold_equalization_period
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
+    # note: Lead-acid only (12000XP manual p.68, 6000XP manual v1.6.3 p.29, rule 8). Days between
+    #       equalization cycles; the factory accepts 0-365
+    id: EqualizationInterval
+    name: "Battery equalization period (lead-acid)"
+    internal: ${EqualizationInterval_internal}
+    icon: mdi:car-battery
+    entity_category: config
+    register_type: holding
+    address: 150
+    value_type: U_WORD
+    unit_of_measurement: 'd'
+    device_class: duration
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 365  # manual says 365, firmware enforces 365
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Length of the equalize stage in hours (the hour rate isn't measured); 0 disables
+    #       equalization. 12000XP and 6000XP accept 0-24, default 0; the 18kPV doesn't serve it.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    # note: Other ESPHome projects may have labeled this equalization_time or hold_equalization_time
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
+    # note: Lead-acid only (12000XP manual p.68, 6000XP manual v1.6.3 p.29, rule 8). Length of the
+    #       equalize stage; 0 disables equalization. The factory accepts 0-24
+    # note: 12000XP: a write also stamps today's date as the start of the equalization period
+    #       (inferred)
+    id: EqualizationTime
+    name: "Battery equalization time (lead-acid)"
+    internal: ${EqualizationTime_internal}
+    icon: mdi:car-battery
+    entity_category: config
+    register_type: holding
+    address: 151
+    value_type: U_WORD
+    unit_of_measurement: 'h'
+    device_class: duration
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 24  # manual says 24, firmware enforces 24
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Low-battery **warning** voltage (not the discharge cut-off, which is HR 100), 0.1 V,
+    #       used when discharge control (HR 120 bits 4-5) is by voltage. Writes accept `max(40.0 V,
+    #       HR 100)` to 56.0 V on the 12000XP and 6000XP (default 44.0 V); not served on the 18kPV.
+    #       The alarm path that consumes it is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
+    # note: Other ESPHome projects may have labeled this battery_warning_voltage
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
+    # note: The factory accepts HR 100 (at least 40.0 V) up to 56.0 V
+    id: BatLowVoltage
+    name: 'Battery low warning voltage'
+    icon: mdi:battery-alert-variant-outline
+    internal: ${BatLowVoltage_internal}
+    entity_category: config
+    register_type: holding
+    address: 162
+    value_type: U_WORD
+    unit_of_measurement: 'V'
+    device_class: voltage
+    mode: box
+    min_value: 40  # manual says 40, firmware enforces 40
+    max_value: 56  # manual says 56, firmware enforces 56
+    step: 0.1
+    multiply: 10
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x * 10));
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Low-battery **warning** SOC (not the cut-off, which is HR 125), integer %, used when
+    #       discharge control is by SOC. Writes accept `HR 125` to 100 % on the 12000XP and 6000XP
+    #       (default 20 %), wider than the manuals' 0-90 %; not served on the 18kPV. The alarm path
+    #       is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
+    # note: Other ESPHome projects may have labeled this battery_warning_soc
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
+    # note: The factory accepts no less than HR 125
+    id: BatLowSOC
+    name: 'Battery low warning SOC'
+    internal: ${BatLowSOC_internal}
+    icon: mdi:battery-alert-variant-outline
+    entity_category: config
+    register_type: holding
+    address: 164
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0  # manual says 0, firmware enforces 0
+    max_value: 90  # manual says 90, firmware enforces 100
+    step: 1
+    write_lambda: |-
+      id(write_holding).execute(item->write_address(), lroundf(x));
+      item->publish_state(x);
+      return {};
+
+select:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Battery type: 0 no battery, 1 lead-acid, 2 lithium; 3 is refused (12000XP, 6000XP and
+    #       18kPV). A change reloads battery defaults (12000XP loader; 6000XP HR 99/120/147/204; the
+    #       18kPV loads none).
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
+    # note: Other ESPHome projects may have labeled this battery_type or hold_battery_type
+    # note: HR 0 bits 8-9, written read-modify-write via hr000_internal. The factory refuses 3
+    # note: 12000XP: a change runs the battery defaults loader, which resets the battery settings
+    #       (12000XP manual p.66), HR 147 included
+    # note: 18kPV: the factory refuses any HR 0 write while the inverter is in its Programming
+    #       state. A change of battery type loads no other register; the config is saved
+    # note: 6000XP: switching to Lead-Acid or No battery also loads HR 99 = 56.4 V, HR 120 = 0
+    #       (voltage control) and HR 147/204 = 350 Ah
+    id: BatteryType
+    name: 'Battery type'
+    icon: mdi:battery-unknown
+    entity_category: config
+    address: 0
+    value_type: U_WORD
+    optionsmap:
+      'No battery': 0
+      'Lead-acid': 1
+      'Lithium': 2
+    lambda: |-
+      // The field is bits 8-9 of HR 0: map it here (select has no bitmask).
+      switch ((x & 0x0300) >> 8) {
+        case 0: return std::string("No battery");
+        case 1: return std::string("Lead-acid");
+        case 2: return std::string("Lithium");
+      }
+      return {};
+    write_lambda: |-
+      // HR 0 packs other settings: read-modify-write via hr000_internal.
+      if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x0300) | ((((uint16_t) (value)) << 8) & 0x0300);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr000_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: The same bits, read as a lead-acid capacity index when bits 8-9 = 1 (12000XP, 6000XP): n
+    #       → 50 × (n + 1) Ah, 31 = custom (then HR 147 holds the Ah). The 18kPV doesn't use these
+    #       bits this way; its capacity is HR 204.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#how-the-battery-type-is-selected
+    # note: Other ESPHome projects may have labeled this lead_acid_capacity or
+    #       hold_lead_acid_capacity
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which rates it low
+    # note: HR 0 bits 10-14, which mean Battery protocol with a lithium battery (the LithiumType
+    #       entity). So the select shows a value only while Battery type is Lead-Acid, and a write
+    #       is refused otherwise (gated write)
+    # note: A choice other than Custom sets HR 147, Battery capacity (lead-acid), to its Ah value.
+    #       With Custom, set HR 147 directly
+    # note: Lead-acid only (rule 8). 12000XP: the HMI shows the row only with Battery Type
+    #       Lead-acid. 6000XP: the LCD's setting 03 shows the capacity only with a lead-acid battery
+    id: LeadAcidCapacity
+    name: 'Battery capacity preset (lead-acid)'
+    internal: ${LeadAcidCapacity_internal}
+    icon: mdi:car-battery
+    entity_category: config
+    address: 0
+    value_type: U_WORD
+    optionsmap:
+      '50 Ah': 0
+      '100 Ah': 1
+      '150 Ah': 2
+      '200 Ah': 3
+      '250 Ah': 4
+      '300 Ah': 5
+      '350 Ah': 6
+      '400 Ah': 7
+      '450 Ah': 8
+      '500 Ah': 9
+      '550 Ah': 10
+      '600 Ah': 11
+      '650 Ah': 12
+      '700 Ah': 13
+      '750 Ah': 14
+      '800 Ah': 15
+      '850 Ah': 16
+      '900 Ah': 17
+      '950 Ah': 18
+      '1000 Ah': 19
+      '1050 Ah': 20
+      '1100 Ah': 21
+      '1150 Ah': 22
+      '1200 Ah': 23
+      '1250 Ah': 24
+      '1300 Ah': 25
+      '1350 Ah': 26
+      '1400 Ah': 27
+      '1450 Ah': 28
+      '1500 Ah': 29
+      '1550 Ah': 30
+      'Custom': 31
+    lambda: |-
+      // Bits 10-14 of HR 0, meaningful only while bits 8-9 (Battery Type) are 1 (lead-acid).
+      if (((x & 0x0300) >> 8) != 1) return {};
+      switch ((x & 0x7C00) >> 10) {
+        case 0: return std::string("50 Ah");
+        case 1: return std::string("100 Ah");
+        case 2: return std::string("150 Ah");
+        case 3: return std::string("200 Ah");
+        case 4: return std::string("250 Ah");
+        case 5: return std::string("300 Ah");
+        case 6: return std::string("350 Ah");
+        case 7: return std::string("400 Ah");
+        case 8: return std::string("450 Ah");
+        case 9: return std::string("500 Ah");
+        case 10: return std::string("550 Ah");
+        case 11: return std::string("600 Ah");
+        case 12: return std::string("650 Ah");
+        case 13: return std::string("700 Ah");
+        case 14: return std::string("750 Ah");
+        case 15: return std::string("800 Ah");
+        case 16: return std::string("850 Ah");
+        case 17: return std::string("900 Ah");
+        case 18: return std::string("950 Ah");
+        case 19: return std::string("1000 Ah");
+        case 20: return std::string("1050 Ah");
+        case 21: return std::string("1100 Ah");
+        case 22: return std::string("1150 Ah");
+        case 23: return std::string("1200 Ah");
+        case 24: return std::string("1250 Ah");
+        case 25: return std::string("1300 Ah");
+        case 26: return std::string("1350 Ah");
+        case 27: return std::string("1400 Ah");
+        case 28: return std::string("1450 Ah");
+        case 29: return std::string("1500 Ah");
+        case 30: return std::string("1550 Ah");
+        case 31: return std::string("Custom");
+      }
+      return {};
+    write_lambda: |-
+      // HR 0 packs other settings: read-modify-write via hr000_internal.
+      if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
+      if ((((uint16_t) id(hr000_internal).state & 0x0300) >> 8) != 1) { ESP_LOGW("lxp", "Lead-acid capacity refused: Battery type is not Lead-Acid"); return {}; }
+      uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x7C00) | ((((uint16_t) (value)) << 10) & 0x7C00);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr000_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+
+switch:
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Battery-shared enable for a parallel system on one battery bank. On the 12000XP, writing
+    #       HR 112 = 1 or 3 sets it and HR 112 = 0 clears it, and with HR 112 ≠ 0 it widens the HR
+    #       101/102 limits to system totals. The master-broadcast behaviour is not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
+    # note: Other ESPHome projects may have labeled this FunctionEn1_BatShared, battery_shared or
+    #       flag_battery_shared
+    id: FunctionEn1_ubBatShared
+    name: 'Battery shared'
+    icon: mdi:battery-sync
+    entity_category: config
+    register_type: holding
+    address: 110
+    bitmask: 0x0008
+    write_lambda: |-
+      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0008) | ((((uint16_t) (x ? 1 : 0)) << 3) & 0x0008);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr110_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Charge-last enable: battery charging gets the lowest priority for solar. Shown on the
+    #       18kPV only; stored on the others. Priority behaviour not traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    # note: Other ESPHome projects may have labeled this charge_last or flag_charge_last
+    # note: Published on the 18kPV. Internal on the 12000XP, which rates it low, and on the 6000XP,
+    #       which doesn't use it
+    # note: Named "Battery charge last" by owner decision (2026-12); the 18kPV LCD says Charge last
+    #       (rule 6)
+    id: FunctionEn1_ubChgLastEn
+    name: 'Battery charge last'
+    internal: ${FunctionEn1_ubChgLastEn_internal}
+    icon: mdi:battery-clock
+    entity_category: config
+    register_type: holding
+    address: 110
+    bitmask: 0x0010
+    write_lambda: |-
+      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0010) | ((((uint16_t) (x ? 1 : 0)) << 4) & 0x0010);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr110_internal).publish_state(word);
+      item->publish_state(x);
+      return {};
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    # what: Battery ECO enable: bypass once the battery reaches On-Grid EOD with AC charging off.
+    #       Not named by the Modbus PDF. 12000XP HMI and 6000XP manual. The bypass behaviour is not
+    #       traced.
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
+    # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which rates it low
+    # note: The analysis names the register (FunctionEn1) but not this bit, hence _b15
+    id: FunctionEn1_b15
+    name: 'Battery ECO'
+    internal: ${FunctionEn1_b15_internal}
+    icon: mdi:battery-heart-variant
+    entity_category: config
+    register_type: holding
+    address: 110
+    bitmask: 0x8000
+    write_lambda: |-
+      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
+      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x8000) | ((((uint16_t) (x ? 1 : 0)) << 15) & 0x8000);
+      id(write_holding).execute(item->write_address(), word);
+      id(hr110_internal).publish_state(word);
+      item->publish_state(x);
+      return {};

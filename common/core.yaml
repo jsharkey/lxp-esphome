@@ -33,6 +33,9 @@ substitutions:
 packages:
   eps: !include eps.yaml
   battery: !include battery.yaml
+  battery_setup: !include battery_setup.yaml
+  battery_packs: !include battery_packs.yaml
+  discharge: !include discharge.yaml
   generator: !include generator.yaml
   grid: !include grid.yaml
   inverter: !include inverter.yaml

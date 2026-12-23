@@ -138,35 +138,6 @@ select:
       return {};
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
-    # what: 18kPV: discharge control type, 0 = SOC, 1 = battery voltage. The 12000XP and 6000XP
-    #       store the bit but no screen shows it (the 12000XP uses HR 120 bits 4-5).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
-    id: DischgOperatingMode
-    name: 'Battery discharge control based on'
-    icon: mdi:battery-arrow-down
-    entity_category: config
-    address: 179
-    value_type: U_WORD
-    optionsmap:
-      'SOC': 0
-      'Voltage': 1
-    lambda: |-
-      // The field is bits 10-10 of HR 179: map it here (select has no bitmask).
-      switch ((x & 0x0400) >> 10) {
-        case 0: return std::string("SOC");
-        case 1: return std::string("Voltage");
-      }
-      return {};
-    write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
-      if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0400) | ((((uint16_t) (value)) << 10) & 0x0400);
-      id(write_holding).execute(item->write_address(), word);
-      id(hr179_internal).publish_state(word);
-      item->publish_state(x);
-      return {};
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1_hold
     # what: Off-grid (EPS) output voltage, in whole volts, from a fixed option list that differs by
     #       model. 12000XP: 208, 220, 230, 240, 200, 127 (127 is the L-N value of the three-phase
     #       127/220 V option; default 220 at cold boot); 6000XP: the same six (default 240 on a US
