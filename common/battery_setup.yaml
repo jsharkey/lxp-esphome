@@ -7,7 +7,7 @@
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
 # - The ranges have no default, on purpose: a model that leaves one out fails to build
 #   instead of taking another model's.
-# - An entity that only the 18kPV publishes has the 18kPV's own range written in place.
+# - A range that is the same on every model that publishes the entity is written in place.
 #
 # hr000_internal and hr110_internal, the whole-register copies that the packed settings are written
 # from, are in inverter_core.yaml.
@@ -19,6 +19,7 @@
 # ac_first.yaml, generator.yaml and pv_charge_priority.yaml.
 
 substitutions:
+  FunctionEn1_ubBatShared_internal: true
   BatteryCapacity_internal: true
   EqualizationVolt_internal: true
   EqualizationInterval_internal: true
@@ -39,6 +40,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#xr-60
     # note: Other ESPHome projects may have labeled this charge_current_limit
     id: ChargeCurr
     name: 'Battery charge current limit'
@@ -65,6 +67,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#xr-60
     # note: 18kPV: the factory accepts up to 255, but EG4's site and app offer 10-101 for this
     #       model, so the range is theirs (MAPPING.md rule 12)
     # note: 101 (the default) means no limit. How the cap is enforced isn't traced
@@ -91,6 +94,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#xr-60
     # note: The default is 59.5 V. How the cap is enforced isn't traced
     id: SystemChargeVoltLimit
     name: "System charge voltage limit"
@@ -102,8 +106,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40  # manual silent, firmware enforces 40
-    max_value: 59.5  # manual silent, firmware enforces 59.5
+    min_value: ${SystemChargeVoltLimit_min}
+    max_value: ${SystemChargeVoltLimit_max}
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -119,6 +123,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#xr-60
     # note: Other ESPHome projects may have labeled this charge_voltage
     # note: 12000XP, 6000XP: lead-acid setting; also caps the BMS charge voltage (IR 83 = min(pack,
     #       HR 99))
@@ -148,6 +153,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_floating_voltage
     # note: 12000XP, 6000XP: the factory refuses every write unless Battery type is Lead-Acid; then
     #       at most the charge voltage (HR 99)
@@ -363,6 +369,7 @@ select:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#xr-60
     # note: Other ESPHome projects may have labeled this battery_type or hold_battery_type
     # note: HR 0 bits 8-9, written read-modify-write via hr000_internal. The factory refuses 3
     # note: 12000XP: a change runs the battery defaults loader, which resets the battery settings
@@ -514,8 +521,10 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
     # note: Other ESPHome projects may have labeled this FunctionEn1_BatShared, battery_shared or
     #       flag_battery_shared
+    # note: Internal on the XR 60, where it is rated medium
     id: FunctionEn1_ubBatShared
     name: 'Battery shared'
+    internal: ${FunctionEn1_ubBatShared_internal}
     icon: mdi:battery-sync
     entity_category: config
     register_type: holding
@@ -534,8 +543,9 @@ switch:
     # what: Charge-last enable: battery charging gets the lowest priority for solar. Shown on the
     #       18kPV only; stored on the others. Priority behaviour not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#xr-60
     # note: Other ESPHome projects may have labeled this charge_last or flag_charge_last
-    # note: Published on the 18kPV. Internal on the 12000XP, which rates it low, and on the 6000XP,
+    # note: Published on the 18kPV and XR 60. Internal on the 12000XP, which rates it low, and on the 6000XP,
     #       which doesn't use it
     # note: Named "Battery charge last" by owner decision (2026-12); the 18kPV LCD says Charge last
     #       (rule 6)

@@ -9,6 +9,7 @@ It supports:
 * EG4 12000XP (LuxPower SNA-US 12K)
 * EG4 18kPV-12LV (LuxPower LXP-LB-US 12K)
 * EG4 6000XP (LuxPower SNA-US 6000)
+* EG4 XR 60 (FlexBOSS Pro): new, and [not yet tried on a real one](docs/DETAILS.md#eg4-xr-60)
 
 <p>
   <img src="images/webui-overview.png" alt="Overview: PV, battery, grid and load, with a graph of the last 24 hours" width="64%">
@@ -54,7 +55,7 @@ Other boards work too: see [Other hardware](#other-hardware).
 
 1. Copy `secrets.yaml.example` to `secrets.yaml` (git ignores it), and fill in your Wi-Fi, the
    API/OTA key (`openssl rand -base64 32`), and a `web_password` of your own for the web interface.
-1. Edit `dongle.yaml`: your inverter's `model` (`12000xp`, `18kpv` or `6000xp`), its timezone, how
+1. Edit `dongle.yaml`: your inverter's `model` (`12000xp`, `18kpv`, `6000xp` or `xr60`), its timezone, how
    many battery packs to show, and a name if you want your own.
 1. With [ESPHome](https://esphome.io/guides/installing_esphome) 2026.12 or later installed, and the ATOM
    plugged into your computer by USB, build and flash it:
@@ -75,6 +76,8 @@ Later changes can be flashed over Wi-Fi with the same command.
       before you connect anything, as the wire colors could differ.
     * **6000XP:** use marked RS485 terminals if yours has them.  Otherwise, confirm the pinout
       first, and don't rely on the 12000XP's wire colors.
+    * **XR 60:** we haven't confirmed which port or pins to use, or tried it.  Check your unit's manual
+      first, and see [what isn't proven yet](docs/DETAILS.md#eg4-xr-60).
 
 Here it is in a 12000XP (left, using its 12V/GND quick-connectors) and an 18kPV (right):
 
@@ -187,6 +190,7 @@ thorough, evidence-first study of each inverter:
 * **Each field rated per model.**  Every field gets a confidence rating on each model from that
   evidence (very high, high, medium, low, conflict).  One model's rating is never evidence for
   another.  Only fields rated **high** or **very high** on a model are published to Home Assistant.
+  The XR 60 has no screen to trace, so EG4's own app and Monitor Center take its place there.
 
 Every register entity carries a `via:` link to its doc in
 [`docs/wiring/ARM-UART5-dongle/`](https://github.com/jsharkey/lxp-firmware/tree/main/docs/wiring/ARM-UART5-dongle),

@@ -17,6 +17,7 @@
 # override; and the keys listed in secrets.yaml.example in a secrets.yaml next to dongle.yaml.
 
 substitutions:
+  SN_internal: true
   # Set in dongle.yaml.
   modbus_address: 1
   settings_read_only: false
@@ -323,8 +324,10 @@ text_sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
     # note: Other ESPHome projects may have labeled this SerialNumber
+    # note: Internal on the XR 60, where it is rated low
     id: SN
     name: "Serial number"
+    internal: ${SN_internal}
     icon: mdi:identifier
     entity_category: diagnostic
     register_type: holding
@@ -366,6 +369,7 @@ text_sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#xr-60
     # note: One rule for every model (owner decision 2026-12). HR 9 high is rated medium on the
     #       12000XP and 18kPV, whose panels print their own constant with the same value
     # note: 6000XP: the LCD spreads the version over its pages SOFA, SOFB and SOFC, and also shows

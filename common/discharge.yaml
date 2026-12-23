@@ -7,7 +7,7 @@
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
 # - The ranges have no default, on purpose: a model that leaves one out fails to build
 #   instead of taking another model's.
-# - An entity that only the 18kPV publishes has the 18kPV's own range written in place.
+# - A range that is the same on every model that publishes the entity is written in place.
 #
 # Battery discharge control based on is another register on the 18kPV (DischgOperatingMode) than on
 # the 12000XP and 6000XP (stSysEnable_DischgCtrlType).  Both have that name, so a model must publish
@@ -35,6 +35,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#xr-60
     # note: Other ESPHome projects may have labeled this discharge_current_limit
     # note: 6000XP: the 10 A minimum is the v1.7.3 manual's. Its 140 A top is above what the
     #       inverter takes, and v1.6.3 and the Lux manual give 110 A
@@ -66,6 +67,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#xr-60
     # note: Other ESPHome projects may have labeled this on_grid_eod_soc or discharge_cutoff_soc;
     #       another project uses discharge_cutoff_soc for HR 125 (SOCLowLimitForEPSDischg)
     # note: 12000XP, 6000XP: the factory accepts from the higher of 10 % and HR 125
@@ -93,6 +95,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#xr-60
     # note: Other ESPHome projects may have labeled this discharge_cutoff_voltage; one project also
     #       uses that ID for IR 84 (DischgCutVolt)
     # note: The factory accepts 40.0 V up to the on-grid end voltage (HR 169; on the 12000XP and
@@ -107,7 +110,7 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40  # manual says 40, firmware enforces 40
+    min_value: ${CutVoltForDischg_min}
     max_value: ${CutVoltForDischg_max}
     step: 0.1
     multiply: 10
@@ -123,6 +126,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/reactive-power.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/reactive-power.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/reactive-power.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/reactive-power.md#xr-60
     # note: Other ESPHome projects may have labeled this discharge_cutoff_soc or
     #       offgrid_discharge_cutoff_soc; another project uses discharge_cutoff_soc for HR 105 (EOD)
     # note: 12000XP, 6000XP: the factory accepts 0 % up to the lower of HR 105 and HR 164
@@ -153,6 +157,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#xr-60
     # note: Other ESPHome projects may have labeled this ongrid_eod_voltage
     # note: 12000XP: the HMI minimum is max(HR 100, 40.0 V)
     # note: 6000XP: the factory accepts HR 100 up to 58.0 V, the manual's top
@@ -166,7 +171,7 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40  # manual says 40, firmware enforces 40
+    min_value: ${OngridEOD_Voltage_min}
     max_value: ${OngridEOD_Voltage_max}
     step: 0.1
     multiply: 10
@@ -179,7 +184,8 @@ number:
     # what: Grid import power, whole W, above which the battery starts discharging to cover load.
     #       Served on the 18kPV only (12000XP and 6000XP read 0); the 18kPV accepts any word.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
-    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which read 0 here
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#xr-60
+    # note: Published on the 18kPV and XR 60. Internal on the 12000XP and 6000XP, which read 0 here
     id: PtoUserStartdischg
     name: 'Battery discharge start import power'
     icon: mdi:battery-arrow-down
@@ -191,8 +197,8 @@ number:
     unit_of_measurement: 'W'
     device_class: power
     mode: box
-    min_value: 50  # manual says 50, firmware enforces 0
-    max_value: 100  # manual says 100, firmware enforces nothing
+    min_value: ${PtoUserStartdischg_min}
+    max_value: ${PtoUserStartdischg_max}
     step: 1
     write_lambda: |-
       id(write_holding).execute(item->write_address(), lroundf(x));
@@ -205,6 +211,7 @@ number:
     #       traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which read 0 here
+    # note: Internal on the XR 60, where it is rated medium
     id: VbatStartDerating
     name: 'Battery discharge derate start voltage (lead-acid)'
     internal: ${VbatStartDerating_internal}
@@ -332,6 +339,7 @@ select:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which use
     #       stSysEnable_DischgCtrlType
+    # note: Internal on the XR 60, where it is rated low
     id: DischgOperatingMode
     name: 'Battery discharge control based on'
     internal: ${DischgOperatingMode_internal}

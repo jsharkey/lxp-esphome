@@ -7,6 +7,8 @@
 # <id>_category is the entity's category, which has no default: '' is none.
 #
 # The settings (HR 112-113) are in each model's own _only.yaml, as they differ too much.
+#
+# The XR 60 leaves this file out, as IR 113 is only rated medium there.
 
 substitutions:
   MasterOrSlave_internal: true

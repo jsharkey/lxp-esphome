@@ -1,7 +1,7 @@
 # Register mapping rules
 
 How the AI-generated model configs (`12000xp/12000xp.yaml`, `18kpv/18kpv.yaml`,
-`6000xp/6000xp.yaml`, each with its `_only.yaml` package beside it, and the files they
+`6000xp/6000xp.yaml`, `xr60/xr60.yaml`, each with its `_only.yaml` package beside it, and the files they
 share in `common/`) turn the [lxp-firmware](https://github.com/jsharkey/lxp-firmware)
 register analysis into ESPHome entities. Follow these when you add, change or regenerate a register entity.
 If a rule doesn't fit, raise it and change this file before you break it in a YAML.
@@ -26,8 +26,8 @@ Each rule is marked:
 
 2. **Each model is rated on its own** (current). `12000xp.yaml` uses the
    *12000XP confidence* column, `18kpv.yaml` the *18kPV confidence* column
-   and `6000xp.yaml` the *6000XP confidence* column. In a register's own doc they
-   are the tables in its `## 12000XP`, `## 18kPV` and `## 6000XP` sections, each with
+   `6000xp.yaml` the *6000XP confidence* column and `xr60.yaml` the *XR 60 confidence* column. In a register's own doc they
+   are the tables in its `## 12000XP`, `## 18kPV`, `## 6000XP` and `## XR 60` sections, each with
    that model's unit, scale and decimals too. One model's
    rating is never evidence for another, and neither is its manual
    ([provenance.md](https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/provenance.md)).
@@ -36,6 +36,10 @@ Each rule is marked:
    Assistant only if its rating on that model is **high** or **very high**.
    Medium, low, conflict and unrated fields aren't published. They may still be
    read by an entity that is `internal: true` (rule 18).
+   - The **XR 60** has no screen, so there EG4's app or Monitor Center can make a field high
+     (owner decision 2026-12,
+     [provenance.md](https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/provenance.md#a-model-with-no-screen-owner-decision-2026-12)).
+     The rule here is the same: only high is published.
    - A **user override** in the analysis counts at its leading rating, e.g.
      the 6000XP's IR 153 *high (user override, provisional …)* is in, and the
      12000XP's IR 170 *low (user override …)* is out. Say "provisional" in the entity's comment.
@@ -174,7 +178,7 @@ Each rule is marked:
      published, and why it's internal elsewhere.
    - `supports_<feature>` inside a group is one switch for entities that always come and go
      together, used instead of an `<id>_internal` for each: `supports_pv3` in `pv.yaml` (the third PV
-     input and its share of the PV sums; 18kPV).
+     input and its share of the PV sums; 18kPV and XR 60).
    - A range, unit, step, option list or the like that differs between models (`GenChgStartVolt_max`,
      `GenRatePower_unit`, `EPSVoltageSet_options`) has no default, so a model never takes another
      model's value (rule 2). Leaving out a number fails the build, but a
@@ -749,6 +753,7 @@ Neither do `datetime` entities (rule 14).
       |---|---|
       | 12000XP | v1.2.3: HMI settings pp.52-57, portal pp.65-68 |
       | 18kPV | v2.7.6 (few ranges: spec p.2, AC coupling section 7.5), then v2.4.2 portal pp.46-53 |
+      | XR 60 | none gives a range |
       | 6000XP | v1.7.3 LCD settings pp.41-52, then v1.6.3 portal pp.29-32, then the LuxPower SNA-US 6000 |
 
     - Where the choice needs a reason:
@@ -759,6 +764,10 @@ Neither do `datetime` entities (rule 14).
       - `SystemChargeSOCLimit` (HR 227) and `wCT_PowerOffset` (HR 119), 18kPV: no manual range, and
         the firmware takes 10-255 and any word. EG4's site and app agree on 10-101 % and
         ±1000 W for this model, so those are the ranges (user override 2026-12).
+      - XR 60, every number: its manual gives none, so the range is what the firmware takes, narrowed to
+        what EG4's app and site offer for this model. Some firmware limits alone would be no help, such as
+        2240 A, or any word for the generator's kW. Where EG4 offers more than the firmware takes, the
+        firmware's limit stands.
       - `ACChgBatCurrent` (HR 168), 12000XP: the manual says 0-250 A twice (HMI text, portal
         screenshot) and 0-100 A once (portal text, p.65). We use 250.
       - AC couple (HR 220-223), 18kPV: the factory defaults (100 %, 255 %, 59.5 V, 80 V) lie above the
@@ -1025,7 +1034,7 @@ Neither do `datetime` entities (rule 14).
 
 The YAMLs were last brought in line with lxp-firmware `main` at:
 
-    analysis-base: 10ce754
+    analysis-base: 471c112
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 If later commits are applied out of turn, list them on an `ahead of base:` line

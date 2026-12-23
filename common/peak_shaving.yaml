@@ -1,6 +1,6 @@
 # Peak-shaving: the battery helps to keep the grid import under a set power (HR 179 bit 7, HR 206-212,
 # HR 218-219, HR 232).  core.yaml includes it on the models that set supports_peak_shaving: true, the
-# 18kPV; ids are shared across the files.  The 12000XP and 6000XP have no screen for it.
+# 18kPV and XR 60; ids are shared across the files.  The 12000XP and 6000XP have no screen for it.
 #
 # Limits that follow the size of the battery have no default, on purpose: a model that leaves one out
 # fails to build instead of taking another model's.
@@ -34,6 +34,7 @@ number:
     #       refused unless peak-shaving (HR 179 bit 7) is enabled. How the limit is enforced is not
     #       traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#xr-60
     # note: Other ESPHome projects may have labeled this grid_peak_shaving_power
     # note: Unit 0.1 kW. Writes are refused unless Peak-shaving (HR 179 bit 7) is on.
     id: PeakShavingPower1
@@ -58,6 +59,7 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: battery SOC that starts peak-shaving for set 1, 1 %, writes 11-100.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#xr-60
     id: PeakShavingStartSOC1
     name: 'Peak-shaving start SOC 1'
     icon: mdi:chart-bell-curve
@@ -79,6 +81,7 @@ number:
     # what: 18kPV only: battery voltage that starts peak-shaving for set 1, 0.1 V, writes 40.1-59.0
     #       V.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#xr-60
     id: PeakShavingStartVolt1
     name: 'Peak-shaving start voltage 1'
     icon: mdi:chart-bell-curve
@@ -102,6 +105,7 @@ number:
     # what: 18kPV only: grid peak-shaving power limit for set 2, 0.1 kW, 0-25.5 kW; writes need HR
     #       179 bit 7, as HR 206.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#xr-60
     # note: Unit 0.1 kW. Writes are refused unless Peak-shaving (HR 179 bit 7) is on.
     id: PeakShavingPower2
     name: 'Peak-shaving power limit 2'
@@ -127,6 +131,7 @@ number:
     #       (the Overview: a second start point; the Menu Map and v2.4.2: where peak-shaving stops);
     #       the role is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#xr-60
     id: PeakShavingStartSOC2
     name: 'Peak-shaving start SOC 2'
     icon: mdi:chart-bell-curve
@@ -136,7 +141,7 @@ number:
     value_type: U_WORD
     unit_of_measurement: '%'
     mode: box
-    min_value: 1  # manual says 0, firmware enforces 1
+    min_value: ${PeakShavingStartSOC2_min}
     max_value: 100  # manual says 100, firmware enforces 100
     step: 1
     write_lambda: |-
@@ -148,6 +153,7 @@ number:
     # what: 18kPV only: peak-shaving voltage for set 2, 0.1 V, writes 40.1-59.0 V; role as for HR
     #       218 (not traced).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#xr-60
     id: PeakShavingStartVolt2
     name: 'Peak-shaving start voltage 2'
     icon: mdi:chart-bell-curve
@@ -173,6 +179,7 @@ switch:
     # what: 18kPV: grid peak-shaving enable (also gates writes to HR 206/232). The 12000XP and
     #       6000XP store the bit but no screen shows it.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#xr-60
     # note: Other ESPHome projects may have labeled this enable_peak_shaving or grid_peak_shaving
     # note: Turn this on before writing the peak-shaving powers (HR 206/232): the factory refuses
     #       them otherwise.
@@ -197,6 +204,7 @@ datetime:
     # what: 18kPV only: start of peak-shaving window 1, low byte hour (≤ 23), high byte minute (≤
     #       59). What the window does (the Overview: halts grid charging) is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#xr-60
     # note: Analysis fields PeakShavingT1StartHour (HR 209 low byte) and PeakShavingT1StartMinute
     #       (HR 209 high byte); replaces the separate hour and minute numbers, which other configs
     #       may have labeled PeakShavingT1StartHour / PeakShavingT1StartMinute
@@ -223,6 +231,7 @@ datetime:
   - platform: template
     # what: 18kPV only: end of window 1, same encoding as HR 209.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#xr-60
     # note: Analysis fields PeakShavingT1EndHour (HR 210 low byte) and PeakShavingT1EndMinute (HR
     #       210 high byte); replaces the separate hour and minute numbers, which other configs may
     #       have labeled PeakShavingT1EndHour / PeakShavingT1EndMinute
@@ -249,6 +258,7 @@ datetime:
   - platform: template
     # what: 18kPV only: start of window 2, same encoding.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#xr-60
     # note: Analysis fields PeakShavingT2StartHour (HR 211 low byte) and PeakShavingT2StartMinute
     #       (HR 211 high byte); replaces the separate hour and minute numbers, which other configs
     #       may have labeled PeakShavingT2StartHour / PeakShavingT2StartMinute
@@ -275,6 +285,7 @@ datetime:
   - platform: template
     # what: 18kPV only: end of window 2, same encoding.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#xr-60
     # note: Analysis fields PeakShavingT2EndHour (HR 212 low byte) and PeakShavingT2EndMinute (HR
     #       212 high byte); replaces the separate hour and minute numbers, which other configs may
     #       have labeled PeakShavingT2EndHour / PeakShavingT2EndMinute

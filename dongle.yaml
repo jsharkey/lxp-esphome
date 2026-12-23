@@ -3,7 +3,7 @@
 # The Wi-Fi details and the API key go in secrets.yaml, copied from secrets.yaml.example.
 
 substitutions:
-  # Your inverter: 18kpv, 12000xp or 6000xp.
+  # Your inverter: 18kpv, 12000xp, 6000xp or xr60.
   model: 12000xp
 
   # The board it runs on: a file in hardware/, without the .yaml.  For other hardware, add

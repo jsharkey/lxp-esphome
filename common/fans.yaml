@@ -1,6 +1,6 @@
 # The speed limits of fans 1 and 2 (HR 178), folded in by core.yaml on the models that set
-# supports_fans: true, the 12000XP and 6000XP; ids are shared across the files.  The 18kPV doesn't
-# serve them.
+# supports_fans: true, the 12000XP and 6000XP; ids are shared across the files.  The 18kPV
+# and XR 60 don't serve them.
 #
 # What differs between models comes from substitutions, set in the model YAML: the slopes are published
 # where <id>_internal is false, and the lowest speeds have no default.

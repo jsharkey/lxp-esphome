@@ -1,5 +1,5 @@
 # The load's power and energy, calculated here from other readings, folded in by core.yaml on the models
-# that set supports_load_calc: true, the 12000XP and 6000XP; ids are shared across the files.
+# that set supports_load_calc: true, the 12000XP, 6000XP and XR 60; ids are shared across the files.
 #
 # The 18kPV leaves it out: it has the inverter's own figures, in load.yaml.
 
@@ -10,6 +10,7 @@ sensor:
     #       too (rules 19, 21): its IR 170 serves the same value in 70/70 parity runs. IR 170 itself
     #       is low on both models (the 12000XP's by user override)
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#xr-60
     #  via: lxp-firmware/docs/56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12
     # note: 12000XP: All terms are very high except IR 153 Paccouple, which is high
     # note: Other ESPHome projects may have labeled this Pload
@@ -36,7 +37,9 @@ sensor:
     #       energy agree term for term (rule 21). The firmware keeps no load-energy counter (IR
     #       171-173 read 0 on the 12000XP; not served on the 6000XP)
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#xr-60
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#how-the-counters-accumulate
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: The counters accumulate only in some modes, which differ per term, so the sum can drift
     #       from the live load (e.g. in mode 0x19)
     # note: A 0.1 kWh step in a subtracted counter would lower the sum, which Home Assistant reads
@@ -68,7 +71,9 @@ sensor:
     #       Pload_calc, so power and energy agree term for term (rule 21). The firmware keeps no
     #       load-energy counter (IR 171-173 read 0 on the 12000XP; not served on the 6000XP)
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/load-power.md#xr-60
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#how-the-counters-accumulate
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: The counters accumulate only in some modes, which differ per term, so the sum can drift
     #       from the live load (e.g. in mode 0x19)
     # note: A 0.1 kWh step in a subtracted counter would lower the sum, which Home

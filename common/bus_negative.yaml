@@ -2,7 +2,7 @@
 # supports_bus_negative: true, the 12000XP and 6000XP; ids are shared across the files.
 #
 # A file of its own because the 18kPV must not even read it: it answers IR 500-4999 with an exception
-# (MAPPING.md rule 16).  The other DC bus voltages are in inverter.yaml.
+# (MAPPING.md rule 16).  The XR 60 answers 0.  The other DC bus voltages are in inverter.yaml.
 
 sensor:
   - platform: modbus_controller

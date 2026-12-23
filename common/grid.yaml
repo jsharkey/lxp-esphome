@@ -9,7 +9,7 @@
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
 # - <id>_address and the ranges have no default either, on purpose: a model that
 #   leaves one out fails to build instead of taking another model's.
-# - An entity that only the 18kPV publishes has the 18kPV's own range written in place.
+# - A range that is the same on every model that publishes the entity is written in place.
 #
 # Each reading has one category on every model, by owner decision (MAPPING.md rule 11).
 #
@@ -21,6 +21,8 @@
 # peak-shaving, AC charging from the grid (ac_charge.yaml), and HR 59-62; see MAPPING.md rule 4a.
 
 substitutions:
+  VgridL1N_internal: true
+  VgridL2N_internal: true
   Ptogrid_internal: true
   Etogrid_day_internal: true
   Etogrid_all_internal: true
@@ -43,6 +45,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#xr-60
     # note: Other ESPHome projects may have labeled this grid_volt, lux_grid_voltage_r,
     #       lux_grid_voltage_live or grid_voltage_r
     # note: Normal on every model by owner decision, though the 6000XP home page shows only the
@@ -66,6 +69,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#xr-60
     # note: Other ESPHome projects may have labeled this grid_freq, lux_grid_frequency_live or
     #       grid_frequency
     id: Fac
@@ -89,6 +93,7 @@ sensor:
     #       of those it reads 0, as in every earlier emulated case (see Trace evidence). Import and
     #       export never show together.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_power_to_grid_live or power_to_grid
     # note: Internal by user override on the 12000XP and 6000XP (rated low): reads 0 unless AC
     #       couple and HR 21 bit 15 are both on. Read there only as a term of Pload_calc
@@ -111,6 +116,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#xr-60
     # note: Other ESPHome projects may have labeled this pinv, lux_power_from_grid_live or
     #       power_from_grid; our Pinv is IR 16
     id: Ptouser
@@ -129,6 +135,7 @@ sensor:
     #       12000XP: counted in primary modes `0x04`, `0x10`, `0x11`, `0x19`; 18kPV: in any state
     #       while the export power is over 100 W.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_power_to_grid_daily or exported_today
     # note: Internal by user override on the 12000XP and 6000XP (rated low): reads 0 unless AC
     #       couple and HR 21 bit 15 are both on. Read there only as a term of Eload_day_calc
@@ -151,6 +158,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_power_from_grid_daily or grid_today
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
     #       (MAPPING.md rule 11). Not a mistake
@@ -171,6 +179,7 @@ sensor:
     # what: Lifetime grid export energy, u32 in 0.1 kWh (IR 56 low, IR 57 high); same gating as IR
     #       36.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_power_to_grid_total or total_exported
     # note: Internal by user override on the 12000XP and 6000XP (rated low): reads 0 unless AC
     #       couple and HR 21 bit 15 are both on. Read there only as a term of Eload_all_calc
@@ -193,6 +202,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_power_from_grid_total or total_imported
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
     #       (MAPPING.md rule 11). Not a mistake
@@ -217,6 +227,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#xr-60
     # note: ACInputType_human shows it as Grid / Generator
     id: ACInputType
     name: "AC input source (raw)"
@@ -239,8 +250,10 @@ sensor:
     #       and the 12000XP serves as that. The analysis names it VgridL1N on both registers
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
     #       (MAPPING.md rule 11). Not a mistake
+    # note: Internal on the XR 60, where it is rated low
     id: VgridL1N
     name: 'Grid L1-N voltage'
+    internal: ${VgridL1N_internal}
     icon: mdi:transmission-tower
     entity_category: diagnostic
     register_type: read
@@ -262,8 +275,10 @@ sensor:
     #       and the 12000XP serves as that. The analysis names it VgridL2N on both registers
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
     #       (MAPPING.md rule 11). Not a mistake
+    # note: Internal on the XR 60, where it is rated low
     id: VgridL2N
     name: 'Grid L2-N voltage'
+    internal: ${VgridL2N_internal}
     icon: mdi:transmission-tower
     entity_category: diagnostic
     register_type: read
@@ -284,6 +299,7 @@ text_sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#xr-60
     # note: Other ESPHome projects may have labeled this ac_input_type
     # note: 6000XP: its LCD shows the source as an icon, GRIDA (utility) or GRIDB (generator)
     id: ACInputType_human
@@ -302,10 +318,11 @@ number:
     #       the Modbus write accepts 0-255), 18kPV 0.1 kW (default 120 = 12.0 kW). 6000XP serves it
     #       (0-255 accepted) but no screen or manual shows it, so its unit isn't traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#xr-60
     # note: Other ESPHome projects may have labeled this feed_in_grid_power_percent; the unit here
     #       is 0.1 kW, not percent
     # note: 0.1 kW on the 18kPV, not the Modbus PDF's percent; the factory accepts 0-255
-    # note: Published on the 18kPV. Internal by user override on the 12000XP and 6000XP (rated low),
+    # note: Published on the 18kPV and XR 60. Internal by user override on the 12000XP and 6000XP (rated low),
     #       which can't export; the unit is another one there
     id: MaxBackFlow
     name: "Export to grid power limit"
@@ -319,7 +336,7 @@ number:
     device_class: power
     mode: box
     min_value: 0  # manual says 0, firmware enforces 0
-    max_value: 25.5  # manual says 25.5, firmware enforces 25.5
+    max_value: ${MaxBackFlow_max}
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -383,6 +400,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#xr-60
     # note: Other ESPHome projects may have labeled this ct_clamp_offset
     # note: Positive = import
     # note: 18kPV: the factory accepts any word, but EG4's site and app offer -1000 to 1000 W for
@@ -416,6 +434,7 @@ select:
     #       is the 12000XP field name (an AFCI-board poll there); whether the bit also gates an AFCI
     #       poll on the 18kPV isn't traced
     # note: Published on the 18kPV. Internal on the 12000XP (medium) and 6000XP (low)
+    # note: Internal on the XR 60, where it is rated low
     id: AFCIPollEn
     name: 'Meter or CT'
     internal: ${AFCIPollEn_internal}
@@ -474,6 +493,7 @@ select:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#xr-60
     # note: HR 110 bits 5-6. Code 3 has no option (the 12000XP HMI renders `-`), so it shows nothing
     # note: 12000XP: the HMI shows this row only while CT connected (HR 226 bit 2) is on
     # note: 6000XP: LCD setting 23 (`CT SET`) shows it as CT r 11000, 13000 or 12000
@@ -512,8 +532,9 @@ switch:
     # what: Export-to-grid enable, the `Export to Grid` checkbox on the 12000XP HMI and 18kPV LCD: 1
     #       allows export. On the 12000XP it is cleared by the regional defaults.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#xr-60
     # note: Other ESPHome projects may have labeled this feed_in_grid or flag_feed_in_grid
-    # note: Published on the 18kPV. Internal by user override on the 12000XP and 6000XP (rated low),
+    # note: Published on the 18kPV and XR 60. Internal by user override on the 12000XP and 6000XP (rated low),
     #       which can't export
     id: FuncEn_FeedInGridEn
     name: 'Export to grid'
@@ -537,9 +558,10 @@ switch:
     #       only; the 12000XP and 6000XP store the bit but no screen shows it. The 5 s vs fast
     #       adjustment timing is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#xr-60
     # note: Other ESPHome projects may have labeled this run_without_grid or flag_run_without_grid;
     #       our RunWithoutGrid is HR 226 bit 3
-    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which store the bit but show
+    # note: Published on the 18kPV and XR 60. Internal on the 12000XP and 6000XP, which store the bit but show
     #       it nowhere
     id: FunctionEn1_ubFastZeroExport
     name: 'Zero export'
@@ -564,6 +586,7 @@ switch:
     #       stores it, no screen.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where it is rated low
+    # note: Internal on the XR 60, where it is rated low
     id: RunWithoutGrid
     name: "Run without grid"
     internal: ${RunWithoutGrid_internal}
@@ -616,7 +639,8 @@ switch:
     # what: Grid (AC) CT direction: 1 = reversed, for CTs fitted backwards. 12000XP: shown only
     #       while Grid CT Connection (HR 226 b2) is on.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
-    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, whose screens show it but no
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#xr-60
+    # note: Published on the 18kPV and XR 60. Internal on the 12000XP and 6000XP, whose screens show it but no
     #       manual does (medium)
     id: ACCTDirection
     name: 'CT direction reversed'

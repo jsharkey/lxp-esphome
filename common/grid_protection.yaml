@@ -3,7 +3,8 @@
 # that set supports_grid_protection: true, the 18kPV; ids are shared across the files.
 #
 # The 12000XP and 6000XP leave it out.  They don't use most of these registers, and their connect delays
-# (HR 23-24) are hidden by user override: the note on each entity says why.
+# (HR 23-24) are hidden by user override: the note on each entity says why.  The XR 60 leaves it out too: all but
+# the grid type are rated medium there or lower, as nothing from EG4 confirms them for that model.
 #
 # The nominal frequency (HR 91) is EPSFreqSet in eps.yaml: on the 18kPV it is the rated grid frequency too.
 

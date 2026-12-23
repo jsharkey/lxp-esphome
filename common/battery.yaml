@@ -47,6 +47,7 @@ text_sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: The bits are the battery's own CAN 0x359 protection/alarm flags, which depend on the
     #       battery, so there's no _human list (rule 23). Published as 0xNNNN text, like FaultCode
     #       and WarningCode
@@ -73,6 +74,7 @@ text_sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: The bits are the battery's own CAN 0x359 protection/alarm flags, which depend on the
     #       battery, so there's no _human list (rule 23). Published as 0xNNNN text, like FaultCode
     #       and WarningCode
@@ -104,6 +106,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_battery_voltage or battery_voltage
     id: Vbat
     name: 'Battery voltage'
@@ -125,6 +128,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#xr-60
     # note: Other ESPHome projects may have labeled this bat_soc, lux_battery_percent or battery_soc
     id: SOC
     name: 'Battery SOC'
@@ -144,6 +148,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#xr-60
     # note: Other ESPHome projects may have labeled this battery_health
     # note: 12000XP: very high only with a lithium battery (the BMS reports it); medium for other
     #       battery types. Kept because the rating is per battery type, not a split attribute
@@ -168,6 +173,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#xr-60
     # note: Other ESPHome projects may have labeled this bat_charge, lux_battery_charge,
     #       charge_power or battery_charge_power
     id: Pcharge
@@ -187,6 +193,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#xr-60
     # note: Other ESPHome projects may have labeled this bat_discharge, lux_battery_discharge,
     #       discharge_power or battery_discharge_power
     id: Pdischarge
@@ -207,6 +214,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_daily_battery_charge or charging_today
     # note: Normal on every model by owner decision, though no home page shows it on the 12000XP or
     #       6000XP (MAPPING.md rule 11). Not a mistake
@@ -229,6 +237,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_daily_battery_discharge or
     #       discharging_today
     # note: Normal on every model by owner decision, though no model's home page shows it
@@ -251,6 +260,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_total_battery_charge or total_charged
     # note: Diagnostic on every model by owner decision, though the 18kPV home page shows it
     #       (MAPPING.md rule 11). Not a mistake
@@ -273,6 +283,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_total_battery_discharge or
     #       total_discharged
     id: Edischg_all
@@ -296,6 +307,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: Other ESPHome projects may have labeled this max_charge_cur, lux_bms_limit_charge or
     #       max_charge_current
     # note: 12000XP, 6000XP: it can read well below what the battery asked for, since it's tapered
@@ -320,6 +332,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: Other ESPHome projects may have labeled this max_discharge_current or
     #       lux_bms_limit_discharge
     id: MaxDischgCurr
@@ -342,6 +355,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: Other ESPHome projects may have labeled this charge_voltage_ref
     # note: HR 99 has the same field name; its entity is ChargeVoltRef_holding (the lead-acid absorb
     #       voltage setting)
@@ -365,6 +379,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: Other ESPHome projects may have labeled this discharge_cutoff_voltage; one project also
     #       uses that ID for HR 100 (CutVoltForDischg)
     id: DischgCutVolt
@@ -386,6 +401,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: Other ESPHome projects may have labeled this bat_cap, lux_battery_capacity_ah or
     #       battery_capacity
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
@@ -411,6 +427,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: Other ESPHome projects may have labeled this bat_cur, lux_battery_current or
     #       battery_current
     # note: 12000XP and 6000XP: no screen shows the register, but EG4's site does. The 0.1 A scale isn't checked on a real unit under load
@@ -435,6 +452,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: Other ESPHome projects may have labeled this cell_max_volt, max_cell_volt or
     #       max_cell_voltage
     id: MaxCellVolt_BMS
@@ -455,6 +473,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: Other ESPHome projects may have labeled this min_cell_volt or min_cell_voltage
     id: MinCellVolt_BMS
     name: 'Battery cell voltage minimum'
@@ -474,6 +493,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: Other ESPHome projects may have labeled this cell_max_temp or max_cell_temp
     id: MaxCellTemp_BMS
     name: 'Battery cell temperature maximum'
@@ -494,6 +514,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: Other ESPHome projects may have labeled this min_cell_temp
     id: MinCellTemp_BMS
     name: 'Battery cell temperature minimum'
@@ -514,6 +535,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_battery_cycle_count or cycle_count
     id: CycleCnt_BMS
     name: 'Battery cycle count'
@@ -532,6 +554,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery.md#xr-60
     id: BatVoltSample_INV
     name: 'Battery voltage (inverter sample)'
     icon: mdi:battery-high
@@ -553,6 +576,7 @@ binary_sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: On when any bit of FaultCode_BMS is set
     id: FaultCode_BMS_summary
     name: "Battery fault codes summary"
@@ -568,6 +592,7 @@ binary_sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/bms.md#xr-60
     # note: On when any bit of WarningCode_BMS is set
     id: WarningCode_BMS_summary
     name: "Battery warning codes summary"

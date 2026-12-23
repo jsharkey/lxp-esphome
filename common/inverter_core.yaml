@@ -23,6 +23,7 @@ text_sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_model_high or hold_model_low
     # note: Shown as HR 1, a dash, then HR 0 on every model (owner decision 2026-12), as the
     #       12000XP HMI does. The 18kPV LCD prints the same 8 digits with no dash; the 6000XP LCD
@@ -113,6 +114,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#xr-60
     # note: Other ESPHome projects may have labeled this normal_or_standby or flag_standby
     # note: Inverted: on is Standby (bit 0), off is Normal (bit 1), as on the 18kPV LCD, on every
     #       model (owner decision 2026-12)
@@ -193,6 +195,7 @@ button:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md#xr-60
     # note: A command, not a setting: writes HR 11 = 0x0080 (bit 7 only, so no other reset bit is
     #       set) and the inverter reboots; the controller's on_online re-reads the settings
     # note: 6000XP: the communication CPU restarts once any pending settings save has finished
@@ -211,6 +214,7 @@ button:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/commands.md#xr-60
     # note: A command, not a setting: writes HR 11 = 0x0002 (bit 1 only, so no other reset bit is
     #       set). It puts every inverter setting back to its default and saves them to flash; the
     #       settings re-read afterwards shows the defaults

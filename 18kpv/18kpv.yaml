@@ -41,6 +41,9 @@ substitutions:
   name: 18kpv
   friendly_name: 18kPV
 
+  # Any device (../common/core.yaml).
+  SN_internal: false
+
   # The groups of entities (../common/) that it has.
   supports_inverter_core: true
   supports_status: true
@@ -72,6 +75,9 @@ substitutions:
   ChargeCurr_max: 250  # manual says 250, firmware enforces 250
   FloatChargeVolt_min: 50  # manual silent, firmware enforces 50
   FloatChargeVolt_max: 59  # manual silent, firmware enforces 59
+  SystemChargeVoltLimit_min: 40  # manual silent, firmware enforces 40
+  SystemChargeVoltLimit_max: 59.5  # manual silent, firmware enforces 59.5
+  FunctionEn1_ubBatShared_internal: false
 
   # Discharge (../common/discharge.yaml).
   DischgOperatingMode_internal: false
@@ -84,6 +90,10 @@ substitutions:
   EOD_max: 90  # manual says 90, firmware enforces 90
   SOCLowLimitForEPSDischg_max: 90  # manual says 90, firmware enforces 90
   OngridEOD_Voltage_max: 56  # manual says 56, firmware enforces 56
+  CutVoltForDischg_min: 40  # manual says 40, firmware enforces 40
+  OngridEOD_Voltage_min: 40  # manual says 40, firmware enforces 40
+  PtoUserStartdischg_min: 50  # manual says 50, firmware enforces 0
+  PtoUserStartdischg_max: 100  # manual says 100, firmware enforces nothing
 
   # Generator (../common/generator.yaml).
   GenPower_internal: false
@@ -103,6 +113,7 @@ substitutions:
   MaxGenChgBatCurr_min: 0  # manual says 0, firmware enforces 0
   MaxGenChgBatCurr_max: 250  # manual says 250, firmware enforces 4000
   GenCoolTime_min: 0.1  # manual says 0.1, firmware enforces 0.1
+  GenChgEndVolt_max: 59  # manual says 59, firmware enforces 59
 
   # Grid (../common/grid.yaml).
   Ptogrid_internal: false
@@ -120,6 +131,9 @@ substitutions:
   wCT_PowerOffset_max: 1000  # manual silent, firmware enforces nothing, EG4's site and app say 1000
   MaxGridInputPower_max: 24  # internal here; the factory takes any value
   MaxGridInputPower_kw_since: 0  # internal here; 0.1 kW
+  MaxBackFlow_max: 25.5  # manual says 25.5, firmware enforces 25.5
+  VgridL1N_internal: false
+  VgridL2N_internal: false
 
   # Inverter (../common/inverter.yaml).
   Tinner_internal: false
@@ -137,6 +151,8 @@ substitutions:
     'PV1 and PV3, independent': 5
     'PV2 and PV3, independent': 6
     'PV1, PV2 and PV3, independent': 7
+  StartPVVolt_min: 140  # manual silent, firmware enforces 140
+  StartPVVolt_max: 450  # manual silent, firmware enforces 450
 
   # AC charge (../common/ac_charge.yaml).
   FuncEn_ACChargeEn_internal: false
@@ -147,6 +163,8 @@ substitutions:
   ACChgEndVolt_min: 42  # manual says 42, firmware enforces 42
   ACChgStartSOC_min: 0  # manual says 0, firmware enforces 0
   ACChgBatCurrent_max: 250  # internal here; not a proven range
+  ACChgPowerCMD_max: 12  # manual says 25.5, firmware enforces 12
+  ACChgEndVolt_max: 59  # manual says 59, firmware enforces 59
 
   # AC couple (../common/ac_couple.yaml).
   ACCoupleStartSOC_max: 99  # manual says 99, firmware enforces 100
@@ -155,6 +173,13 @@ substitutions:
   ACCoupleStartVolt_max: 52  # manual says 52, firmware enforces 59.5
   ACCoupleEndVolt_min: 42  # manual says 40, firmware enforces 42
   ACCoupleEndVolt_max: 56  # manual says 56, firmware enforces 80
+  ACCoupleStartVolt_min: 40  # manual says 40, firmware enforces 40
+
+  # Smart load (../common/smart_load.yaml).
+  SmartLoadStartVolt_min: 42  # manual says 40, firmware enforces 42
+  SmartLoadStartVolt_max: 59  # manual says 59, firmware enforces 59
+  SmartLoadEndVolt_min: 40  # manual says 40, firmware enforces 40
+  SmartLoadEndVolt_max: 57  # manual says 59, firmware enforces 57
 
   # Web interface (../common/webui.yaml).
   webui_load_power: Pload
@@ -180,6 +205,7 @@ substitutions:
   PeakShavingStartVolt1_max: 59  # manual says 59, firmware enforces 59
   PeakShavingStartVolt2_min: 48  # manual says 48, firmware enforces 40.1
   PeakShavingStartVolt2_max: 59  # manual says 59, firmware enforces 59
+  PeakShavingStartSOC2_min: 1  # manual says 0, firmware enforces 1
 
   # Status (../common/status.yaml).
   State_human_cases: |-
@@ -234,6 +260,11 @@ substitutions:
     '240 V': 240
   EPSFreqSet_name: 'Grid nominal frequency'  # the rated grid frequency too
   EPSFreqSet_icon: mdi:sine-wave
+  EepsL1N_day_internal: false
+  EepsL2N_day_internal: false
+  EepsL1N_all_internal: false
+  EepsL2N_all_internal: false
+  FunctionEn1_ubPVGridOffEn_internal: false
 
 packages:
   only: !include 18kpv_only.yaml

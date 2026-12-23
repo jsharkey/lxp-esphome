@@ -2,7 +2,8 @@
 # by core.yaml on the models that set supports_diagnostics: true, the 18kPV; ids are shared across the
 # files.  Most are raw: no source lists what the codes mean.
 #
-# The 12000XP and 6000XP must leave it out: these registers hold something else there, or nothing.
+# The 12000XP and 6000XP must leave it out: these registers hold something else there, or nothing.  So must
+# the XR 60, which rates them all low.
 
 text_sensor:
   - platform: modbus_controller

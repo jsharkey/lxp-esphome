@@ -24,6 +24,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_power_from_inverter_live or
     #       inverter_power
     # note: 18kPV: diagnostic by user override (never on home); the LCD home page uses it only to
@@ -47,6 +48,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_power_to_inverter_live
     # note: 18kPV: diagnostic by user override (never on home); the LCD home page uses it only to
     #       pick the inverter flow arrow
@@ -69,6 +71,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_power_from_inverter_daily or
     #       inverter_energy_today
     id: Einv_day
@@ -91,6 +94,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_power_to_inverter_daily or
     #       ac_charging_today
     id: Erec_day
@@ -112,6 +116,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_power_from_inverter_total or
     #       total_inverter_output
     id: Einv_all
@@ -133,6 +138,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_power_to_inverter_total or
     #       total_recharge_energy
     id: Erec_all
@@ -156,6 +162,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#xr-60
     # note: Other ESPHome projects may have labeled this bus1_voltage
     id: Vbus1
     name: 'DC bus 1 voltage'
@@ -176,6 +183,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#xr-60
     # note: Other ESPHome projects may have labeled this bus2_voltage
     id: Vbus2
     name: 'DC bus 2 voltage'
@@ -197,6 +205,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#xr-60
     id: VBusP
     name: 'DC bus positive voltage'
     icon: mdi:current-dc
@@ -216,12 +225,13 @@ sensor:
     #       board, so not the Modbus PDF's "internal ring". 6000XP: a temperature from the USART1
     #       frame; which sensor isn't traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#xr-60
     # note: Other ESPHome projects may have labeled this temp_internal, lux_internal_temp or
     #       temp_inner
     # note: Whole °C, signed: the register is the LCD's 0.1 °C reading ÷ 10
     # note: Named for the 18kPV test point; on the 12000XP the Modbus PDF calls this the internal
     #       ring temperature
-    # note: Published on the 18kPV only. Internal on the 12000XP, which reads 0 here, and on the
+    # note: Published on the 18kPV and XR 60. Internal on the 12000XP, which reads 0 here, and on the
     #       6000XP, where the sensor behind it isn't proven
     id: Tinner
     internal: ${Tinner_internal}
@@ -245,6 +255,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#xr-60
     # note: Other ESPHome projects may have labeled this temp1_inv, temp_radiator1,
     #       lux_radiator1_temp or temp_radiator
     # note: 18kPV: the register is the LCD's 0.1 °C reading ÷ 10
@@ -268,6 +279,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#xr-60
     # note: Other ESPHome projects may have labeled this temp2_inv, temp_radiator2 or
     #       lux_radiator2_temp
     # note: 18kPV: the register is the LCD's 0.1 °C reading ÷ 10
@@ -290,9 +302,10 @@ sensor:
     #       PDF's `T1` "12K BT" name doesn't match the LCD and is set aside; not the HMI `T1` row
     #       (that is IR 65).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#xr-60
     # note: 0.1 °C, signed, served raw (unlike IR 64-66, which are whole °C). The ID is the Modbus
     #       PDF's T1 (rule 5); the LCD calls it T3
-    # note: Published on the 18kPV only. Internal on the 12000XP and 6000XP, which read 0 here
+    # note: Published on the 18kPV and XR 60. Internal on the 12000XP and 6000XP, which read 0 here
     id: T1
     internal: ${T1_internal}
     name: 'Temperature (T3)'

@@ -8,7 +8,7 @@
 #   model has to say which ones it has proven (MAPPING.md rules 3 and 18).
 # - The ranges have no default, on purpose: a model that leaves one out fails to build
 #   instead of taking another model's.
-# - An entity that only the 18kPV publishes has the 18kPV's own range written in place.
+# - A range that is the same on every model that publishes the entity is written in place.
 #
 # The SOC that ends AC charging is HR 161 (ACChgEndSOC) on the 12000XP and 6000XP and HR 67
 # (ACChgSOCLimit) on the 18kPV.  Both are named AC charge end SOC, so a model must publish only
@@ -83,11 +83,12 @@ number:
     #       12000XP and 6000XP store 0-100 with no traced consumer, so their unit isn't proven (the
     #       Modbus PDF says %); don't apply the 18kPV's kW scaling to them.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this ac_charge_power_percent; the unit here is
     #       0.1 kW, not percent
     # note: Unit is 0.1 kW on the 18kPV (the PDF says %); the factory caps it at the rated power
     #       (12.0 kW for model code 6).
-    # note: Published on the 18kPV only. Internal on the 12000XP, where the unit is not proven, and
+    # note: Published on the 18kPV and XR 60. Internal on the 12000XP, where the unit is not proven, and
     #       on the 6000XP, which stores the value but never uses it. The range here is the 18kPV's
     id: ACChgPowerCMD
     name: 'AC charge power limit'
@@ -101,7 +102,7 @@ number:
     device_class: power
     mode: box
     min_value: 0  # manual says 0, firmware enforces 0
-    max_value: 12  # manual says 25.5, firmware enforces 12
+    max_value: ${ACChgPowerCMD_max}
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -113,9 +114,10 @@ number:
     # what: 18kPV only: the SOC, whole %, at which grid charging stops; writes 6-100. Not served on
     #       the 12000XP or 6000XP (reads 0), which use HR 161 for this.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this ac_charge_soc_limit
     # note: The factory refuses 0-5 with the defaults loaded.
-    # note: Published on the 18kPV only. Internal on the 12000XP and 6000XP, which do not serve HR
+    # note: Published on the 18kPV and XR 60. Internal on the 12000XP and 6000XP, which do not serve HR
     #       67 (it reads 0) and stop at HR 161 (ACChgEndSOC) instead
     id: ACChgSOCLimit
     name: 'AC charge end SOC'
@@ -143,6 +145,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-charge.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-charge.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-charge.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-charge.md#xr-60
     # note: Other ESPHome projects may have labeled this ac_charge_start_voltage
     # note: The factory accepts nothing above HR 159 on the 12000XP and 6000XP
     id: ACChgStartVolt
@@ -171,6 +174,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-charge.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-charge.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-charge.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-charge.md#xr-60
     # note: Other ESPHome projects may have labeled this ac_charge_end_voltage
     id: ACChgEndVolt
     name: 'AC charge end voltage'
@@ -183,7 +187,7 @@ number:
     device_class: voltage
     mode: box
     min_value: ${ACChgEndVolt_min}
-    max_value: 59  # manual says 59, firmware enforces 59
+    max_value: ${ACChgEndVolt_max}
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -198,6 +202,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-charge.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-charge.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-charge.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-charge.md#xr-60
     # note: Other ESPHome projects may have labeled this ac_charge_start_soc
     # note: 6000XP: the factory accepts 1 % up to HR 161
     id: ACChgStartSOC
@@ -281,8 +286,9 @@ switch:
     # what: Lets the grid charge the battery: the 18kPV LCD's `AC charge`. The 12000XP ignores it
     #       (its AC charge follows HR 120 bits 1-3), though its defaults set it.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#xr-60
     # note: Other ESPHome projects may have labeled this ac_charge_enable or flag_ac_charge
-    # note: Published on the 18kPV only. Internal on the 12000XP and 6000XP, which store the bit but
+    # note: Published on the 18kPV and XR 60. Internal on the 12000XP and 6000XP, which store the bit but
     #       never use it: their AC charge follows HR 120 bits 1-3 (stSysEnable_ACChargeType)
     id: FuncEn_ACChargeEn
     name: 'AC charge'
@@ -313,6 +319,7 @@ datetime:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_ac_charge_start_1
     # note: Analysis fields ACChgStartHour (HR 68 low byte) and ACChgStartMinute (HR 68 high byte);
     #       replaces the separate hour and minute numbers, which other configs may have labeled
@@ -343,6 +350,7 @@ datetime:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_ac_charge_end_1
     # note: Analysis fields ACChgEndHour (HR 69 low byte) and ACChgEndMinute (HR 69 high byte);
     #       replaces the separate hour and minute numbers, which other configs may have labeled
@@ -373,6 +381,7 @@ datetime:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_ac_charge_start_2
     # note: Analysis fields ACChgStartHour1 (HR 70 low byte) and ACChgStartMinute1 (HR 70 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
@@ -403,6 +412,7 @@ datetime:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_ac_charge_end_2
     # note: Analysis fields ACChgEndHour1 (HR 71 low byte) and ACChgEndMinute1 (HR 71 high byte);
     #       replaces the separate hour and minute numbers, which other configs may have labeled
@@ -433,6 +443,7 @@ datetime:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_ac_charge_start_3
     # note: Analysis fields ACChgStartHour2 (HR 72 low byte) and ACChgStartMinute2 (HR 72 high
     #       byte); replaces the separate hour and minute numbers, which other configs may have
@@ -463,6 +474,7 @@ datetime:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_ac_charge_end_3
     # note: Analysis fields ACChgEndHour2 (HR 73 low byte) and ACChgEndMinute2 (HR 73 high byte);
     #       replaces the separate hour and minute numbers, which other configs may have labeled

@@ -26,7 +26,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RECORD = ROOT / "docs" / "entities.yaml"
-MODELS = ("12000xp", "6000xp", "18kpv")
+MODELS = ("12000xp", "6000xp", "18kpv", "xr60")
 TYPES = ("sensor", "binary_sensor", "text_sensor", "number", "select", "switch", "datetime", "button")
 # What dongle.yaml can turn on and off, for --compare.
 VARIANTS = (
@@ -212,7 +212,9 @@ def comments(root):
 
 
 def compare(other):
-    jobs = [(root, m, v) for v in VARIANTS for m in MODELS for root in (other, ROOT)]
+    both = [m for m in MODELS if (other / m).is_dir()]
+    print(f"Models compared: {', '.join(both)}")
+    jobs = [(root, m, v) for v in VARIANTS for m in both for root in (other, ROOT)]
     results = resolve_all(jobs)
     changed, internal = {}, {}
     for (_, model, variant), old, new in zip(jobs[::2], results[::2], results[1::2]):

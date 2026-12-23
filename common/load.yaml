@@ -2,7 +2,8 @@
 # core.yaml on the models that set supports_load: true, the 18kPV; ids are shared across the files.
 #
 # The 12000XP and 6000XP must leave it out and use load_calc.yaml: IR 170 is rated low there, and a
-# model can have only one of the two.
+# model can have only one of the two.  So must the XR 60: IR 170 read 0 on a real one that was feeding a
+# small load, and IR 114 and IR 171-173 are rated low.
 
 sensor:
   - platform: modbus_controller

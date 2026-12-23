@@ -112,6 +112,31 @@ section, where its 6000XP rating is.  The rules above apply, plus:
 * HR 11 always reads 0 on the 6000XP, but its commands work in emulation, so *Reset all settings to default*
   and *Restart inverter* are there. Neither has been tried on a real 6000XP.
 
+## EG4 XR 60
+
+`xr60/xr60.yaml` comes from the lxp-firmware XR 60 pass: the factory firmware (`FCAA-07xx`) run in
+emulation, EG4's own app and Monitor Center, and the Modbus protocol PDF.  Each register entity links to
+its doc's `## XR 60` section.  **It hasn't been tried on a real XR 60**, so try it with
+`settings_read_only: true` first and compare the readings with EG4's app.
+
+It is close to the 18kPV, and most entities are the same.  What to know:
+
+* **No screen.**  The other models' ratings rest on what their screen shows.  Here a field is high if the
+  EG4 Connect app lists it for this model, or the Monitor Center shows it for a real XR 60, as
+  [the analysis explains](https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/provenance.md#a-model-with-no-screen-owner-decision-2026-12).
+  None is very high.
+* **Its battery is about 100 V**, so the battery voltage settings go from 75 to 118 V.
+* **Its manual gives no ranges.**  They are what the firmware accepts, narrowed to what EG4's app or
+  site offers for this model.
+* **The load is calculated**, as on the 12000XP and 6000XP.  The inverter's own figure (IR 170) read 0 on a
+  real unit while its other readings gave about 50 W of load.
+* **Faults and warnings show as codes only.**  EG4's list of their names isn't specific to this model.
+* **Not there, as they aren't proven:** the serial number, the grid connect and trip settings, the
+  parallel state, the voltage of each grid leg and the EPS energy of each leg.
+* **The battery packs** are published as on every model (MAPPING.md rule 3a).
+* **Parallel system type** offers *2 x 208 master* as 4.  We don't know if the inverter then reads back 4,
+  or 0 as the 18kPV does.  A 0 shows nothing.
+
 ## Read-only settings
 
 With `settings_read_only: true` in `dongle.yaml`, the only registers ever written are the
@@ -168,28 +193,28 @@ ones it sets `supports_<group>: true` for, and "All" is every model.
 | `inverter_core` | All | Model code, *Standby*, *Buzzer*, *Green function*, *Restart inverter*, *Reset all settings to default*, and the `hrNNN_internal` copies of the registers that several groups share (HR 0, 1, 21, 110, 120, 179 and 226) |
 | `status` | All | Operating mode, faults and warnings |
 | `diagnostics` | 18kPV | Reason codes, status words and counters |
-| `inverter` | All | Inverter and rectifier power and energy, DC bus voltages, temperatures.  *Temperature (T0)* and *(T3)* are published on the 18kPV only |
+| `inverter` | All | Inverter and rectifier power and energy, DC bus voltages, temperatures.  *Temperature (T0)* and *(T3)* are published on the 18kPV and XR 60 only |
 | `bus_negative` | 12000XP, 6000XP | *DC bus negative voltage*: the 18kPV refuses to have that register read |
 | `fans` | 12000XP, 6000XP | Speed limits of fans 1 and 2 |
 | `battery` | All | The bank's readings, and what the battery reports |
 | `battery_setup` | All | Battery type and capacity, charge current and voltages, equalization, low-battery alarms |
 | `battery_packs` | All | The readings of each pack (below) |
 | `discharge` | All | Discharge current, end-of-discharge limits, *Battery discharge control based on* |
-| `forced_discharge` | 18kPV | Forced discharge windows and limits |
-| `peak_shaving` | 18kPV | Peak-shaving windows and limits |
-| `pv` | All | PV readings and settings.  `supports_pv3` adds the third input (18kPV) |
-| `pv_charge_priority` | 18kPV | PV charge priority windows and limits |
+| `forced_discharge` | 18kPV, XR 60 | Forced discharge windows and limits |
+| `peak_shaving` | 18kPV, XR 60 | Peak-shaving windows and limits |
+| `pv` | All | PV readings and settings.  `supports_pv3` adds the third input (18kPV, XR 60) |
+| `pv_charge_priority` | 18kPV, XR 60 | PV charge priority windows and limits |
 | `grid` | All | Grid readings, CT and grid settings |
 | `grid_protection` | 18kPV | Grid connect window, trip table, grid type and standard, output limits |
 | `ac_charge` | All | Charging the battery from the grid (below) |
-| `ac_first` | 12000XP, 6000XP | The three AC First windows (HR 152-157) and *AC first window active* (IR 126 bit 8).  The 18kPV has no AC First |
+| `ac_first` | 12000XP, 6000XP | The three AC First windows (HR 152-157) and *AC first window active* (IR 126 bit 8).  The 18kPV and XR 60 have no AC First |
 | `generator` | All | Generator readings and settings, and micro-grid |
 | `ac_couple` | All | AC couple (below) |
 | `smart_load` | All | Smart load (below) |
 | `eps` | All | The backup output, its nominal voltage and frequency, and *PV off-grid without battery* |
 | `load` | 18kPV | Load power and energy, as the inverter gives them |
-| `load_calc` | 12000XP, 6000XP | Load power and energy, calculated |
-| `parallel` | All | This unit's phase and role, and how many there are.  The parallel settings are in each `_only.yaml` |
+| `load_calc` | 12000XP, 6000XP, XR 60 | Load power and energy, calculated |
+| `parallel` | All but the XR 60 | This unit's phase and role, and how many there are.  The parallel settings are in each `_only.yaml` |
 
 Some of them need a word more:
 

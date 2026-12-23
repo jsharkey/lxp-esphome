@@ -1,5 +1,5 @@
 # Forced discharge: time windows in which the battery discharges at a set power (HR 21 bit 10, HR 82-89,
-# HR 202).  core.yaml includes it on the models that set supports_forced_discharge: true, the 18kPV;
+# HR 202).  core.yaml includes it on the models that set supports_forced_discharge: true, the 18kPV and XR 60;
 # ids are shared across the files.  The 12000XP and 6000XP don't serve the windows (HR 82-89).
 #
 # Limits that follow the size of the inverter or its battery have no default, on purpose: a model that
@@ -43,6 +43,7 @@ number:
     # what: 18kPV only: forced-discharge power limit, 0.1 kW, capped at the rated power. Not served
     #       on the 12000XP or 6000XP.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this forced_discharge_power_percent; the unit
     #       here is 0.1 kW, not percent
     # note: Unit is 0.1 kW on the 18kPV (the PDF says %); the factory caps it at the rated power
@@ -70,6 +71,7 @@ number:
     # what: 18kPV only: the SOC, whole %, at which forced discharge stops; writes 0-100. Not served
     #       on the 12000XP or 6000XP.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this forced_discharge_soc_limit
     id: ForcedDischgSOCLimit
     name: 'Forced discharge end SOC'
@@ -92,6 +94,7 @@ number:
     # what: 18kPV only: the battery voltage at which forced discharge stops, 0.1 V, writes 40.0-56.0
     #       V. Not served on the 12000XP or 6000XP. The stop behaviour is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#xr-60
     id: ForcedDischgStopVolt
     name: 'Forced discharge end voltage'
     icon: mdi:battery-arrow-down
@@ -118,6 +121,7 @@ switch:
     #       the windows bits 10/11 enable (HR 74-89) aren't served there; a 6000XP write that sets
     #       it reads back clear. The 12000XP boot check clears bits 10 and 11 if both are set.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#xr-60
     # note: Other ESPHome projects may have labeled this forced_discharge_enable or
     #       flag_forced_discharge
     id: FuncEn_ForcedDischgEn
@@ -141,6 +145,7 @@ datetime:
     # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
     #       Not served on the 12000XP or 6000XP.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_forced_discharge_start_1
     # note: Analysis fields ForcedDischgStartHour (HR 84 low byte) and ForcedDischgStartMinute (HR
     #       84 high byte); replaces the separate hour and minute numbers, which other configs may
@@ -169,6 +174,7 @@ datetime:
     # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
     #       Not served on the 12000XP or 6000XP.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_forced_discharge_end_1
     # note: Analysis fields ForcedDischgEndHour (HR 85 low byte) and ForcedDischgEndMinute (HR 85
     #       high byte); replaces the separate hour and minute numbers, which other configs may have
@@ -197,6 +203,7 @@ datetime:
     # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
     #       Not served on the 12000XP or 6000XP.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_forced_discharge_start_2
     # note: Analysis fields ForcedDischgStartHour1 (HR 86 low byte) and ForcedDischgStartMinute1 (HR
     #       86 high byte); replaces the separate hour and minute numbers, which other configs may
@@ -225,6 +232,7 @@ datetime:
     # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
     #       Not served on the 12000XP or 6000XP.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_forced_discharge_end_2
     # note: Analysis fields ForcedDischgEndHour1 (HR 87 low byte) and ForcedDischgEndMinute1 (HR 87
     #       high byte); replaces the separate hour and minute numbers, which other configs may have
@@ -253,6 +261,7 @@ datetime:
     # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
     #       Not served on the 12000XP or 6000XP.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_forced_discharge_start_3
     # note: Analysis fields ForcedDischgStartHour2 (HR 88 low byte) and ForcedDischgStartMinute2 (HR
     #       88 high byte); replaces the separate hour and minute numbers, which other configs may
@@ -281,6 +290,7 @@ datetime:
     # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
     #       Not served on the 12000XP or 6000XP.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_forced_discharge_end_3
     # note: Analysis fields ForcedDischgEndHour2 (HR 89 low byte) and ForcedDischgEndMinute2 (HR 89
     #       high byte); replaces the separate hour and minute numbers, which other configs may have

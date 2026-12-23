@@ -7,12 +7,17 @@
 # (MAPPING.md rules 3 and 18).
 # EPSVoltageSet_options and EPSFreqSet_name and _icon have no default, so that a model has to give its own.
 #
-# HR 91 EPSFreqSet is also the rated grid frequency on the 18kPV, and has that name there.
+# HR 91 EPSFreqSet is also the rated grid frequency on the 18kPV and XR 60, and has that name there.
 #
 # All the telemetry is diagnostic on every model by owner decision, though each home page
 # shows some of it (MAPPING.md rule 11).  Not a mistake.
 
 substitutions:
+  EepsL1N_day_internal: true
+  EepsL2N_day_internal: true
+  EepsL1N_all_internal: true
+  EepsL2N_all_internal: true
+  FunctionEn1_ubPVGridOffEn_internal: true
   FuncEn_EPSEn_internal: true
   FuncEn_SWSeamlesslyEn_internal: true
   NPEConnectInner_internal: true
@@ -27,6 +32,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     # note: Other ESPHome projects may have labeled this eps_volt or eps_voltage_r
     id: VepsR
     name: 'EPS voltage'
@@ -47,6 +53,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     # note: Other ESPHome projects may have labeled this eps_freq or eps_frequency
     id: Feps
     name: 'EPS frequency'
@@ -68,6 +75,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     # note: Other ESPHome projects may have labeled this eps_power, lux_power_to_eps or
     #       eps_active_power
     id: Peps
@@ -88,6 +96,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     # note: Other ESPHome projects may have labeled this eps_apparent_power
     id: Seps
     name: 'EPS apparent power'
@@ -105,6 +114,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     # note: Other ESPHome projects may have labeled this PFeps
     id: PFeps_calc
     name: 'EPS power factor'
@@ -125,6 +135,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_power_to_eps_daily or eps_today
     id: Eeps_day
     name: 'EPS energy today'
@@ -145,6 +156,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_power_to_eps_total or total_eps_energy
     id: Eeps_all
     name: 'EPS energy lifetime'
@@ -164,6 +176,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_current_eps_L1_voltage or eps_L1_volt
     id: EPSVoltL1N
     name: 'EPS L1-N voltage'
@@ -183,6 +196,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_current_eps_L2_voltage or eps_L2_volt
     id: EPSVoltL2N
     name: 'EPS L2-N voltage'
@@ -203,6 +217,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_current_eps_L1_watt or eps_L1_watt
     id: Peps_L1N
     name: 'EPS L1-N power'
@@ -221,6 +236,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_current_eps_L2_watt or eps_L2_watt
     id: Peps_L2N
     name: 'EPS L2-N power'
@@ -239,6 +255,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     id: Seps_L1N
     name: 'EPS L1-N apparent power'
     icon: mdi:power-plug-battery
@@ -256,6 +273,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     id: PFeps_L1N_calc
     name: 'EPS L1-N power factor'
     icon: mdi:angle-acute
@@ -273,6 +291,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     id: Seps_L2N
     name: 'EPS L2-N apparent power'
     icon: mdi:power-plug-battery
@@ -290,6 +309,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     id: PFeps_L2N_calc
     name: 'EPS L2-N power factor'
     icon: mdi:angle-acute
@@ -307,8 +327,10 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    # note: Internal on the XR 60, where it is rated low
     id: EepsL1N_day
     name: 'EPS L1-N energy today'
+    internal: ${EepsL1N_day_internal}
     icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
@@ -325,8 +347,10 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    # note: Internal on the XR 60, where it is rated low
     id: EepsL2N_day
     name: 'EPS L2-N energy today'
+    internal: ${EepsL2N_day_internal}
     icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
@@ -344,8 +368,10 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    # note: Internal on the XR 60, where it is rated low
     id: EepsL1N_all
     name: 'EPS L1-N energy lifetime'
+    internal: ${EepsL1N_all_internal}
     icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
@@ -363,8 +389,10 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    # note: Internal on the XR 60, where it is rated low
     id: EepsL2N_all
     name: 'EPS L2-N energy lifetime'
+    internal: ${EepsL2N_all_internal}
     icon: mdi:power-plug-battery
     entity_category: diagnostic
     register_type: read
@@ -387,6 +415,7 @@ select:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_eps_voltage_set
     # note: 6000XP: The six values the factory accepts and the LCD's setting 04 shows; 127 V isn't
     #       in the manual
@@ -412,6 +441,7 @@ select:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_eps_frequency_set
     # note: 18kPV: Writing 60 also reloads the 60 Hz grid-protection defaults
     id: EPSFreqSet
@@ -439,8 +469,10 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
     # note: Other ESPHome projects may have labeled this FunctionEn1_PVGridOffEn, pv_grid_off or
     #       flag_pv_grid_off
+    # note: Internal on the XR 60, where it is rated medium
     id: FunctionEn1_ubPVGridOffEn
     name: 'PV off-grid without battery'
+    internal: ${FunctionEn1_ubPVGridOffEn_internal}
     icon: mdi:battery-off-outline
     entity_category: config
     register_type: holding
@@ -460,8 +492,9 @@ switch:
     #       lights the UPS icon. The 12000XP and 6000XP store and serve it, but no 12000XP reader
     #       was found (factory default set).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#xr-60
     # note: Other ESPHome projects may have labeled this power_backup_enable or flag_eps_enable
-    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which store it, but nothing
+    # note: Published on the 18kPV and XR 60. Internal on the 12000XP and 6000XP, which store it, but nothing
     #       in their firmware was found to use it
     id: FuncEn_EPSEn
     name: 'EPS output'
@@ -484,8 +517,9 @@ switch:
     # what: Seamless switch to backup output on an outage: the 18kPV LCD's `Seamless switch`. No
     #       12000XP reader (factory default set).
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#xr-60
     # note: Other ESPHome projects may have labeled this seamless_eps_switching
-    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which store it, but nothing
+    # note: Published on the 18kPV and XR 60. Internal on the 12000XP and 6000XP, which store it, but nothing
     #       in their firmware was found to use it
     id: FuncEn_SWSeamlesslyEn
     name: 'EPS seamless switchover'

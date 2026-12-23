@@ -35,6 +35,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#xr-60
     # note: Other ESPHome projects may have labeled this Pac_couple
     # note: 18kPV: unsigned by construction (inbound magnitude only). Same value as IR 123 while
     #       AC couple is enabled
@@ -125,6 +126,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#xr-60
     # note: The factory refuses a start above the end SOC (default 90 on the 12000XP and 6000XP), so
     #       raise the end first
     # note: 12000XP, 18kPV: 99 % is the start SOC the 18kPV manual gives for frequency
@@ -153,6 +155,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#xr-60
     # note: 18kPV: the factory default is 255, above this range, so it can't be set back from here
     # note: 6000XP: what 101 means isn't traced
     id: ACCoupleEndSOC
@@ -179,6 +182,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#xr-60
     # note: 18kPV: the factory default is 59.5 V, above this range, so it can't be set back from
     #       here
     id: ACCoupleStartVolt
@@ -191,7 +195,7 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 40  # manual says 40, firmware enforces 40
+    min_value: ${ACCoupleStartVolt_min}
     max_value: ${ACCoupleStartVolt_max}
     step: 0.1
     multiply: 10
@@ -207,6 +211,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#xr-60
     # note: Writes must lie above the start voltage. 18kPV: the factory default is 80.0 V, above
     #       this range, so it can't be set back from here
     id: ACCoupleEndVolt
@@ -237,6 +242,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#xr-60
     # note: Other ESPHome projects may have labeled this FunctionEn2_ACCoupling
     # note: The factory refuses a write with both AC couple (bit 11) and Smart load (bit 13) on; the
     #       re-read shows the value it kept

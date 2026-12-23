@@ -21,14 +21,12 @@ makes a new entity.
 
 `SetSystemType`, `SetComposedPhase`, `stSysEnable_ACChargeType` and `RSDDisable` are nearly the same
 on the 12000XP and 6000XP, and are in both `_only.yaml` files.  The 18kPV uses the same IDs for
-something else, or for the same thing with another name.  They could be shared once that is settled.
+something else, or for the same thing with another name.  The XR 60 has its own `SetSystemType` and
+`stSysEnable_ACChargeType` lists, and the same `RSDDisable` as the 12000XP.  They could be shared
+once that is settled.
 
 ## Before another model
 
-- **Voltage limits.** Many battery voltage limits in the groups that every model loads are written in
-  place, for a 48 V battery: `SystemChargeVoltLimit`, `EqualizationVolt`, `BatLowVoltage`,
-  `VbatStartDerating` and the lower ends in `discharge.yaml`.  So is `StartPVVolt` in `pv.yaml`.  A
-  model with a high-voltage battery, such as the XR 60, needs them as substitutions first (rule 4a).
 - **`webui.yaml`** expects an inverter: its overview needs the battery and PV sensors, so a device
   with neither has to set `web_interface: false` for now.
 - **`core.yaml`** builds with every group left out.  Keep it so.

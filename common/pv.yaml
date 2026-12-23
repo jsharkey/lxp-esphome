@@ -9,7 +9,6 @@
 #   rules 3 and 18).
 # - PVInputModel_options has no default, on purpose: a model that leaves it out fails to build
 #   instead of taking another model's.
-# - StartPVVolt's range is written in place: only the 18kPV publishes it.
 #
 # Each string's voltage, power and energy is diagnostic and the sums are normal, on every model,
 # by owner decision (MAPPING.md rule 11).  Not a mistake.
@@ -32,6 +31,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#xr-60
     # note: Other ESPHome projects may have labeled this pv1_volt, lux_current_solar_voltage_1 or
     #       pv1_voltage
     id: Vpv1
@@ -52,6 +52,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#xr-60
     # note: Other ESPHome projects may have labeled this pv2_volt, lux_current_solar_voltage_2 or
     #       pv2_voltage
     id: Vpv2
@@ -71,6 +72,7 @@ sensor:
     # what: PV input 3 (MPPT 3) voltage, 0.1 V per count, 1 dp. Live on the 18kPV only: the 12000XP
     #       serves a constant 0 and the 6000XP (two MPPTs) a RAM value with no PV3 input behind it.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_current_solar_voltage_3 or pv3_voltage
     # note: Published where supports_pv3 is true: the 18kPV. Internal on the 12000XP and 6000XP: the
     #       12000XP serves a constant 0 there and the 6000XP a RAM value with no PV3 input behind it
@@ -96,6 +98,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#xr-60
     # note: Other ESPHome projects may have labeled this pv1_pow, lux_current_solar_output_1 or
     #       pv1_power
     # note: 18kPV: the LCD shows this word as kW with one decimal (docs/31 Q16); the register is W,
@@ -117,6 +120,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#xr-60
     # note: Other ESPHome projects may have labeled this pv2_pow, lux_current_solar_output_2 or
     #       pv2_power
     # note: 18kPV: the LCD shows this word as kW with one decimal (docs/31 Q16); the register is W,
@@ -137,6 +141,7 @@ sensor:
     # what: PV input 3 (MPPT 3) power, 1 W per count. Live on the 18kPV only; the 12000XP and 6000XP
     #       serve a constant 0.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_current_solar_output_3 or pv3_power
     # note: The LCD shows this word as kW with one decimal (docs/31 Q16); the register is W, as on
     #       the 12000XP.
@@ -160,6 +165,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#xr-60
     # note: Other ESPHome projects may have labeled this Ppv, pv_total_pow or
     #       lux_current_solar_output
     id: Ppv_calc
@@ -178,6 +184,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this pv_th_energy_today, lux_daily_solar_array_1
     #       or pv1_energy_today
     id: Epv1_day
@@ -198,6 +205,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this pv_cp_energy_today, lux_daily_solar_array_2
     #       or pv2_energy_today
     id: Epv2_day
@@ -217,6 +225,7 @@ sensor:
     # what: PV input 3 energy today, 0.1 kWh per count. Live on the 18kPV only; the 12000XP and
     #       6000XP serve a constant 0.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_daily_solar_array_3 or pv3_energy_today
     # note: Published where supports_pv3 is true: the 18kPV. Internal on the 12000XP and 6000XP:
     #       they have two PV inputs
@@ -239,6 +248,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this Epv_day, pv_total_energy_today or
     #       lux_daily_solar
     id: Epv_day_calc
@@ -258,6 +268,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_total_solar_array_1, total_pv1_energy
     #       or pv1_energy_total
     id: Epv1_all
@@ -278,6 +289,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_total_solar_array_2 or total_pv2_energy
     id: Epv2_all
     name: 'PV2 energy lifetime'
@@ -296,6 +308,7 @@ sensor:
     # what: PV input 3 lifetime energy, u32 in 0.1 kWh (IR 44 low, IR 45 high). Live on the 18kPV
     #       only.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this lux_total_solar_array_3 or total_pv3_energy
     # note: Published where supports_pv3 is true: the 18kPV. Internal on the 12000XP and 6000XP:
     #       they have two PV inputs
@@ -318,6 +331,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#xr-60
     # note: Other ESPHome projects may have labeled this Epv_all or lux_total_solar
     id: Epv_all_calc
     name: "PV energy lifetime"
@@ -360,8 +374,9 @@ number:
     #       here and the 12000XP refuses writes, so the setting isn't reachable through this
     #       register on those models.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#xr-60
     # note: Other ESPHome projects may have labeled this hold_pv_start_voltage
-    # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which serve a constant 65
+    # note: Published on the 18kPV and XR 60. Internal on the 12000XP and 6000XP, which serve a constant 65
     #       here
     id: StartPVVolt
     name: 'PV start voltage'
@@ -374,8 +389,8 @@ number:
     unit_of_measurement: 'V'
     device_class: voltage
     mode: box
-    min_value: 140  # manual silent, firmware enforces 140
-    max_value: 450  # manual silent, firmware enforces 450
+    min_value: ${StartPVVolt_min}
+    max_value: ${StartPVVolt_max}
     step: 0.1
     multiply: 10
     write_lambda: |-
@@ -393,6 +408,7 @@ select:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/pv.md#xr-60
     # note: Other ESPHome projects may have labeled this pv_input_mode or hold_pv_input_mode
     # note: 12000XP: factory also accepts 1, 2, 5-7 but they are meaningless and reset to 4 at boot.
     # note: 6000XP: options in the words the 12000XP uses; the LCD's setting 02 shows dc, P and S.
@@ -417,6 +433,7 @@ button:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#xr-60
     # note: Other ESPHome projects may have labeled this FunctionEn2_AFCIAlarmClr
     # note: HR 179 bit 2.  12000XP: the HMI's PV Arc Fault Clear action sets this bit
     # note: 18kPV: the LCD shows the bit as a checkbox, and only a restart, a factory reset or the
@@ -471,6 +488,7 @@ switch:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#xr-60
     # note: Other ESPHome projects may have labeled this FunctionEn2_PVArcEn
     id: PVArcEn
     name: 'PV arc-fault protection'
