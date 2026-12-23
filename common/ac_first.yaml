@@ -54,10 +54,9 @@ sensor:
 binary_sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    # what: 12000XP and 6000XP: 1 while the inverter's clock is inside any of the three AC First
-    #       windows (HR 152-157), 0 otherwise. It compares only the clock and the windows, so it
-    #       doesn't say that the grid is carrying the loads. 18kPV: no such flag; the bit is part of
-    #       the lifetime GEN-port energy.
+    # what: 1 while the inverter's clock is inside any of the three AC First windows (HR 152-157), 0
+    #       otherwise. It compares only the clock and the windows, so it doesn't say that the grid
+    #       is carrying the loads.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#6000xp
     # note: High by user override on both models. Proven in emulation; the Modbus PDF calls IR 126

@@ -180,10 +180,10 @@ Each rule is marked:
      `VgridL1N` / `VgridL2N` are IR 193/194 on the 12000XP and 6000XP, IR 140/141 on the
      18kPV (see rule 5).
    - A field that means something else on one model, and is published there, is a
-     separate entity in that model's own file (18kPV `VacS_lo`). If the other
+     separate entity in that model's own file (18kPV `NoDisChgReason`). If the other
      models publish the register from the shared file, that one is internal there.
    - A register that only repeats another one is left out, even at high, with a
-     `note:` on the one we keep: IR 13 `VacS` on the 12000XP and 6000XP is the
+     `note:` on the one we keep: IR 13 `GenVoltMirror` on the 12000XP and 6000XP is the
      same RAM as IR 121 `GenVolt`. Where only one model repeats it, it's internal
      on that model: IR 77 bit 2 (`ACInputType_b2`) on the 18kPV, a copy of HR 179 bit 11.
    - **IR 77 bit 3 (smart load power present) is never published** (owner decision
@@ -232,12 +232,15 @@ Each rule is marked:
 5. **IDs are the analysis field names** (current). Use the field name the
    analysis gives in the doc's `## Fields` table (`fields.md`'s `field` column),
    with `.` written as `_`, e.g. `FunctionEn1_ubPVGridOffEn`, `VgridL1N`,
-   `Einv_day`, `Einv_all`. Keep the field name even where a model gives the
-   register another meaning: on the 18kPV, IR 14 is `VacT` (*Grid on-off
-   count*), IR 21/22 `VepsS`/`VepsT` (*Exit reason 1/2*) and IR 67 `Tbat` (*OCP
-   count*). The name (rule 6) says what it is there. The exception is IR 140/141
-   `AFCI_CurrCH1`/`2`, which on the 18kPV are the grid L1-N/L2-N voltages: they use the
-   IDs of the shared entity for that reading, `VgridL1N`/`VgridL2N` (rule 4a). Analysis names that already end in
+   `Einv_day`, `Einv_all`. Where a register holds different quantities on
+   different models, the analysis has one row per meaning (its `models` column
+   says which model each applies to): use the name on the row for that model. On
+   the 18kPV, IR 13 is `NoDisChgReason` and not `VacS`, IR 14 `GridOnOffCount`,
+   IR 21/22 `ExitReason1`/`ExitReason2` and IR 67 `OcpCount`. The same quantity
+   keeps one ID even at another address: IR 140/141 on the 18kPV are
+   `VgridL1N`/`VgridL2N`, like IR 193/194 on the others (rule 4a). A name that
+   joins two bytes splits between them: IR 145 `StatusPre_SubStatus` is
+   `StatusPre` and `SubStatus`. Analysis names that already end in
    `_day`, `_all`, `_BMS`, `_L1N` and so on keep those endings. Add our own
    suffix only in these cases:
 

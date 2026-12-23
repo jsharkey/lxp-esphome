@@ -81,7 +81,6 @@ substitutions:
   GenCoolTime_min: 0.1  # manual says 0.1, firmware enforces 0.1
 
   # Grid (../common/grid.yaml).
-  VacT_internal: false
   Ptogrid_internal: false
   Etogrid_day_internal: false
   Etogrid_all_internal: false

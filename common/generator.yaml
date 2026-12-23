@@ -29,7 +29,7 @@ sensor:
     #       gen_input_volt
     # note: Don't add IR 13 (VacS) as a second generator voltage: on the 12000XP and 6000XP it's
     #       served from the same RAM as this register, so it would only repeat it. On the 18kPV IR 13
-    #       isn't a voltage at all (18kpv_ir.yaml has its low byte as VacS_lo)
+    #       isn't a voltage at all (18kpv_ir.yaml has its low byte as NoDisChgReason)
     # note: 6000XP: not what its LCD shows; its Gen1/Gen2 voltage pages read IR 195/196 (GenVoltL1N,
     #       GenVoltL2N)
     # note: Diagnostic on every model by owner decision, though the 12000XP home page shows it
@@ -70,10 +70,9 @@ sensor:
     filters: [{multiply: 0.01}]
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    # what: 18kPV: GEN-port power in whole W, the generator's power on generator input and the
+    # what: GEN-port power in whole W. 18kPV: the generator's power on generator input and the
     #       AC-coupled power while AC couple is on (which of the two the RAM carries in mixed cases
-    #       is not proven). 12000XP: a free-running uptime-seconds counter, not power (its generator
-    #       power is IR 27 while IR 77 bit 0 = 1). 6000XP: not traced.
+    #       is not proven). XR 60: the power that the generator energy counters add up.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
     # note: Other ESPHome projects may have labeled this gen_power, lux_current_generator_power or
     #       gen_power_watt
@@ -93,9 +92,8 @@ sensor:
     accuracy_decimals: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    # what: 18kPV: today's GEN-port energy in 0.1 kWh, counted while a generator is the AC input or
-    #       AC coupling is engaged, above 100 W. 12000XP: two status bytes, not energy. 6000XP: not
-    #       traced.
+    # what: Today's GEN-port energy in 0.1 kWh. 18kPV: counted while a generator is the AC input or
+    #       AC coupling is engaged, above 100 W. XR 60: counted while the generator flag is set.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
     # note: Other ESPHome projects may have labeled this gen_total_energy_today,
     #       lux_current_generator_power_daily or gen_power_day
@@ -119,9 +117,7 @@ sensor:
     filters: [{multiply: 0.1}]
   - platform: modbus_controller
     modbus_controller_id: inverter_1
-    # what: 18kPV: low word of the lifetime GEN-port energy, 0.1 kWh (same integrator as IR 124).
-    #       12000XP and 6000XP: low half of the ARM flag word (`0x2000d890` / `0x200071a8`), not
-    #       energy.
+    # what: Low word of the lifetime GEN-port energy, 0.1 kWh, counted as IR 124.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
     # note: Other ESPHome projects may have labeled this lux_current_generator_power_all or
     #       gen_power_all

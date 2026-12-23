@@ -1,4 +1,4 @@
-# All the grid entities, for every model: the grid readings (IR 12, 14-15, 26-27, 36-37,
+# All the grid entities, for every model: the grid readings (IR 12, 15, 26-27, 36-37,
 # 56-59, 77 bit 0, the leg voltages) and the grid settings (HR 1 bit 0, HR 21 bit 15, HR
 # 23-53, HR 103, HR 110 bits 1 and 5-6, HR 119, HR 146, HR 176, HR 179 bit 0, HR 203, HR
 # 205, HR 226 bits 2-3), folded in by core.yaml; ids are shared across the files.
@@ -22,7 +22,6 @@
 
 substitutions:
   ACInputType_human_internal: true
-  VacT_internal: true
   Ptogrid_internal: true
   Etogrid_day_internal: true
   Etogrid_all_internal: true
@@ -95,29 +94,6 @@ sensor:
     state_class: measurement
     accuracy_decimals: 1
     filters: [{multiply: 0.1}]
-  - platform: modbus_controller
-    modbus_controller_id: inverter_1
-    # what: Not a T-phase voltage on these models. 12000XP: a status word with bit 10 = generator
-    #       charging active (set by the ARM) and bit 11 a confirmation flag the generator-charge
-    #       logic tests; the other bits aren't traced. 18kPV: a count of grid on/off switches (the
-    #       DSP's state moving between grid-tied and off-grid, either way), one u16, raw, wraps at
-    #       65535. It holds only that count; the OCP count printed next to it on the LCD is IR 67.
-    #       6000XP: served, not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#18kpv
-    # note: Other ESPHome projects may have labeled this lux_grid_voltage_t or grid_voltage_t; those
-    #       projects mean the grid T-phase voltage, which this register doesn't carry here
-    # note: Published on the 18kPV. Internal on the 12000XP, where the word is status flags (see
-    #       what:), and on the 6000XP, where it is not traced
-    id: VacT
-    name: "Grid on-off count"
-    internal: ${VacT_internal}
-    icon: mdi:counter
-    entity_category: diagnostic
-    register_type: read
-    address: 14
-    value_type: U_WORD
-    state_class: total_increasing
-    accuracy_decimals: 0
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Grid frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the 18kPV's
@@ -298,8 +274,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
     # note: Other ESPHome projects may have labeled this PF_T
     # note: 18kPV: read from IR 140, which the Modbus PDF calls AFCI_CurrCH1 (AFCI CH1 current, mA)
-    #       and the 12000XP serves as that. The analysis field name there is AFCI_CurrCH1; the ID is
-    #       shared because the reading is the same one (MAPPING.md rule 5)
+    #       and the 12000XP serves as that. The analysis names it VgridL1N on both registers
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
     #       (MAPPING.md rule 11). Not a mistake
     id: VgridL1N
@@ -322,8 +297,7 @@ sensor:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
     # note: 18kPV: read from IR 141, which the Modbus PDF calls AFCI_CurrCH2 (AFCI CH2 current, mA)
-    #       and the 12000XP serves as that. The analysis field name there is AFCI_CurrCH2; the ID is
-    #       shared because the reading is the same one (MAPPING.md rule 5)
+    #       and the 12000XP serves as that. The analysis names it VgridL2N on both registers
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
     #       (MAPPING.md rule 11). Not a mistake
     id: VgridL2N
