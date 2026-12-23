@@ -22,9 +22,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Generator-port voltage, 0.1 V. On the 12000XP it is the same word as IR 13
     #       (VacS): the generator input shares the S-phase sense.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#6000xp
     # note: Other ESPHome projects may have labeled this gen_volt, lux_current_generator_voltage or
     #       gen_input_volt
     # note: Don't add IR 13 (VacS) as a second generator voltage: on the 12000XP and 6000XP it's
@@ -49,9 +49,9 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Generator frequency, 0.01 Hz (served raw; LCDs show it at 0.1 Hz or 0.01 Hz).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_current_generator_frequency or
     #       gen_input_freq
     # note: Diagnostic on every model by owner decision, though the 12000XP and 6000XP home
@@ -73,7 +73,7 @@ sensor:
     # what: GEN-port power in whole W. 18kPV: the generator's power on generator input and the
     #       AC-coupled power while AC couple is on (which of the two the RAM carries in mixed cases
     #       is not proven). XR 60: the power that the generator energy counters add up.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#18kpv
     # note: Other ESPHome projects may have labeled this gen_power, lux_current_generator_power or
     #       gen_power_watt
     # note: Published on the 18kPV. Internal on the 12000XP, where this slot is an uptime counter,
@@ -94,7 +94,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Today's GEN-port energy in 0.1 kWh. 18kPV: counted while a generator is the AC input or
     #       AC coupling is engaged, above 100 W. XR 60: counted while the generator flag is set.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#18kpv
     # note: Other ESPHome projects may have labeled this gen_total_energy_today,
     #       lux_current_generator_power_daily or gen_power_day
     # note: Published on the 18kPV. Internal on the 12000XP, where this slot holds status bytes, and
@@ -118,7 +118,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Low word of the lifetime GEN-port energy, 0.1 kWh, counted as IR 124.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#18kpv
     # note: Other ESPHome projects may have labeled this lux_current_generator_power_all or
     #       gen_power_all
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where IR 125-126 are a
@@ -144,8 +144,8 @@ sensor:
     # what: Generator leg-1 voltage, 0.1 V, on the 12000XP and 6000XP. The 6000XP shows it on the LCD
     #       page the manual calls `Gen1 Voltage`; the 12000XP has no screen for it, but its DSP
     #       measures it with the same code. Under 10.0 V reads 0. Not served on the 18kPV (reads 0).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#6000xp
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     # note: 12000XP: rated high by parity with the 6000XP (owner decision): the same DSP routine,
     #       scale and frame field feed it on both. Not checked on a real unit
@@ -168,8 +168,8 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Generator leg-2 voltage, 0.1 V, as IR 195 (6000XP LCD page `Gen2 Voltage`). Not served on
     #       the 18kPV (reads 0).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#6000xp
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which reads 0 here
     # note: 12000XP: rated high by parity with the 6000XP (owner decision): the same DSP routine,
     #       scale and frame field feed it on both. Not checked on a real unit
@@ -200,9 +200,9 @@ number:
     #       minus the load, and with Generator Boost on (HR 179 bit 8) add battery/PV power to hold
     #       the generator at the setting. With boost off, load above the setting is not limited.
     #       The 18kPV's DSP is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#6000xp
     # note: Other ESPHome projects may have labeled this generator_max_power,
     #       max_generator_input_power or hold_max_generator_input_power
     # note: 12000XP and 6000XP: whole W
@@ -239,9 +239,9 @@ number:
     #       12000XP Modbus writes 38.4-51.9 V (HMI to 57.0 V); 18kPV 40.0-54.0 V; 6000XP 38.4 V up
     #       to HR 195. Defaults 46.4 V (12000XP, 6000XP), 40.0 V (18kPV). Whether this drives the
     #       dry-contact generator start (and the warm-up) is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#6000xp
     # note: 12000XP, 6000XP: the factory accepts nothing above HR 195, so raise that first to go
     #       higher
     id: GenChgStartVolt
@@ -268,9 +268,9 @@ number:
     #       **and** the DSP confirms (two status bits), so it can run past it. 12000XP and 6000XP
     #       48.0-59.0 V; 18kPV 42.0-59.0 V. Defaults 48.0 V (12000XP, 6000XP), 56.0 V (18kPV). The
     #       dry-contact stop and cool-down are not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#6000xp
     id: GenChgEndVolt
     name: 'Generator charge end voltage'
     icon: mdi:engine
@@ -295,9 +295,9 @@ number:
     #       7 = 1): charging starts when SOC drops below it. Must stay below HR 197; 12000XP writes
     #       1-90 (0 refused); 18kPV 0-99; 6000XP 1 % up to HR 197. Defaults 20 % (12000XP, 6000XP),
     #       10 % (18kPV).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#6000xp
     # note: Other ESPHome projects may have labeled this generator_start_soc
     # note: 12000XP: the factory rejects 0
     # note: 6000XP: the factory accepts 1 % up to HR 197
@@ -321,9 +321,9 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: Generator-charge end SOC, integer %: charging stops at or above it once the DSP
     #       confirms. 20-100 % (12000XP, 6000XP); 18kPV 11-100 above HR 196. Default 100 %.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#6000xp
     # note: Other ESPHome projects may have labeled this generator_stop_soc
     id: GenChgEndSOC
     name: 'Generator charge end SOC'
@@ -347,9 +347,9 @@ number:
     #       0.1 A on the 12000XP and 6000XP, served ÷ 10). Default 30 A (12000XP, 6000XP), 60 A
     #       (18kPV). Writes: 12000XP ≥ 1 A, HMI to its runtime limit (250 A seen); 6000XP 1-110 A;
     #       18kPV 0-4000. Pushed to the DSP on the 12000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#6000xp
     # note: Other ESPHome projects may have labeled this generator_charge_current,
     #       generator_charge_current_actual, max_gen_charge_current or hold_max_gen_charge_current
     # note: 18kPV: 250 A is the manual's maximum battery charge current (v2.7.6 spec table, p.2)
@@ -377,9 +377,9 @@ number:
     #       after a generator run ends, on top of a fixed 2 min unloaded run; values under 4 act as 4
     #       (0.4 min), and it needs release FAAB-1818 or later. The XPs run the same two timers. The
     #       18kPV stores a byte (default 4, writes 1-255) and the 6000XP 0-255, both with no screen.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/generator.md#6000xp
     # note: 12000XP: the HMI editor goes to 99.9 min, but the inverter stores (and HR 237 serves)
     #       one byte
     # note: 12000XP and 6000XP: what each of the two timers holds off isn't traced
@@ -411,8 +411,8 @@ select:
     #       the start/end limits between their voltage and SOC forms (Modbus PDF HR 194-197). Shown
     #       on the 12000XP and 6000XP. On the 18kPV it is stored but has no effect: HR 179 bit 9
     #       makes this choice there.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where this bit has
     #       no effect
     # note: 18kPV: the setting that does this job is HR 179 bit 9 (ACChgOperatingMode, "AC charge
@@ -453,9 +453,9 @@ switch:
     #       6000XP, the DSP then adds inverter power whenever the generator would exceed HR 177. The
     #       18kPV uses it too, but has no LCD field for it, and needs release FAAB-1818 (2024-02) or
     #       later.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#6000xp
     # note: 18kPV: boost goes active only with a generator on the AC input or in Micro-grid mode, and
     #       ordinary AC charging stands aside meanwhile
     # note: Other ESPHome projects may have labeled this FunctionEn2_GenPeakShaving

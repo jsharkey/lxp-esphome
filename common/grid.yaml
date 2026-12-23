@@ -76,9 +76,9 @@ sensor:
     # what: Grid voltage (L1-L2 on these split-phase units), 0.1 V per count, 1 dp. On the 12000XP
     #       it is the safety CPU's own grid sample; the 6000XP serves the same value (its LCD shows
     #       only the per-leg IR 193/194).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#6000xp
     # note: Other ESPHome projects may have labeled this grid_volt, lux_grid_voltage_r,
     #       lux_grid_voltage_live or grid_voltage_r
     # note: Normal on every model by owner decision, though the 6000XP home page shows only the
@@ -99,9 +99,9 @@ sensor:
     # what: Grid frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the 18kPV's
     #       2 dp; the register always carries 0.01 Hz. On the 12000XP it is the safety CPU's own
     #       grid sample.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR015-Fac.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR015-Fac.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR015-Fac.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#6000xp
     # note: Other ESPHome projects may have labeled this grid_freq, lux_grid_frequency_live or
     #       grid_frequency
     id: Fac
@@ -124,7 +124,7 @@ sensor:
     #       100 W, or while AC couple is engaged (IR 77 bit 2), or with HR 17 bit 0 set. With none
     #       of those it reads 0, as in every earlier emulated case (see Trace evidence). Import and
     #       export never show together.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
     # note: Other ESPHome projects may have labeled this lux_power_to_grid_live or power_to_grid
     # note: Internal by user override on the 12000XP and 6000XP (rated low): reads 0 unless AC
     #       couple and HR 21 bit 15 are both on. Read there only as a term of Pload_calc
@@ -144,9 +144,9 @@ sensor:
     # what: Power imported from the grid, 1 W per count, 0 dp, unsigned; on the 12000XP the positive
     #       half of one signed grid-power word. With a generator on the AC input (IR 77 bit 0 = 1)
     #       the 12000XP reports generator draw here too.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR026_027-Ptogrid_Ptouser.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#6000xp
     # note: Other ESPHome projects may have labeled this pinv, lux_power_from_grid_live or
     #       power_from_grid; our Pinv is IR 16
     id: Ptouser
@@ -164,7 +164,7 @@ sensor:
     # what: Energy exported to the grid today, the integral of Ptogrid (IR 26), 0.1 kWh per count.
     #       12000XP: counted in primary modes `0x04`, `0x10`, `0x11`, `0x19`; 18kPV: in any state
     #       while the export power is over 100 W.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     # note: Other ESPHome projects may have labeled this lux_power_to_grid_daily or exported_today
     # note: Internal by user override on the 12000XP and 6000XP (rated low): reads 0 unless AC
     #       couple and HR 21 bit 15 are both on. Read there only as a term of Eload_day_calc
@@ -184,9 +184,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Energy imported from the grid today, the integral of Ptouser (IR 27), 0.1 kWh per count.
     #       Same gating as IR 36 on each model.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_power_from_grid_daily or grid_today
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
     #       (MAPPING.md rule 11). Not a mistake
@@ -206,7 +206,7 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lifetime grid export energy, u32 in 0.1 kWh (IR 56 low, IR 57 high); same gating as IR
     #       36.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
     # note: Other ESPHome projects may have labeled this lux_power_to_grid_total or total_exported
     # note: Internal by user override on the 12000XP and 6000XP (rated low): reads 0 unless AC
     #       couple and HR 21 bit 15 are both on. Read there only as a term of Eload_all_calc
@@ -226,9 +226,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lifetime grid import energy, u32 in 0.1 kWh (IR 58 low, IR 59 high); same gating as IR
     #       37.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_power_from_grid_total or total_imported
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
     #       (MAPPING.md rule 11). Not a mistake
@@ -250,8 +250,8 @@ sensor:
     #       The whole word carries other flags (it reads `0x20` at boot on the 12000XP), so mask bit
     #       0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a
     #       live generator input isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: ACInputType_human shows it as Grid / Generator
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where the bit is rated
     #       medium
@@ -269,9 +269,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Split-phase grid L1-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves
     #       this at IR 140 and reads 0 here.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/arc-fault.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#6000xp
     # note: Other ESPHome projects may have labeled this PF_T
     # note: 18kPV: read from IR 140, which the Modbus PDF calls AFCI_CurrCH1 (AFCI CH1 current, mA)
     #       and the 12000XP serves as that. The analysis names it VgridL1N on both registers
@@ -293,9 +293,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Split-phase grid L2-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves
     #       this at IR 141 and reads 0 here.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/arc-fault.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#6000xp
     # note: 18kPV: read from IR 141, which the Modbus PDF calls AFCI_CurrCH2 (AFCI CH2 current, mA)
     #       and the 12000XP serves as that. The analysis names it VgridL2N on both registers
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
@@ -319,8 +319,8 @@ text_sensor:
     #       The whole word carries other flags (it reads `0x20` at boot on the 12000XP), so mask bit
     #       0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a
     #       live generator input isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: Other ESPHome projects may have labeled this ac_input_type
     # note: 6000XP: its LCD shows the source as an icon, GRIDA (utility) or GRIDB (generator)
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where the bit is rated
@@ -341,7 +341,7 @@ number:
     #       window (HR 25-28) before the inverter first connects. The 12000XP and 6000XP store it in
     #       one byte (1-255 s; 12000XP default 30, a stored 0 becomes 30 at load); the 18kPV takes
     #       0-600 s.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: The factory refuses anything above 600 s
     # note: Published on the 18kPV. Internal on the 12000XP, where nothing uses it, and on the
     #       6000XP by user override (evidence alone: high): the ccaa-xx12xx release ignores it, and
@@ -369,7 +369,7 @@ number:
     # what: Reconnect delay, in whole seconds: how long the inverter waits after a grid trip before
     #       reconnecting. 12000XP and 6000XP: one byte, 1-255 s (default 60); 18kPV: 0-3600 s (the
     #       Lux manual's 1-600 is narrower than the firmware).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Published on the 18kPV. Internal on the 12000XP, where nothing uses it, and on the
     #       6000XP by user override (evidence alone: high): the ccaa-xx12xx release ignores it, and
     #       the newer ccaa-xx15xx uses it only with grid selector (HR 0 bits 0-4) 3 or 4
@@ -396,7 +396,7 @@ number:
     # what: Low limit (0.1 V) of the voltage window the grid must sit in before the inverter
     #       connects (with HR 26-28 and the HR 23 delay). Writes: 0-2299 on all three models (the
     #       18kPV's with the defaults loaded).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
     #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
     #       this range
@@ -425,7 +425,7 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: High limit (0.1 V) of the grid-connect voltage window. Writes: 12000XP 2301-2999, 6000XP
     #       2301-2999, 18kPV 2301-3200.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
     #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
     #       this range
@@ -455,7 +455,7 @@ number:
     # what: Low limit (0.01 Hz) of the grid-connect frequency window. Writes: 12000XP and 6000XP
     #       4501-5999, 18kPV 4500-5999. On the 12000XP a real unit runs on a 60 Hz grid outside its
     #       (50 Hz default) frequency limits, so there these frequency settings show no effect.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
     #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
     #       this range
@@ -485,7 +485,7 @@ number:
     # what: High limit (0.01 Hz) of the grid-connect frequency window. Writes: 12000XP and 6000XP
     #       5001-6499, 18kPV 5001-6700. On the 12000XP a real unit runs on a 60 Hz grid outside its
     #       (50 Hz default) frequency limits, so there these frequency settings show no effect.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
     #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
     #       this range
@@ -515,7 +515,7 @@ number:
     # what: Level-1 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
     #       12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and
     #       6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
@@ -548,7 +548,7 @@ number:
     #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
     #       presets were authored (see [Trip-time
     #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
     #       firmware was found to use it
@@ -576,7 +576,7 @@ number:
     # what: Level-1 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
     #       12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and
     #       6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
@@ -609,7 +609,7 @@ number:
     #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
     #       presets were authored (see [Trip-time
     #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
     #       firmware was found to use it
@@ -637,7 +637,7 @@ number:
     # what: Level-2 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
     #       12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and
     #       6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
@@ -670,7 +670,7 @@ number:
     #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
     #       presets were authored (see [Trip-time
     #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
     #       firmware was found to use it
@@ -698,7 +698,7 @@ number:
     # what: Level-2 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
     #       12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and
     #       6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
@@ -731,7 +731,7 @@ number:
     #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
     #       presets were authored (see [Trip-time
     #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
     #       firmware was found to use it
@@ -759,7 +759,7 @@ number:
     # what: Level-3 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
     #       12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and
     #       6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
@@ -792,7 +792,7 @@ number:
     #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
     #       presets were authored (see [Trip-time
     #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
     #       firmware was found to use it
@@ -820,7 +820,7 @@ number:
     # what: Level-3 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the
     #       12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and
     #       6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
@@ -853,7 +853,7 @@ number:
     #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
     #       presets were authored (see [Trip-time
     #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
     #       firmware was found to use it
@@ -881,7 +881,7 @@ number:
     # what: Over-voltage trip point (0.1 V) on a sliding average of the grid voltage, by the Modbus
     #       PDF (the averaging is not traced). 18kPV only: writes 2301-3200, default 2600; the
     #       12000XP and 6000XP serve constant 0.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Over-voltage trip point on a sliding average of the grid voltage (Modbus PDF meaning;
     #       the averaging isn't traced). The 12000XP serves this register as a constant 0
     # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
@@ -915,7 +915,7 @@ number:
     #       and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs
     #       on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency
     #       settings show no effect.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
@@ -948,7 +948,7 @@ number:
     #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
     #       presets were authored (see [Trip-time
     #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
     #       firmware was found to use it
@@ -978,7 +978,7 @@ number:
     #       and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit
     #       runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these
     #       frequency settings show no effect.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
@@ -1011,7 +1011,7 @@ number:
     #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
     #       presets were authored (see [Trip-time
     #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
     #       firmware was found to use it
@@ -1041,7 +1041,7 @@ number:
     #       and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs
     #       on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency
     #       settings show no effect.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     # note: Published on the 18kPV. Internal on the 12000XP, where nothing in the firmware was found
@@ -1074,7 +1074,7 @@ number:
     #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
     #       presets were authored (see [Trip-time
     #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
     #       firmware was found to use it
@@ -1104,7 +1104,7 @@ number:
     #       and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit
     #       runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these
     #       frequency settings show no effect.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     # note: Published on the 18kPV. Internal on the 12000XP, where nothing in the firmware was found
@@ -1137,7 +1137,7 @@ number:
     #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
     #       presets were authored (see [Trip-time
     #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
     #       firmware was found to use it
@@ -1167,7 +1167,7 @@ number:
     #       and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs
     #       on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency
     #       settings show no effect.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     # note: Published on the 18kPV. Internal on the 12000XP, where nothing in the firmware was found
@@ -1200,7 +1200,7 @@ number:
     #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
     #       presets were authored (see [Trip-time
     #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
     #       firmware was found to use it
@@ -1230,7 +1230,7 @@ number:
     #       and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit
     #       runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these
     #       frequency settings show no effect.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Levels must stay ordered (UV1 >= UV2 >= UV3, OV1 <= OV2 <= OV3, likewise for frequency);
     #       the factory refuses a write that breaks the order.
     # note: Published on the 18kPV. Internal on the 12000XP, where nothing in the firmware was found
@@ -1263,7 +1263,7 @@ number:
     #       self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory
     #       presets were authored (see [Trip-time
     #       unit](#18kpv-trip-time-unit-firmware-trace-2026-12)).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: 0.01 s per count, as the LCD shows it; the factory accepts 1-65535 counts
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where nothing in the
     #       firmware was found to use it
@@ -1292,7 +1292,7 @@ number:
     #       it zeroes HR 103 on the 12000XP). Unit differs per model: 12000XP whole % (HMI 0-100;
     #       the Modbus write accepts 0-255), 18kPV 0.1 kW (default 120 = 12.0 kW). 6000XP serves it
     #       (0-255 accepted) but no screen or manual shows it, so its unit isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR103-MaxBackFlow.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
     # note: Other ESPHome projects may have labeled this feed_in_grid_power_percent; the unit here
     #       is 0.1 kW, not percent
     # note: 0.1 kW on the 18kPV, not the Modbus PDF's percent; the factory accepts 0-255
@@ -1325,8 +1325,8 @@ number:
     #       standalone (999.0 kW once parallel, HR 112 ≠ 0), 6000XP 8.0 kW. The 18kPV accepts any
     #       word, scale not traced. How the firmware enforces the cap (e.g. by trimming charge
     #       power) is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#6000xp
     # note: Other ESPHome projects may have labeled this max_ac_input_power or
     #       hold_max_ac_input_power
     # note: 0.1 kW, not the Modbus PDF's W, except on older firmware, which does keep whole W:
@@ -1369,8 +1369,8 @@ number:
     # what: Signed offset, whole W, added to the grid CT power reading (import positive). 12000XP:
     #       HMI −200..+200 in 5 W steps, Modbus −199..+199; 6000XP: −199..+199, default 20; 18kPV:
     #       any word, default −400.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#6000xp
     # note: Other ESPHome projects may have labeled this ct_clamp_offset
     # note: Positive = import
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, where it is rated medium
@@ -1399,7 +1399,7 @@ select:
     # what: On the 12000XP, gates the UART4 AFCI-board poll (hidden label `Measurement`: 0 Meter, 1
     #       CT). On the 18kPV it is the `Meter or CT` choice; whether it also gates an AFCI poll
     #       there is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR000_001-model-code.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#18kpv
     # note: HR 1 bit 0, written read-modify-write via hr001_internal; HR 1 accepts any word. The ID
     #       is the 12000XP field name (an AFCI-board poll there); whether the bit also gates an AFCI
     #       poll on the 18kPV isn't traced
@@ -1435,8 +1435,8 @@ select:
     #       V, faster transfer). 12000XP and 6000XP store one bit, so only 0-1 are writable (the
     #       Modbus PDF's 2 = GEN can't be stored); default APL. The 18kPV doesn't serve it (reads
     #       0). The 20/10 ms transfer times are the Modbus PDF's, not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR146-LineMode.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR146-LineMode.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#6000xp
     # note: Other ESPHome projects may have labeled this hold_line_mode_input
     # note: Published on the 12000XP and 6000XP. Internal on the 18kPV, which doesn't serve it
     #       (reads 0)
@@ -1459,7 +1459,7 @@ select:
     # what: 18kPV only: grid type enum, 0 240V/120V, 1 208V/120V, 2 240V, 3 230V, 4 200V/100V.
     #       Writes gated by HR 1 bit 3 (set → 0-1, clear → 3-4; 2 never accepted); writing 0 also
     #       sets HR 90 EPS voltage to 240.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#18kpv
     # note: Writes depend on factory flag HR 1 bit 3: set accepts 0-1, clear accepts 3-4; 2 is never
     #       accepted. Writing 0 also sets HR 90 = 240.
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which don't serve it (they
@@ -1486,7 +1486,7 @@ select:
     # what: 18kPV only: the grid safety standard, an enum 0-31 (0 `UL1741&IEEE1547`, 1 `HECO`, 2
     #       `USA(rule21)`, … 31 `Regulation6`). Writes are gated by HR 1 bit 3: set → only 0, 1, 2,
     #       5, 6; clear → 3, 4, 7-31.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#18kpv
     # note: Writes depend on factory flag HR 1 bit 3: set (US hardware) accepts only 0, 1, 2, 5, 6;
     #       clear accepts 3, 4, 7-31.
     # note: The option names are ours (owner decision 2026-12): the firmware's, spelled out, with
@@ -1542,9 +1542,9 @@ select:
     # what: Grid CT winding ratio, 2-bit enum: 0 = 1000:1, 1 = 3000:1, 2 = 2000:1 (3 has no option).
     #       The 12000XP shows it only while `Grid CT Connection` (HR 226 b2) is on; the 6000XP
     #       accepts 0-2.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#6000xp
     # note: HR 110 bits 5-6. Code 3 has no option (the 12000XP HMI renders `-`), so it shows nothing
     # note: 12000XP: the HMI shows this row only while CT connected (HR 226 bit 2) is on
     # note: 6000XP: LCD setting 23 (`CT SET`) shows it as CT r 11000, 13000 or 12000
@@ -1580,7 +1580,7 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Export-to-grid enable, the `Export to Grid` checkbox on the 12000XP HMI and 18kPV LCD: 1
     #       allows export. On the 12000XP it is cleared by the regional defaults.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
     # note: Other ESPHome projects may have labeled this feed_in_grid or flag_feed_in_grid
     # note: Published on the 18kPV. Internal by user override on the 12000XP and 6000XP (rated low),
     #       which can't export
@@ -1605,7 +1605,7 @@ switch:
     # what: Fast zero-export enable: tightens export control (18kPV LCD `Zero Export`). On the 18kPV
     #       only; the 12000XP and 6000XP store the bit but no screen shows it. The 5 s vs fast
     #       adjustment timing is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
     # note: Other ESPHome projects may have labeled this run_without_grid or flag_run_without_grid;
     #       our RunWithoutGrid is HR 226 bit 3
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, which store the bit but show
@@ -1631,7 +1631,7 @@ switch:
     # what: 18kPV `Run without grid` checkbox (Advanced page); the 18kPV sources say it is for
     #       systems with no AC input, which is not traced. Not in the 12000XP trace; the 6000XP
     #       stores it, no screen.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, where it is rated low
     id: RunWithoutGrid
     name: "Run without grid"
@@ -1655,8 +1655,8 @@ switch:
     #       and direction rows). It also reaches the DSP, where (static analysis only) it turns on
     #       grid-CT sharing in a parallel system. The 6000XP's LCD shows it under setting 23 (`CT
     #       SET`). Stored on the 18kPV with no screen.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#6000xp
     # note: Turning it on shows the CT sample ratio and CT direction rows on the HMI. It also
     #       reaches the DSP, where (static analysis only) it enables grid-CT sharing in a parallel
     #       system
@@ -1684,7 +1684,7 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Grid (AC) CT direction: 1 = reversed, for CTs fitted backwards. 12000XP: shown only
     #       while Grid CT Connection (HR 226 b2) is on.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
     # note: Published on the 18kPV. Internal on the 12000XP and 6000XP, whose screens show it but no
     #       manual does (medium)
     id: ACCTDirection

@@ -29,8 +29,8 @@ sensor:
     #       signed power, non-zero only while Smart Load is engaged (IR 77 bit 4), capped at the
     #       total port output. Not on the 18kPV. 6000XP: the same calculation, on a port power its
     #       DSP sends with the opposite sign.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: 12000XP firmware before ceaa-07xx doesn't fill this in, and reads 0 even while the port
     #       is on
     # note: Provisional user override in the analysis on the 6000XP
@@ -53,8 +53,8 @@ binary_sensor:
     modbus_controller_id: inverter_1
     # what: Smart Load active (12000XP 07xx and 6000XP): the HR 179 b13 enable AND the smart-load
     #       controller engaged (start/end SOC or voltage, PV threshold). No screen element shows it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR077-ACInputType.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: The analysis names the register (ACInputType) but not this bit, hence _b4
     # note: On with Psmart at 0 W means the port is powered but nothing is drawing
     # note: 12000XP firmware before ceaa-07xx doesn't fill this in, and reads 0 even while the port
@@ -76,9 +76,9 @@ number:
     # what: Smart load turns on when battery voltage is at or above this (Volt mode, HR 120), 0.1 V.
     #       Default 54.0 V on all three models; 12000XP editor ≥ max(HR 214 + 2.0 V, 40.0 V), ≤ 59.0
     #       V; 18kPV writes 50.0-59.0 V; 6000XP writes HR 214 + 2.0 V to 59.0 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: Other ESPHome projects may have labeled this SmartLoadOnVolt
     # note: 12000XP: HMI min = Smart Load End Volt + 2.0 V
     # note: 6000XP: the factory accepts HR 214 + 2.0 V up to 59.0 V, so 42.0 V at the lowest
@@ -105,9 +105,9 @@ number:
     # what: Smart load turns off when battery voltage drops below this (stays on at exactly the
     #       value), 0.1 V. Default 48.0 V; 18kPV writes 40.0-52.0 V; 6000XP writes 40.0 V to HR 213
     #       − 2.0 V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: Other ESPHome projects may have labeled this SmartLoadOffVolt
     # note: 6000XP: the factory accepts 40.0 V up to HR 213 − 2.0 V, so 57.0 V at the highest
     id: SmartLoadEndVolt
@@ -132,9 +132,9 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: Smart load on-threshold in SOC mode, 1 %, default 90. 12000XP editor ≥ HR 216 + 5, ≤
     #       100; 18kPV writes 65-100; 6000XP writes HR 216 + 5 to 100.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: Other ESPHome projects may have labeled this SmartLoadOnSOC
     # note: 12000XP: HMI min = Smart Load End SOC + 5
     # note: 6000XP: the factory accepts HR 216 + 5 % up to 100 %, so 5 % at the lowest
@@ -158,9 +158,9 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: Smart load off-threshold in SOC mode (off below it), 1 %, default 60. 18kPV writes 0-85;
     #       6000XP writes 0 to HR 215 − 5.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: Other ESPHome projects may have labeled this SmartLoadOffSOC
     # note: 6000XP: the factory accepts 0 % up to HR 215 − 5 %, so 95 % at the highest
     id: SmartLoadEndSOC
@@ -185,9 +185,9 @@ number:
     #       load stays engaged while ⌊PV / 100 W⌋ > HR 217 (600 W on, 599 W off at the default), not
     #       checked in Battery or PV off-grid. The 6000XP manual's `.05kW` default is a misprint for
     #       0.5 kW.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#6000xp
     # note: Other ESPHome projects may have labeled this StartPVPower
     id: SmartLoadStartPVPower
     name: 'Smart load start PV power'
@@ -213,9 +213,9 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Smart-load enable: GEN port used as a smart-load output; on the 12000XP it turns on the
     #       smart-load controller (IR 77 b4, IR 232). Exclusive with b11.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#6000xp
     # note: Other ESPHome projects may have labeled this FunctionEn2_SmartLoadEn
     # note: The factory refuses a write with both AC couple (bit 11) and Smart load (bit 13) on; the
     #       re-read shows the value it kept
@@ -238,9 +238,9 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Smart-load port stays powered whenever the grid is present (12000XP dynamic test:
     #       engages the port on-grid).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#6000xp
     # note: Other ESPHome projects may have labeled this FunctionEn2_OnGridAlwaysOn
     id: GridAlwaysOn
     name: 'Smart load always on with grid'

@@ -90,7 +90,7 @@ Each rule is marked:
        modbus_controller_id: inverter_1_hold
        # what: Inverter serial number: ten ASCII characters, two per register, SN[0] in
        #       the low byte of HR 2. ...
-       #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR002_006-SN.md
+       #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
        # note: Other ESPHome projects may have labeled this SerialNumber
        id: SN
    ```
@@ -106,7 +106,9 @@ Each rule is marked:
      registers), `what:` says in our words what it shows, and for a
      `_calc` gives the equation. An `hrNNN_internal` copy says so and
      lists the register's fields.
-   - `via:` is the doc's path in lxp-firmware. In the 18kPV files, add `#18kpv` to
+   - `via:` is the doc's path in lxp-firmware: the file in `topics/` that explains the
+     entity's register. The docs are sorted by subject, and `data/files.yaml` there says
+     which file has which register. In the 18kPV files, add `#18kpv` to
      point at the doc's 18kPV section, and in the 6000XP files
      `#6000xp`. If a field draws on several docs, give
      one `via:` line for each.
@@ -885,7 +887,7 @@ Neither do `datetime` entities (rule 14).
       name (that still needs rule 3).
     - Its `confidence:` line gives its own rating. A `note:` says which
       calculation needs it and links the equation's trace, e.g. *term of
-      Pload_calc (IR153_235-beyond-spec.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived)*.
+      Pload_calc (topics/load-power.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived)*.
     - A community formula or a guessed equation doesn't qualify. Only an
       equation the analysis traced does.
 

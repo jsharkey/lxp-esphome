@@ -9,7 +9,7 @@ text_sensor:
     #       1-3) or HR 112 = 1 (then only 1), and an HR 112 write of 0/1 forces it to 1; default 1.
     #       18kPV: writes are acknowledged but don't change the stored phase. The grid-detection
     #       override and the wrong-phase error are not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR113-SetComposedPhase.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#18kpv
     # note: 1/2/3 as the LCD parallel page writes them (U phase / V phase / W phase); any other
     #       value shows as raw hex
     id: SetComposedPhase_human
@@ -31,32 +31,32 @@ text_sensor:
 sensor:
   # what: Internal copy of the whole HR 84 word, for read-modify-write of its fields or as a
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr084_internal, name: 'HR 84 internal', internal: true, register_type: holding, address: 84, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgStart}}
   # what: Internal copy of the whole HR 85 word, for read-modify-write of its fields or as a
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr085_internal, name: 'HR 85 internal', internal: true, register_type: holding, address: 85, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgEnd}}
   # what: Internal copy of the whole HR 86 word, for read-modify-write of its fields or as a
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr086_internal, name: 'HR 86 internal', internal: true, register_type: holding, address: 86, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgStart1}}
   # what: Internal copy of the whole HR 87 word, for read-modify-write of its fields or as a
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr087_internal, name: 'HR 87 internal', internal: true, register_type: holding, address: 87, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgEnd1}}
   # what: Internal copy of the whole HR 88 word, for read-modify-write of its fields or as a
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr088_internal, name: 'HR 88 internal', internal: true, register_type: holding, address: 88, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgStart2}}
   # what: Internal copy of the whole HR 89 word, for read-modify-write of its fields or as a
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr089_internal, name: 'HR 89 internal', internal: true, register_type: holding, address: 89, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: ForcedDischgEnd2}}
   - platform: modbus_controller
@@ -66,7 +66,7 @@ sensor:
     #       1-3) or HR 112 = 1 (then only 1), and an HR 112 write of 0/1 forces it to 1; default 1.
     #       18kPV: writes are acknowledged but don't change the stored phase. The grid-detection
     #       override and the wrong-phase error are not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR113-SetComposedPhase.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#18kpv
     # note: Read-only here: on the 18kPV Modbus writes of 0-3 are acknowledged but the phase bits
     #       are not stored, in any role (the manual says the phase is detected from the grid).
     #       SetComposedPhase_human shows it as the LCD does
@@ -80,22 +80,22 @@ sensor:
     accuracy_decimals: 0
   # what: Internal copy of the whole HR 209 word, for read-modify-write of its fields or as a
   #       template source (PeakShavingT1Start).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr209_internal, name: 'HR 209 internal', internal: true, register_type: holding, address: 209, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: PeakShavingT1Start}}
   # what: Internal copy of the whole HR 210 word, for read-modify-write of its fields or as a
   #       template source (PeakShavingT1End).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr210_internal, name: 'HR 210 internal', internal: true, register_type: holding, address: 210, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: PeakShavingT1End}}
   # what: Internal copy of the whole HR 211 word, for read-modify-write of its fields or as a
   #       template source (PeakShavingT2Start).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr211_internal, name: 'HR 211 internal', internal: true, register_type: holding, address: 211, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: PeakShavingT2Start}}
   # what: Internal copy of the whole HR 212 word, for read-modify-write of its fields or as a
   #       template source (PeakShavingT2End).
-  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
   # note: Whole register, for read-modify-write of hour/minute
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr212_internal, name: 'HR 212 internal', internal: true, register_type: holding, address: 212, value_type: U_WORD, accuracy_decimals: 0, on_value: {component.update: PeakShavingT2End}}
 
@@ -104,7 +104,7 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: Cap on the inverter's active output power, in whole % of rated (0-100, default 100; a
     #       stored value above 100 loads as 100 on the 12000XP).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Cap on the active output power, in % of rated
     id: ActivePowerPercentCMD
     name: 'Inverter active power limit'
@@ -126,7 +126,7 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: Reactive-power setpoint in whole % (Lux: of nameplate apparent power). Writes: 12000XP
     #       and 6000XP 0-60 (12000XP default 0), 18kPV 0-80.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
     #       grid-protection values and the grid regulation, so a provisioned unit may refuse part of
     #       this range
@@ -151,7 +151,7 @@ number:
     # what: Power-factor setpoint at 0.001: 750-1000 one way, 1750-2000 the other (the Modbus PDF
     #       says under- / over-excited). The 12000XP and 6000XP accept both bands; the 18kPV took
     #       750-1000 with its defaults loaded. Default 1000 (PF 1.000).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
     # note: Power-factor setpoint, 0.001 per count. Only 750-1000 is proven on the 18kPV; the Modbus
     #       PDF's second band (1750-2000, the other excitation) isn't, so it's left out
     # note: Write bounds proven with the factory defaults loaded; they depend on the neighbouring
@@ -178,7 +178,7 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: forced-discharge power limit, 0.1 kW, capped at the rated power. Not served
     #       on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this forced_discharge_power_percent; the unit
     #       here is 0.1 kW, not percent
     # note: Unit is 0.1 kW on the 18kPV (the PDF says %); the factory caps it at the rated power
@@ -205,7 +205,7 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: the SOC, whole %, at which forced discharge stops; writes 0-100. Not served
     #       on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this forced_discharge_soc_limit
     id: ForcedDischgSOCLimit
     name: 'Forced discharge end SOC'
@@ -227,7 +227,7 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: the battery voltage at which forced discharge stops, 0.1 V, writes 40.0-56.0
     #       V. Not served on the 12000XP or 6000XP. The stop behaviour is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
     id: ForcedDischgStopVolt
     name: 'Forced discharge end voltage'
     icon: mdi:battery-arrow-down
@@ -252,7 +252,7 @@ number:
     #       the same RAM as HR 147 (12000XP `Lead-acid Capacity`); on the 18kPV it is a separate
     #       store (`Lead capacity(Ah)`, writes 50-5000), HR 147 not being served there. 6000XP
     #       writes 1-65535.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#18kpv
     # note: Other ESPHome projects may have labeled this LeadCapacity
     id: BatCapacityMirror
     name: 'Battery capacity (lead-acid)'
@@ -275,7 +275,7 @@ number:
     # what: 18kPV only: grid peak-shaving power limit for set 1, 0.1 kW, 0-25.5 kW. Writes are
     #       refused unless peak-shaving (HR 179 bit 7) is enabled. How the limit is enforced is not
     #       traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
     # note: Other ESPHome projects may have labeled this grid_peak_shaving_power
     # note: Unit 0.1 kW. Writes are refused unless Peak-shaving (HR 179 bit 7) is on.
     id: PeakShavingPower1
@@ -299,7 +299,7 @@ number:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: battery SOC that starts peak-shaving for set 1, 1 %, writes 11-100.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
     id: PeakShavingStartSOC1
     name: 'Peak-shaving start SOC 1'
     icon: mdi:chart-bell-curve
@@ -320,7 +320,7 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: battery voltage that starts peak-shaving for set 1, 0.1 V, writes 40.1-59.0
     #       V.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
     id: PeakShavingStartVolt1
     name: 'Peak-shaving start voltage 1'
     icon: mdi:chart-bell-curve
@@ -344,7 +344,7 @@ number:
     # what: 18kPV only: peak-shaving SOC for set 2, 1 %, writes 11-100. Sources differ on its role
     #       (the Overview: a second start point; the Menu Map and v2.4.2: where peak-shaving stops);
     #       the role is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
     id: PeakShavingStartSOC2
     name: 'Peak-shaving start SOC 2'
     icon: mdi:chart-bell-curve
@@ -365,7 +365,7 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: peak-shaving voltage for set 2, 0.1 V, writes 40.1-59.0 V; role as for HR
     #       218 (not traced).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
     id: PeakShavingStartVolt2
     name: 'Peak-shaving start voltage 2'
     icon: mdi:chart-bell-curve
@@ -388,7 +388,7 @@ number:
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: grid peak-shaving power limit for set 2, 0.1 kW, 0-25.5 kW; writes need HR
     #       179 bit 7, as HR 206.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
     # note: Unit 0.1 kW. Writes are refused unless Peak-shaving (HR 179 bit 7) is on.
     id: PeakShavingPower2
     name: 'Peak-shaving power limit 2'
@@ -417,8 +417,8 @@ select:
     #       (Modbus PDF meanings; no screen renders them). The 18kPV DSP acts on all of them but 3,
     #       which it ignores. The 12000XP and 6000XP accept 0-6 (the 12000XP resets a stored 7 to
     #       0); the 18kPV accepts 0-7. Default 0.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#hr-59-on-the-18kpv-what-the-dsp-does-with-each-mode
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-protection.md#hr-59-on-the-18kpv-what-the-dsp-does-with-each-mode
     # note: The options are ours, named for what the 18kPV DSP was traced doing with each value.
     #       Fixed power factor uses HR 62, and the capacitive and inductive modes use HR 61. The
     #       watt-var curve follows output power, and the volt-var curve follows grid voltage
@@ -451,7 +451,7 @@ select:
     #       refused. 18kPV: 0 `2 x 208 master`, 1 `1 phase master` (also a single unit), 2 slave, 3
     #       `3 phase master`; a write of 0 is refused (4 stores 0). On the 12000XP a write also sets
     #       HR 110 bit 3, HR 113, HR 176 and HR 177.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR112-SetSystemType.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/parallel.md#18kpv
     # note: The factory refuses a write of 0, so 2 x 208 master is shown but not written from here
     #       (4 would store 0, docs/31 Q18, but that relies on a factory quirk)
     id: SetSystemType
@@ -476,7 +476,7 @@ select:
     # what: 18kPV: AC-charge threshold type, 0 = SOC, 1 = battery voltage. Generator charging
     #       start/stop follows it too (HR 194-197). The 12000XP and 6000XP store the bit but no
     #       screen shows it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
     # note: This one bit controls both grid and generator charging, which is specific to the 18kPV,
     #       so it stays in this file and not in generator.yaml or ac_charge.yaml. The
     #       12000XP and 6000XP choose separately, with HR 120 bits 1-3 (grid) and HR 120 bit 7 (generator)
@@ -508,7 +508,7 @@ select:
     modbus_controller_id: inverter_1_hold
     # what: 18kPV: discharge control type, 0 = SOC, 1 = battery voltage. The 12000XP and 6000XP
     #       store the bit but no screen shows it (the 12000XP uses HR 120 bits 4-5).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
     id: DischgOperatingMode
     name: 'Battery discharge control based on'
     icon: mdi:battery-arrow-down
@@ -540,7 +540,7 @@ select:
     #       127/220 V option; default 220 at cold boot); 6000XP: the same six (default 240 on a US
     #       profile; 127 isn't in its manual); 18kPV: 202, 208, 220, 230, 240 (default 230). Other
     #       values, including the Modbus PDF's 277, are refused.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR090_091-EPS-output.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_eps_voltage_set
     # note: The factory refuses any other value. Writing Grid nominal voltage 240/120 V (HR 205 =
     #       0) also sets this to 240
@@ -566,7 +566,7 @@ select:
     #       register is the LCD's rated `Grid Freq`, and writing 60 also reloads the 60 Hz
     #       grid-protection table (HR 25-62) and HR 21. Default 50 at cold boot on the 12000XP and
     #       6000XP (60 on a 6000XP US profile).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR090_091-EPS-output.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/off-grid-output.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_eps_frequency_set
     # note: Writing 60 also reloads the 60 Hz grid-protection defaults
     id: EPSFreqSet
@@ -589,7 +589,7 @@ switch:
     # what: Off-grid (backup) output enable: on the 18kPV it is the LCD's `Offgrid output` and
     #       lights the UPS icon. The 12000XP and 6000XP store and serve it, but no 12000XP reader
     #       was found (factory default set).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
     # note: Other ESPHome projects may have labeled this power_backup_enable or flag_eps_enable
     id: FuncEn_EPSEn
     name: 'EPS output'
@@ -610,7 +610,7 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Seamless switch to backup output on an outage: the 18kPV LCD's `Seamless switch`. No
     #       12000XP reader (factory default set).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
     # note: Other ESPHome projects may have labeled this seamless_eps_switching
     id: FuncEn_SWSeamlesslyEn
     name: 'EPS seamless switchover'
@@ -632,7 +632,7 @@ switch:
     # what: Forced discharge enable: the 18kPV LCD's `Forced discharge`. Live on the 12000XP, though
     #       the windows bits 10/11 enable (HR 74-89) aren't served there; a 6000XP write that sets
     #       it reads back clear. The 12000XP boot check clears bits 10 and 11 if both are set.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR021-FuncEn.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
     # note: Other ESPHome projects may have labeled this forced_discharge_enable or
     #       flag_forced_discharge
     id: FuncEn_ForcedDischgEn
@@ -654,7 +654,7 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Micro-grid enable, for a generator wired to the grid terminal. Shown on the 18kPV only;
     #       stored on the others. The "charge from it and never export" behaviour is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR110-FunctionEn1.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
     # note: Other ESPHome projects may have labeled this micro_grid or flag_micro_grid
     id: FunctionEn1_ubMicroGridEn
     name: 'Micro-grid'
@@ -675,7 +675,7 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: 18kPV: grid peak-shaving enable (also gates writes to HR 206/232). The 12000XP and
     #       6000XP store the bit but no screen shows it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
     # note: Other ESPHome projects may have labeled this enable_peak_shaving or grid_peak_shaving
     # note: Turn this on before writing the peak-shaving powers (HR 206/232): the factory refuses
     #       them otherwise.
@@ -698,7 +698,7 @@ switch:
     modbus_controller_id: inverter_1_hold
     # what: Rapid shutdown **disable**: 1 = RSD off, 0 = RSD on (default). A switch labelled "RSD
     #       Enable" must invert it.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches-2.md#18kpv
     # note: Other ESPHome projects may have labeled this FunctionEn2_RSDDisable
     id: RSDDisable
     name: 'RSD disable'
@@ -722,7 +722,7 @@ switch:
     #       12000XP and 6000XP, not in the Modbus PDF). The 12000XP folds 6+ to 1 at boot. On the
     #       18kPV only bit 1 is used: 1 starts charging from the SOC/voltage start threshold (HR 160
     #       / HR 158), 0 charges whenever below the stop limit; values 2-7 act as 0.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR120-SysEnable.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/function-switches.md#18kpv
     # note: Other ESPHome projects may have labeled this ACChargeType, ac_charge_type or
     #       hold_ac_charge_type
     # note: On is value 1 (charge by SOC/voltage, HR 160 / HR 158), off is value 0; the LCD offers
@@ -753,7 +753,7 @@ datetime:
   - platform: template
     # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
     #       Not served on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_forced_discharge_start_1
     # note: Analysis fields ForcedDischgStartHour (HR 84 low byte) and ForcedDischgStartMinute (HR
     #       84 high byte); replaces the separate hour and minute numbers, which other configs may
@@ -781,7 +781,7 @@ datetime:
   - platform: template
     # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
     #       Not served on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_forced_discharge_end_1
     # note: Analysis fields ForcedDischgEndHour (HR 85 low byte) and ForcedDischgEndMinute (HR 85
     #       high byte); replaces the separate hour and minute numbers, which other configs may have
@@ -809,7 +809,7 @@ datetime:
   - platform: template
     # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
     #       Not served on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_forced_discharge_start_2
     # note: Analysis fields ForcedDischgStartHour1 (HR 86 low byte) and ForcedDischgStartMinute1 (HR
     #       86 high byte); replaces the separate hour and minute numbers, which other configs may
@@ -837,7 +837,7 @@ datetime:
   - platform: template
     # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
     #       Not served on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_forced_discharge_end_2
     # note: Analysis fields ForcedDischgEndHour1 (HR 87 low byte) and ForcedDischgEndMinute1 (HR 87
     #       high byte); replaces the separate hour and minute numbers, which other configs may have
@@ -865,7 +865,7 @@ datetime:
   - platform: template
     # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
     #       Not served on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_forced_discharge_start_3
     # note: Analysis fields ForcedDischgStartHour2 (HR 88 low byte) and ForcedDischgStartMinute2 (HR
     #       88 high byte); replaces the separate hour and minute numbers, which other configs may
@@ -893,7 +893,7 @@ datetime:
   - platform: template
     # what: 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute.
     #       Not served on the 12000XP or 6000XP.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#18kpv
     # note: Other ESPHome projects may have labeled this hold_forced_discharge_end_3
     # note: Analysis fields ForcedDischgEndHour2 (HR 89 low byte) and ForcedDischgEndMinute2 (HR 89
     #       high byte); replaces the separate hour and minute numbers, which other configs may have
@@ -921,7 +921,7 @@ datetime:
   - platform: template
     # what: 18kPV only: start of peak-shaving window 1, low byte hour (≤ 23), high byte minute (≤
     #       59). What the window does (the Overview: halts grid charging) is not traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
     # note: Analysis fields PeakShavingT1StartHour (HR 209 low byte) and PeakShavingT1StartMinute
     #       (HR 209 high byte); replaces the separate hour and minute numbers, which other configs
     #       may have labeled PeakShavingT1StartHour / PeakShavingT1StartMinute
@@ -947,7 +947,7 @@ datetime:
           id(hr209_internal).publish_state(w);
   - platform: template
     # what: 18kPV only: end of window 1, same encoding as HR 209.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
     # note: Analysis fields PeakShavingT1EndHour (HR 210 low byte) and PeakShavingT1EndMinute (HR
     #       210 high byte); replaces the separate hour and minute numbers, which other configs may
     #       have labeled PeakShavingT1EndHour / PeakShavingT1EndMinute
@@ -973,7 +973,7 @@ datetime:
           id(hr210_internal).publish_state(w);
   - platform: template
     # what: 18kPV only: start of window 2, same encoding.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
     # note: Analysis fields PeakShavingT2StartHour (HR 211 low byte) and PeakShavingT2StartMinute
     #       (HR 211 high byte); replaces the separate hour and minute numbers, which other configs
     #       may have labeled PeakShavingT2StartHour / PeakShavingT2StartMinute
@@ -999,7 +999,7 @@ datetime:
           id(hr211_internal).publish_state(w);
   - platform: template
     # what: 18kPV only: end of window 2, same encoding.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv
     # note: Analysis fields PeakShavingT2EndHour (HR 212 low byte) and PeakShavingT2EndMinute (HR
     #       212 high byte); replaces the separate hour and minute numbers, which other configs may
     #       have labeled PeakShavingT2EndHour / PeakShavingT2EndMinute

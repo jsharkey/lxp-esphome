@@ -22,9 +22,9 @@ sensor:
     #       internally at 0.1 W, register = ÷ 10 truncated. On the 12000XP it is the positive half
     #       of one signed safety-CPU power word, so it is 0 whenever IR 17 is non-zero; the 18kPV
     #       publishes it only in modes that invert (see IR 0).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_power_from_inverter_live or
     #       inverter_power
     # note: 18kPV: diagnostic by user override (never on home); the LCD home page uses it only to
@@ -45,9 +45,9 @@ sensor:
     # what: Power the inverter draws from the AC side to charge the battery (AC → DC, rectifying), 1
     #       W per count, 0 dp. On the 12000XP it is the negative half of the same signed word as IR
     #       16, so never non-zero together with IR 16; the 18kPV publishes it in AC-charge modes.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR016_017-Pinv_Prec.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_power_to_inverter_live
     # note: 18kPV: diagnostic by user override (never on home); the LCD home page uses it only to
     #       pick the inverter flow arrow
@@ -67,9 +67,9 @@ sensor:
     # what: Energy the inverter delivered on its AC side today, the running integral of Pinv (IR
     #       16), 0.1 kWh per count. It counts only in some states: 12000XP primary modes `0x04` and
     #       `0x10`; 18kPV states `0x04`, `0x0C`, `0x10`, `0x14`.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_power_from_inverter_daily or
     #       inverter_energy_today
     id: Einv_day
@@ -89,9 +89,9 @@ sensor:
     # what: Energy drawn from the AC side to charge the battery today, the integral of Prec (IR 17),
     #       0.1 kWh per count. The 12000XP counts it only in primary mode `0x10`, not in `0x20` (AC
     #       charge); the 18kPV in `0x20` and `0x28`.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_power_to_inverter_daily or
     #       ac_charging_today
     id: Erec_day
@@ -110,9 +110,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Inverter AC-side output energy over the unit's life, u32 in 0.1 kWh (IR 46 low, IR 47
     #       high); same gating as IR 31.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_power_from_inverter_total or
     #       total_inverter_output
     id: Einv_all
@@ -131,9 +131,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Lifetime AC-charging (rectifier) energy, u32 in 0.1 kWh (IR 48 low, IR 49 high); same
     #       gating as IR 32.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/energy.md#6000xp
     # note: Other ESPHome projects may have labeled this lux_power_to_inverter_total or
     #       total_recharge_energy
     id: Erec_all
@@ -154,9 +154,9 @@ sensor:
     #       it comes from the safety CPU's bank (the 6000XP parses it the same way). Which physical
     #       bus "1" is, no source says. On the 18kPV, in the state the emulator boots in, the same
     #       RAM also feeds the LCD's `VbusN` value.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#6000xp
     # note: Other ESPHome projects may have labeled this bus1_voltage
     id: Vbus1
     name: 'DC bus 1 voltage'
@@ -174,9 +174,9 @@ sensor:
     modbus_controller_id: inverter_1
     # what: Internal DC bus 2 voltage, 0.1 V per count, 1 dp; same source as IR 38. The half-bus
     #       voltage is IR 120.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR038_039-Vbus1_Vbus2.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#6000xp
     # note: Other ESPHome projects may have labeled this bus2_voltage
     id: Vbus2
     name: 'DC bus 2 voltage'
@@ -195,9 +195,9 @@ sensor:
     # what: Positive half of the inverter's split DC bus, in 0.1 V, relayed from the USART2 bank and
     #       served raw. The negative half (`VbusN`) is not in IR 0-199 (12000XP serves it as IR
     #       554).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR120-VBusP.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR120-VBusP.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR120-VBusP.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#6000xp
     id: VBusP
     name: 'DC bus positive voltage'
     icon: mdi:current-dc
@@ -216,7 +216,7 @@ sensor:
     #       truncates). 12000XP: not served (constant 0). 18kPV: the LCD's T0, the low-voltage (BDC)
     #       board, so not the Modbus PDF's "internal ring". 6000XP: a temperature from the USART1
     #       frame; which sensor isn't traced.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#18kpv
     # note: Other ESPHome projects may have labeled this temp_internal, lux_internal_temp or
     #       temp_inner
     # note: Whole °C, signed: the register is the LCD's 0.1 °C reading ÷ 10
@@ -243,9 +243,9 @@ sensor:
     #       in the same role as the 12000XP's (physical sensor not proven). The manual's
     #       warning/fault limits aren't checked on the ARM: the over-temperature bits come in
     #       already set from another processor.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#6000xp
     # note: Other ESPHome projects may have labeled this temp1_inv, temp_radiator1,
     #       lux_radiator1_temp or temp_radiator
     # note: 18kPV: the register is the LCD's 0.1 °C reading ÷ 10
@@ -266,9 +266,9 @@ sensor:
     # what: Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T2`, the
     #       motherboard; 18kPV: LCD `T2`, the inverter board; 6000XP: the same role as the 12000XP's
     #       channel (physical sensor not proven). Limits not checked on the ARM, as for IR 65.
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#18kpv
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR064_067-temperatures.md#6000xp
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#6000xp
     # note: Other ESPHome projects may have labeled this temp2_inv, temp_radiator2 or
     #       lux_radiator2_temp
     # note: 18kPV: the register is the LCD's 0.1 °C reading ÷ 10
@@ -290,7 +290,7 @@ sensor:
     #       0.1 °C, served raw. Constant 0 on the 12000XP and 6000XP (no sensor read). The Modbus
     #       PDF's `T1` "12K BT" name doesn't match the LCD and is set aside; not the HMI `T1` row
     #       (that is IR 65).
-    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/IR108_112-aux-temps-dormant.md#18kpv
+    #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#18kpv
     # note: 0.1 °C, signed, served raw (unlike IR 64-66, which are whole °C). The ID is the Modbus
     #       PDF's T1 (rule 5); the LCD calls it T3
     # note: Published on the 18kPV only. Internal on the 12000XP and 6000XP, which read 0 here
