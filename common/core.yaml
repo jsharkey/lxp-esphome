@@ -112,7 +112,7 @@ esphome:
   # Assistant's device info and in the log.
   project:
     name: jsharkey.lxp-esphome
-    version: "1.03"
+    version: "1.04"
   on_boot:
     priority: -100
     then:
@@ -397,14 +397,29 @@ sensor:
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#18kpv
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
-  # note: For FWVersion_calc, and for entities whose register changed with the firmware (OcpCount,
-  #       MaxGridInputPower). The version bytes have no entities of their own (MAPPING.md rule 9)
-  - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr009_internal, name: 'HR 9 internal', internal: true, register_type: holding, address: 9, value_type: U_WORD, accuracy_decimals: 0}
+  # note: For FWVersion_calc, and for entities whose register changed with the firmware (MAPPING.md,
+  #       *Which firmware has what*). The version bytes have no entities of their own (MAPPING.md rule 9)
+  - platform: modbus_controller
+    modbus_controller_id: inverter_1_hold
+    id: hr009_internal
+    name: 'HR 9 internal'
+    internal: true
+    register_type: holding
+    address: 9
+    value_type: U_WORD
+    accuracy_decimals: 0
+    on_value:
+      # Readings that depend on the firmware are unknown until now: read them again at once, not a whole
+      # telemetry_interval later.  Only the first time after a boot.
+      - lambda: |-
+          static bool first = true;
+          if (first) id(inverter_1).update();
+          first = false;
   # what: Internal copy of the whole HR 10 word, as a template source (Cntl Ver, FWVer).
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#18kpv
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
-  # note: Only FWVersion_calc uses it. The version bytes have no entities of their own (MAPPING.md
+  # note: For FWVersion_calc, and FunctionEn1_CTSampleRatio on the 18kPV. The version bytes have no entities of their own (MAPPING.md
   #       rule 9)
   - {platform: modbus_controller, modbus_controller_id: inverter_1_hold, id: hr010_internal, name: 'HR 10 internal', internal: true, register_type: holding, address: 10, value_type: U_WORD, accuracy_decimals: 0}
 

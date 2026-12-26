@@ -64,6 +64,7 @@ sensor:
     # note: Other ESPHome projects may have labeled this VacS, lux_grid_voltage_s or grid_voltage_s;
     #       the snake_case ones mean the grid S-phase voltage, which this register doesn't carry
     #       here
+    # note: The two bytes were the other way round before FAAB-17xx
     id: NoDisChgReason
     name: 'No discharge or charge reason (raw)'
     icon: mdi:information-outline
@@ -73,6 +74,10 @@ sensor:
     bitmask: 0x00FF
     value_type: U_WORD
     accuracy_decimals: 0
+    lambda: |-
+      // The bytes were the other way round before FAAB-17xx.
+      if (std::isnan(id(hr009_internal).state)) return NAN;
+      return ((int) id(hr009_internal).state >> 8) < 0x17 ? data[item->offset] : x;
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: A count of grid on/off switches (the DSP's state moving between grid-tied and off-grid,
@@ -115,11 +120,12 @@ sensor:
     state_class: total_increasing
     accuracy_decimals: 0
     lambda: |-
-      // Nothing is published until the firmware version, and IR 151 where it's needed, are known.
-      if (std::isnan(id(hr009_internal).state)) return {};
+      // Unknown until the firmware version, and IR 151 where it's needed, are known.  Not {}: that
+      // would publish IR 67 itself.
+      if (std::isnan(id(hr009_internal).state)) return NAN;
       const int firmware = (int) id(hr009_internal).state >> 8;
       if (firmware < 0x26) return x;
-      if (std::isnan(id(ir151_internal).state)) return {};
+      if (std::isnan(id(ir151_internal).state)) return NAN;
       return id(ir151_internal).state;
   # what: Internal copy of IR 151: the over-current count from FAAB-26xx on, another word before.
   #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md#ir-67-changed-at-faab-26xx
@@ -150,6 +156,7 @@ sensor:
     #       model.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/arc-fault.md#18kpv
     # note: High byte of IR 144; the LCD shows it as two decimal digits
+    # note: Unknown before FAAB-17xx, which has 0 or arc-fault data in this register
     id: LimitReason_hi
     name: "Battery discharge or charge limit reason (raw)"
     icon: mdi:information-outline
@@ -159,12 +166,17 @@ sensor:
     bitmask: 0xFF00
     value_type: U_WORD
     accuracy_decimals: 0
+    lambda: |-
+      // Before FAAB-17xx this is 0 or arc-fault data.
+      if (std::isnan(id(hr009_internal).state) || ((int) id(hr009_internal).state >> 8) < 0x17) return NAN;
+      return x;
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Two debug status bytes: low `StatusPre`, high `SubStatus`. The values are undocumented.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/arc-fault.md#18kpv
     # note: Low byte of IR 145, which the analysis names StatusPre_SubStatus; each byte takes its
     #       own half of the name
+    # note: Unknown before FAAB-17xx, which has 0 or arc-fault data in this register
     id: StatusPre
     name: "Status pre (raw)"
     icon: mdi:information-outline
@@ -174,11 +186,16 @@ sensor:
     bitmask: 0x00FF
     value_type: U_WORD
     accuracy_decimals: 0
+    lambda: |-
+      // Before FAAB-17xx this is 0 or arc-fault data.
+      if (std::isnan(id(hr009_internal).state) || ((int) id(hr009_internal).state >> 8) < 0x17) return NAN;
+      return x;
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Two debug status bytes: low `StatusPre`, high `SubStatus`. The values are undocumented.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/arc-fault.md#18kpv
     # note: High byte of IR 145, named as StatusPre is
+    # note: Unknown before FAAB-17xx, which has 0 or arc-fault data in this register
     id: SubStatus
     name: "Sub status (raw)"
     icon: mdi:information-outline
@@ -188,3 +205,7 @@ sensor:
     bitmask: 0xFF00
     value_type: U_WORD
     accuracy_decimals: 0
+    lambda: |-
+      // Before FAAB-17xx this is 0 or arc-fault data.
+      if (std::isnan(id(hr009_internal).state) || ((int) id(hr009_internal).state >> 8) < 0x17) return NAN;
+      return x;

@@ -64,6 +64,10 @@ substitutions:
   supports_fans: true
   # Not: diagnostics, forced_discharge, grid_protection, load, peak_shaving, pv_charge_priority.
 
+  # Battery (../common/battery.yaml).
+  SOH_since: 0x12  # always 0 before ccaa-xx12xx
+  BatCurrent_BMS_tenths_since: 0x0C  # 0.01 A before ccaa-xx0Cxx
+
   # Battery setup (../common/battery_setup.yaml).
   BatteryCapacity_internal: false
   EqualizationVolt_internal: false
@@ -80,6 +84,7 @@ substitutions:
   FloatChargeVolt_max: 56  # manual says 56, firmware enforces 58
   SystemChargeVoltLimit_min: 40  # manual silent, firmware enforces 40
   SystemChargeVoltLimit_max: 59.5  # manual silent, firmware enforces 59.5
+  SystemChargeVoltLimit_write_garbled: 'firmware == 0x10'  # stores only the low byte on ccaa-xx10xx
   FunctionEn1_ubBatShared_internal: false
 
   # Discharge (../common/discharge.yaml).
@@ -101,6 +106,8 @@ substitutions:
   # Generator (../common/generator.yaml).
   GenVoltL1N_internal: false
   GenVoltL2N_internal: false
+  GenVoltL1N_since: 0x0C  # always 0 before ccaa-xx0Cxx
+  GenVoltL2N_since: 0x0C
   stSysEnable_GenChargeType_internal: false
   GenRatePower_unit: 'W'
   GenRatePower_max: 7369  # manual says 7369, firmware enforces 7370
@@ -123,6 +130,8 @@ substitutions:
   GridCTConnection_internal: false
   VgridL1N_address: 193
   VgridL2N_address: 194
+  VgridL1N_since: 0x0C  # always 0 before ccaa-xx0Cxx
+  VgridL2N_since: 0x0C
   wCT_PowerOffset_min: -199  # manual says -200, firmware enforces -199
   wCT_PowerOffset_max: 199  # manual says 200, firmware enforces 199
   MaxGridInputPower_max: 8  # manual says 9, firmware enforces 8

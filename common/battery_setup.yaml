@@ -19,6 +19,9 @@
 # ac_first.yaml, generator.yaml and pv_charge_priority.yaml.
 
 substitutions:
+  # A C++ condition on `firmware`, the communication firmware (HR 9 high byte), for the ones that garble a
+  # write to HR 228.
+  SystemChargeVoltLimit_write_garbled: 'false'
   FunctionEn1_ubBatShared_internal: true
   BatteryCapacity_internal: true
   EqualizationVolt_internal: true
@@ -96,6 +99,9 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#xr-60
     # note: The default is 59.5 V. How the cap is enforced isn't traced
+    # note: 12000XP before ceaa-07xx and 6000XP ccaa-xx10xx store only the low byte of a write: 59.5 V
+    #       becomes 8.3 V, and lithium charging stops. Writes are refused there
+    #       (SystemChargeVoltLimit_write_garbled)
     id: SystemChargeVoltLimit
     name: "System charge voltage limit"
     icon: mdi:battery-charging-high
@@ -111,6 +117,15 @@ number:
     step: 0.1
     multiply: 10
     write_lambda: |-
+      // Some firmware keeps only the low byte, which leaves a limit far below the battery's voltage.
+      if (std::isnan(id(hr009_internal).state)) { ESP_LOGW("lxp", "HR 9 not read yet"); return {}; }
+      [[maybe_unused]] const int firmware = (int) id(hr009_internal).state >> 8;
+      if (${SystemChargeVoltLimit_write_garbled}) {
+        ESP_LOGW("lxp", "HR 228 not written: this inverter firmware would store a wrong limit and stop charging");
+        item->publish_state(x);
+        id(refused_refresh).execute();  // puts the real value back
+        return {};
+      }
       id(write_holding).execute(item->write_address(), lroundf(x * 10));
       item->publish_state(x);
       return {};

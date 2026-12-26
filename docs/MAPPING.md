@@ -192,7 +192,9 @@ Each rule is marked:
    - `<id>_kw_since` is for a register whose unit changed in a firmware update: the first
      communication firmware (HR 9 high byte) with the new unit. The entity shows one unit
      either way. HR 176 `MaxGridInputPower` is whole W before ceaa-07xx (12000XP) and
-     ccaa-xx12xx (6000XP).
+     ccaa-xx12xx (6000XP). `BatCurrent_BMS_tenths_since` is the same for IR 98 (0.01 A before).
+   - `<id>_since` is for a register that an older firmware doesn't have, or uses for something
+     else: the first communication firmware where it's right. See *Which firmware has what*.
    - `<id>_address` is for the same reading at another register on one model:
      `VgridL1N` / `VgridL2N` are IR 193/194 on the 12000XP and 6000XP, IR 140/141 on the
      18kPV (see rule 5).
@@ -1048,16 +1050,38 @@ Neither do `datetime` entities (rule 14).
       settings: `gridboss_smart_load.yaml` or `gridboss_ac_couple.yaml`. HR 20 itself is only shown, as
       writing it also switches the port off and it has to match the wiring. *Mode differs from
       dongle.yaml* says when the two don't agree.
-    - **What moves between firmware versions is shown only where it's right**: IR 580-582 on IAAB-16, by HR 9's
-      high byte.
+    - **What moves between firmware versions is read where that version has it**: IR 580-582 on IAAB-14 to -16,
+      and IR 581-583 on IAAB-13, by HR 9's high byte. On any other version it's unknown.
     - **Never add an entity that writes** HR 110, 203, 205, 319, 320, 322, 2100 or 4097 up. They change the
       grid protection, restart the unit or alter its calibration.
+
+## Which firmware has what
+
+A register can move, change its unit or change its meaning in a firmware update. lxp-firmware lists each
+change in
+[by-firmware.md](https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/generated/by-firmware.md),
+and what to do depends on the kind:
+
+- **It moved, or its unit changed:** pick the register or the scale by the version, so the entity means the
+  same on all of them.
+- **An older version has something else there, or a 0 that looks like a reading:** the entity is unknown there.
+  `SOH` is an example.
+- **An older version always reads 0, and 0 is also a normal value** (a power, an energy, an on/off state): leave
+  it, and say so in a `note:`. The calculated load adds some of them up, so they can't be unknown.
+- **A write does harm, or sets something else than its name says:** refuse it. Log why, publish `x` and run
+  `refused_refresh`, which puts the real value back.
+- **A range or a default changed:** nothing. The inverter refuses what it can't take, and the read after the
+  write shows what it kept.
+
+The communication firmware is the high byte of HR 9 (`hr009_internal`), and the inverter (DSP) firmware the low
+byte of HR 10 (`hr010_internal`). Until they are read, the entity is unknown and a write is refused. **A
+`sensor`'s lambda has to return `NAN` for that, not `{}`**: ESPHome then publishes the register itself.
 
 ## Keeping up with the analysis
 
 The YAMLs were last brought in line with lxp-firmware `main` at:
 
-    analysis-base: 3e9bf82
+    analysis-base: 92e9d39
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 If later commits are applied out of turn, list them on an `ahead of base:` line

@@ -414,6 +414,8 @@ select:
     # note: 6000XP: options in the words the 12000XP uses; the LCD's setting 02 shows dc, P and S.
     #       The factory also accepts 1 and 2, which the LCD shows blank
     # note: 18kPV: the numbers mean different wiring there, so it has its own options
+    # note: 18kPV from FAAB-2Axx: only the low byte is the mode. Bits 8-9 read 3, and a write leaves
+    #       them alone
     id: PVInputModel
     name: 'PV input mode'
     icon: mdi:solar-panel
@@ -421,6 +423,12 @@ select:
     address: 20
     value_type: U_WORD
     optionsmap: ${PVInputModel_options}
+    lambda: |-
+      // 18kPV from FAAB-2Axx has other flags in the high byte.  Its options are 0-7 in order, so the
+      // value is the option's place in the list.  The other models have 0 there.
+      const size_t mode = x & 0xFF;
+      if (x > 0xFF && item->has_index(mode)) return std::string(item->option_at(mode));
+      return {};
     write_lambda: |-
       id(write_holding).execute(item->write_address(), value);
       item->publish_state(x);

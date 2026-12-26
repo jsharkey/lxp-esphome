@@ -185,8 +185,8 @@ sensor:
     # what: Battery SOC received from the inverter.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
     # note: It comes from the inverter, so it goes stale when that link is lost (warning W000)
-    # note: Unknown on any firmware but IAAB-16: IAAB-13 has it one register higher, and IAAB-11
-    #       somewhere else (docs/DETAILS.md)
+    # note: One register higher on IAAB-13, so the firmware (HR 9 high byte) picks the register. Unknown
+    #       on IAAB-11, which has it somewhere else, and on versions we haven't seen (docs/DETAILS.md)
     id: BatterySOC
     name: 'Battery SOC'
     icon: mdi:battery-high
@@ -198,16 +198,19 @@ sensor:
     state_class: measurement
     accuracy_decimals: 0
     lambda: |-
-      // Where it is depends on the firmware: this is right for IAAB-16 (HR 9 high byte) only.
-      if (std::isnan(id(hr009_internal).state) || ((unsigned) id(hr009_internal).state >> 8) != 0x16) return NAN;
-      return x;
+      // One register higher on IAAB-13 (HR 9 high byte).  Other firmware: not known.
+      if (std::isnan(id(hr009_internal).state)) return NAN;
+      const int firmware = (int) id(hr009_internal).state >> 8;
+      if (firmware >= 0x14 && firmware <= 0x16) return x;
+      if (firmware == 0x13 && !std::isnan(id(ir581_internal).state)) return id(ir581_internal).state;
+      return NAN;
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Battery voltage received from the inverter.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
     # note: It comes from the inverter, so it goes stale when that link is lost (warning W000)
-    # note: Unknown on any firmware but IAAB-16: IAAB-13 has it one register higher, and IAAB-11
-    #       somewhere else (docs/DETAILS.md)
+    # note: One register higher on IAAB-13, so the firmware (HR 9 high byte) picks the register. Unknown
+    #       on IAAB-11, which has it somewhere else, and on versions we haven't seen (docs/DETAILS.md)
     id: BatteryVoltage
     name: 'Battery voltage'
     icon: mdi:battery-high
@@ -221,16 +224,19 @@ sensor:
     accuracy_decimals: 1
     filters: [{multiply: 0.1}]
     lambda: |-
-      // Where it is depends on the firmware: this is right for IAAB-16 (HR 9 high byte) only.
-      if (std::isnan(id(hr009_internal).state) || ((unsigned) id(hr009_internal).state >> 8) != 0x16) return NAN;
-      return x;
+      // One register higher on IAAB-13 (HR 9 high byte).  Other firmware: not known.
+      if (std::isnan(id(hr009_internal).state)) return NAN;
+      const int firmware = (int) id(hr009_internal).state >> 8;
+      if (firmware >= 0x14 && firmware <= 0x16) return x;
+      if (firmware == 0x13 && !std::isnan(id(ir582_internal).state)) return (int16_t) (uint16_t) id(ir582_internal).state;
+      return NAN;
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: PV power received from the inverter. Low 16 bits only, so it wraps at 65 536 W.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
     # note: It comes from the inverter, so it goes stale when that link is lost (warning W000)
-    # note: Unknown on any firmware but IAAB-16: IAAB-13 has it one register higher, and IAAB-11
-    #       somewhere else (docs/DETAILS.md)
+    # note: One register higher on IAAB-13, so the firmware (HR 9 high byte) picks the register. Unknown
+    #       on IAAB-11, which has it somewhere else, and on versions we haven't seen (docs/DETAILS.md)
     id: PVPower
     name: 'PV power'
     icon: mdi:solar-power
@@ -242,6 +248,15 @@ sensor:
     state_class: measurement
     accuracy_decimals: 0
     lambda: |-
-      // Where it is depends on the firmware: this is right for IAAB-16 (HR 9 high byte) only.
-      if (std::isnan(id(hr009_internal).state) || ((unsigned) id(hr009_internal).state >> 8) != 0x16) return NAN;
-      return x;
+      // One register higher on IAAB-13 (HR 9 high byte).  Other firmware: not known.
+      if (std::isnan(id(hr009_internal).state)) return NAN;
+      const int firmware = (int) id(hr009_internal).state >> 8;
+      if (firmware >= 0x14 && firmware <= 0x16) return x;
+      if (firmware == 0x13 && !std::isnan(id(ir583_internal).state)) return id(ir583_internal).state;
+      return NAN;
+  # what: Internal copies of IR 581-583, where IAAB-13 has the battery SOC, battery voltage and PV power.
+  #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md#gridboss
+  # note: Only BatterySOC, BatteryVoltage and PVPower use them
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: ir581_internal, name: 'IR 581 internal', internal: true, register_type: read, address: 581, value_type: U_WORD, accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: ir582_internal, name: 'IR 582 internal', internal: true, register_type: read, address: 582, value_type: U_WORD, accuracy_decimals: 0}
+  - {platform: modbus_controller, modbus_controller_id: inverter_1, id: ir583_internal, name: 'IR 583 internal', internal: true, register_type: read, address: 583, value_type: U_WORD, accuracy_decimals: 0}

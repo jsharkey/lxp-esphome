@@ -1008,11 +1008,11 @@ select:
   - platform: modbus_controller
     modbus_controller_id: inverter_1_hold
     # what: 18kPV only: grid type enum, 0 240V/120V, 1 208V/120V, 2 240V, 3 230V, 4 200V/100V.
-    #       Writes gated by HR 1 bit 3 (set → 0-1, clear → 3-4; 2 never accepted); writing 0 also
-    #       sets HR 90 EPS voltage to 240.
+    #       Writes gated by HR 1 bit 3 (set → 0-1, clear → 3-4, and 2 from FAAB-25xx);
+    #       writing 0 also sets HR 90 EPS voltage to 240.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/grid.md#18kpv
-    # note: Writes depend on factory flag HR 1 bit 3: set accepts 0-1, clear accepts 3-4; 2 is never
-    #       accepted. Writing 0 also sets HR 90 = 240.
+    # note: Writes depend on factory flag HR 1 bit 3: set accepts 0-1, clear accepts 3-4, and 2 from
+    #       FAAB-25xx. Writing 0 also sets HR 90 = 240.
     # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, which don't serve it (they
     #       read 0)
     id: GridType
@@ -1043,6 +1043,9 @@ select:
     #       the place added where that helps
     # note: Published on the 18kPV. Left out on the 12000XP and 6000XP, which don't serve it (they
     #       read 0)
+    # note: The names are right for FAAB-0Exx to -26xx. Before, 5 (without HR 1 bit 3) and 6 up select
+    #       other standards. From FAAB-27xx, 7 is New England on US hardware, 10 is refused, and 26 up
+    #       select other standards. Those show nothing, and aren't written
     id: GridRegulation
     name: 'Grid regulation profile'
     icon: mdi:transmission-tower
@@ -1082,7 +1085,29 @@ select:
       'Regulation 4': 29
       'Regulation 5': 30
       'Regulation 6': 31
+    lambda: |-
+      // Some numbers select another standard on older and newer firmware: show nothing for those.
+      if (std::isnan(id(hr009_internal).state) || std::isnan(id(hr001_internal).state)) return std::string();
+      const int firmware = (int) id(hr009_internal).state >> 8;
+      const bool us = ((uint16_t) id(hr001_internal).state & 0x0008) != 0;
+      const bool known = firmware < 0x0E ? (x <= 4 || (x == 5 && us))
+                       : firmware < 0x27 ? true
+                       : (x <= 6 || x == 8 || x == 9 || (x >= 11 && x <= 25));
+      if (!known) return std::string();
+      return {};
     write_lambda: |-
+      if (std::isnan(id(hr009_internal).state) || std::isnan(id(hr001_internal).state)) { ESP_LOGW("lxp", "HR 1 or HR 9 not read yet"); return {}; }
+      const int firmware = (int) id(hr009_internal).state >> 8;
+      const bool us = ((uint16_t) id(hr001_internal).state & 0x0008) != 0;
+      const bool known = firmware < 0x0E ? (value <= 4 || (value == 5 && us))
+                       : firmware < 0x27 ? true
+                       : (value <= 6 || value == 8 || value == 9 || (value >= 11 && value <= 25));
+      if (!known) {
+        ESP_LOGW("lxp", "HR 203 not written: %d is another grid standard on this inverter firmware", (int) value);
+        item->publish_state(x);
+        id(refused_refresh).execute();  // puts the real value back
+        return {};
+      }
       id(write_holding).execute(item->write_address(), value);
       item->publish_state(x);
       return {};

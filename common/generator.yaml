@@ -15,6 +15,9 @@ substitutions:
   Egen_all_internal: true
   GenVoltL1N_internal: true
   GenVoltL2N_internal: true
+  # The first communication firmware (HR 9 high byte) that has it; 0: all of them.
+  GenVoltL1N_since: 0
+  GenVoltL2N_since: 0
   stSysEnable_GenChargeType_internal: true
   FunctionEn1_ubMicroGridEn_internal: true
 
@@ -156,6 +159,7 @@ sensor:
     #       scale and frame field feed it on both. Not checked on a real unit
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
     #       (MAPPING.md rule 11). Not a mistake
+    # note: 6000XP before ccaa-xx0Cxx doesn't have it and reads 0, so it shows unknown (GenVoltL1N_since)
     id: GenVoltL1N
     name: 'Generator L1-N voltage'
     icon: mdi:engine
@@ -169,6 +173,11 @@ sensor:
     state_class: measurement
     accuracy_decimals: 1
     filters: [{multiply: 0.1}]
+    lambda: |-
+      // Older firmware has 0 here.
+      const int since = ${GenVoltL1N_since};
+      if (since > 0 && (std::isnan(id(hr009_internal).state) || ((int) id(hr009_internal).state >> 8) < since)) return NAN;
+      return x;
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Generator leg-2 voltage, 0.1 V, as IR 195 (6000XP LCD page `Gen2 Voltage`). Not served on
@@ -180,6 +189,7 @@ sensor:
     #       scale and frame field feed it on both. Not checked on a real unit
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
     #       (MAPPING.md rule 11). Not a mistake
+    # note: 6000XP before ccaa-xx0Cxx doesn't have it and reads 0, so it shows unknown (GenVoltL2N_since)
     id: GenVoltL2N
     name: 'Generator L2-N voltage'
     icon: mdi:engine
@@ -193,6 +203,11 @@ sensor:
     state_class: measurement
     accuracy_decimals: 1
     filters: [{multiply: 0.1}]
+    lambda: |-
+      // Older firmware has 0 here.
+      const int since = ${GenVoltL2N_since};
+      if (since > 0 && (std::isnan(id(hr009_internal).state) || ((int) id(hr009_internal).state >> 8) < since)) return NAN;
+      return x;
 
 number:
   - platform: modbus_controller

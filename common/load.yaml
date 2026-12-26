@@ -16,6 +16,8 @@ sensor:
     # note: The LCD home page's house-icon power (no EPS term). Pload (IR 170) is the figure the
     #       inverter integrates into Eload; they match only while AC couple is enabled
     # note: Other configs of ours labeled this Pload_ongrid
+    # note: In a parallel system from FAAB-21xx on, the whole system's load divided by the number of
+    #       units
     id: Pload_home
     name: "Load power without EPS"
     icon: mdi:home-lightning-bolt
@@ -40,6 +42,9 @@ sensor:
     #       couple enabled: IR 114 + Peps; otherwise: Pinv - Prec + Ptouser - Ptogrid + Peps (raw
     #       inverter/rectifier words). It differs from the LCD's home figures (IR 114 + IR 24)
     #       except while AC couple is enabled
+    # note: 0.1 W before FAAB-0Exx. Wraps at about 6.5 kW before FAAB-13xx
+    # note: In a parallel system from FAAB-21xx on, the whole system's load divided by the number of
+    #       units
     id: Pload
     name: 'Load power'
     icon: mdi:home-lightning-bolt
@@ -51,6 +56,10 @@ sensor:
     device_class: power
     state_class: measurement
     accuracy_decimals: 0
+    lambda: |-
+      // 0.1 W before FAAB-0Exx.
+      if (std::isnan(id(hr009_internal).state)) return NAN;
+      return ((int) id(hr009_internal).state >> 8) < 0x0E ? x / 10.0f : x;
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: 18kPV only: load energy today, 0.1 kWh, the inverter's own integral of IR 170 (ticks

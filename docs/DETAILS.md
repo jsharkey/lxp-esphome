@@ -58,6 +58,15 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
 * *Generator input power limit* (HR 177) is 18000 W by default before ceaa-07xx, so it can show more
   than the 15000 W that can be set here, which is the limit in EG4's manuals since v1.1.4.
 
+**Older firmware** (the version is in *Firmware version*; all that changed is in
+[lxp-firmware](https://github.com/jsharkey/lxp-firmware/blob/main/docs/wiring/ARM-UART5-dongle/generated/by-firmware.md)):
+
+* Before ceaa-07xx, *System charge voltage limit* (HR 228) **isn't written**: that firmware would store a limit
+  of a few volts, and a lithium battery would stop charging.
+* Before ceaa-07xx, *Battery SOH* is unknown, the smart load entities read 0, and *Generator cool-down time* and
+  the two recovery margins can't be set.
+* *Import from grid power limit* and the two recovery margins do nothing before inverter firmware ceaa-xx09.
+
 ## EG4 18kPV
 
 `18kpv/18kpv.yaml` is built the same way, from the lxp-firmware 18kPV pass: the factory firmware
@@ -74,6 +83,20 @@ section, where its 18kPV rating is.  The rules above apply, plus:
   batteries.  It isn't published, as it's rated medium; *Battery cell temperature maximum* and
   *minimum* (IR 103-104) are the ones to use.  The count adds up trips, not separate faults, so one
   long over-current can add thousands.  It starts again at 0 when the inverter's DSP restarts.
+* *Load power*, *Load power without EPS* and *EPS power* aren't this unit's own in a parallel system on newer
+  firmware: they are the whole system's, divided by the number of units.  *EPS power* is from FAAB-1Exx, on the
+  master or with a GridBOSS, and the other two from FAAB-21xx.
+* *Load power* wraps at about 6.5 kW before FAAB-13xx.
+* Before FAAB-17xx, the voltage of each grid leg, *Battery discharge or charge limit reason*, *Status pre* and
+  *Sub status* are unknown.  So is *Battery cycle count* before FAAB-13xx.
+* *Grid regulation profile* shows nothing where its number means another standard than our name says, and such a
+  choice isn't written.  From FAAB-27xx that is 7 (New England on a US unit), 10 and 26 up; before FAAB-0Exx, 6 up
+  and, on a unit that isn't a US one, 5.
+* *CT ratio* shows nothing when it is 4000:1 or 6000:1, which inverter firmware FAAB-xx1F and later can have.
+* From FAAB-18xx on, setting the EPS and grid frequency reloads the grid frequency limits and times.
+* From FAAB-20xx on, charging and discharging by voltage or SOC are tied: changing one changes the other.
+* `E028` up to inverter firmware FAAB-xx25 and `W015` from FAAB-xx26 are the same thing: the units of a parallel
+  system disagree about a generator setting.  `W015` isn't a reversed battery here.
 * `GenPower` (IR 123) and `Paccouple` (IR 153) are the generator and AC-couple powers the LCD
   home page shows.  `Paccouple` still needs a test on a real AC-coupled unit.
 * The IR 0 texts in `State_human` come from the DSP firmware and the Modbus PDF, as the LCD shows only
@@ -115,6 +138,11 @@ section, where its 6000XP rating is.  The rules above apply, plus:
   current 0-110 A, *Import from grid power limit* to 8.0 kW, *AC charge start voltage* to 52 V).
 * There is no *Grid connect delay* or *Grid reconnect delay* (HR 23/24, user override, also not on the
   12000XP): this firmware saves them but its DSP ignores them.
+* **Older firmware:** on ccaa-xx10xx, *System charge voltage limit* (HR 228) **isn't written**: that firmware
+  would store a limit of a few volts, and a lithium battery would stop charging.  *Battery SOH* is unknown before
+  ccaa-xx12xx, and the leg voltages of grid and generator before ccaa-xx0Cxx.  The smart load and AC couple powers
+  read 0 before inverter firmware 0E.  *Import from grid power limit* and the two recovery margins do nothing before
+  inverter firmware 12.
 * HR 11 always reads 0 on the 6000XP, but its commands work in emulation, so *Reset all settings to default*
   and *Restart inverter* are there. Neither has been tried on a real 6000XP.
 
@@ -173,7 +201,7 @@ It isn't an inverter, and shares only the device itself with the other models.  
 * **Power under 80 W reads 0**, on each leg.  *Grid power* is positive when importing.  An AC couple port's
   power is positive when it comes in.
 * **Battery SOC, battery voltage and PV power** come from the inverter, and stop changing when that link is
-  lost.  They show only on `IAAB-16` firmware: `IAAB-13` has them one register higher.
+  lost.  They show on `IAAB-13` to `IAAB-16` firmware.
 * **Older firmware than `IAAB-13` isn't supported.**
 * **Not there:** the grid connect and trip settings, whose limits aren't proven; the nominal grid
   frequency; the busbar rating; and *Reset all settings to default*, which would switch off the smart ports.

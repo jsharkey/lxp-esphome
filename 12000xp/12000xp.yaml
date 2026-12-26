@@ -65,6 +65,7 @@ substitutions:
 
   # Battery (../common/battery.yaml).
   BatStatus_INV_internal: false
+  SOH_since: 0x07  # always 0 before ceaa-07xx
 
   # Battery setup (../common/battery_setup.yaml).
   BatteryCapacity_internal: false
@@ -82,6 +83,7 @@ substitutions:
   FloatChargeVolt_max: 58  # manual says 58, firmware enforces 58
   SystemChargeVoltLimit_min: 40  # manual silent, firmware enforces 40
   SystemChargeVoltLimit_max: 59.5  # manual silent, firmware enforces 59.5
+  SystemChargeVoltLimit_write_garbled: 'firmware < 0x07'  # stores only the low byte before ceaa-07xx
   FunctionEn1_ubBatShared_internal: false
 
   # Discharge (../common/discharge.yaml).

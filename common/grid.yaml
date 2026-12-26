@@ -23,6 +23,12 @@
 substitutions:
   VgridL1N_internal: true
   VgridL2N_internal: true
+  # The first communication firmware (HR 9 high byte) that has it; 0: all of them.
+  VgridL1N_since: 0
+  VgridL2N_since: 0
+  # The first inverter (DSP) firmware (HR 10 low byte) where HR 110 bits 12-13 are part of the CT ratio;
+  # 0x100: none.
+  FunctionEn1_CTSampleRatio_wide_since: 0x100
   Ptogrid_internal: true
   Etogrid_day_internal: true
   Etogrid_all_internal: true
@@ -251,6 +257,8 @@ sensor:
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
     #       (MAPPING.md rule 11). Not a mistake
     # note: Internal on the XR 60, where it is rated low
+    # note: Unknown on firmware that doesn't have it: 18kPV before FAAB-17xx (0, or arc-fault data) and
+    #       6000XP before ccaa-xx0Cxx (0) (VgridL1N_since)
     id: VgridL1N
     name: 'Grid L1-N voltage'
     internal: ${VgridL1N_internal}
@@ -264,6 +272,11 @@ sensor:
     state_class: measurement
     accuracy_decimals: 1
     filters: [{multiply: 0.1}]
+    lambda: |-
+      // Older firmware has 0 or something else here.
+      const int since = ${VgridL1N_since};
+      if (since > 0 && (std::isnan(id(hr009_internal).state) || ((int) id(hr009_internal).state >> 8) < since)) return NAN;
+      return x;
   - platform: modbus_controller
     modbus_controller_id: inverter_1
     # what: Split-phase grid L2-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves
@@ -276,6 +289,8 @@ sensor:
     # note: Diagnostic on every model by owner decision, though the 6000XP home page shows it
     #       (MAPPING.md rule 11). Not a mistake
     # note: Internal on the XR 60, where it is rated low
+    # note: Unknown on firmware that doesn't have it: 18kPV before FAAB-17xx (0, or arc-fault data) and
+    #       6000XP before ccaa-xx0Cxx (0) (VgridL2N_since)
     id: VgridL2N
     name: 'Grid L2-N voltage'
     internal: ${VgridL2N_internal}
@@ -289,6 +304,11 @@ sensor:
     state_class: measurement
     accuracy_decimals: 1
     filters: [{multiply: 0.1}]
+    lambda: |-
+      // Older firmware has 0 or something else here.
+      const int since = ${VgridL2N_since};
+      if (since > 0 && (std::isnan(id(hr009_internal).state) || ((int) id(hr009_internal).state >> 8) < since)) return NAN;
+      return x;
 
 text_sensor:
   - platform: template
@@ -499,6 +519,8 @@ select:
     # note: 6000XP: LCD setting 23 (`CT SET`) shows it as CT r 11000, 13000 or 12000
     # note: 6000XP: Published by user override (high): its panel shows it (setting 23), but its manual
     #       doesn't describe it
+    # note: 18kPV from inverter (DSP) firmware FAAB-xx1F: bits 12-13 are the upper half of the ratio
+    #       (3 = 4000:1, 4 = 6000:1), so a value in them shows nothing and a write clears them
     id: FunctionEn1_CTSampleRatio
     name: 'CT ratio'
     icon: mdi:current-ac
@@ -511,6 +533,8 @@ select:
       '2000:1': 2
     lambda: |-
       // The field is bits 5-6 of HR 110: map it here (select has no bitmask).
+      // Where bits 12-13 are part of it, a value in them means a ratio that has no option.
+      if (!std::isnan(id(hr010_internal).state) && ((int) id(hr010_internal).state & 0xFF) >= ${FunctionEn1_CTSampleRatio_wide_since} && (x & 0x3000)) return {};
       switch ((x & 0x0060) >> 5) {
         case 0: return std::string("1000:1");
         case 1: return std::string("3000:1");
@@ -521,6 +545,9 @@ select:
       // HR 110 packs other settings: read-modify-write via hr110_internal.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0060) | ((((uint16_t) (value)) << 5) & 0x0060);
+      // Where bits 12-13 are part of the ratio, they have to be 0 for all of these options.
+      if (std::isnan(id(hr010_internal).state)) { ESP_LOGW("lxp", "HR 10 not read yet"); return {}; }
+      if (((int) id(hr010_internal).state & 0xFF) >= ${FunctionEn1_CTSampleRatio_wide_since}) word &= ~0x3000;
       id(write_holding).execute(item->write_address(), word);
       id(hr110_internal).publish_state(word);
       item->publish_state(x);

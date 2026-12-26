@@ -295,7 +295,7 @@ function gridbossCards() {
       value: `SOC ${format(SOC, values[SOC])}`,
       rows: [row("Battery voltage", known(volts) ? `${number(volts, 1)} V` : "–"), row("PV power", watts(now("pv_power")))],
       hint: live?.online && ["battery_soc", "battery_voltage", "pv_power"].every(key => !known(live[key])) &&
-        "Not read yet, or not available: only IAAB-16 firmware is supported for these.",
+        "Not read yet, or not available: only IAAB-13 to IAAB-16 firmware is supported for these.",
     }),
     ...ports];
 }

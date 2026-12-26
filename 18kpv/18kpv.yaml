@@ -68,6 +68,9 @@ substitutions:
   supports_inverter: true
   # Not: ac_first, bus_negative, fans, load_calc.
 
+  # Battery (../common/battery.yaml).
+  CycleCnt_BMS_since: 0x13  # status bits before FAAB-13xx
+
   # Battery setup (../common/battery_setup.yaml).
   FunctionEn1_ubChgLastEn_internal: false
   ChargeVoltRef_holding_min: 50  # manual silent, firmware enforces 50
@@ -127,6 +130,9 @@ substitutions:
   ACCTDirection_internal: false
   VgridL1N_address: 140
   VgridL2N_address: 141
+  VgridL1N_since: 0x17  # 0 or arc-fault data before FAAB-17xx
+  VgridL2N_since: 0x17
+  FunctionEn1_CTSampleRatio_wide_since: 0x1F  # inverter (DSP) firmware FAAB-xx1F
   wCT_PowerOffset_min: -1000  # manual silent, firmware enforces nothing, EG4's site and app say -1000
   wCT_PowerOffset_max: 1000  # manual silent, firmware enforces nothing, EG4's site and app say 1000
   MaxGridInputPower_max: 24  # internal here; the factory takes any value
