@@ -18,6 +18,8 @@
 
 substitutions:
   SN_internal: true
+  # The directory with this file, relative to the YAML being built.
+  webui_common_dir: common
   # Set in dongle.yaml.
   modbus_address: 1
   settings_read_only: false
@@ -104,6 +106,8 @@ packages:
   webui: !include {file: webui.yaml, condition: "${web_interface}"}
 
 esphome:
+  includes:
+    - ${webui_common_dir}/select_list.h
   # OTA encryption: {} taking the api key needs a recent ESPHome.
   min_version: 2026.12.0
   name: ${name}
@@ -112,7 +116,7 @@ esphome:
   # Assistant's device info and in the log.
   project:
     name: jsharkey.lxp-esphome
-    version: "1.04"
+    version: "1.05"
   on_boot:
     priority: -100
     then:
@@ -250,6 +254,14 @@ script:
     then:
       - delay: 500ms
       - component.update: inverter_1_hold
+  # A select's options have changed (select_list.h).  Home Assistant asks for them only when it connects, so
+  # drop the connection: it's back within seconds.  The delay is for several selects in one read.
+  - id: relist
+    mode: restart
+    then:
+      - delay: 1s
+      - lambda: |-
+          for (auto &client : api::global_api_server->active_clients()) client->on_fatal_error();
   # Write one holding register (function 6).  Every write goes through here, so this is the one
   # place that settings_read_only has to be enforced (MAPPING.md rule 12).  A settings entity's
   # write_lambda calls this, publishes the new value and returns {}, so that ESPHome doesn't write

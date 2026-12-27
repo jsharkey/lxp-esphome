@@ -1070,6 +1070,9 @@ and what to do depends on the kind:
   it, and say so in a `note:`. The calculated load adds some of them up, so they can't be unknown.
 - **A write does harm, or sets something else than its name says:** refuse it. Log why, publish `x` and run
   `refused_refresh`, which puts the real value back.
+- **A select has other options:** offer only what the inverter takes, with `common/select_list.h`. *Grid
+  regulation profile* is an example. Its `optionsmap` holds places in the list rather than the register's
+  numbers, so the lambda never returns `{}`.
 - **A range or a default changed:** nothing. The inverter refuses what it can't take, and the read after the
   write shows what it kept.
 

@@ -89,10 +89,19 @@ section, where its 18kPV rating is.  The rules above apply, plus:
 * *Load power* wraps at about 6.5 kW before FAAB-13xx.
 * Before FAAB-17xx, the voltage of each grid leg, *Battery discharge or charge limit reason*, *Status pre* and
   *Sub status* are unknown.  So is *Battery cycle count* before FAAB-13xx.
-* *Grid regulation profile* shows nothing where its number means another standard than our name says, and such a
-  choice isn't written.  From FAAB-27xx that is 7 (New England on a US unit), 10 and 26 up; before FAAB-0Exx, 6 up
-  and, on a unit that isn't a US one, 5.
-* *CT ratio* shows nothing when it is 4000:1 or 6000:1, which inverter firmware FAAB-xx1F and later can have.
+* *Grid regulation profile* and *Grid nominal voltage* list only what your inverter takes.  That depends on
+  whether it's a US unit (HR 1 bit 3) and on its firmware.
+  * US units have UL 1741 & IEEE 1547, HECO, California Rule 21 and LUMA, KIUC from FAAB-0Exx, and New England from
+    FAAB-27xx.  Other units have the rest.
+  * A setting that isn't in the list shows nothing.  That is so for *Regulation 1* to *6* of the inverter's own
+    screen: they load limits for a 60 Hz grid, also on a 50 Hz unit.  On other than US units, *CGC* isn't there
+    from FAAB-1Fxx, and *VDE 0126* isn't from FAAB-27xx, as the inverter no longer has them at that number.
+* *CT ratio* also has 4000:1 and 6000:1 from inverter firmware FAAB-xx1F.  We found those in the firmware, and
+  nobody has tried them.
+* **These lists settle a few seconds after the dongle starts**, once it has read the inverter.  Home Assistant only
+  asks for them when it connects, so if it was faster, the dongle drops the connection once and everything is
+  unavailable for a moment.  A web page that was open needs a reload.  Until the inverter answers, the full list
+  shows and nothing in it can be chosen.
 * From FAAB-18xx on, setting the EPS and grid frequency reloads the grid frequency limits and times.
 * From FAAB-20xx on, charging and discharging by voltage or SOC are tied: changing one changes the other.
 * `E028` up to inverter firmware FAAB-xx25 and `W015` from FAAB-xx26 are the same thing: the units of a parallel

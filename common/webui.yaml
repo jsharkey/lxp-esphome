@@ -19,8 +19,6 @@
 # webui_overview in the model YAML.
 
 substitutions:
-  # The directory with this file, relative to the YAML being built.
-  webui_common_dir: common
   # The overview page: inverter or gridboss.
   webui_overview: inverter
 

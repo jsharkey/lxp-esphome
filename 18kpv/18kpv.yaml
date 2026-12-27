@@ -133,6 +133,12 @@ substitutions:
   VgridL1N_since: 0x17  # 0 or arc-fault data before FAAB-17xx
   VgridL2N_since: 0x17
   FunctionEn1_CTSampleRatio_wide_since: 0x1F  # inverter (DSP) firmware FAAB-xx1F
+  FunctionEn1_CTSampleRatio_options:
+    '1000:1': 0
+    '3000:1': 1
+    '2000:1': 2
+    '4000:1': 3  # these two from FAAB-xx1F only
+    '6000:1': 4
   wCT_PowerOffset_min: -1000  # manual silent, firmware enforces nothing, EG4's site and app say -1000
   wCT_PowerOffset_max: 1000  # manual silent, firmware enforces nothing, EG4's site and app say 1000
   MaxGridInputPower_max: 24  # internal here; the factory takes any value

@@ -29,6 +29,10 @@ substitutions:
   # The first inverter (DSP) firmware (HR 10 low byte) where HR 110 bits 12-13 are part of the CT ratio;
   # 0x100: none.
   FunctionEn1_CTSampleRatio_wide_since: 0x100
+  FunctionEn1_CTSampleRatio_options:  # in the order of the register's numbers, from 0
+    '1000:1': 0
+    '3000:1': 1
+    '2000:1': 2
   Ptogrid_internal: true
   Etogrid_day_internal: true
   Etogrid_all_internal: true
@@ -520,34 +524,33 @@ select:
     # note: 6000XP: Published by user override (high): its panel shows it (setting 23), but its manual
     #       doesn't describe it
     # note: 18kPV from inverter (DSP) firmware FAAB-xx1F: bits 12-13 are the upper half of the ratio
-    #       (3 = 4000:1, 4 = 6000:1), so a value in them shows nothing and a write clears them
+    #       (3 = 4000:1, 4 = 6000:1). Older ones aren't offered those two (common/select_list.h). Read from
+    #       the DSP's code, not run
     id: FunctionEn1_CTSampleRatio
     name: 'CT ratio'
     icon: mdi:current-ac
     entity_category: config
     address: 110
     value_type: U_WORD
-    optionsmap:
-      '1000:1': 0
-      '3000:1': 1
-      '2000:1': 2
+    optionsmap: ${FunctionEn1_CTSampleRatio_options}
     lambda: |-
-      // The field is bits 5-6 of HR 110: map it here (select has no bitmask).
-      // Where bits 12-13 are part of it, a value in them means a ratio that has no option.
-      if (!std::isnan(id(hr010_internal).state) && ((int) id(hr010_internal).state & 0xFF) >= ${FunctionEn1_CTSampleRatio_wide_since} && (x & 0x3000)) return {};
-      switch ((x & 0x0060) >> 5) {
-        case 0: return std::string("1000:1");
-        case 1: return std::string("3000:1");
-        case 2: return std::string("2000:1");
-      }
-      return {};
+      // The field is bits 5-6 of HR 110, and bits 12-13 above them where the firmware has those.
+      // Offer what this inverter has.  "" shows nothing.
+      if (std::isnan(id(hr010_internal).state)) return std::string();
+      const bool wide = ((int) id(hr010_internal).state & 0xFF) >= ${FunctionEn1_CTSampleRatio_wide_since};
+      const lxp::CTSampleRatio number{wide};
+      if (lxp::ct_ratio_list.offer(item, number)) id(relist).execute();
+      const int low = (x & 0x0060) >> 5, high = wide ? (x & 0x3000) >> 10 : 0;
+      return lxp::ct_ratio_list.option(high | low, number);
     write_lambda: |-
       // HR 110 packs other settings: read-modify-write via hr110_internal.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
-      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0060) | ((((uint16_t) (value)) << 5) & 0x0060);
-      // Where bits 12-13 are part of the ratio, they have to be 0 for all of these options.
       if (std::isnan(id(hr010_internal).state)) { ESP_LOGW("lxp", "HR 10 not read yet"); return {}; }
-      if (((int) id(hr010_internal).state & 0xFF) >= ${FunctionEn1_CTSampleRatio_wide_since}) word &= ~0x3000;
+      const bool wide = ((int) id(hr010_internal).state & 0xFF) >= ${FunctionEn1_CTSampleRatio_wide_since};
+      const int ratio = lxp::ct_ratio_list.number(item, x, lxp::CTSampleRatio{wide});
+      if (ratio < 0) { ESP_LOGW("lxp", "HR 110 not written: this inverter doesn't have %s", x.c_str()); return {}; }
+      uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0060) | ((ratio << 5) & 0x0060);
+      if (wide) word = (word & ~0x3000) | ((ratio << 10) & 0x3000);
       id(write_holding).execute(item->write_address(), word);
       id(hr110_internal).publish_state(word);
       item->publish_state(x);
