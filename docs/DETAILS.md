@@ -23,7 +23,8 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   `select`, `switch` and `datetime` entities in the `config` category.  Charge and discharge
   periods are `datetime` times (for example *AC charge P1 start*).
 * Settings packed into a shared register (bit flags, 2-bit enums, fan bytes) are written
-  read-modify-write from its `hrNNN_internal` copy, so a write never clobbers the neighbouring settings.
+  with `write_holding_bits`, which reads the register first and changes only that setting's bits.  So a write
+  never undoes what the inverter, its screen or EG4's app changed in the neighbouring settings.
 * A value shown undecoded is named *… (raw)*; its decoded text keeps the plain name.  The
   operating mode is `State` (*Operating mode (raw)*, as hex) and `State_human` (*Operating mode*).
   Faults and warnings are `FaultCode` / `WarningCode` (*Fault codes (raw)*, the 32-bit word),
@@ -233,7 +234,7 @@ With `sync_inverter_clock: false` too, nothing is ever written, and *Force sync 
 * *Restart inverter* and *Reset all settings to default* are hidden, as they have no value to snap
   back.
 
-Every write goes through the `write_holding` script in `common/core.yaml`, which is what refuses
+Every write goes through the `write_holding` script in `common/core.yaml` (`write_holding_bits` uses it too), which is what refuses
 the edit.  A `number` or `select` with no `write_lambda` would go around it, as ESPHome then writes
 the register itself.  `python3 tools/check_writes.py` finds any that do.
 
@@ -329,7 +330,7 @@ directories side by side, as they are here, since the includes are relative.
 
 ## Checking a change
 
-* `python3 tools/check_writes.py`: every write goes through `write_holding`.
+* `python3 tools/check_writes.py`: every write goes through `write_holding` or `write_holding_bits`.
 * `python3 tools/entities.py`: every published entity still has the name, icon, category, unit and range
   that `docs/entities.yaml` records.  If you meant the change, run it with `--update` and commit the
   file.  It needs ESPHome and PyYAML.

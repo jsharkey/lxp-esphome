@@ -130,10 +130,10 @@ switch:
       // Inverted: the bit set means Normal.
       return !x;
     write_lambda: |-
-      // HR 21 packs other settings: read-modify-write via hr021_internal.
+      // HR 21 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0200) | (x ? 0 : 0x0200);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0200, word);
       id(hr021_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -155,10 +155,10 @@ switch:
     address: 110
     bitmask: 0x0080
     write_lambda: |-
-      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      // HR 110 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0080) | ((((uint16_t) (x ? 1 : 0)) << 7) & 0x0080);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0080, word);
       id(hr110_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -180,10 +180,10 @@ switch:
     address: 110
     bitmask: 0x4000
     write_lambda: |-
-      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      // HR 110 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x4000) | ((((uint16_t) (x ? 1 : 0)) << 14) & 0x4000);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x4000, word);
       id(hr110_internal).publish_state(word);
       item->publish_state(x);
       return {};

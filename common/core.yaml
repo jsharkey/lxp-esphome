@@ -116,7 +116,7 @@ esphome:
   # Assistant's device info and in the log.
   project:
     name: jsharkey.lxp-esphome
-    version: "1.05"
+    version: "1.06"
   on_boot:
     priority: -100
     then:
@@ -319,9 +319,65 @@ script:
           else:
             - lambda: 'ESP_LOGW("lxp", "HR %d not written: settings are read-only", reg);'
             - script.execute: refused_refresh
+  # Change only the bits in mask, for a register that holds more than one setting.  It reads the register
+  # first, as the hrNNN_internal copies can be 5 minutes old, and writing one back would undo what the
+  # inverter, its screen or EG4's app changed since.
+  #
+  # Edits to the same register made before the read is answered go out as one write.  A later one reads
+  # again, and gets the new value: ESPHome sends waiting writes before waiting reads.
+  - id: write_holding_bits
+    parameters:
+      reg: int
+      mask: int
+      word: int
+    then:
+      - if:
+          condition:
+            lambda: |-
+              const bool reading = id(bit_edits).count(reg) != 0;
+              auto &[edit_mask, edit_bits] = id(bit_edits)[reg];
+              edit_mask |= mask;
+              edit_bits = (edit_bits & ~mask) | (word & mask);
+              return !reading;
+          then:
+            - modbus_client.send:
+                modbus_id: modbus_inverter_1
+                address: ${modbus_address}
+                pdu: !lambda |-
+                  return modbus::helpers::create_read_pdu(modbus::FunctionCode::READ_HOLDING_REGISTERS, reg, 1);
+                on_response:
+                  - lambda: |-
+                      id(write_retries) = 0;
+                      const int reg = (request[1] << 8) | request[2];
+                      const auto [mask, bits] = id(bit_edits)[reg];
+                      id(bit_edits).erase(reg);
+                      if (response.size() < 4) return;
+                      const int now = (response[2] << 8) | response[3];
+                      id(write_holding).execute(reg, (now & ~mask) | bits);
+                on_error:
+                  - lambda: 'id(drop_bit_edit).execute((request[1] << 8) | request[2]);'
+                on_no_response: !lambda |-
+                  if (id(write_retries)++ < 4) return true;
+                  id(write_retries) = 0;
+                  id(drop_bit_edit).execute((request[1] << 8) | request[2]);
+                  return false;
+                on_not_sent:
+                  - lambda: 'id(drop_bit_edit).execute((request[1] << 8) | request[2]);'
+  # The read failed: forget the edit, and show the real value again.
+  - id: drop_bit_edit
+    parameters:
+      reg: int
+    then:
+      - lambda: |-
+          ESP_LOGW("lxp", "HR %d not written: reading it first failed", reg);
+          id(bit_edits).erase(reg);
+      - script.execute: full_refresh
 
 globals:
-  # Retries used so far by write_holding.
+  # What write_holding_bits still has to write, by register: the mask and the bits.
+  - id: bit_edits
+    type: std::map<int, std::pair<uint16_t, uint16_t>>
+  # Retries used so far by write_holding and write_holding_bits.
   - id: write_retries
     type: int
     initial_value: '0'

@@ -793,9 +793,10 @@ Neither do `datetime` entities (rule 14).
     packs several fields (flag words, 2-bit enums, hour/minute bytes, fan bytes)
     gets one entity per field: `switch` for a writable bit, `binary_sensor` for
     a read-only bit, `select` for a multi-bit enum, `number` for a byte value.
-    - Writes are read-modify-write from the register's `hrNNN_internal` copy, so a
-      write never clobbers its neighbours. If the copy hasn't been read yet,
-      refuse the edit with a log warning rather than guess.
+    - Writes go through `write_holding_bits` with the field's mask. It reads the register
+      first, so a write never clobbers its neighbours, even if they changed since the last
+      poll. The `hrNNN_internal` copy is only for showing the new value at once. If it hasn't
+      been read yet, refuse the edit with a log warning rather than guess.
 
 14. **HH:MM settings use ESPHome `datetime` time entities** (current). A time
     of day stored as an hour byte and a minute byte (the AC charge, AC-first,

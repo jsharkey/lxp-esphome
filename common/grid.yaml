@@ -454,7 +454,7 @@ select:
     #       CT). On the 18kPV it is the `Meter or CT` choice; whether it also gates an AFCI poll
     #       there is not traced.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#18kpv
-    # note: HR 1 bit 0, written read-modify-write via hr001_internal; HR 1 accepts any word. The ID
+    # note: HR 1 bit 0, written with write_holding_bits; HR 1 accepts any word. The ID
     #       is the 12000XP field name (an AFCI-board poll there); whether the bit also gates an AFCI
     #       poll on the 18kPV isn't traced
     # note: Published on the 18kPV. Internal on the 12000XP (medium) and 6000XP (low)
@@ -477,10 +477,10 @@ select:
       }
       return {};
     write_lambda: |-
-      // HR 1 packs other settings: read-modify-write via hr001_internal.
+      // HR 1 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr001_internal).state)) { ESP_LOGW("lxp", "HR 1 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr001_internal).state & ~0x0001) | (((uint16_t) (value)) & 0x0001);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0001, word);
       id(hr001_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -543,7 +543,7 @@ select:
       const int low = (x & 0x0060) >> 5, high = wide ? (x & 0x3000) >> 10 : 0;
       return lxp::ct_ratio_list.option(high | low, number);
     write_lambda: |-
-      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      // HR 110 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       if (std::isnan(id(hr010_internal).state)) { ESP_LOGW("lxp", "HR 10 not read yet"); return {}; }
       const bool wide = ((int) id(hr010_internal).state & 0xFF) >= ${FunctionEn1_CTSampleRatio_wide_since};
@@ -551,7 +551,7 @@ select:
       if (ratio < 0) { ESP_LOGW("lxp", "HR 110 not written: this inverter doesn't have %s", x.c_str()); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0060) | ((ratio << 5) & 0x0060);
       if (wide) word = (word & ~0x3000) | ((ratio << 10) & 0x3000);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), wide ? 0x3060 : 0x0060, word);
       id(hr110_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -575,10 +575,10 @@ switch:
     address: 21
     bitmask: 0x8000
     write_lambda: |-
-      // HR 21 packs other settings: read-modify-write via hr021_internal.
+      // HR 21 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x8000) | ((((uint16_t) (x ? 1 : 0)) << 15) & 0x8000);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x8000, word);
       id(hr021_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -602,10 +602,10 @@ switch:
     address: 110
     bitmask: 0x0002
     write_lambda: |-
-      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      // HR 110 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0002) | ((((uint16_t) (x ? 1 : 0)) << 1) & 0x0002);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0002, word);
       id(hr110_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -626,10 +626,10 @@ switch:
     address: 226
     bitmask: 0x0008
     write_lambda: |-
-      // HR 226 packs other settings: read-modify-write via hr226_internal.
+      // HR 226 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr226_internal).state)) { ESP_LOGW("lxp", "HR 226 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr226_internal).state & ~0x0008) | (x ? 0x0008 : 0);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0008, word);
       id(hr226_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -657,10 +657,10 @@ switch:
     address: 226
     bitmask: 0x0004
     write_lambda: |-
-      // HR 226 packs other settings: read-modify-write via hr226_internal.
+      // HR 226 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr226_internal).state)) { ESP_LOGW("lxp", "HR 226 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr226_internal).state & ~0x0004) | ((((uint16_t) (x ? 1 : 0)) << 2) & 0x0004);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0004, word);
       id(hr226_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -681,10 +681,10 @@ switch:
     address: 179
     bitmask: 0x0001
     write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
+      // HR 179 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0001) | ((((uint16_t) (x ? 1 : 0)) << 0) & 0x0001);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0001, word);
       id(hr179_internal).publish_state(word);
       item->publish_state(x);
       return {};

@@ -325,7 +325,7 @@ def _registers_of(entity, by_id, seen=()) -> set[tuple[str, int, str]]:
     for name in set(re.findall(r"\bid\((\w+)\)", code)) - set(seen):
         if name in by_id:
             found |= _registers_of(by_id[name], by_id, (*seen, name))
-    written = {int(n) for n in re.findall(r"id\(write_holding\)\.execute\((\d+),", code)}
+    written = {int(n) for n in re.findall(r"id\(write_holding(?:_bits)?\)\.execute\((\d+),", code)}
     return found | {("HR", n, "") for n in written - {n for kind, n, _ in found if kind == "HR"}}
 
 

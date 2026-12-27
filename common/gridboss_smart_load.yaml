@@ -131,10 +131,10 @@ switch:
     address: 229
     bitmask: ${2 ** n // 2}
     write_lambda: |-
-      // The register packs other settings: read-modify-write via hr229_internal.
+      // The register packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr229_internal).state)) { ESP_LOGW("lxp", "HR 229 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr229_internal).state & ~${2 ** n // 2}) | ((x ? ${2 ** n // 2} : 0) & ${2 ** n // 2});
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), ${2 ** n // 2}, word);
       id(hr229_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -152,10 +152,10 @@ switch:
     address: 229
     bitmask: ${2 ** (n + 3)}
     write_lambda: |-
-      // The register packs other settings: read-modify-write via hr229_internal.
+      // The register packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr229_internal).state)) { ESP_LOGW("lxp", "HR 229 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr229_internal).state & ~${2 ** (n + 3)}) | ((x ? ${2 ** (n + 3)} : 0) & ${2 ** (n + 3)});
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), ${2 ** (n + 3)}, word);
       id(hr229_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -172,10 +172,10 @@ switch:
     address: 229
     bitmask: ${2 ** (n + 11)}
     write_lambda: |-
-      // The register packs other settings: read-modify-write via hr229_internal.
+      // The register packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr229_internal).state)) { ESP_LOGW("lxp", "HR 229 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr229_internal).state & ~${2 ** (n + 11)}) | ((x ? ${2 ** (n + 11)} : 0) & ${2 ** (n + 11)});
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), ${2 ** (n + 11)}, word);
       id(hr229_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -207,12 +207,12 @@ select:
       return std::string(threshold ? "SOC or voltage" : both ? "Time and SOC or voltage" : "Time");
     set_action:
       - lambda: |-
-          // HR 2101 packs other settings: read-modify-write via hr2101_internal.
+          // HR 2101 packs other settings: write_holding_bits changes only these bits.
           if (std::isnan(id(hr2101_internal).state)) { ESP_LOGW("lxp", "HR 2101 not read yet"); return; }
           uint16_t word = (uint16_t) id(hr2101_internal).state & ~((1 << ${n}) | (1 << (${n} + 4)));
           if (x == "SOC or voltage") word |= 1 << ${n};
           if (x == "Time and SOC or voltage") word |= 1 << (${n} + 4);
-          id(write_holding).execute(2101, word);
+          id(write_holding_bits).execute(2101, (1 << ${n}) | (1 << (${n} + 4)), word);
           id(hr2101_internal).publish_state(word);
 
 number:
@@ -236,10 +236,10 @@ number:
     max_value: 100  # manual silent, firmware enforces 100
     step: 1
     write_lambda: |-
-      // The register packs other settings: read-modify-write via hr${229 + n}_internal.
+      // The register packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr${229 + n}_internal).state)) { ESP_LOGW("lxp", "HR ${229 + n} not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr${229 + n}_internal).state & ~0x00FF) | ((((uint16_t) lroundf(x)) << 0) & 0x00FF);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x00FF, word);
       id(hr${229 + n}_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -263,10 +263,10 @@ number:
     max_value: 95  # manual silent, firmware enforces 95
     step: 1
     write_lambda: |-
-      // The register packs other settings: read-modify-write via hr${229 + n}_internal.
+      // The register packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr${229 + n}_internal).state)) { ESP_LOGW("lxp", "HR ${229 + n} not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr${229 + n}_internal).state & ~0xFF00) | ((((uint16_t) lroundf(x)) << 8) & 0xFF00);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0xFF00, word);
       id(hr${229 + n}_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -365,10 +365,10 @@ number:
     max_value: 100  # manual silent, firmware enforces 100
     step: 1
     write_lambda: |-
-      // The register packs other settings: read-modify-write via hr${257 + n}_internal.
+      // The register packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr${257 + n}_internal).state)) { ESP_LOGW("lxp", "HR ${257 + n} not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr${257 + n}_internal).state & ~0x00FF) | ((((uint16_t) lroundf(x)) << 0) & 0x00FF);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x00FF, word);
       id(hr${257 + n}_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -394,10 +394,10 @@ number:
     max_value: 95  # manual silent, firmware enforces 95
     step: 1
     write_lambda: |-
-      // The register packs other settings: read-modify-write via hr${257 + n}_internal.
+      // The register packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr${257 + n}_internal).state)) { ESP_LOGW("lxp", "HR ${257 + n} not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr${257 + n}_internal).state & ~0xFF00) | ((((uint16_t) lroundf(x)) << 8) & 0xFF00);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0xFF00, word);
       id(hr${257 + n}_internal).publish_state(word);
       item->publish_state(x);
       return {};

@@ -454,16 +454,16 @@ button:
     entity_category: config
     internal: ${settings_read_only}
     on_press:
-      # HR 179 packs other settings: read-modify-write via hr179_internal.
+      # HR 179 packs other settings: write_holding_bits changes only these bits.
       - lambda: |-
           if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return; }
-          id(write_holding).execute(179, (uint16_t) id(hr179_internal).state | 0x0004);
+          id(write_holding_bits).execute(179, 0x0004, 0x0004);
       # The write re-reads every setting within seconds, so by now this is the bit's real value.
       - delay: 30s
       - lambda: |-
           if (std::isnan(id(hr179_internal).state)) return;
           const uint16_t word = (uint16_t) id(hr179_internal).state;
-          if (word & 0x0004) id(write_holding).execute(179, word & ~0x0004);
+          if (word & 0x0004) id(write_holding_bits).execute(179, 0x0004, 0);
 
 switch:
   - platform: modbus_controller
@@ -482,10 +482,10 @@ switch:
     address: 21
     bitmask: 0x1000
     write_lambda: |-
-      // HR 21 packs other settings: read-modify-write via hr021_internal.
+      // HR 21 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x1000) | ((((uint16_t) (x ? 1 : 0)) << 12) & 0x1000);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x1000, word);
       id(hr021_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -506,10 +506,10 @@ switch:
     address: 179
     bitmask: 0x1000
     write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
+      // HR 179 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x1000) | ((((uint16_t) (x ? 1 : 0)) << 12) & 0x1000);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x1000, word);
       id(hr179_internal).publish_state(word);
       item->publish_state(x);
       return {};

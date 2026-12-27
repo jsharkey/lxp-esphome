@@ -132,10 +132,10 @@ switch:
     address: 21
     bitmask: 0x0400
     write_lambda: |-
-      // HR 21 packs other settings: read-modify-write via hr021_internal.
+      // HR 21 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr021_internal).state)) { ESP_LOGW("lxp", "HR 21 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr021_internal).state & ~0x0400) | ((((uint16_t) (x ? 1 : 0)) << 10) & 0x0400);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0400, word);
       id(hr021_internal).publish_state(word);
       item->publish_state(x);
       return {};

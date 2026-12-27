@@ -386,7 +386,7 @@ select:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/identity.md#xr-60
     # note: Other ESPHome projects may have labeled this battery_type or hold_battery_type
-    # note: HR 0 bits 8-9, written read-modify-write via hr000_internal. The factory refuses 3
+    # note: HR 0 bits 8-9, written with write_holding_bits. The factory refuses 3
     # note: 12000XP: a change runs the battery defaults loader, which resets the battery settings
     #       (12000XP manual p.66), HR 147 included
     # note: 18kPV: the factory refuses any HR 0 write while the inverter is in its Programming
@@ -412,10 +412,10 @@ select:
       }
       return {};
     write_lambda: |-
-      // HR 0 packs other settings: read-modify-write via hr000_internal.
+      // HR 0 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x0300) | ((((uint16_t) (value)) << 8) & 0x0300);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0300, word);
       id(hr000_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -516,11 +516,11 @@ select:
       }
       return {};
     write_lambda: |-
-      // HR 0 packs other settings: read-modify-write via hr000_internal.
+      // HR 0 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
       if ((((uint16_t) id(hr000_internal).state & 0x0300) >> 8) != 1) { ESP_LOGW("lxp", "Lead-acid capacity refused: Battery type is not Lead-Acid"); return {}; }
       uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x7C00) | ((((uint16_t) (value)) << 10) & 0x7C00);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x7C00, word);
       id(hr000_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -546,10 +546,10 @@ switch:
     address: 110
     bitmask: 0x0008
     write_lambda: |-
-      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      // HR 110 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0008) | ((((uint16_t) (x ? 1 : 0)) << 3) & 0x0008);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0008, word);
       id(hr110_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -573,10 +573,10 @@ switch:
     address: 110
     bitmask: 0x0010
     write_lambda: |-
-      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      // HR 110 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x0010) | ((((uint16_t) (x ? 1 : 0)) << 4) & 0x0010);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0010, word);
       id(hr110_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -598,10 +598,10 @@ switch:
     address: 110
     bitmask: 0x8000
     write_lambda: |-
-      // HR 110 packs other settings: read-modify-write via hr110_internal.
+      // HR 110 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr110_internal).state)) { ESP_LOGW("lxp", "HR 110 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr110_internal).state & ~0x8000) | ((((uint16_t) (x ? 1 : 0)) << 15) & 0x8000);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x8000, word);
       id(hr110_internal).publish_state(word);
       item->publish_state(x);
       return {};

@@ -139,10 +139,10 @@ select:
       }
       return {};
     write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
+      // HR 179 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0200) | ((((uint16_t) (value)) << 9) & 0x0200);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0200, word);
       id(hr179_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -162,10 +162,10 @@ switch:
     address: 179
     bitmask: 0x4000
     write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
+      // HR 179 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x4000) | ((((uint16_t) (x ? 1 : 0)) << 14) & 0x4000);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x4000, word);
       id(hr179_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -195,10 +195,10 @@ switch:
     lambda: |-
       return ((data[item->offset] << 8 | data[item->offset + 1]) & 0x000E) == 0x0002;
     write_lambda: |-
-      // HR 120 packs other settings: read-modify-write via hr120_internal.
+      // HR 120 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr120_internal).state)) { ESP_LOGW("lxp", "HR 120 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr120_internal).state & ~0x000E) | (x ? 0x0002 : 0);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x000E, word);
       id(hr120_internal).publish_state(word);
       item->publish_state(x);
       return {};

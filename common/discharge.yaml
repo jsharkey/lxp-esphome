@@ -325,10 +325,10 @@ select:
       }
       return {};
     write_lambda: |-
-      // HR 120 packs other settings: read-modify-write via hr120_internal.
+      // HR 120 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr120_internal).state)) { ESP_LOGW("lxp", "HR 120 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr120_internal).state & ~0x0030) | ((((uint16_t) (value)) << 4) & 0x0030);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0030, word);
       id(hr120_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -358,10 +358,10 @@ select:
       }
       return {};
     write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
+      // HR 179 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x0400) | ((((uint16_t) (value)) << 10) & 0x0400);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x0400, word);
       id(hr179_internal).publish_state(word);
       item->publish_state(x);
       return {};

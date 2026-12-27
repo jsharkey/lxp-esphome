@@ -38,11 +38,11 @@ number:
     max_value: 31  # manual silent, firmware enforces 31
     step: 1
     write_lambda: |-
-      // HR 0 packs other settings: read-modify-write via hr000_internal.
+      // HR 0 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr000_internal).state)) { ESP_LOGW("lxp", "HR 0 not read yet"); return {}; }
       if ((((uint16_t) id(hr000_internal).state & 0x0300) >> 8) != 2) { ESP_LOGW("lxp", "Lithium type refused: Battery type is not Lithium"); return {}; }
       uint16_t word = ((uint16_t) id(hr000_internal).state & ~0x7C00) | ((((uint16_t) (x)) << 10) & 0x7C00);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x7C00, word);
       id(hr000_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -134,10 +134,10 @@ select:
       }
       return {};
     write_lambda: |-
-      // HR 120 packs other settings: read-modify-write via hr120_internal.
+      // HR 120 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr120_internal).state)) { ESP_LOGW("lxp", "HR 120 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr120_internal).state & ~0x000E) | ((((uint16_t) (value)) << 1) & 0x000E);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x000E, word);
       id(hr120_internal).publish_state(word);
       item->publish_state(x);
       return {};
@@ -162,10 +162,10 @@ switch:
       // Inverted: the bit set means the feature is OFF (the manual's RSD Function shows the opposite).
       return !x;
     write_lambda: |-
-      // HR 179 packs other settings: read-modify-write via hr179_internal.
+      // HR 179 packs other settings: write_holding_bits changes only these bits.
       if (std::isnan(id(hr179_internal).state)) { ESP_LOGW("lxp", "HR 179 not read yet"); return {}; }
       uint16_t word = ((uint16_t) id(hr179_internal).state & ~0x4000) | ((((uint16_t) (x ? 0 : 1)) << 14) & 0x4000);
-      id(write_holding).execute(item->write_address(), word);
+      id(write_holding_bits).execute(item->write_address(), 0x4000, word);
       id(hr179_internal).publish_state(word);
       item->publish_state(x);
       return {};
