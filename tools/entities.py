@@ -68,12 +68,14 @@ def resolve(root, model, settings):
         (tree / "secrets.yaml").write_text(
             f'api_key: "{key}"\nwifi_ssid: "x"\nwifi_password: "xxxxxxxx1"\nweb_password: "xxxxxxxx2"\n'
         )
-        text = (tree / "dongle.yaml").read_text()
+        # Never the user's own dongle.yaml.  A checkout from before the example, for --compare, has only that.
+        example = tree / "dongle.yaml.example"
+        text = (example if example.exists() else tree / "dongle.yaml").read_text()
         for name, value in {"model": model, **(PORTS if model == "gridboss" else {}), **settings}.items():
             # The first one: packages: below has a model: too.
             text, found = re.subn(rf"(?m)^  {name}:.*$", f"  {name}: {value}", text, count=1)
             if not found:
-                sys.exit(f"dongle.yaml: no {name}:")
+                sys.exit(f"dongle.yaml.example: no {name}:")
         (tree / "dongle.yaml").write_text(text)
         run = subprocess.run(
             [os.environ.get("ESPHOME", "esphome"), "config", "dongle.yaml"], cwd=tree, capture_output=True, text=True

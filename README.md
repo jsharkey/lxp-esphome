@@ -71,7 +71,7 @@ For any other board, see [Other hardware](#other-hardware).
 
 1. Copy `secrets.yaml.example` to `secrets.yaml` (git ignores it), and fill in your Wi-Fi, the
    API/OTA key (`openssl rand -base64 32`), and a `web_password` of your own for the web interface.
-1. Edit `dongle.yaml`: your inverter's `model` (`12000xp`, `18kpv`, `6000xp`, `xr60` or `gridboss`), its
+1. Copy `dongle.yaml.example` to `dongle.yaml` (git ignores it too), and set it up: your inverter's `model` (`12000xp`, `18kpv`, `6000xp`, `xr60` or `gridboss`), its
    timezone, how many battery packs to show, and a name if you want your own.
    **For an XR 60 or GridBOSS, also set `settings_read_only: true`**: they are experimental.  A GridBOSS
    needs its `smart_port_1` to `smart_port_4` too.
@@ -82,7 +82,7 @@ For any other board, see [Other hardware](#other-hardware).
    esphome run dongle.yaml
    ```
 
-Later changes can be flashed over Wi-Fi with the same command.
+Later changes can be flashed over Wi-Fi with the same command.  To get a newer version, see [Updating](#updating).
 
 ### 3. Connect it to the inverter
 
@@ -223,6 +223,22 @@ wifi:
 ```
 
 A hidden Wi-Fi network needs no extra settings.
+
+## Updating
+
+Run `git pull`, read [what changed](docs/CHANGELOG.md), and flash again.  Your `dongle.yaml` and `secrets.yaml` stay as
+they are, and a setting that your `dongle.yaml` doesn't have yet gets its default.  To see what is new, compare it with
+the example: `diff dongle.yaml dongle.yaml.example`.
+
+**If git still tracks your `dongle.yaml`**, from before it became `dongle.yaml.example`, `git pull` refuses to replace
+your edits.  Move them aside for this one update:
+
+```
+cp dongle.yaml dongle-mine.yaml
+git checkout dongle.yaml
+git pull
+mv dongle-mine.yaml dongle.yaml
+```
 
 ## How we vetted the settings
 

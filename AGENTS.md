@@ -25,5 +25,9 @@ For every agent and human here.
   notice, on which models, with entity names as Home Assistant shows them.  Mark with ⚠️ whatever they may have to act on, such as an entity
   that was renamed, removed or replaced.  Leave out changes that aren't in the firmware.  If you take the next number because `main`
   already has yours, change the heading too, and keep the other version's section.
+* **A new setting goes in `dongle.yaml.example`, and its default in `common/`.**  Users build their own copy,
+  `dongle.yaml`, which git ignores and an update doesn't change, so an older copy has to keep building without the
+  new setting.  For the same reason, don't rename or remove a setting, or change the example's `packages:`, without a
+  ⚠️ in the changelog.
 * [docs/MAPPING.md](docs/MAPPING.md) has the rules for how registers become entities (rule 12 is
   the one on writes), and [docs/DETAILS.md](docs/DETAILS.md) how the files are laid out.

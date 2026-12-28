@@ -1,4 +1,4 @@
-# The file to build, whatever your inverter.  Set it up below, then:
+# The file to build, whatever your inverter.  Copy it to dongle.yaml (which git ignores), set that up below, then:
 #   esphome run dongle.yaml
 # The Wi-Fi details and the API key go in secrets.yaml, copied from secrets.yaml.example.
 

@@ -380,8 +380,8 @@ the register itself.  `python3 tools/check_writes.py` finds any that do.
 
 ## File layout
 
-`dongle.yaml` is the one you build, for every model.  It has your settings, and
-includes three packages, in this order:
+`dongle.yaml` is the one you build, for every model.  It's your copy of `dongle.yaml.example`, and git ignores it,
+so an update never touches it.  It has your settings, and includes three packages, in this order:
 
 1. `hardware/<hardware>.yaml`: the board, logger and RS485 UART pins, such as
    `hardware/m5stack-atom-tail485.yaml`.

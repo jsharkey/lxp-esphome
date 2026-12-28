@@ -1,4 +1,5 @@
 secrets.yaml
 .esphome/
+/dongle.yaml
 /dongle-*.yaml
 __pycache__/
