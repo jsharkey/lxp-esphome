@@ -490,6 +490,7 @@ lxp_webui:
             - 'Quick charge time'
             - 'Quick charge time left'
             - 'Battery backup charge'
+            - 'Experimental pre-peak top-up'
         - title: PV charge priority
           names:
             - 'PV charge priority'

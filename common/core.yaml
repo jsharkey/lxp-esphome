@@ -79,6 +79,8 @@ substitutions:
   experimental_offgrid_simulation: false
   experimental_arc_fault_guard: false
   experimental_backup_restore: false
+  experimental_prepeak_topup: false
+  experimental_prepeak_topup_target_soc: 95
 
 packages:
   # How it's reached: wifi_network.yaml or wifi_hotspot.yaml.
@@ -122,6 +124,10 @@ packages:
   webui: !include {file: webui.yaml, condition: "${web_interface}"}
   experimental_offgrid_simulation: !include {file: experimental_offgrid_simulation.yaml, condition: "${experimental_offgrid_simulation}"}
   experimental_arc_fault_guard: !include {file: experimental_arc_fault_guard.yaml, condition: "${experimental_arc_fault_guard}"}
+  # The same for every model, but for one of the two after it.
+  experimental_prepeak_topup: !include {file: experimental_prepeak_topup.yaml, condition: "${experimental_prepeak_topup}"}
+  experimental_prepeak_topup_18kpv: !include {file: experimental_prepeak_topup_18kpv.yaml, condition: "${experimental_prepeak_topup and not supports_ac_first}"}
+  experimental_prepeak_topup_xp: !include {file: experimental_prepeak_topup_xp.yaml, condition: "${experimental_prepeak_topup and supports_ac_first}"}
   # A page of the web interface, so without that there's nothing to add it to.
   experimental_backup_restore: !include {file: experimental_backup_restore.yaml, condition: "${experimental_backup_restore and web_interface}"}
 
@@ -138,7 +144,7 @@ esphome:
   # Assistant's device info and in the log.
   project:
     name: jsharkey.lxp-esphome
-    version: "1.23"
+    version: "1.24"
   on_boot:
     priority: -100
     then:

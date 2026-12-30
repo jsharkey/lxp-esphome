@@ -1,0 +1,60 @@
+# The 18kPV's part of experimental_prepeak_topup.yaml.
+#
+# Emulated on FAAB-18, 1B, 20, 25 and 2A: HR 234 is refused until HR 233 bit 0 is on, which sets it to 60.  The charge runs with
+# AC charge off, in and out of its windows, and stops at AC charge end SOC.  A PV charge priority window whose start is its end is accepted
+# and never active.  Emulated on FAAB-1B: it charges at AC charge power limit.
+
+script:
+  - id: experimental_prepeak_topup_model
+    then:
+      - lambda: |-
+          static_assert(lxp::Model::${range_model} == lxp::Model::M18KPV,
+                        "experimental_prepeak_topup is for the 18kPV, 12000XP and 6000XP: set it to false in dongle.yaml");
+          auto &in = lxp::prepeak_topup_inputs;
+          auto word = [](float state) -> uint16_t { return std::isnan(state) ? 0xFFFF : (uint16_t) state; };
+          in.windows = {{{word(id(hr076_internal).state), word(id(hr077_internal).state)},
+                         {word(id(hr078_internal).state), word(id(hr079_internal).state)},
+                         {word(id(hr080_internal).state), word(id(hr081_internal).state)}}};
+          in.load_watts = id(Pload).state;
+          const float hr21 = id(hr021_internal).state, hr110 = id(hr110_internal).state, hr179 = id(hr179_internal).state;
+          if (std::isnan(hr21 + hr110 + hr179 + in.limit_soc + id(ACChgSOCLimit).state)) {
+            in.grid_kw = NAN;  // not all read yet
+            return;
+          }
+          in.grid_kw = id(ACChgPowerCMD).state;
+          in.limit_soc = std::min(in.limit_soc, id(ACChgSOCLimit).state);
+          // Inside a PV charge priority window, solar goes to the battery first, up to its power limit and end SOC.
+          // The weekly schedule overrides these windows, but the marker still counts.
+          auto time = id(sntp_time).now();
+          if (((int) hr21 & 0x0800) && !id(WeeklyScheduleEn).state && !(in.soc >= id(ChgFirstSOCLimit).state))
+            for (const auto &window : in.windows)
+              if (window.contains(time.hour * 60 + time.minute)) in.battery_first_kw = std::fmax(id(ChgFirstPowerCMD).state, 0.0f);
+          // Replaced by the shared reasons where both apply.
+          if ((int) hr110 & 0x4000) in.blocked = "Off-grid mode is on";
+          else if ((int) hr179 & 0x0200) in.blocked = "AC charge goes by voltage, not SOC";
+          else if (id(BatteryBackupCharge).state) in.blocked = "Battery backup charge is on";
+          else if (strtol(id(State).state.c_str(), nullptr, 16) >= 0x40) in.blocked = "the inverter is off grid";
+
+  - id: experimental_prepeak_topup_read
+    then:
+      - modbus_client.send:
+          modbus_id: modbus_inverter_1
+          address: ${modbus_address}
+          pdu: !lambda |-
+            return modbus::helpers::create_read_pdu(modbus::FunctionCode::READ_HOLDING_REGISTERS, 233, 2);
+          on_response:
+            - lambda: |-
+                if (response.size() < 6) return;
+                // On with 0 minutes left is on: it's about to turn itself off.
+                lxp::prepeak_topup.on_read(response[3] & 1 ? std::max((response[4] << 8) | response[5], 1) : 0, millis());
+
+  # The switch first, then the time.
+  - id: experimental_prepeak_topup_write
+    parameters:
+      now: int
+      wanted: int
+    then:
+      - lambda: |-
+          if (wanted == 0) id(write_holding_bits).execute(233, 0x0001, 0);
+          else if (now == 0) id(write_holding_bits).execute(233, 0x0001, 0x0001);
+          else id(write_holding).execute(234, wanted);
