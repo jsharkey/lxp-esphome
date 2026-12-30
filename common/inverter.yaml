@@ -327,8 +327,8 @@ sensor:
     #       (1000 - x) / 1000, taken as the other sign. The encoding is untested on the inverters with a
     #       screen.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/inverter-power.md#xr-60
-    # note: Published on the XR 60. Internal elsewhere: always 0 on the 12000XP and 6000XP, and a fixed
-    #       2000 on the 18kPV, not a measurement
+    # note: Published on the XR 60. Internal elsewhere: always 0 on the 12000XP and 6000XP, and on the
+    #       18kPV the power factor it's told to keep, not a measurement
     # note: Decoded as the Modbus PDF says: 1500 reads -0.500
     id: PF
     name: 'Inverter power factor'

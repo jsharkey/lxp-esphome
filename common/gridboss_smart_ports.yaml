@@ -177,6 +177,7 @@ number:
     # note: ⚠️ It decides when the GridBOSS trips for an overloaded busbar: set it to the panel's busbar
     #       rating. Its enable, HR 2101 bit 0, is rated medium and isn't published; before IAAB-14 the
     #       protection is always on
+    # note: ⚠️ The update to IAAB-16 sets it to 240 A once, whatever it was
     # note: Shown in A on every version: 0.1 A is converted before IAAB-14, which takes at most 800 A
     # note: Also at HR 2099 (BusbarRating_alias), the same word
     id: BusbarRating

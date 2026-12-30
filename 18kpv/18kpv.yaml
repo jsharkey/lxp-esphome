@@ -235,11 +235,13 @@ substitutions:
 
   # PV charge priority (../common/pv_charge_priority.yaml).
   ChgFirstPowerCMD_max: 12  # manual says 25.5, firmware enforces 12 at most, by rating
+  PVChgFirstStopVolt_broken: 'firmware >= 0x1E && firmware <= 0x20'  # compares only the low byte on FAAB-1Exx to -20xx
   PVChgFirstStopVolt_min: 48  # manual says 48, firmware enforces 48
   PVChgFirstStopVolt_max: 59  # manual says 59, firmware enforces 59
 
   # Forced discharge (../common/forced_discharge.yaml).
   ForcedDischgPowerCMD_max: 12  # manual says 25.5, firmware enforces 12 at most, by rating
+  ForcedDischgStopVolt_broken: 'firmware >= 0x1E && firmware <= 0x20'  # compares only the low byte on FAAB-1Exx to -20xx
   ForcedDischgStopVolt_min: 40  # manual says 40, firmware enforces 40
   ForcedDischgStopVolt_max: 56  # manual says 56, firmware enforces 56
 

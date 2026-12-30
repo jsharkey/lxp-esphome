@@ -5,6 +5,11 @@
 # Limits that follow the size of the inverter or its battery have no default, on purpose: a model that
 # leaves one out fails to build instead of taking another model's.
 
+substitutions:
+  # A C++ condition on `firmware`, the communication firmware (HR 9 high byte), for the ones where forced
+  # discharge never stops at HR 202.
+  ForcedDischgStopVolt_broken: 'false'
+
 sensor:
   # what: Internal copy of the whole HR 84 word, for read-modify-write of its fields or as a
   #       template source (ForcedDischgStart/End{Hour,Minute}{,1,2}).
@@ -48,6 +53,7 @@ number:
     #       here is 0.1 kW, not percent
     # note: Unit is 0.1 kW on the 18kPV (the PDF says %); the factory caps it at the rated power
     #       (12.0 kW for model code 6).
+    # note: ⚠️ XR 60 with App 0x08 on DSP 0x08 or 0x09 (FCAA-0808, -0809): it limits every discharge, all day
     # note: The range follows the inverter's rating (common/number_range.h)
     id: ForcedDischgPowerCMD
     name: 'Forced discharge power limit'
@@ -106,6 +112,8 @@ number:
     #       HR 83 stops it by SOC. Discharging can start again 2.0 V above.
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#18kpv
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/discharge-limits.md#xr-60
+    # note: ⚠️ 18kPV FAAB-1Exx to -20xx: the inverter compares only the low byte, so 54.0 V acts as 2.8 V and the
+    #       discharge doesn't stop here. Writes are refused there (ForcedDischgStopVolt_broken); HR 83 works
     id: ForcedDischgStopVolt
     name: 'Forced discharge end voltage'
     icon: mdi:battery-arrow-down
@@ -121,6 +129,15 @@ number:
     step: 0.1
     multiply: 10
     write_lambda: |-
+      // Some firmware compares only the low byte with the battery's voltage.
+      if (std::isnan(id(hr009_internal).state)) { ESP_LOGW("lxp", "HR 9 not read yet"); return {}; }
+      [[maybe_unused]] const int firmware = (int) id(hr009_internal).state >> 8;
+      if (${ForcedDischgStopVolt_broken}) {
+        ESP_LOGW("lxp", "HR 202 not written: forced discharge doesn't stop at a voltage on this inverter firmware. Use the end SOC");
+        item->publish_state(x);
+        id(refused_refresh).execute();  // puts the real value back
+        return {};
+      }
       id(write_holding).execute(item->write_address(), lroundf(x * 10));
       item->publish_state(x);
       return {};

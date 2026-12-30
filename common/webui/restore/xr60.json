@@ -264,5 +264,8 @@
 {"r": 256, "m": 65535, "n": "Generator P1 start", "s": 5, "o": 6.0, "t": "time", "c": "generator"},
 {"r": 257, "m": 65535, "n": "Generator P1 end", "s": 5, "o": 6.0, "t": "time", "c": "generator"},
 {"r": 258, "m": 65535, "n": "Generator P2 start", "s": 5, "o": 6.0, "t": "time", "c": "generator"},
-{"r": 259, "m": 65535, "n": "Generator P2 end", "s": 5, "o": 6.0, "t": "time", "c": "generator"}
+{"r": 259, "m": 65535, "n": "Generator P2 end", "s": 5, "o": 6.0, "t": "time", "c": "generator"},
+{"r": 264, "m": 65535, "n": "FirstStartDate", "x": "Not a setting that this firmware lets you change", "c": "other"},
+{"r": 265, "m": 65535, "n": "FirstStartDate", "x": "Not a setting that this firmware lets you change", "c": "other"},
+{"r": 266, "m": 65535, "n": "FirstStartDate", "x": "Not a setting that this firmware lets you change", "c": "other"}
 ]}

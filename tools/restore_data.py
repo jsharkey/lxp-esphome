@@ -21,6 +21,7 @@ A file is {"rows": [...], "limits": {...}}.  A row, with what is empty left out:
   b       1: the inverter may restart           y      1: refused unless the inverter is in standby
   f       firmware versions ["a" or "d", n] from which it is another setting: a = HR 9 high byte, d = HR 10 low byte
   a       the same, but before them it doesn't exist
+  v       [first, last, why]: not written on these versions of HR 9's high byte, as the firmware gets it wrong
 limits: {register: [["min" or "max", other register, offset], ...]}
 """
 
@@ -65,6 +66,14 @@ MOVED = [
     # Last of all: some earlier settings are only taken in standby, so don't leave it in between.
     (MODELS, 21, 0x0200, 5, 99.0),
 ]
+# What the firmware gets wrong: (model, register): [first, last, why], by HR 9's high byte.  The entities refuse the same, with the
+# substitutions that end in _write_garbled and _broken.
+BROKEN = {
+    ("12000xp", 228): [0x00, 0x06, "This inverter firmware would store a wrong limit and stop charging"],
+    ("6000xp", 228): [0x0D, 0x10, "This inverter firmware would store a wrong limit and stop charging"],
+    ("18kpv", 201): [0x1E, 0x20, "PV charge priority doesn't work by voltage on this inverter firmware"],
+    ("18kpv", 202): [0x1E, 0x20, "Forced discharge doesn't stop at a voltage on this inverter firmware"],
+}
 WARN = {
     ("12000xp", 179): "On firmware ceaa-07xx, this turns PV arc-fault protection off, and only the inverter's own screen "
     "can turn it on again.",
@@ -265,6 +274,8 @@ def build(data, fields, entities, model):
                 row["f"] = other
             if added:
                 row["a"] = [list(a) for a in dict.fromkeys(map(tuple, added))]
+            if (model, number) in BROKEN:
+                row["v"] = BROKEN[model, number]
         rows.append(row)
     # A register can be listed as a whole beside its parts.  Keep the parts, or a difference would show twice.
     parts = {}

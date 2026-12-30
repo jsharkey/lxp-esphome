@@ -6,6 +6,21 @@ interface, in Home Assistant's device info and in the log.  Dates are when the v
 ⚠️ marks a change that you may have to act on, such as an entity that was removed or replaced.
 Versions like FAAB-20xx are the inverter's own firmware, shown in *Firmware version*.
 
+## 1.24 (2026-12-30)
+
+From comparing all the inverter firmware we have, by running it in an emulator.  Not tried on a real inverter.
+
+* ⚠️ 6000XP on ccaa-xx0Dxx: *System charge voltage limit* can't be changed any more, as on ccaa-xx10xx.  That firmware stores 54.0 V
+  as 2.8 V, and a lithium battery should then stop charging until the inverter restarts.
+* ⚠️ 18kPV on FAAB-1Exx to -20xx: *Forced discharge end voltage* and *PV charge priority end voltage* can't be changed any more.  On that
+  firmware the discharge never stops at the voltage, and the charging never starts.  Go by SOC, or update to FAAB-21xx or newer.
+* The experimental backup and restore leaves these out too on that firmware, and *System charge voltage limit* on a 12000XP
+  before ceaa-07xx.
+* ⚠️ XR 60: on FCAA-0808 and -0809, *Forced discharge power limit* limits the battery all day.  Update the inverter firmware to 0B too.
+* XR 60: 1.19 said that the update to FCAA-08xx resets *AC couple end voltage* to 113 V.  That was wrong: it keeps your value.
+* ⚠️ Some updates and restarts reset a setting: *Busbar current rating* on the GridBOSS, the generator times on the
+  [18kPV](DETAILS.md#eg4-18kpv), and the system charge limits on the 12000XP and 6000XP.  [Details](DETAILS.md) has each.
+
 ## 1.23 (2026-12-30)
 
 * All models with the experimental [backup and restore](DETAILS.md#backup-and-restore): the *Backup* tab now says, before you write anything,
@@ -35,8 +50,7 @@ Versions like FAAB-20xx are the inverter's own firmware, shown in *Firmware vers
 
 * XR 60: fixed the battery packs on inverter firmware FCAA-08xx (such as FCAA-080B), where they would have been mixed up or
   missing.  With more than four packs, a pack whose ID isn't like `Battery_ID_05` stays unknown there.  Not tried on a real inverter.
-* ⚠️ XR 60: check *AC couple end voltage* after an update to FCAA-08xx, which resets it to 113 V.
-  [What else changes](DETAILS.md#fcaa-08xx).
+* XR 60: [what an update to FCAA-08xx changes](DETAILS.md#fcaa-08xx).  (This said that it resets *AC couple end voltage*; it doesn't.)
 
 ## 1.18 (2026-12-28)
 

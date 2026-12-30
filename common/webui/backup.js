@@ -170,6 +170,7 @@ export function compare(data, file, now) {
     const between = ([cpu, version]) => then[cpu] < version !== here[cpu] < version;
     if (!row.x && row.a?.some(older)) found.x = "Not on both firmware versions";
     if (!row.x && row.f?.some(between)) found.x = "Its meaning, unit or options differ between the two firmware versions";
+    if (!row.x && row.v && here.a >= row.v[0] && here.a <= row.v[1]) found.x = row.v[2];
     if (found.x) blocked.push(found);
     else stages[row.s - 1].push(found);
   }

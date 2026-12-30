@@ -1107,7 +1107,8 @@ The YAMLs were last brought in line with lxp-firmware `main` at:
 
     analysis-base: 490bf03
     ahead of base: 439f4aa (the ranges that follow the rating and the grid),
-                   60fbb87 (XR 60 FCAA-080B)
+                   60fbb87 (XR 60 FCAA-080B),
+                   5400aa4 (only what the firmware change log found about our settings)
 
 That is the commit whose `fields.md` and per-register docs the YAMLs match.
 If later commits are applied out of turn, list them on an `ahead of base:` line

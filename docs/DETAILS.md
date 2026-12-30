@@ -68,6 +68,9 @@ cross-checked it against the manual, the protocol PDF and the Monitor Center.  [
   with 10 kW, and the ranges here follow that.  Otherwise, and in parallel, they go to 250 A.
 * Before ceaa-07xx, *Battery SOH* is unknown, the smart load entities read 0, and *Generator cool-down time* and
   the two recovery margins can't be set.
+* ⚠️ **On ceaa-07xx, *System charge SOC limit* and *System charge voltage limit* can go back to their old values at a
+  restart**, after the update to it or a reset to defaults.  That lasts until any older setting has been changed once, such as
+  *Battery discharge on-grid end SOC*.  Restart the inverter and check both.
 * *Import from grid power limit* and the two recovery margins do nothing before inverter firmware ceaa-xx09.
 
 * *Quick charge time* and *Quick charge time left* are there from ceaa-07xx, and on the 6000XP from ccaa-xx12xx.
@@ -113,6 +116,12 @@ section, where its 18kPV rating is.  The rules above apply, plus:
 * *Battery backup charge* also sets *AC charge end SOC* to 100 %, or *AC charge end voltage* to 57.6 V, and leaves
   it there.
 * *Off-grid mode* does nothing before inverter firmware FAAB-xx12.
+* ⚠️ **On FAAB-1Exx to -20xx, PV charge priority and forced discharge don't work by voltage.**  *Forced discharge* doesn't stop
+  at *Forced discharge end voltage*, and *PV charge priority* never starts, as the inverter takes 54.0 V for 2.8 V.  So
+  *Forced discharge end voltage* and *PV charge priority end voltage* **aren't written** there.  Go by SOC instead, or update: FAAB-21xx
+  fixes it.  Found by running the firmware in emulation.
+* ⚠️ **Updating from FAAB-25xx or older to -26xx or newer resets *Generator P1* and *P2* *start* and *end***: P1 to all day,
+  P2 to none.  A generator limited to the daytime can then start at night, so set them again.
 * *Export PV only* works in the *Forced discharge* windows, also with *Forced discharge* off: the PV power goes to the
   grid, the battery runs the loads, and it isn't charged from PV.  Also on the XR 60.
 * *Soft start rate* counts only while *Soft start* is on.  1000 ‰/min is from zero to full power in one minute.
@@ -196,7 +205,7 @@ section, where its 6000XP rating is.  The rules above apply, plus:
   start voltage* to 52 V).
 * There is no *Grid connect delay* or *Grid reconnect delay* (HR 23/24, user override, also not on the
   12000XP): this firmware saves them but its DSP ignores them.
-* **Older firmware:** on ccaa-xx10xx, *System charge voltage limit* (HR 228) **isn't written**: that firmware
+* **Older firmware:** on ccaa-xx0Dxx and -xx10xx, *System charge voltage limit* (HR 228) **isn't written**: that firmware
   would store a limit of a few volts, and a lithium battery would stop charging.  *Battery SOH* is unknown before
   ccaa-xx12xx, and the leg voltages of grid and generator before ccaa-xx0Cxx.  The smart load and AC couple powers
   read 0 before inverter firmware 0E.  *Import from grid power limit* and the two recovery margins do nothing before
@@ -209,6 +218,8 @@ section, where its 6000XP rating is.  The rules above apply, plus:
   (lead-acid)*, and on 0D *System charge SOC limit* and *System charge voltage limit*. Note your settings first,
   and set them again afterwards. ccaa-xx10xx and newer don't do this. Found by running the firmware in
   emulation, not on a real inverter.
+* ⚠️ **From ccaa-xx12xx, *System charge SOC limit* and *System charge voltage limit* can go back to their old values at a restart**
+  after a reset to defaults, until any older setting has been changed once, such as *Battery discharge on-grid end SOC*.
 * HR 11 always reads 0 on the 6000XP, but its commands work in emulation, so *Reset all settings to default*
   and *Restart inverter* are there. Neither has been tried on a real 6000XP.
 
@@ -237,12 +248,18 @@ It is close to the 18kPV, and most entities are the same.  What to know:
 * ***Quick charge*** starts a charge from the grid for 60 minutes.  *Quick charge time* can be changed only while it is
   on, counts down, and can't be set to 0: turn *Quick charge* off instead.  The 18kPV works the same way.
 
+* ⚠️ **On FCAA-07xx a lost battery connection can go unnoticed.**  With *Battery protocol (raw)* 0, 2, 6, 8 or 18, *Battery
+  voltage* and *Battery SOC* then keep their last values, no fault shows, and the inverter goes on using them.  FCAA-08xx
+  reports it again.  Found in emulation.
+
 ### FCAA-08xx
 
 What the inverter's own firmware FCAA-08xx (such as FCAA-080B) changes, compared with FCAA-07xx.  All of it comes from
 running the firmware in an emulator, not from a real XR 60:
 
-* **The update resets *AC couple end voltage* to 113 V**, whatever it was.  Set it again if you use AC coupling.
+* ⚠️ **Update the inverter (DSP) firmware as well.**  On FCAA-0808 and -0809, *Forced discharge power limit* limits the battery all day,
+  also outside its windows: at the default of 5 kW, to about 30 % of an 18 kW unit.  On FCAA-080B it counts only during forced discharge.
+* *AC couple end voltage* is 113 V instead of 118 V after a reset to defaults.  The update itself keeps your value.
 * **A changed setting is saved 15 to 30 minutes later.**  It works at once, and *Restart inverter* saves it first, but if the
   inverter loses all power before that, it comes back with the old value.
 * *Battery discharge start import power* goes up to 32767 W.  The inverter refuses more.
@@ -282,8 +299,9 @@ It isn't an inverter, and shares only the device itself with the other models.  
 * **Battery SOC, battery voltage and PV power** come from the inverter, and stop changing when that link is
   lost.  They show on `IAAB-13` to `IAAB-16` firmware.
 * **Older firmware than `IAAB-13` isn't supported.**
+* ⚠️ **The update to `IAAB-16` sets *Busbar current rating* to 240 A once**, whatever it was.  Set it to your panel's rating again.
 * **Not there:** the grid connect and trip settings, whose limits aren't proven; the nominal grid
-  frequency; the busbar rating; and *Reset all settings to default*, which would switch off the smart ports.
+  frequency; and *Reset all settings to default*, which would switch off the smart ports.
 * **Web interface:** the Overview tab has a card for the grid, the two loads, the generator and each smart
   port in use, and one for what the inverter says about the battery and PV.
 
@@ -430,7 +448,8 @@ It's off unless you set `experimental_backup_restore: true` in `dongle.yaml` and
   wrote back a *Generator input power limit* of 18000 W without a warning, where the entity stops at 15000 W.  That was the default of its
   firmware, ceaa-0202; ceaa-07xx refuses more than 15000 W.  Only the inverter itself may refuse a value, so check each one before you write it.  Whether to change this is an [open question](MAPPING.md#open-questions).
 * **Another inverter's backup** works only on the same model, and has to be confirmed.  If the firmware differs, settings that we know
-  changed between the two versions are left out.
+  changed between the two versions are left out.  So are the settings that the inverter's firmware gets wrong and that can't be
+  changed by hand either, such as *System charge voltage limit* before ceaa-07xx.
 * **Never restored**, but listed under *Not restored*: anything that isn't a setting in this firmware, the serial number, commands, and
   on the 18kPV the weekly schedule and the meter CTs.  The Modbus address, clock and power rating are never written either.
 * **On a 12000XP with ceaa-07xx**, restoring the settings that the [arc-fault guard](#arc-fault-guard) is about turns *PV arc-fault

@@ -107,7 +107,7 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#6000xp
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/battery-setup.md#xr-60
     # note: The default is 59.5 V
-    # note: 12000XP before ceaa-07xx and 6000XP ccaa-xx10xx store only the low byte of a write: 59.5 V
+    # note: 12000XP before ceaa-07xx and 6000XP ccaa-xx0Dxx and -xx10xx store only the low byte of a write: 59.5 V
     #       becomes 8.3 V, and lithium charging stops. Writes are refused there
     #       (SystemChargeVoltLimit_write_garbled)
     id: SystemChargeVoltLimit
