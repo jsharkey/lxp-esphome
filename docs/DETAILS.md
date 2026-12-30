@@ -396,6 +396,80 @@ It's off unless you set `experimental_arc_fault_guard: true` in `dongle.yaml` an
   default* does too.
 * A build for any other model stops with an error.
 
+## Pre-peak top-up
+
+⚠️ **Experimental, for the 18kPV, 12000XP and 6000XP, and nobody has tried it on a real unit yet.**  You set a deadline, such as the time
+that power gets expensive.  If solar won't fill the battery by then, it charges the rest from the grid, as late as possible.  What we
+know about quick charge comes from running the factory firmware in emulation.
+
+### Setting it up
+
+1. **Check the firmware**, in *Firmware version*: FAAB-18xx or newer on the 18kPV, ceaa-07xx on the 12000XP, ccaa-xx12xx or newer on the 6000XP.
+2. **Set the deadline on the inverter: a window that starts and ends at the same time.**  To the inverter that is no window, so
+   it does nothing by itself.  For 17:00, set both of these to 17:00:
+
+   | Model | Start | End |
+   |---|---|---|
+   | 18kPV | *PV charge priority P3 start* | *PV charge priority P3 end* |
+   | 12000XP, 6000XP | *AC first P3 start* | *AC first P3 end* |
+
+   You can do that in Home Assistant or in EG4's Monitor Center.  P1 or P2 work too, if you use P3 for something else.  *PV charge priority*
+   itself doesn't have to be on.
+   * **Set both well before the deadline.**  Between the two changes it is a real window for a moment, such as 17:00 to 0:00.
+   * 0:00 to 0:00 means an empty window, so midnight can't be the deadline.  Use 23:59.
+   * With more than one, the next one counts.  At least 4 hours apart is best.
+3. **Check the charge speed.**  The top-up doesn't change it.
+
+   | Model | Setting | |
+   |---|---|---|
+   | 18kPV | *AC charge power limit* | It has to be above 0 |
+   | 12000XP, 6000XP | *AC charge current limit* | 30 A from the factory, only about 1.5 kW |
+
+   Also check *Import from grid power limit* and *Charge current limit*.  *AC charge* itself can stay off.
+4. **18kPV: check *AC charge end SOC*.**  The inverter stops there, also if that is below your target.
+5. **In `dongle.yaml`, set `experimental_prepeak_topup: true`**, and `experimental_prepeak_topup_target_soc` if you want another SOC than 95 %.  Flash it.
+6. **Try it without charging.**  That adds the switch *Experimental pre-peak top-up*, off at first.  While it's off, nothing is charged,
+   and the log says once per deadline when it would have started, and why.  The device doesn't keep its log, so leave
+   `esphome logs dongle.yaml` running for the 4 hours before the deadline.  Do that for a few days.
+7. **Turn the switch on**, and watch the first charge.
+
+To take the deadline away, set the start and end back to 0:00.
+
+### What it does
+
+In the last 4 hours before the deadline, once a minute:
+
+```
+missing = (target SOC - SOC) x battery capacity
+solar   = the last half hour's average x time left
+minutes = (missing - solar) / charge speed
+```
+
+When those minutes and 15 to spare are all that is left, it starts one quick charge.  If 4 hours aren't enough, the battery gets what fits.
+
+* **Loads come first.**  Only solar that they leave counts, but for inside a *PV charge priority* window (18kPV) or an *AC First* window
+  (12000XP, 6000XP), where the battery comes first.
+* **It only writes the quick charge**: *Quick charge time*, and on the 18kPV also *Quick charge*.  The limits and the windows stay as you set them.
+* **It stops at the target, or at the deadline.**  The time it sets ends at the deadline, and the inverter counts it down by itself,
+  so the charge also ends if the dongle dies.
+* **A quick charge that you started is left alone.**  If you switch its own off, it doesn't start again for that deadline.  If you change
+  the time, the charge is yours from then on.
+* **After a reboot of the dongle** it goes on with its own charge, and never starts a second one for the same deadline.
+* **It doesn't run** without a grid, on a generator, in *Standby*, with inverters in parallel, or if the battery doesn't report its
+  capacity.  On the 18kPV also not with *Off-grid mode* or *Battery backup charge* on, or with AC charge going by voltage.
+
+The log has it all with the tag `prepeak_topup`: a warning when a charge starts, ends or would have started, and its plan, or why there is
+none, whenever that changes.
+
+**Know before you use it:**
+
+* The estimate is simple.  Solar fades late in the afternoon, and batteries slow down near full, so it can end a little short.
+* If the dongle dies while it charges: a 12000XP or 6000XP charges past the target until the deadline, as only the dongle knows the target.
+  An 18kPV always starts with 60 minutes, so if the dongle dies in the seconds before it sets the real time, it can go up to an hour
+  past the deadline.
+* The deadline goes by the dongle's own clock, so the time zone in `dongle.yaml` has to be right.
+* It takes the battery for a 16-cell lithium one (51.2 V).
+
 ## Backup and restore
 
 ⚠️ **Experimental, and only tried on a real 12000XP so far, with firmware ceaa-0202.**  There, the backup works, and a restore found and wrote back what had
@@ -533,6 +607,9 @@ Experiments aren't groups: `dongle.yaml` turns them on, never a model.  Each is 
 
 * `experimental_offgrid_simulation`, 18kPV only ([above](#off-grid-simulation)).  Its logic is in `common/offgrid_simulation.h`.
 * `experimental_arc_fault_guard`, 12000XP with ceaa-07xx only ([above](#arc-fault-guard)).  Its rule is in `common/arc_fault_guard.h`.
+* `experimental_prepeak_topup`, 18kPV, 12000XP and 6000XP ([above](#pre-peak-top-up)).  Its logic is in `common/prepeak_topup.h`, the same for all
+  three.  What differs is in `common/experimental_prepeak_topup_18kpv.yaml` and `common/experimental_prepeak_topup_xp.yaml`: the registers of
+  the windows and the quick charge, the charge speed, and a few reasons not to run.
 * `experimental_backup_restore`, all models ([above](#backup-and-restore)).  Its page is `common/webui/backup.js`, and what that
   knows about each setting is in `common/webui/restore/`, which `tools/restore_data.py` makes.
 

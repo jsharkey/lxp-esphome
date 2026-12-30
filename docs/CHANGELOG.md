@@ -6,6 +6,13 @@ interface, in Home Assistant's device info and in the log.  Dates are when the v
 ⚠️ marks a change that you may have to act on, such as an entity that was removed or replaced.
 Versions like FAAB-20xx are the inverter's own firmware, shown in *Firmware version*.
 
+## 1.24 (2026-12-30)
+
+* 18kPV with FAAB-18xx or newer, 12000XP with ceaa-07xx, and 6000XP with ccaa-xx12xx or newer: an experimental
+  [pre-peak top-up](DETAILS.md#pre-peak-top-up).  When solar won't fill the battery by a deadline that you set, such as when power gets
+  expensive, it starts one quick charge from the grid, as late as possible.  Off unless you set `experimental_prepeak_topup: true`, and even
+  then the log only says when it would have charged, until you turn on its switch.  Not tried on a real inverter.
+
 ## 1.23 (2026-12-30)
 
 * All models with the experimental [backup and restore](DETAILS.md#backup-and-restore): the *Backup* tab now says, before you write anything,

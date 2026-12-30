@@ -1,0 +1,89 @@
+# EXPERIMENTAL, for the 18kPV, 12000XP and 6000XP, and off unless dongle.yaml sets experimental_prepeak_topup: true.  Fills the
+# battery with one quick charge from the grid before a deadline, when solar won't.  docs/DETAILS.md (Pre-peak top-up) says how
+# to set it up, and prepeak_topup.h has the logic.
+#
+# This file is the same for every model.  core.yaml adds one of these for what differs, each with the same three scripts:
+#   experimental_prepeak_topup_18kpv.yaml, experimental_prepeak_topup_xp.yaml
+#
+# Nobody has tried it on a real unit yet: what quick charge does comes from running the factory firmware in emulation.
+
+esphome:
+  includes:
+    - ${webui_common_dir}/prepeak_topup.h
+
+switch:
+  - platform: template
+    # what: Lets the top-up charge from the grid. While off, the log only says when it would have
+    id: experimental_prepeak_topup_switch
+    name: 'Experimental pre-peak top-up'
+    icon: mdi:battery-clock
+    entity_category: config
+    internal: ${settings_read_only|string|lower != "false"}
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          static_assert(${experimental_prepeak_topup_target_soc} >= 20 && ${experimental_prepeak_topup_target_soc} <= 100,
+                        "experimental_prepeak_topup_target_soc has to be from 20 to 100");
+          using Topup = lxp::PrepeakTopup;
+          auto &topup = lxp::prepeak_topup;
+          static uint32_t soc_at = 0;
+          static bool soc_seen = false;
+          if (!topup.is_ready()) {
+            // Changing this key would forget a charge that is under way.
+            static ESPPreferenceObject flash = global_preferences->make_preference<Topup::Record>(fnv1_hash("prepeak_topup_v1"), true);
+            topup.read = [] { id(experimental_prepeak_topup_read).execute(); };
+            topup.write = [](int now, int wanted) { id(experimental_prepeak_topup_write).execute(now, wanted); };
+            topup.save = [](const Topup::Record &record) { flash.save(&record); flash.sync(); };
+            topup.decided = [](const char *text) { ESP_LOGW("prepeak_topup", "%s", text); };
+            topup.planned = [](const char *text) { ESP_LOGI("prepeak_topup", "%s", text); };
+            // SOC is read with every telemetry pass, so it tells how old the readings are.
+            id(SOC).add_on_state_callback([](float soc) {
+              if (std::isnan(soc)) return;
+              soc_at = millis();
+              soc_seen = true;
+            });
+            id(Ppv_calc).add_on_state_callback([](float pv) { lxp::prepeak_topup.add_sample(pv, lxp::prepeak_topup_inputs.load_watts, millis()); });
+            Topup::Record record{};
+            if (!flash.load(&record)) record = {};
+            topup.setup(record);
+          }
+
+          auto &in = lxp::prepeak_topup_inputs;
+          in = {};
+          auto time = id(sntp_time).now();
+          const float hr9 = id(hr009_internal).state, hr21 = id(hr021_internal).state;
+          in.load_watts = NAN;
+          in.target = ${experimental_prepeak_topup_target_soc};
+          in.soc = id(SOC).state;
+          in.capacity = id(BatCapacity).state;
+          in.battery_volts = id(Vbat).state;
+          in.battery_amps = id(ChargeCurr).state;
+          if (id(MaxChgCurr).state > 0) in.battery_amps = std::fmin(in.battery_amps, id(MaxChgCurr).state);
+          in.import_kw = id(MaxGridInputPower).state;
+          in.limit_soc = id(SystemChargeSOCLimit).state;
+          in.enabled = id(experimental_prepeak_topup_switch).state && strcasecmp("${settings_read_only}", "false") == 0;
+          in.fresh = soc_seen && millis() - soc_at < std::max<uint32_t>(300000, 3 * id(inverter_1).get_update_interval());
+
+          // The model's part: the windows, the loads, the speed, and what else is in the way.
+          id(experimental_prepeak_topup_model).execute();
+          // Wait for the clock, and for every setting it goes by to be read once.
+          bool known = time.is_valid() && !std::isnan(hr9 + hr21 + in.limit_soc + in.grid_kw + id(VacR).state) && !id(State).state.empty();
+          for (const auto &window : in.windows) known = known && window.start != 0xFFFF && window.end != 0xFFFF;
+          if (!known) return;
+          in.time = time.timestamp;
+          in.minute = time.hour * 60 + time.minute;
+
+          const int state = (int) strtol(id(State).state.c_str(), nullptr, 16);
+          if (((int) hr9 >> 8) < ${QuickChargeMinutes_since}) in.blocked = "quick charge needs newer inverter firmware";
+          else if (!((int) hr21 & 0x0200)) in.blocked = "the inverter is in Standby";
+          else if (state == 0x01) in.blocked = "the inverter has a fault";
+          else if (state == 0x02) in.blocked = "the inverter is updating its firmware";
+          else if (id(VacR).state < 160) in.blocked = "there's no grid";
+          else if (id(ACInputType).state == 1) in.blocked = "the AC input is a generator";
+          else if (id(ParallelNum).state > 1) in.blocked = "inverters in parallel aren't supported yet";
+          if (id(Prec).state > 500) in.busy = "the battery is already charging from the grid";
+          topup.tick(in, millis());

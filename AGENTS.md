@@ -15,6 +15,8 @@ For every agent and human here.
   that was asked for.
 * **After editing `common/offgrid_simulation.h`, run `python3 tools/test_offgrid_simulation.py`** (it needs g++).  It cuts the
   power at every step and checks that the inverter always gets its setting back.
+* **After editing `common/prepeak_topup.h`, run `python3 tools/test_prepeak_topup.py`** (it needs g++).  Keep that file free of model checks:
+  what differs by model goes in `common/experimental_prepeak_topup_<model>.yaml`.
 * **After adding, removing or changing an entity that writes a setting, run `python3 tools/restore_data.py ../lxp-firmware`** (it needs
   PyYAML and a checkout of lxp-firmware) and commit what it changes in `common/webui/restore/`.  After that, or after editing
   `common/webui/backup.js`, run `node tools/test_backup.mjs`.

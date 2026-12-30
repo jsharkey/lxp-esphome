@@ -1,0 +1,40 @@
+# The 12000XP's and 6000XP's part of experimental_prepeak_topup.yaml.
+#
+# Emulated on ceaa-07, and ccaa-xx12, 14 and 15: HR 234 starts and ends the charge, whatever AC charge based on is set to.  An AC First
+# window whose start is its end is accepted and never active.  Emulated on ceaa-07 and ccaa-xx12: it asks the DSP for the same as
+# any AC charge, so AC charge current limit should be its speed, and no SOC or voltage limit of AC charge ends it.
+#
+# Operating mode doesn't tell whether there is a grid: these show "off-grid" whenever the battery runs the loads.
+
+script:
+  - id: experimental_prepeak_topup_model
+    then:
+      - lambda: |-
+          auto &in = lxp::prepeak_topup_inputs;
+          auto word = [](float state) -> uint16_t { return std::isnan(state) ? 0xFFFF : (uint16_t) state; };
+          in.windows = {{{word(id(hr152_internal).state), word(id(hr153_internal).state)},
+                         {word(id(hr154_internal).state), word(id(hr155_internal).state)},
+                         {word(id(hr156_internal).state), word(id(hr157_internal).state)}}};
+          in.load_watts = id(Pload_calc).state;
+          in.grid_kw = id(ACChgBatCurrent).state * in.battery_volts / 1000;
+          // Inside an AC First window the grid runs the loads, and solar is the battery's.
+          if (id(ACFirstActive).state) in.battery_first_kw = INFINITY;
+
+  - id: experimental_prepeak_topup_read
+    then:
+      - modbus_client.send:
+          modbus_id: modbus_inverter_1
+          address: ${modbus_address}
+          pdu: !lambda |-
+            return modbus::helpers::create_read_pdu(modbus::FunctionCode::READ_HOLDING_REGISTERS, 234, 1);
+          on_response:
+            - lambda: |-
+                if (response.size() < 4) return;
+                lxp::prepeak_topup.on_read((response[2] << 8) | response[3], millis());
+
+  - id: experimental_prepeak_topup_write
+    parameters:
+      now: int
+      wanted: int
+    then:
+      - lambda: 'id(write_holding).execute(234, wanted);'

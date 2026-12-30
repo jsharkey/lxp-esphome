@@ -82,6 +82,14 @@ substitutions:
   # web_interface: true.  Read "Backup and restore" in docs/DETAILS.md before you write anything.
   experimental_backup_restore: false
 
+  # EXPERIMENTAL, for the 18kPV (FAAB-18xx or newer), 12000XP (ceaa-07xx) and 6000XP (ccaa-xx12xx or newer), and never tried on a
+  # real unit.  Adds a switch that lets the dongle start a quick charge from the grid when solar won't fill the battery by a
+  # deadline, such as when power gets expensive.  You set the deadline on the inverter, as a window that starts when it
+  # ends: read "Pre-peak top-up" in docs/DETAILS.md first.  With the switch off, the log only says when it would have charged.
+  experimental_prepeak_topup: false
+  # The battery SOC to reach by the deadline, from 20 to 100 %.
+  experimental_prepeak_topup_target_soc: 95
+
   # What to call the device: the name on your network (lowercase letters, digits and hyphens)
   # and the name in Home Assistant.  Left out, both are the model's, such as 18kpv and 18kPV.
   # Best chosen before the first flash, since a new name changes the device's address.
