@@ -1,0 +1,38 @@
+# EXPERIMENTAL, and off unless dongle.yaml sets experimental_firmware_update: true.  Adds an Update page to the web interface: it
+# takes one of the maker's firmware files, for the inverter's ARM or DSP or for an EG4 battery on its CAN port, checks that it's the
+# right one, and sends it over RS485.  docs/DETAILS.md (Firmware update) says how to use it.
+#
+# Never tried on a real unit.  In emulation, the 12000XP, 18kPV and 6000XP installed ARM and DSP files sent this way, and the other
+# two models' factory firmware accepted whole files.  Battery files were passed on to a battery whose bootloader we had to make up (docs/DETAILS.md).
+#
+# How it fits together: webui/update.js reads the file in the browser and makes packets of it.  components/lxp_updater keeps
+# them in the flash where this device's own next update would go, checks them again, stops ordinary Modbus traffic and sends
+# them.  webui/update/known.json has the checksums of the maker's files that we know (tools/known_firmware.mjs): never the files.
+# This is the one thing that changes the inverter without going through write_holding, so it has its own check of
+# settings_read_only.
+
+external_components:
+  - source:
+      type: local
+      path: ${webui_common_dir}/components
+    components: [lxp_updater]
+
+lxp_updater:
+  modbus_id: modbus_inverter_1
+  address: ${modbus_address}
+  model: ${model}
+  script: ${webui_common_dir}/webui/update.js
+  known: ${webui_common_dir}/webui/update/known.json
+  read_only: ${settings_read_only}
+  firmware_code: FWCode
+  arm_version: hr009_internal
+  dsp_version: hr010_internal
+  on_finished:
+    - lambda: |-
+        // Its test writes a setting again and again, and an update would stop that halfway.
+        static_assert(!${experimental_offgrid_simulation|string|lower},
+                      "experimental_firmware_update can't be combined with experimental_offgrid_simulation: set one of them to false in dongle.yaml");
+    - script.execute: full_refresh
+    # By then the version has been read again.  By itself this is only worked out once a minute.
+    - delay: 30s
+    - component.update: FWVersion_calc

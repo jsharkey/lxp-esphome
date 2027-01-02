@@ -3,7 +3,8 @@
 # how to use it, and offgrid_simulation.h how it works and what keeps it safe.
 #
 # Nobody has tried it on a real unit yet: the evidence is from running the factory firmware in emulation
-# (lxp-firmware/docs/80-simulating-a-grid-outage.md).
+# (lxp-firmware/docs/80-simulating-a-grid-outage.md).  There offgrid_simulation.h made it leave a good grid and
+# return (tools/test_offgrid_on_bench.py), but this file wasn't part of that.
 
 esphome:
   includes:

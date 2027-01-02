@@ -148,7 +148,7 @@
 {"r": 110, "m": 12288, "n": "CT ratio, upper part", "x": "Not a setting that this firmware lets you change", "c": "grid-power"},
 {"r": 110, "m": 16384, "n": "Off-grid mode", "s": 3, "o": 3.3, "t": "bool", "c": "off-grid-output"},
 {"r": 110, "m": 32768, "n": "Battery ECO", "x": "Not a setting that this firmware lets you change", "t": "bool", "c": "discharge-limits"},
-{"r": 112, "m": 65535, "n": "Parallel system type", "s": 2, "o": 2.6, "e": {"1": "Single phase master", "2": "Slave", "3": "Three phase master", "4": "2 x 208 master"}, "c": "parallel", "y": 1},
+{"r": 112, "m": 65535, "n": "Parallel system type", "s": 1, "o": 1.05, "e": {"1": "Single phase master", "2": "Slave", "3": "Three phase master", "4": "2 x 208 master"}, "c": "parallel", "y": 1},
 {"r": 113, "m": 65535, "n": "Phase in a parallel system", "x": "Not a setting that this firmware lets you change", "e": {"1": "U (R)", "2": "V (S)", "3": "W (T)"}, "c": "parallel"},
 {"r": 114, "m": 65535, "n": "Clear parallel fault (command)", "x": "Not a setting that this firmware lets you change", "c": "discharge-limits"},
 {"r": 115, "m": 65535, "n": "Over-frequency derating, start", "x": "Not a setting that this firmware lets you change", "u": "Hz", "k": 0.01, "d": 2, "c": "discharge-limits"},

@@ -122,7 +122,7 @@ export function parseBackup(text, model) {
 
 // ---- Comparing ----
 export const STAGES = [
-  { title: "Battery type and grid meter", text: "Other settings and their limits depend on these, so they go first. The inverter "
+  { title: "Battery type, grid meter and system type", text: "Other settings and their limits depend on these, so they go first. The inverter "
     + "may restart after one of them. That's normal: the rest of this page waits for it." },
   { title: "Presets", text: "Each of these makes the inverter load a whole block of other settings, such as the grid limits. So "
     + "they go before those, and everything is compared again afterwards. New differences can show up in later stages. The "
@@ -176,6 +176,7 @@ export function compare(data, file, now) {
   }
   // And what we have no description of.  Not the clock.
   let week = 0;
+  const repeats = (words, reg) => words.has(reg - 1) && words.get(reg) === words.get(reg - 1);
   for (const [reg, word] of saved) {
     if (data && reg >= WEEK[0] && reg <= WEEK[1]) {
       week += has(now, reg) && word !== now.get(reg);
@@ -183,6 +184,8 @@ export function compare(data, file, now) {
     }
     const rest = 0xFFFF & ~covered.get(reg);
     if (!has(now, reg) || reg >= 12 && reg <= 14 || !((word ^ now.get(reg)) & rest)) continue;
+    // The 18kPV answers a number without a register with the value of the one before it.
+    if (data && rest === 0xFFFF && repeats(saved, reg) && repeats(now, reg)) continue;
     blocked.push({ r: reg, m: rest, n: "", from: now.get(reg) & rest, to: word & rest, x: "Not a register that we know" });
   }
   if (week) {
@@ -196,30 +199,41 @@ export function compare(data, file, now) {
 
 // ---- Order ----
 // Whether the linked limits let reg have this value.  The fixed ends differ by firmware: the inverter checks those.
-const allowed = (limits, words, reg, value) => (limits[reg] ?? []).every(([end, other, offset]) =>
-  !words.has(other) || (end === "min" ? value >= words.get(other) + offset : value <= words.get(other) + offset));
+// HR 117, which limits HR 116 on the 18kPV and XR 60, is -50 W by default.
+const signed = word => word >= 0x8000 ? word - 0x10000 : word;
+// Some limits came with an App version, and some take their distance from another register (18kPV, HR 254).
+const allowed = (limits, words, reg, value) => (limits[reg] ?? []).every(([end, other, offset, since, margin]) => {
+  if (!words.has(other) || since && !(words.get(9) >> 8 >= since)) return true;
+  const room = words.get(margin) ?? 0;
+  return end === "min" ? signed(value) >= signed(words.get(other)) + offset + room : signed(value) <= signed(words.get(other)) + offset - room;
+});
 
-/// The writes for the ticked rows, in order: { r, m, v, rows }, one for each register.
+/// The writes for the ticked rows, in order: { r, m, v, rows }, one for each register.  What is only taken in standby gets a
+/// write of its own, after the others: together, its refusal would keep the rest of the register from being written too.
 export function plan(rows, now, limits = {}) {
   const writes = new Map();
   for (const row of rows) {
-    const key = `${row.o}/${row.r}`;
-    const write = writes.get(key) ?? { r: row.r, m: 0, v: 0, o: row.o, rows: [], restarts: false };
+    const standby = Boolean(row.y);
+    const key = `${row.o}/${row.r}/${standby}`;
+    const write = writes.get(key) ?? { r: row.r, m: 0, v: 0, o: row.o, rows: [], restarts: false, standby };
     write.m |= row.m;
     write.v |= row.to;
     write.rows.push(row);
     write.restarts ||= Boolean(row.b);
     writes.set(key, write);
   }
-  const waiting = [...writes.values()].sort((a, b) => a.o - b.o || a.restarts - b.restarts || a.r - b.r);
+  const waiting = [...writes.values()].sort((a, b) => a.o - b.o || a.standby - b.standby || a.restarts - b.restarts || a.r - b.r);
   const words = new Map(now);
   const next = write => words.get(write.r) & ~write.m | write.v;
   const order = [];
+  // The distance itself is free to change, so the least of both while the limits move: up after them, down before.
+  const margins = new Set(Object.values(limits).flat().map(limit => limit[4]));
+  const early = (write, same) => margins.has(write.r) && next(write) > words.get(write.r) && same.some(other => limits[other.r]?.some(limit => limit[4] === write.r));
   while (waiting.length) {
     // The first that its neighbours allow right now.  Moving one to its target never shuts another out for good, as the
     // targets fit together (lxp-firmware, write-order.md).  If they don't, the inverter gets to refuse the first.
     const same = waiting.filter(write => write.o === waiting[0].o);
-    const write = same.find(write => allowed(limits, words, write.r, next(write))) ?? same[0];
+    const write = same.find(write => !early(write, same) && allowed(limits, words, write.r, next(write))) ?? same[0];
     waiting.splice(waiting.indexOf(write), 1);
     words.set(write.r, next(write));
     order.push(write);
@@ -231,8 +245,9 @@ export function plan(rows, now, limits = {}) {
 export function conflicts(rows, now, limits = {}) {
   const words = new Map(now);
   for (const row of rows) words.set(row.r, words.get(row.r) & ~row.m | row.to);
+  // Not the ones with a distance of their own: that can have changed after them.
   return rows.flatMap(row => (limits[row.r] ?? [])
-    .filter(limit => !allowed({ [row.r]: [limit] }, words, row.r, words.get(row.r)))
+    .filter(limit => !limit[4] && !allowed({ [row.r]: [limit] }, words, row.r, words.get(row.r)))
     .map(([, other]) => [row, other]));
 }
 
@@ -276,7 +291,7 @@ export async function carryOut(device, writes, now, progress = () => {}, pause =
         continue;
       }
       if (code > 0) {
-        const standby = write.rows.some(row => row.y) ? ". It only takes this in standby" : "";
+        const standby = write.rows.some(row => row.y) ? ". It only takes this in standby, which a restart ends" : "";
         return stop(write, `The inverter refused it (exception ${code})${standby}`);
       }
       // A restarting inverter may not get round to answering.
@@ -356,6 +371,14 @@ export function startBackup({ html, post, signIn, readOnly, version }) {
     return element;
   };
 
+  // docs/DETAILS.md, How it was tested.
+  const TRIED = {
+    "12000xp": "tried with nearly all settings on an emulated 12000XP that runs the factory's firmware, but with only a few on a real one.",
+    "6000xp": "tried with nearly all settings on an emulated 6000XP that runs the factory's firmware, but not on a real one.",
+    "18kpv": "tried with nearly all settings on an emulated 18kPV that runs the factory's firmware, but not on a real one.",
+    xr60: "not tried on this model so far, only on others.",
+  };
+
   let busy = false;
   let state = null; // { file, now, found, stage, ticked, results, kept, message, accepted }
   const status = html("p", { class: "job", role: "status" });
@@ -364,7 +387,7 @@ export function startBackup({ html, post, signIn, readOnly, version }) {
   const picker = html("input", { type: "file", accept: ".json,application/json", "aria-label": "Backup file" });
   const download = button("Download backup", () => work(save));
   const result = html("div");
-  const page = html("section", { id: "backup", hidden: "" },
+  const page = html("section", { id: "backup", class: "tool", hidden: "" },
     html("div", { class: "panel" },
       html("h2", {}, "Back up"),
       html("p", {}, `Saves every register of the ${unit} that we know of to a file, just as read: the settings, and all the `
@@ -376,8 +399,7 @@ export function startBackup({ html, post, signIn, readOnly, version }) {
       html("h2", {}, data ? "Compare and restore" : "Compare"),
       html("p", {}, data ? "Shows what differs from a backup. Nothing is written until you tick it and confirm."
         : "Shows what differs from a backup. The GridBOSS's settings can't be restored from here yet."),
-      ...(data ? [html("p", { class: "warn" }, `Experimental: ${globalThis.LXP_MODEL === "12000xp"
-        ? "only a few settings have been restored on a real 12000XP so far." : "only tried on a real 12000XP so far, not on this model."} `
+      ...(data ? [html("p", { class: "warn" }, `Experimental: ${TRIED[model]} `
         + "Download a backup of how it is now first, so you can go back.")] : []),
       picker),
     status, problem, result);
@@ -453,7 +475,7 @@ export function startBackup({ html, post, signIn, readOnly, version }) {
   function confirmWrites(rows) {
     const warnings = [...new Set(rows.flatMap(warningsOf))];
     if (rows.some(row => row.b)) {
-      warnings.push(`The ${unit} may restart, and its loads can lose power for a moment.`);
+      warnings.push(`The ${unit} may restart, and its loads can lose power for a moment. A restart also ends standby.`);
     }
     const boxes = warnings.map(() => html("input", { type: "checkbox" }));
     const no = button("Cancel", () => dialog.close(), true);
@@ -540,7 +562,7 @@ export function startBackup({ html, post, signIn, readOnly, version }) {
     if (active) {
       notes.push(...warningsOf(row).map(text => html("small", { class: "warn" }, text)));
       if (row.b) notes.push(html("small", { class: "warn" }, `The ${unit} may restart.`));
-      if (row.y) notes.push(html("small", {}, `The ${unit} only takes this in standby, which stops it. Put it in standby yourself first.`));
+      if (row.y) notes.push(html("small", {}, `The ${unit} only takes this in standby, which stops it. Put it in standby yourself first, and again after a restart, which ends standby.`));
       if (isKept(row)) notes.push(html("small", {}, `The ${unit} kept its own value when this was written.`));
     }
     if (row.x) notes.push(html("small", {}, row.x));

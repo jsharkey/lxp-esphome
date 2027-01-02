@@ -18,9 +18,11 @@ const random = n => (seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x6D2B79
 
 const bounds = (limits, words, reg) => {
   let low = 0, high = 0xFFFF;
-  for (const [end, other, offset] of limits[reg] ?? []) {
-    if (end === "min") low = Math.max(low, words.get(other) + offset);
-    else high = Math.min(high, words.get(other) + offset);
+  for (const [end, other, offset, since, margin] of limits[reg] ?? []) {
+    if (since && words.get(9) >> 8 < since) continue;
+    const room = words.get(margin) ?? 0;
+    if (end === "min") low = Math.max(low, words.get(other) + offset + room);
+    else high = Math.min(high, words.get(other) + offset - room);
   }
   return [low, high];
 };
@@ -100,7 +102,10 @@ await test("the data: every row has what the page needs, and the forbidden regis
 await test("the order where write-order.md is not enough", () => {
   const at = (model, reg, mask) => { const row = read(model).rows.find(r => r.r === reg && r.m & mask && !r.x); return [row.s, row.o]; };
   assert(at("18kpv", 91, 1)[0] < at("18kpv", 42, 1)[0], "grid frequency before the grid limits that it resets");
+  assert(at("18kpv", 90, 1)[0] < at("18kpv", 34, 1)[0], "so does the EPS voltage, with the 208 V grid type");
+  assert(at("18kpv", 91, 1)[1] < at("18kpv", 90, 1)[1], "and the frequency would load them for 208 V again");
   const before = (a, b) => a[0] < b[0] || a[0] === b[0] && a[1] < b[1];
+  assert(before(at("18kpv", 112, 1), at("18kpv", 0, 0x300)), "both need standby, which the restart after HR 0 ends");
   assert(before(at("18kpv", 179, 0x800), at("18kpv", 110, 2)));
   assert(before(at("18kpv", 110, 2), at("18kpv", 21, 0x8000)));
   assert(before(at("18kpv", 21, 0x8000), at("18kpv", 103, 1)));
@@ -227,7 +232,11 @@ await test("linked limits: any fitting target is taken in the planned order, wha
     const shuffle = inverter => {
       for (let i = 0; i < 400; i++) {
         const reg = [...partners][random(partners.size)];
-        const [low, high] = bounds(data.limits, inverter.holding, reg);
+        let [low, high] = bounds(data.limits, inverter.holding, reg);
+        // The inverter takes any margin, but one wider than what is there already can lock both ends in place.
+        for (const [other, terms] of Object.entries(data.limits)) for (const [end, partner, , , margin] of terms) {
+          if (margin === reg && end === "max") high = Math.min(high, inverter.holding.get(partner) - inverter.holding.get(Number(other)));
+        }
         if (high >= low) inverter.holding.set(reg, low + random(Math.min(high, low + 300) - low + 1));
       }
     };
@@ -269,6 +278,40 @@ await test("half of a linked pair is pointed out", () => {
   const now = new Map([[125, 15], [105, 20], [164, 40]]);
   assert.deepEqual(conflicts([row], now, limits).map(([r, other]) => [r.r, other]), [[125, 105]]);
   assert.deepEqual(conflicts([row, { r: 105, m: 0xFFFF, to: 50 }], now, limits), []);
+});
+
+await test("what needs standby doesn't keep the rest of its register from being written", async () => {
+  const data = read("18kpv");
+  const inverter = new Inverter("18kpv", data);
+  const write = inverter.write;
+  inverter.write = async (reg, from, to) => reg === 110 && (from ^ to) & 1 ? { code: 3, why: "", words: [] } : write(reg, from, to);
+  inverter.holding.set(110, 0x0019);
+  const file = await snapshot(inverter);
+  inverter.holding.set(110, 0);
+  const now = await readSettings(inverter, "18kpv");
+  const run = await carryOut(inverter, plan(compare(data, file, now).stages[2], now, data.limits), now);
+  assert.equal(inverter.holding.get(110), 0x0018);
+  assert.deepEqual([run.stopped, run.results.filter(({ outcome }) => outcome === "failed").map(({ row }) => row.m)], ["failed", [1]]);
+});
+
+await test("18kPV: the forced discharge ends cap the off-grid cut-off, from App 0x2A", async () => {
+  const data = read("18kpv"), inverter = new Inverter("18kpv", data);
+  for (const reg of [100, 169, 202, 277, 278]) inverter.holding.set(reg, 450);
+  const file = await snapshot(inverter);
+  for (const reg of [100, 169, 202, 277, 278]) inverter.holding.set(reg, 400);
+  const now = new Map(inverter.holding), rows = compare(data, file, now).stages[3];
+  const order = plan(rows, now, data.limits).map(write => write.r);
+  assert.deepEqual([order.length, order.at(-1)], [5, 100]);
+  const row = rows.find(row => row.r === 100);
+  assert.deepEqual(conflicts([row], now, data.limits).map(([, other]) => other), [169, 202, 277, 278]);
+  assert.deepEqual(conflicts([row], new Map(now).set(9, 0x1B00), data.limits).map(([, other]) => other), [169]);
+});
+
+await test("a limit below zero is no conflict", () => {
+  const { rows, limits } = read("18kpv");
+  const row = { ...rows.find(r => r.r === 116), from: 100, to: 66 };
+  assert.deepEqual(conflicts([row], new Map([[116, 100], [117, 0xFFCE]]), limits), []); // -50 W
+  assert.equal(conflicts([row], new Map([[116, 100], [117, 80]]), limits).length, 1);
 });
 
 await test("a whole restore, stage by stage, with settings that change each other", async () => {

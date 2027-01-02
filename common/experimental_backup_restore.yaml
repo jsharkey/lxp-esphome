@@ -2,7 +2,8 @@
 # interface: it downloads every register as a file, compares such a file with the inverter, and writes back the settings
 # you tick, in the order that the inverter needs.  docs/DETAILS.md (Backup and restore) says how to use it.
 #
-# Backup and restore have been tried on a real 12000XP (ceaa-0202), with a few settings, and on no other model.  The write order comes
+# On a real inverter only tried on a 12000XP (ceaa-0202), with a few settings.  Tried with nearly all of them on an emulated 18kPV,
+# 12000XP and 6000XP (docs/DETAILS.md, How it was tested).  The write order comes
 # from running the factory firmware in emulation (lxp-firmware/docs/wiring/ARM-UART5-dongle/write-order.md).
 # A restore doesn't check values against our entities' ranges (docs/MAPPING.md, Open questions).
 #

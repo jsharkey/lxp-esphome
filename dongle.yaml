@@ -82,6 +82,12 @@ substitutions:
   # web_interface: true.  Read "Backup and restore" in docs/DETAILS.md before you write anything.
   experimental_backup_restore: false
 
+  # EXPERIMENTAL, and never tried on a real unit.  Adds an Update page to the web page: it takes one of the maker's firmware files,
+  # checks that it's for your model, and installs it on the inverter, or on an EG4 battery that is connected to it.  A failed
+  # update can leave the inverter or battery out of service until the maker repairs it.  It needs web_interface: true.  Read "Firmware update" in docs/DETAILS.md first,
+  # and set this back to false when you're done.
+  experimental_firmware_update: false
+
   # What to call the device: the name on your network (lowercase letters, digits and hyphens)
   # and the name in Home Assistant.  Left out, both are the model's, such as 18kpv and 18kPV.
   # Best chosen before the first flash, since a new name changes the device's address.

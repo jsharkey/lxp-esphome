@@ -86,7 +86,7 @@ void LxpWebUi::store_sample_() {
 }
 
 // The page sends the header of an HTTP digest login, which proves the password without showing it.
-bool LxpWebUi::is_allowed_(AsyncWebServerRequest *request) const {
+bool LxpWebUi::is_allowed(AsyncWebServerRequest *request) const {
   return request->authenticate(USERNAME, this->password_);
 }
 
@@ -97,9 +97,9 @@ bool LxpWebUi::canHandle(AsyncWebServerRequest *request) const {
   // and leave it the rest.
   if (request->method() == HTTP_POST)
 #ifdef LXP_WEBUI_BACKUP
-    return url == "/webui/clock" || url == "/webui/registers" || url == "/webui/job" || !this->is_allowed_(request);
+    return url == "/webui/clock" || url == "/webui/registers" || url == "/webui/job" || !this->is_allowed(request);
 #else
-    return url == "/webui/clock" || !this->is_allowed_(request);
+    return url == "/webui/clock" || !this->is_allowed(request);
 #endif
   if (request->method() != HTTP_GET)
     return false;
@@ -115,7 +115,7 @@ void LxpWebUi::handleRequest(AsyncWebServerRequest *request) {
   char buffer[AsyncWebServerRequest::URL_BUF_SIZE];
   StringRef url = request->url_to(buffer);
   if (request->method() == HTTP_POST) {
-    if (!this->is_allowed_(request)) {
+    if (!this->is_allowed(request)) {
       // Not requestAuthentication(): the browser would then show a login of its own over the page's.
       request->send(401);
 #ifdef LXP_WEBUI_BACKUP
@@ -131,16 +131,16 @@ void LxpWebUi::handleRequest(AsyncWebServerRequest *request) {
   }
 #ifdef LXP_WEBUI_BACKUP
   if (url == "/webui/backup.js") {
-    this->send_gzip_(request, "text/javascript", LXP_WEBUI_BACKUP_SCRIPT, LXP_WEBUI_BACKUP_SCRIPT_SIZE);
+    this->send_gzip(request, "text/javascript", LXP_WEBUI_BACKUP_SCRIPT, LXP_WEBUI_BACKUP_SCRIPT_SIZE);
     return;
   }
 #endif
   if (url == "/webui/app.js") {
-    this->send_gzip_(request, "text/javascript", LXP_WEBUI_APP, LXP_WEBUI_APP_SIZE);
+    this->send_gzip(request, "text/javascript", LXP_WEBUI_APP, LXP_WEBUI_APP_SIZE);
   } else if (url == "/webui/webui.js") {
-    this->send_gzip_(request, "text/javascript", LXP_WEBUI_SCRIPT, LXP_WEBUI_SCRIPT_SIZE);
+    this->send_gzip(request, "text/javascript", LXP_WEBUI_SCRIPT, LXP_WEBUI_SCRIPT_SIZE);
   } else if (url == "/webui/colors.css") {
-    this->send_gzip_(request, "text/css", LXP_WEBUI_COLORS, LXP_WEBUI_COLORS_SIZE);
+    this->send_gzip(request, "text/css", LXP_WEBUI_COLORS, LXP_WEBUI_COLORS_SIZE);
   } else if (url == "/webui/live") {
     this->send_live_(request);
   } else {
@@ -160,7 +160,7 @@ void LxpWebUi::send_task(void *arg) {
   vTaskDelete(nullptr);
 }
 
-void LxpWebUi::send_gzip_(AsyncWebServerRequest *request, const char *type, const uint8_t *data, size_t size) {
+void LxpWebUi::send_gzip(AsyncWebServerRequest *request, const char *type, const uint8_t *data, size_t size) {
   // The web server has only one task, and sending waits for the browser to take the data.  The scripts are
   // bigger than the socket's buffer, so one browser that drops off the Wi-Fi halfway would keep every other
   // request waiting until the send times out: 10 seconds or more.  So send it from another task.

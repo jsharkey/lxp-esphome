@@ -22,7 +22,8 @@ A file is {"rows": [...], "limits": {...}}.  A row, with what is empty left out:
   f       firmware versions ["a" or "d", n] from which it is another setting: a = HR 9 high byte, d = HR 10 low byte
   a       the same, but before them it doesn't exist
   v       [first, last, why]: not written on these versions of HR 9's high byte, as the firmware gets it wrong
-limits: {register: [["min" or "max", other register, offset], ...]}
+limits: {register: [["min" or "max", other register, offset, from App version, margin register], ...]}, the last two
+only where it has them: the margin register's value is then the least distance, on top of the offset
 """
 
 import json
@@ -53,12 +54,15 @@ NEVER = [
 ]
 # The stage of each tranche of write-order.md, by its whole number.
 STAGE = {"1": 1, "2": 2, "3": 3, "4": 4, "5": 4, "6": 5}
-# Where the order needs more than write-order.md's tranche: (models, register, mask, stage, order).
+# Where the order needs more than write-order.md's tranche: (models, register, mask, stage, order), and maybe the group.
 MOVED = [
     # A new grid frequency reloads the grid protection limits (behavior.md, HR 91), which are in stage 4.
     (["18kpv", "xr60"], 91, 0xFFFF, 2, 2.5),
-    # The system type decides how the rest is shared, and is refused while the inverter runs, like the others here.
-    (["18kpv", "xr60"], 112, 0xFFFF, 2, 2.6),
+    # With the 208 V grid type, so does the nominal EPS voltage: to its own scale, also the curves that we don't publish.
+    (["18kpv"], 90, 0xFFFF, 2, 2.55),
+    # The system type is refused while the inverter runs, like HR 0 and 1.  So before HR 0, which restarts it, as a restart
+    # ends standby.
+    (["18kpv", "xr60"], 112, 0xFFFF, 1, 1.05),
     # Refused while HR 103 is 0, which itself waits for HR 21 bit 15.
     (["xr60"], 179, 0x0008, 4, 5.5),
     # HR 144 can't be above it, and is in tranche 5, but this is in 6 as nothing limits it.
@@ -74,6 +78,17 @@ BROKEN = {
     ("18kpv", 201): [0x1E, 0x20, "PV charge priority doesn't work by voltage on this inverter firmware"],
     ("18kpv", 202): [0x1E, 0x20, "Forced discharge doesn't stop at a voltage on this inverter firmware"],
 }
+
+# The 18kPV's linked limits from App 0x2A (by-firmware.md): (low end, high end, offset, margin register, group).  The
+# low end is refused above the high end, and the high end below the low end.
+LINKED_2A = [
+    *((100, high, 0, None, "volt-cutoff") for high in (202, 277, 278)),
+    *((125, high, 0, None, "soc-cutoff") for high in (83, 279, 280)),
+    *((low, high, 0, 254, "ac-chg-volt") for low, high in ((158, 159), (345, 347), (346, 348))),
+    *((low, high, 1, None, "ac-chg-soc") for low, high in ((349, 351), (350, 352))),
+]
+for reg, group in {reg: link[4] for link in LINKED_2A for reg in (*link[:2], link[3]) if reg}.items():
+    MOVED.append((["18kpv"], reg, 0xFFFF, 4, 4.0, group))
 WARN = {
     ("12000xp", 179): "On firmware ceaa-07xx, this turns PV arc-fault protection off, and only the inverter's own screen "
     "can turn it on again.",
@@ -138,7 +153,7 @@ def inverted(model):
     return found
 
 
-def limits_of(data):
+def limits_of(data, model):
     """write-order.md's linked limits, without the fixed ends: those differ by firmware, and the inverter checks them."""
     out = {}
     for group in data["limits"].values():
@@ -152,6 +167,10 @@ def limits_of(data):
                     if found:
                         offset = int(found[3] or 0) * (-1 if found[2] == "-" else 1)
                         out.setdefault(str(reg), []).append([end, int(found[1]), offset])
+    for low, high, offset, margin, _ in LINKED_2A if model == "18kpv" else []:
+        more = [0x2A, *([margin] if margin else [])]
+        out.setdefault(str(low), []).append(["max", high, -offset, *more])
+        out.setdefault(str(high), []).append(["min", low, offset, *more])
     return out
 
 
@@ -219,11 +238,13 @@ def build(data, fields, entities, model):
         if not why:
             major = tranche.split()[0].split(".")[0]
             row["s"], row["o"] = STAGE[major], float(tranche.split()[0])
-            for models, r, bits, stage, order in MOVED:
-                if model in models and r == number and bits & mask:
-                    row["s"], row["o"] = stage, order
             if tranche.startswith("4 "):
                 row["g"] = tranche[2:]
+            for models, r, bits, stage, order, *group in MOVED:
+                if model in models and r == number and bits & mask:
+                    row["s"], row["o"] = stage, order
+                    if group:
+                        row["g"] = group[0]
         if entity and entity["kind"] == "datetime":
             row["t"] = "time"
         elif entity and entity["kind"] == "switch" or reg.get("unit") == "bool":
@@ -285,7 +306,7 @@ def build(data, fields, entities, model):
         row for row in rows
         if not ("x" in row and any(o is not row and o["m"] != row["m"] and o["m"] & ~row["m"] == 0 for o in parts[row["r"]]))
     ]
-    return {"rows": rows, "limits": limits_of(data)}, sorted(id_ for id_ in set(published) - used if not id_.startswith("Week"))
+    return {"rows": rows, "limits": limits_of(data, model)}, sorted(id_ for id_ in set(published) - used if not id_.startswith("Week"))
 
 
 def main():

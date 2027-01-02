@@ -6,7 +6,7 @@ interface, in Home Assistant's device info and in the log.  Dates are when the v
 ⚠️ marks a change that you may have to act on, such as an entity that was removed or replaced.
 Versions like FAAB-20xx are the inverter's own firmware, shown in *Firmware version*.
 
-## 1.24 (2026-12-30)
+## 1.26 (2027-01-02)
 
 From comparing all the inverter firmware we have, by running it in an emulator.  Not tried on a real inverter.
 
@@ -20,6 +20,34 @@ From comparing all the inverter firmware we have, by running it in an emulator. 
 * XR 60: 1.19 said that the update to FCAA-08xx resets *AC couple end voltage* to 113 V.  That was wrong: it keeps your value.
 * ⚠️ Some updates and restarts reset a setting: *Busbar current rating* on the GridBOSS, the generator times on the
   [18kPV](DETAILS.md#eg4-18kpv), and the system charge limits on the 12000XP and 6000XP.  [Details](DETAILS.md) has each.
+
+## 1.25 (2027-01-02)
+
+* All models: an experimental [firmware update](DETAILS.md#firmware-update), as an *Update* tab in the web interface.  It takes one of the maker's
+  `.hex` firmware files for the inverter's ARM or DSP, checks that it's for your model and fits what the inverter has, and installs it.  Off unless
+  you set `experimental_firmware_update: true`.  On the 12000XP, 6000XP and 18kPV it also takes EG4's `.bin` files for
+  [batteries](DETAILS.md#battery-firmware), which the inverter passes on to the battery that it's connected to.  ⚠️ It has only been tried in emulation, never on a real unit, and a failed update can leave the
+  inverter or battery out of service until the maker repairs it.
+
+## 1.24 (2027-01-02)
+
+Fixes to the experimental [backup and restore](DETAILS.md#backup-and-restore), found by [testing it](DETAILS.md#how-it-was-tested) on
+emulated inverters that run the factory's own firmware.  Backups made before are fine.
+
+* ⚠️ 18kPV set to *Grid nominal voltage* 208 V: a restore could leave grid protection voltages, such as *Grid trip over-voltage 2 (HV2)*,
+  at other values than in the backup.  Restoring *EPS nominal voltage* resets them, and it came after them.  Now it goes before.  If you
+  have restored one, compare it with the same backup again.
+* 18kPV: a setting that the inverter only takes in standby, *PV off-grid without battery*, no longer keeps *Zero export*, *Battery
+  shared*, *CT ratio* and others in the same register from being restored with it.
+* 18kPV and XR 60: *Parallel system type* is now restored in the first stage, before the battery type.  Both are refused outside standby, and the
+  restart after the battery type ends standby.  The page now also says that a restart does that.
+* 18kPV from App 0x2A: a restore could stop at *Battery discharge off-grid end voltage* or *end SOC*, which can't be above any of the *Forced discharge*
+  ends there.  Those are now in the same group and written in an order that the inverter takes, as are the AC charge voltages with
+  *Battery discharge recovery margin voltage*.
+* 18kPV: *Not restored* no longer lists dozens of numbers that aren't registers.
+* 18kPV and XR 60: no more wrong warning that *Battery discharge start import power* doesn't fit with HR 117.
+* 18kPV and XR 60: a few more settings that changed their meaning between firmware versions, such as *Export to grid power limit*, are left
+  out when the backup is from the other side of that change.
 
 ## 1.23 (2026-12-30)
 
