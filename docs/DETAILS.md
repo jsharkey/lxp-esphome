@@ -323,8 +323,8 @@ readings, such as the current, the cells and *Battery SOH*, still show the last 
 ⚠️ **Experimental, for the 18kPV only, and nobody has tried it on a real unit yet.**  It makes the inverter leave a good
 grid, so you can test the rest of your system as if the grid were down.  Its own 240/120 V, 60 Hz output isn't changed.
 What we know comes from running the factory firmware in emulation
-([lxp-firmware](https://github.com/jsharkey/lxp-firmware/blob/main/docs/80-simulating-a-grid-outage.md)).  Try it with a
-small load first.
+([lxp-firmware](https://github.com/jsharkey/lxp-firmware/blob/main/docs/80-simulating-a-grid-outage.md)), and that is also
+[how it was tested](#how-the-off-grid-simulation-was-tested).  Try it with a small load first.
 
 It's off unless you set `experimental_offgrid_simulation: true` in `dongle.yaml` and flash.  That adds the switch
 *Experimental off-grid simulation*, and the Home Assistant action `experimental_offgrid_simulation_keepalive`.
@@ -339,6 +339,8 @@ The switch sets HF1 0.01 Hz below LF1, so no grid fits, and puts the old HF1 bac
   begun.  The rest is in the log.
 * **If the dongle reboots**, it carries on: with a keepalive within 10 minutes the test goes on, otherwise it ends.
   After three reboots without a keepalive it ends at once.  HF1's old value is kept in flash until it is back.
+* ⚠️ **If the inverter restarts during a test, it first takes the grid again**, and leaves it after *Grid trip over-frequency 1 time (HF1)*.
+  Seen in emulation, with that time at 3 seconds.  With 5 minutes, expect 5 minutes on the grid.
 * **While it runs, LF1, HF1 and HF2 can't be changed** from Home Assistant or the web page.  If HF1 is changed on the inverter's
   screen or in EG4's app, the test ends and leaves that value alone.
 * **It doesn't start** with `settings_read_only`, or if LF1 isn't between 50.02 and 59.99 Hz or HF1 isn't above 60 Hz,
@@ -371,6 +373,31 @@ actions:
 
 This keeps the test going until you switch it off.  Add a condition of your own to end it sooner, such as the battery's
 SOC or a timer.
+
+### How the off-grid simulation was tested
+
+**In emulation only, not on a real 18kPV.**  `tools/test_offgrid_on_bench.py` runs our own `common/offgrid_simulation.h` as the dongle,
+talking Modbus to an emulated 18kPV whose two processors and two EG4 batteries run their factory firmware.  The grid stayed at 240 V and
+60 Hz, which the test checks every 2 ms, and the inverter measured it as good while it was off it.
+
+| Tested (2027-01-02) | Result |
+|---|---|
+| Option there, switch off | Stays on the grid |
+| Switch on | The grid relay opens after *Grid trip over-frequency 1 time (HF1)*.  The battery carries the loads at 120 V a leg, without a fault.  **The output is dead for 16 to 18 ms**.  HF1 is the only grid limit that changed |
+| Switch off | The output runs until the grid relay closes, after *Grid reconnect delay* and within 2 degrees of the grid.  HF1 is back |
+| Both delays at 300 s | Left after 302 s, back after 302 s |
+| No keepalive | Ends by itself and returns |
+| Dongle reboots, during the test and just after its end | Carries on with a keepalive, and restores HF1 |
+| HF1 changed by something else | Ends, returns, and leaves that value |
+| Inverter restarts | On the grid until the trip time is over, then off it again |
+
+* **Firmware:** everything on FAAB-1Bxx with DSP 1C, and all but the 300 s on 2A with 2B.  Switching on and off, and the inverter's restart,
+  also on 1E with 1E, 21 with 22 and 27 with 27.  Switching on and off also with a lead-acid battery, on 1B with 1C.
+* **Times** were 3 s and 5 s for the two delays, except in the 300 s test.  For the lost keepalive only the dongle's clock was moved ahead.
+* **Not tested:** a real unit, the ESPHome part around that file (the switch, the action, flash and the Modbus client), solar, loads over 500 W, and
+  the battery reaching its cut-off during a test.  How real loads take the gap isn't known either.
+
+`tools/test_offgrid_simulation.py` tests the same file against a pretend inverter, with the power failing at every step.
 
 ## Arc-fault guard
 

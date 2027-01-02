@@ -14,7 +14,9 @@ For every agent and human here.
   entity by its name, so a changed one loses its history.  Use `--update` only for a change
   that was asked for.
 * **After editing `common/offgrid_simulation.h`, run `python3 tools/test_offgrid_simulation.py`** (it needs g++).  It cuts the
-  power at every step and checks that the inverter always gets its setting back.
+  power at every step and checks that the inverter always gets its setting back.  Then run
+  `python3 tools/test_offgrid_on_bench.py ../lxp-firmware`, which lets it make an emulated 18kPV leave a good grid and return (1 to 2 minutes; it
+  needs the private factory images in lxp-firmware's `reference/` or in lxp-factory).  If you can't run that one, say so.
 * **After adding, removing or changing an entity that writes a setting, run `python3 tools/restore_data.py ../lxp-firmware`** (it needs
   PyYAML and a checkout of lxp-firmware) and commit what it changes in `common/webui/restore/`.  After that, or after editing
   `common/webui/backup.js`, run `node tools/test_backup.mjs`.
