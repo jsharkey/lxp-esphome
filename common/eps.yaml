@@ -453,6 +453,8 @@ select:
     #       in the manual
     # note: 18kPV: The factory refuses any other value. Writing Grid nominal voltage 240/120 V (HR
     #       205 = 0) also sets this to 240
+    # note: 18kPV: ⚠️ With Grid nominal voltage 208/120 V (HR 205 = 1), a new value other than 208
+    #       also resets the grid protection's voltage limits (HR 25-41) to that voltage's
     id: EPSVoltageSet
     name: 'EPS nominal voltage'
     icon: mdi:power-plug-battery

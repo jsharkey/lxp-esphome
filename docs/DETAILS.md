@@ -425,9 +425,8 @@ It's off unless you set `experimental_arc_fault_guard: true` in `dongle.yaml` an
 
 ## Backup and restore
 
-⚠️ **Experimental, and only tried on a real 12000XP so far, with firmware ceaa-0202.**  There, the backup works, and a restore found and wrote back what had
-changed: *AC couple* on and off, CT offsets and *Generator input power limit*.  Other settings haven't been tried on it, and
-nobody has tried the other models.
+⚠️ **Experimental.**  On a real inverter it has only been tried on a 12000XP, with a few settings.  Nearly all settings have been through a
+factory reset and back on an emulated 18kPV, 12000XP and 6000XP.  [How it was tested](#how-it-was-tested) has the details.
 
 It adds a *Backup* tab to the web interface, for three things:
 
@@ -443,13 +442,13 @@ It's off unless you set `experimental_backup_restore: true` in `dongle.yaml` and
 
 **Before you restore**, download a backup of how the inverter is now.  Then go through the five stages:
 
-1. Battery type and grid meter, which other limits depend on.
+1. Battery type, grid meter and, on the 18kPV, *Parallel system type*, which other limits depend on or which need standby.
 1. Presets, such as the grid profile and nominal voltage, which make the inverter load a block of other settings.
 1. Feature switches, without which some later settings are refused.
 1. Linked limits that can't cross each other.  Tick the whole group.
 1. Everything else.
 
-* **The inverter may restart** after some settings in the first stages, and the page then waits for it.  If you're cut off, or the
+* **The inverter may restart** after some settings in the first stages, and the page then waits for it.  A restart ends standby.  If you're cut off, or the
   dongle restarts too, open the page and pick the same file again: it compares again, so only what still differs is left.
 * **It stops at the first setting that the inverter refuses**, and says which.  Some are only taken in standby, which stops the
   inverter.  The page says so, and leaves that to you.
@@ -465,6 +464,51 @@ It's off unless you set `experimental_backup_restore: true` in `dongle.yaml` and
 * **With inverters in parallel**, many settings are copied to the others.  Restore one, then compare the next.
 
 The order comes from the factory firmware's own write handlers, run in emulation on one version for each inverter model.
+
+### How it was tested
+
+**On a real 12000XP** (ceaa-0202): the backup, and a restore of what had changed: *AC couple* on and off, CT offsets and *Generator input
+power limit*.  Nothing else has been tried on a real inverter.
+
+**On emulated inverters**, with [`tools/test_backup_bench.mjs`](../tools/test_backup_bench.mjs).  There the factory's own firmware runs, on all of the
+inverter's processors, with two batteries that run theirs (lxp-firmware's test benches).  The page's own code talks to it in Modbus:
+
+1. Give every setting that can be restored another value, as far as the inverter takes one, and restart.
+1. Make a backup.
+1. Reset all settings to default (HR 11), and restart.
+1. Restore the backup stage by stage, everything ticked.
+1. Compare, restart, and compare again.
+
+| model | firmware (ARM and DSP) | settings changed | differed after the reset | after the restore |
+|---|---|---|---|---|
+| 18kPV | 1B, 1C | 140 | 127 | 0 |
+| 18kPV, all | 1B, 1C | 146 | 134 | 0 |
+| 18kPV, all | 2A, 2B | 185 | 175 | 0 |
+| 12000XP | 07, 09 | 84 | 78 | 0 |
+| 12000XP, all | 07, 09 | 84 | 78 | 0 |
+| 12000XP, all | 06, 08 | 77 | 70 | 0 |
+| 6000XP | 12, 12 | 78 | 73 | 0 |
+| 6000XP, all | 12, 12 | 78 | 75 | 0 |
+| 6000XP, all | 15, 15 | 77 | 73 | 0 |
+
+*All* (`--all`) also changes the battery type, the grid meter and the parallel settings.  The reset leaves those alone, so the test puts them back
+itself.  The last column counts only what can be restored, and was the same after another restart.  On the 18kPV, what is only taken in standby was
+refused at first, and then taken in standby.
+
+* **Not changed in the test**, as the inverter didn't take another value next to the others: mainly *PV arc-fault protection* on the 12000XP, *Smart load*, which excludes *AC couple*, the
+  lithium protocol, and on the 18kPV *Grid nominal frequency*, and *Export to grid* and its limit.
+* **The whole page** was used in a browser on the 12000XP and the 18kPV, with about ten changed settings each: download, reset, pick the file,
+  tick, confirm, and on the 18kPV wait for a restart.
+* **What the test found** is fixed since version 1.24 ([changelog](CHANGELOG.md)).
+* **What a reset changes and a restore can't bring back:** settings that this firmware doesn't publish.  Look at *Not restored* after a reset.
+  On the 18kPV those include the Q(V) and volt-watt curves (HR 55-58, 181-185), on all models *Charge power limit* (HR 64).
+
+What it doesn't show:
+
+* The firmware of this project on its board (the requests to the inverter in `experimental_backup_restore.yaml`) had a stand-in here, that does the same
+  steps.  Only the real 12000XP had both.
+* On the 18kPV the restarts were made by the test, where lxp-firmware's analysis says that one follows.
+* Inverters in parallel, a backup from another firmware version, a lost connection halfway, the 18kPV's weekly schedule, the XR 60 and the GridBOSS weren't tried.
 
 ## Read-only settings
 
@@ -601,6 +645,10 @@ directories side by side, as they are here, since the includes are relative.
 * `python3 tools/restore_data.py ../lxp-firmware --check`: the data for restoring is up to date with the entities and with
   lxp-firmware's register map.  Without `--check` it makes the data again.  It needs PyYAML and a checkout of lxp-firmware.
 * `node tools/test_backup.mjs`: tests the backup page's logic against a simulated inverter.
+* `node tools/test_backup_bench.mjs 18kpv` (or `12000xp`, `6000xp`): a backup, a factory reset and a restore on an emulated inverter with the
+  factory's firmware ([above](#how-it-was-tested)).  Needs `../lxp-firmware` with its emulator, and the factory images, which
+  aren't public.  1 to 2 minutes on the XPs, 5 to 10 on the 18kPV.  `--all` adds the battery type and what else needs standby,
+  `--firmware ARM DSP` picks other versions.
 
 ## Web interface
 
