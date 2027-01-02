@@ -9,6 +9,11 @@
 # Limits that follow the size of the inverter or its battery have no default, on purpose: a model that
 # leaves one out fails to build instead of taking another model's.
 
+substitutions:
+  # A C++ condition on `firmware`, the communication firmware (HR 9 high byte), for the ones where PV
+  # charge priority never starts with HR 201.
+  PVChgFirstStopVolt_broken: 'false'
+
 sensor:
   # what: Internal copy of the whole HR 76 word, for read-modify-write of its fields or as a
   #       template source (ChgFirstStart/End{Hour,Minute}{,1,2}).
@@ -118,6 +123,8 @@ number:
     #  via: lxp-firmware/docs/wiring/ARM-UART5-dongle/topics/schedules.md#xr-60
     # note: The 12000XP and 6000XP serve it, but it's left out there by user override: without hybrid
     #       mode it's ignored or wastes PV (MAPPING.md, Settled)
+    # note: ⚠️ 18kPV FAAB-1Exx to -20xx: the inverter compares only the low byte, so 54.0 V acts as 2.8 V and the
+    #       charging never starts. Writes are refused there (PVChgFirstStopVolt_broken); HR 75 works
     id: PVChgFirstStopVolt
     name: "PV charge priority end voltage"
     icon: mdi:battery-arrow-up
@@ -133,6 +140,15 @@ number:
     step: 0.1
     multiply: 10
     write_lambda: |-
+      // Some firmware compares only the low byte with the battery's voltage.
+      if (std::isnan(id(hr009_internal).state)) { ESP_LOGW("lxp", "HR 9 not read yet"); return {}; }
+      [[maybe_unused]] const int firmware = (int) id(hr009_internal).state >> 8;
+      if (${PVChgFirstStopVolt_broken}) {
+        ESP_LOGW("lxp", "HR 201 not written: PV charge priority doesn't work by voltage on this inverter firmware. Use the end SOC");
+        item->publish_state(x);
+        id(refused_refresh).execute();  // puts the real value back
+        return {};
+      }
       id(write_holding).execute(item->write_address(), lroundf(x * 10));
       item->publish_state(x);
       return {};

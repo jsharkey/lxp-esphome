@@ -336,4 +336,19 @@ await test("a whole restore, stage by stage, with settings that change each othe
   assert.deepEqual(compare(data, file, inverter.holding).stages.flat(), []);
 });
 
+await test("what the inverter's firmware gets wrong isn't restored", async () => {
+  for (const [model, reg, bad, good] of [["12000xp", 228, [0x03, 0x06], [0x07]], ["6000xp", 228, [0x0D, 0x10], [0x12]],
+    ["18kpv", 201, [0x1E, 0x20], [0x1C, 0x21]], ["18kpv", 202, [0x1E, 0x20], [0x1C, 0x21]]]) {
+    for (const arm of [...bad, ...good]) {
+      const inverter = new Inverter(model, read(model));
+      inverter.holding.set(9, arm << 8).set(reg, 540);
+      const file = await snapshot(inverter);
+      inverter.holding.set(reg, 550);
+      const { stages, blocked } = compare(inverter.data, file, inverter.holding);
+      assert.equal(blocked.some(row => row.r === reg), bad.includes(arm), `${model} HR ${reg} on ${arm}`);
+      assert.equal(stages.flat().some(row => row.r === reg), good.includes(arm), `${model} HR ${reg} on ${arm}`);
+    }
+  }
+});
+
 console.log(`${count} tests passed`);

@@ -205,7 +205,7 @@
 {"r": 226, "m": 64, "n": "Offline timeout, enable", "x": "Not a setting that this firmware lets you change", "t": "bool", "c": "function-switches-2"},
 {"r": 226, "m": 32768, "n": "Generator quick charge, start", "x": "Not a setting that this firmware lets you change", "t": "bool", "c": "generator"},
 {"r": 227, "m": 65535, "n": "System charge SOC limit", "s": 5, "o": 6.0, "u": "%", "c": "battery-setup", "a": [["a", 13]]},
-{"r": 228, "m": 65535, "n": "System charge voltage limit", "s": 5, "o": 6.0, "u": "V", "k": 0.1, "d": 1, "c": "battery-setup", "a": [["a", 13]]},
+{"r": 228, "m": 65535, "n": "System charge voltage limit", "s": 5, "o": 6.0, "u": "V", "k": 0.1, "d": 1, "c": "battery-setup", "a": [["a", 13]], "v": [13, 16, "This inverter firmware would store a wrong limit and stop charging"]},
 {"r": 229, "m": 65535, "n": "Offline timeout", "x": "Not a setting that this firmware lets you change", "u": "h", "k": 0.1, "d": 1, "c": "function-switches-2"},
 {"r": 234, "m": 65535, "n": "Quick charge time", "x": "Starts a quick charge, or is its time left", "u": "min"},
 {"r": 237, "m": 65535, "n": "Generator cool-down time", "s": 5, "o": 6.0, "u": "min", "k": 0.1, "d": 1, "c": "generator", "a": [["a", 18]]},
