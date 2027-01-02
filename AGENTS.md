@@ -17,7 +17,8 @@ For every agent and human here.
   power at every step and checks that the inverter always gets its setting back.
 * **After adding, removing or changing an entity that writes a setting, run `python3 tools/restore_data.py ../lxp-firmware`** (it needs
   PyYAML and a checkout of lxp-firmware) and commit what it changes in `common/webui/restore/`.  After that, or after editing
-  `common/webui/backup.js`, run `node tools/test_backup.mjs`.
+  `common/webui/backup.js`, run `node tools/test_backup.mjs`.  If you have the factory images (`../lxp-factory`), also run
+  `node tools/test_backup_bench.mjs` for `18kpv`, `12000xp` and `6000xp`, which restores a backup on the emulated inverters.
 * **Raise the version with every change to the firmware**: `project: version:` in `common/core.yaml`, by 0.01
   (1.02, 1.03, ... 1.10), in the same commit or pull request.  Once per pull request is enough, however many commits it
   has.  Check `main` again just before merging: if it already has your number, take the next one.  A change

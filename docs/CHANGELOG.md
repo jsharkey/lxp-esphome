@@ -6,6 +6,26 @@ interface, in Home Assistant's device info and in the log.  Dates are when the v
 ⚠️ marks a change that you may have to act on, such as an entity that was removed or replaced.
 Versions like FAAB-20xx are the inverter's own firmware, shown in *Firmware version*.
 
+## 1.24 (2027-01-02)
+
+Fixes to the experimental [backup and restore](DETAILS.md#backup-and-restore), found by [testing it](DETAILS.md#how-it-was-tested) on
+emulated inverters that run the factory's own firmware.  Backups made before are fine.
+
+* ⚠️ 18kPV set to *Grid nominal voltage* 208 V: a restore could leave grid protection voltages, such as *Grid trip over-voltage 2 (HV2)*,
+  at other values than in the backup.  Restoring *EPS nominal voltage* resets them, and it came after them.  Now it goes before.  If you
+  have restored one, compare it with the same backup again.
+* 18kPV: a setting that the inverter only takes in standby, *PV off-grid without battery*, no longer keeps *Zero export*, *Battery
+  shared*, *CT ratio* and others in the same register from being restored with it.
+* 18kPV and XR 60: *Parallel system type* is now restored in the first stage, before the battery type.  Both are refused outside standby, and the
+  restart after the battery type ends standby.  The page now also says that a restart does that.
+* 18kPV from App 0x2A: a restore could stop at *Battery discharge off-grid end voltage* or *end SOC*, which can't be above any of the *Forced discharge*
+  ends there.  Those are now in the same group and written in an order that the inverter takes, as are the AC charge voltages with
+  *Battery discharge recovery margin voltage*.
+* 18kPV: *Not restored* no longer lists dozens of numbers that aren't registers.
+* 18kPV and XR 60: no more wrong warning that *Battery discharge start import power* doesn't fit with HR 117.
+* 18kPV and XR 60: a few more settings that changed their meaning between firmware versions, such as *Export to grid power limit*, are left
+  out when the backup is from the other side of that change.
+
 ## 1.23 (2026-12-30)
 
 * All models with the experimental [backup and restore](DETAILS.md#backup-and-restore): the *Backup* tab now says, before you write anything,
