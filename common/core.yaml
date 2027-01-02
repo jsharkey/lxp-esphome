@@ -79,6 +79,7 @@ substitutions:
   experimental_offgrid_simulation: false
   experimental_arc_fault_guard: false
   experimental_backup_restore: false
+  experimental_firmware_update: false
 
 packages:
   # How it's reached: wifi_network.yaml or wifi_hotspot.yaml.
@@ -122,8 +123,9 @@ packages:
   webui: !include {file: webui.yaml, condition: "${web_interface}"}
   experimental_offgrid_simulation: !include {file: experimental_offgrid_simulation.yaml, condition: "${experimental_offgrid_simulation}"}
   experimental_arc_fault_guard: !include {file: experimental_arc_fault_guard.yaml, condition: "${experimental_arc_fault_guard}"}
-  # A page of the web interface, so without that there's nothing to add it to.
+  # Pages of the web interface, so without that there's nothing to add them to.
   experimental_backup_restore: !include {file: experimental_backup_restore.yaml, condition: "${experimental_backup_restore and web_interface}"}
+  experimental_firmware_update: !include {file: experimental_firmware_update.yaml, condition: "${experimental_firmware_update and web_interface}"}
 
 esphome:
   includes:
@@ -138,7 +140,7 @@ esphome:
   # Assistant's device info and in the log.
   project:
     name: jsharkey.lxp-esphome
-    version: "1.24"
+    version: "1.25"
   on_boot:
     priority: -100
     then:

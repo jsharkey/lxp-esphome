@@ -71,6 +71,9 @@ class LxpWebUi final : public PollingComponent, public AsyncWebHandler {
   // On the web server's task, not the main loop.
   bool canHandle(AsyncWebServerRequest *request) const override;
   void handleRequest(AsyncWebServerRequest *request) override;
+  // lxp_updater uses these two as well.
+  bool is_allowed(AsyncWebServerRequest *request) const;
+  void send_gzip(AsyncWebServerRequest *request, const char *type, const uint8_t *data, size_t size);
 
  protected:
   struct Value {
@@ -97,10 +100,8 @@ class LxpWebUi final : public PollingComponent, public AsyncWebHandler {
   void accumulate_();
   void store_sample_();
   static void send_task(void *arg);
-  void send_gzip_(AsyncWebServerRequest *request, const char *type, const uint8_t *data, size_t size);
   void send_live_(AsyncWebServerRequest *request);
   void send_history_(AsyncWebServerRequest *request);
-  bool is_allowed_(AsyncWebServerRequest *request) const;
   void set_clock_(AsyncWebServerRequest *request);
 #ifdef LXP_WEBUI_BACKUP
   void start_job_(AsyncWebServerRequest *request);

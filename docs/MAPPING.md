@@ -738,6 +738,8 @@ Neither do `datetime` entities (rule 14).
       schedule, a day at a time, and its meter CTs, HR 248-251) goes through `write_holding_multi`,
       which refuses the same way. Its entities are templates, as their reads need handling of
       their own.
+      The one exception is `experimental_firmware_update`: it writes no registers, and refuses to
+      send anything itself when `settings_read_only` is on.
     - **The range is the most conservative of the manual's and the firmware's** (owner decision
       2026-12): the higher minimum and the lower maximum. Each `min` and `max` says what both are,
       on its own line, wherever the number is written (the model YAML, or in place):

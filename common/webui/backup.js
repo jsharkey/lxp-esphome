@@ -386,7 +386,7 @@ export function startBackup({ html, post, signIn, readOnly, version }) {
   const picker = html("input", { type: "file", accept: ".json,application/json", "aria-label": "Backup file" });
   const download = button("Download backup", () => work(save));
   const result = html("div");
-  const page = html("section", { id: "backup", hidden: "" },
+  const page = html("section", { id: "backup", class: "tool", hidden: "" },
     html("div", { class: "panel" },
       html("h2", {}, "Back up"),
       html("p", {}, `Saves every register of the ${unit} that we know of to a file, just as read: the settings, and all the `

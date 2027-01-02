@@ -7,7 +7,7 @@ Used by webui.yaml, which has the overview of how the pieces fit together.
   but as a finished page that ignores css_include and js_include, and that downloads its
   icons from the internet.
 - /webui/webui.js: this interface's own script.  js_include only loads it (webui/loader.js), because
-  web_server would let one browser that stops answering halfway hold up all the others (see send_gzip_
+  web_server would let one browser that stops answering halfway hold up all the others (see send_gzip
   in lxp_webui.cpp).
 - /webui/colors.css: the color scheme.
 - The topics of the Advanced tab, and the IR/HR numbers it shows, both worked out from the config.
@@ -408,8 +408,8 @@ async def _assign_topics(topics) -> str:
     )
 
 
-def _add_gzipped(name: str, text: str) -> None:
-    """Embed text as the arrays that lxp_webui.h declares."""
+def add_gzipped(name: str, text: str) -> None:
+    """Embed text as the arrays that lxp_webui.h and lxp_updater.h declare."""
     data = gzip.compress(text.encode("utf-8"), mtime=0)
     cg.extern_progmem_array(name, cg.uint8, list(data))
     cg.add_global(cg.RawExpression(f"constexpr size_t {name}_SIZE = {len(data)}"))
@@ -457,7 +457,7 @@ async def to_code(config):
             for name, value in values.items()
         )
         backup_script = CORE.relative_config_path(backup[CONF_SCRIPT]).read_text("utf-8")
-        _add_gzipped("LXP_WEBUI_BACKUP_SCRIPT", lines + backup_script)
+        add_gzipped("LXP_WEBUI_BACKUP_SCRIPT", lines + backup_script)
 
     hotspot = _is_hotspot(CORE.config)
     if hotspot:
@@ -474,14 +474,15 @@ async def to_code(config):
         "LXP_SET_CLOCK": config[CONF_SET_CLOCK],
         "LXP_HOTSPOT": hotspot,
         "LXP_BACKUP": CONF_BACKUP in config,
+        "LXP_UPDATE": "lxp_updater" in CORE.config,
         "LXP_VERSION": CORE.config["esphome"].get(CONF_PROJECT, {}).get(CONF_VERSION),
     }
     options = "".join(f"window.{name}={json.dumps(value)};\n" for name, value in options.items())
 
     script = _icon_preload() + _registers() + sections + options + _v3_app()
-    _add_gzipped("LXP_WEBUI_APP", script)
+    add_gzipped("LXP_WEBUI_APP", script)
     colors = CORE.relative_config_path(config[CONF_COLORS])
-    _add_gzipped("LXP_WEBUI_COLORS", colors.read_text("utf-8"))
+    add_gzipped("LXP_WEBUI_COLORS", colors.read_text("utf-8"))
     own_script = CORE.relative_config_path(config[CONF_SCRIPT])
     # Before the script, which needs them right away.  Each line only has the sensors that there are.
     series = [{k: sign for k, sign in terms.items() if k in config} for terms in page["series"]]
@@ -489,4 +490,4 @@ async def to_code(config):
         f"window.LXP_OVERVIEW={json.dumps(config[CONF_OVERVIEW])};"
         f"window.LXP_SERIES={json.dumps(series, separators=(',', ':'))};\n"
     )
-    _add_gzipped("LXP_WEBUI_SCRIPT", overview + own_script.read_text("utf-8"))
+    add_gzipped("LXP_WEBUI_SCRIPT", overview + own_script.read_text("utf-8"))

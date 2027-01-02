@@ -21,6 +21,9 @@ For every agent and human here.
   PyYAML and a checkout of lxp-firmware) and commit what it changes in `common/webui/restore/`.  After that, or after editing
   `common/webui/backup.js`, run `node tools/test_backup.mjs`.  If you have the factory images (`../lxp-factory`), also run
   `node tools/test_backup_bench.mjs` for `18kpv`, `12000xp` and `6000xp`, which restores a backup on the emulated inverters.
+* **After editing `common/webui/update.js` or `common/components/lxp_updater/`, run `node tools/test_update.mjs` and
+  `python3 tools/test_updater.py`** (it needs g++).  The page and the dongle check the same things, so change both.  For more than wording, also run `make test-dongle-upgrade` in lxp-firmware.  Never commit a firmware
+  file of the maker's, or part of one: `common/webui/update/known.json` has only checksums, which `tools/known_firmware.mjs` makes.
 * **Raise the version with every change to the firmware**: `project: version:` in `common/core.yaml`, by 0.01
   (1.02, 1.03, ... 1.10), in the same commit or pull request.  Once per pull request is enough, however many commits it
   has.  Check `main` again just before merging: if it already has your number, take the next one.  A change

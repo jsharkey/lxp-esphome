@@ -161,6 +161,11 @@ dialog button[value=""] { color: var(--text); background: none; border-color: va
 .tabs a { color: var(--bar-link); padding: 9px 18px; text-decoration: none; border-radius: 6px 6px 0 0; }
 .tabs a:hover { color: var(--bar-text); }
 .tabs a[aria-current] { background: var(--page); color: var(--text); font-weight: 600; }
+/* Four tabs, with Backup and Update, on a phone. */
+@media (max-width: 480px) {
+  .tabs { gap: 2px; padding: 0 6px; }
+  .tabs a { padding: 9px 8px; }
+}
 .topics { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 8px 0; }
 .topics a {
   color: var(--text); background: var(--card); border: 1px solid var(--line);
@@ -270,37 +275,46 @@ dialog button[value=""] { color: var(--text); background: none; border-color: va
 #overview .card table { margin: 0; }
 #overview .scroll { overflow-x: auto; }
 
-/* ---- Backup, added by backup.js ---- */
+/* ---- Backup and Update, added by backup.js and update.js ---- */
 
-#backup { padding: 12px 8px 0; color: var(--text); max-width: 900px; margin: 0 auto; font-size: 15px; line-height: 1.45; }
-#backup .panel { background: var(--card); border: 1px solid var(--line); border-radius: 6px; margin: 0 0 12px; padding: 12px 14px; }
-#backup h2 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
-#backup h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
-#backup h4 { margin: 0; font-size: 14px; font-weight: 600; }
-#backup p { margin: 0 0 10px; }
-#backup small { font-size: 12px; font-weight: 400; color: var(--muted); }
-#backup .warn, #backup .problem { color: var(--text); border-left: 4px solid var(--warning); padding-left: 8px; }
-#backup .problem { border-color: var(--fault); }
-#backup .problem:empty, #backup .job:empty { display: none; }
-#backup .job { font-weight: 600; }
-#backup button { border: 1px solid var(--accent); border-radius: 4px; cursor: pointer; font-family: inherit; min-height: 36px; }
-#backup button.second { color: var(--text); background: none; border-color: var(--line); }
-#backup button:disabled { opacity: .5; cursor: default; }
-#backup input[type=checkbox] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
-#backup input[type=file] { max-width: 100%; box-sizing: border-box; padding: 6px; font-family: inherit; font-size: 15px; }
-#backup .check { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; }
-#backup .stage summary { cursor: pointer; font-weight: 600; }
-#backup .stage summary small, #backup h3 small { margin-left: 10px; }
-#backup .stage.active { border: 2px solid var(--accent); }
-#backup .group { border: 1px solid var(--line); border-radius: 6px; margin: 10px 0; overflow: hidden; }
-#backup .grouphead { display: flex; align-items: center; gap: 10px; padding: 4px 10px; min-height: 36px; background: var(--row); }
-#backup .grouphead button { margin-left: auto; padding: 3px 10px; min-height: 30px; }
-#backup .row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-top: 1px solid var(--line); }
-#backup label.row { cursor: pointer; }
-#backup .row .name { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
-#backup .row small { display: block; }
-#backup .row small.warn { color: var(--text); margin-top: 3px; }
-#backup .row .values { flex: 0 1 auto; max-width: 50%; text-align: right; overflow-wrap: anywhere; }
-#backup .actions { margin-top: 10px; }
-#backup dialog.wide { width: min(520px, 86vw); max-height: 85vh; overflow: auto; box-sizing: border-box; }
-#backup dialog ul { margin: 0 0 16px; padding-left: 20px; }
+.tool { padding: 12px 8px 0; color: var(--text); max-width: 900px; margin: 0 auto; font-size: 15px; line-height: 1.45; }
+.tool .panel { background: var(--card); border: 1px solid var(--line); border-radius: 6px; margin: 0 0 12px; padding: 12px 14px; }
+.tool h2 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
+.tool h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.tool h4 { margin: 0; font-size: 14px; font-weight: 600; }
+.tool p { margin: 0 0 10px; }
+.tool small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.tool .warn, .tool .problem { color: var(--text); border-left: 4px solid var(--warning); padding-left: 8px; }
+.tool .problem { border-color: var(--fault); }
+.tool .problem:empty, .tool .job:empty { display: none; }
+.tool .job { font-weight: 600; }
+.tool button { border: 1px solid var(--accent); border-radius: 4px; cursor: pointer; font-family: inherit; min-height: 36px; }
+.tool button.second { color: var(--text); background: none; border-color: var(--line); }
+.tool button:disabled { opacity: .5; cursor: default; }
+.tool input[type=checkbox] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.tool input[type=file] { max-width: 100%; box-sizing: border-box; padding: 6px; font-family: inherit; font-size: 15px; }
+.tool .check { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; }
+.tool .stage summary { cursor: pointer; font-weight: 600; }
+.tool .stage summary small, .tool h3 small { margin-left: 10px; }
+.tool .stage.active { border: 2px solid var(--accent); }
+.tool .group { border: 1px solid var(--line); border-radius: 6px; margin: 10px 0; overflow: hidden; }
+.tool .grouphead { display: flex; align-items: center; gap: 10px; padding: 4px 10px; min-height: 36px; background: var(--row); }
+.tool .grouphead button { margin-left: auto; padding: 3px 10px; min-height: 30px; }
+.tool .row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-top: 1px solid var(--line); }
+.tool label.row { cursor: pointer; }
+.tool .row .name { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.tool .row small { display: block; }
+.tool .row small.warn { color: var(--text); margin-top: 3px; }
+.tool .row .values { flex: 0 1 auto; max-width: 50%; text-align: right; overflow-wrap: anywhere; }
+.tool .actions { margin-top: 10px; }
+.tool dialog.wide { width: min(520px, 86vw); max-height: 85vh; overflow: auto; box-sizing: border-box; }
+.tool dialog ul { margin: 0 0 16px; padding-left: 20px; }
+/* Update only */
+#update .facts { border-collapse: collapse; margin: 0 0 12px; }
+#update .facts th { text-align: left; vertical-align: top; font-weight: 400; color: var(--muted); padding: 3px 16px 3px 0; white-space: nowrap; }
+#update .facts td { padding: 3px 0; overflow-wrap: anywhere; }
+#update .facts input { width: 4em; padding: 5px 8px; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 4px; }
+#update progress { width: 100%; height: 14px; accent-color: var(--accent); margin: 0 0 6px; }
+#update dialog .warn { font-size: 14px; }
+#update dialog .check { font-size: 14px; color: var(--text); }
+#update dialog .check input { margin-top: 1px; }

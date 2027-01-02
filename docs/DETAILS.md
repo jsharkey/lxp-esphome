@@ -510,6 +510,102 @@ What it doesn't show:
 * On the 18kPV the restarts were made by the test, where lxp-firmware's analysis says that one follows.
 * Inverters in parallel, a backup from another firmware version, a lost connection halfway, the 18kPV's weekly schedule, the XR 60 and the GridBOSS weren't tried.
 
+## Firmware update
+
+⚠️ **Experimental, and never tried on a real unit.**  A failed update can leave the inverter out of service until the maker repairs it,
+and your warranty may not cover that.  EG4's own app is the usual way.
+
+It adds an *Update* tab to the web interface, which installs one of the maker's firmware files on the inverter, for its ARM
+(communication) or its DSP (power control).  It's off unless you set `experimental_firmware_update: true` in `dongle.yaml` and flash,
+with `web_interface: true`.  On the 12000XP, 6000XP and 18kPV it can also update [EG4 batteries](#battery-firmware), through the inverter.
+Set it back to false when you're done.  With `settings_read_only: true` it only checks files.
+It can't be combined with `experimental_offgrid_simulation`.
+
+**You need the file yourself**: none come with this project.  For the inverter it only takes the maker's `.hex` files.  Those leave out the addresses that they have nothing for, and
+the dongle doesn't send packets for them either.  The maker's `.bin` files for the ARM have zeros there instead, which could overwrite something that the inverter keeps there.
+A `.hex` file that someone made from such a `.bin` has the same problem, so on the 18kPV (ARM 1E and newer) and XR 60, an ARM file without any gaps is
+refused.  For the XR 60's ARM we have only seen `.bin` files, so there is nothing to install yet.
+
+**What it checks**, first in the browser and then again on the dongle:
+
+* That the file is whole, and is for your model and for the ARM or DSP: by its addresses, and by the marks that the maker puts in it.  On the 18kPV
+  also which of the two DSP chips it's for (Para075 or Para375).  Files for screens, bootloaders and other models are refused.
+* That the inverter says it is that model.
+* The version.  The same one that the inverter has is allowed.  Refused are older ones, a DSP version that needs a
+  newer ARM first, and the 18kPV's step from ARM 1C or older to 1E or newer, which needs a new bootloader that only the maker's app installs.
+* Whether we know the file.  For an unknown one, the version comes from its name or from you, and you have to confirm that.
+
+**What happens**: the page copies the file to the dongle, which then sends it over RS485 on its own, in about 2 to 6 minutes.  You can close the page.
+Until the last packet is there, nothing on the inverter changes, and *Stop* works.  Then the inverter installs it, which can take up to 25 minutes, and the
+loads may lose power.  Readings stand still meanwhile, and settings that you change aren't sent.
+
+**Before you start**:
+
+* Save the settings ([backup](#backup-and-restore), or a photo of each screen).  Some versions reset some of them: on the 18kPV, going from ARM 25 or
+  older to 26 or newer resets the generator windows.
+* Get both files if the ARM and DSP belong together, and install the ARM first.  On the 12000XP, ARM 07 belongs with DSP 09: until both are there, it treats
+  every battery as lead-acid.
+* Make sure that nothing switches the inverter off, and that no other app or cloud is updating it.
+* With inverters in parallel, follow the maker's steps, and update all of them.
+
+**If it fails** before the install, the inverter keeps its old version, and you can start again.  In emulation, a 12000XP, 6000XP and 18kPV that lost power during the
+install all recovered.  The ARM went on by itself.  The DSP waited, with version 00, until the file was sent again; on the 18kPV the ARM sent it again by itself.
+We don't know that for the XR 60 and GridBOSS.
+
+**How it has been tested**: only in emulation, never on a real inverter.  A browser installed the files through the *Update* tab of the dongle's real firmware, which
+ran in an ESP32 emulator.  A simulated RS485 line at 19200 baud joined it to the factory ARM and DSP firmware, each with its own bootloader.
+
+| Model | Installed through the *Update* tab | Also installed, with a script in place of the dongle |
+|---|---|---|
+| 12000XP | ceaa-0608 to ARM 07, then DSP 09 | ARM 03 to 07, DSP 03 to 09 |
+| 18kPV | eAAB-2728 to ARM 2A, then DSP 2B | ARM 1E to 2A, DSP 0E to 2B |
+| 6000XP | ccaa-1414 to ARM 15, then DSP 15 | ARM 0A to 15, DSP 0A to 15 |
+| XR 60 | not tried.  Its firmware accepted a whole DSP file | |
+| GridBOSS | not tried.  Its firmware accepted a whole ARM file; we have no DSP file for it | |
+
+In each of these:
+
+* both chips then held exactly what is in the maker's file, every part was erased once, and the bootloaders were unchanged
+* the inverter, the web page and the *Firmware version* entity said the new version, and the inverter still did after a power cut
+* a file for another model was refused.  The 12000XP's DSP 09 was refused until ARM 07 was there
+* the first file was installed once more over a line that lost or damaged frames, with a dongle that lost power on the way.  When the update was
+  started again, it went on where it was
+
+What this can't show is how real chips, wiring, Wi-Fi and power behave.  Some parts had to be assumed, such as the 18kPV's first ARM bootloader and the flash routines inside the
+6000XP's DSP, as we don't have them.  The test is in lxp-firmware, with what it needs and assumes: [Through lxp-esphome's Update
+page](https://github.com/jsharkey/lxp-firmware/blob/main/docs/43-firmware-update-bootloader.md#through-lxp-esphomes-update-page).
+
+### Battery firmware
+
+⚠️ **Never tried on a real battery either.**  A failed update can leave the battery off until the maker repairs it.
+
+On the 12000XP (from ARM 06), 6000XP (from ARM 14) and 18kPV (from ARM 17), the *Update* tab also takes EG4's `.bin` files for its 48 V batteries, such as
+`BATT_LL100-Z02T19.bin`.  These have no gaps to fill, so the reason to refuse `.bin` files for the inverter doesn't apply.  Keep the maker's file name:
+if the file isn't on our list, the name is the only thing that says which battery it's for.  Other makers' battery files are refused.
+
+The dongle sends the file to the inverter in about a minute, and the inverter passes it on over the battery's CAN cable in about 3 minutes.  The battery
+has to be set up as a lithium battery with EG4's or Lux's protocol, or the inverter refuses the file and nothing happens.
+
+**What it checks**: the dongle asks the battery first, through the inverter.  The file has to be of the same series (Z02 or Z03) and size (about 100 Ah, or
+280 Ah and more), and not older than what the battery has.  A battery that doesn't say its version is refused, unless this same file was sent to it before and it
+never said that it runs it: then it may be waiting for the rest.
+
+**What it can't check**:
+
+* Models of the same series and size can't be told apart, such as IN280 and AW280.  Make sure that the file is for yours.
+* It updates the battery that the inverter's cable goes to.  We don't know whether that one passes the update on to others in the stack.
+
+**Before you start**: the battery may switch off during the update, so the inverter needs power from the grid or a generator.  Off grid, everything can go
+dark, the dongle too.  Don't switch off the inverter or the battery until it's done.
+
+**If it fails**, leave the inverter on and send the same file again.  An EG4 battery has a bootloader that takes the file, but we have never seen that part of
+its firmware, so we don't know how well it recovers.
+
+**What has been tried**, all in emulation: the dongle's own code sent whole files through the factory firmware of the 12000XP (ARM 06 and 07), 6000XP (ARM 15) and
+18kPV (ARM 2A), to the factory firmware of a battery (IN280, AW280 or LL100).  The battery took the first message and restarted into its bootloader.  A stand-in for
+that bootloader then got every byte, and the dongle saw the new version.  When the battery went silent halfway, the update failed, and sending the file again worked.
+For the Z03 files (LA100, EC100 and WM314) we only read the code.  An LP100 didn't tell the inverter its version, so the dongle refuses to update one.
+
 ## Read-only settings
 
 With `settings_read_only: true` in `dongle.yaml`, the only registers ever written are the
@@ -606,6 +702,8 @@ Experiments aren't groups: `dongle.yaml` turns them on, never a model.  Each is 
 * `experimental_arc_fault_guard`, 12000XP with ceaa-07xx only ([above](#arc-fault-guard)).  Its rule is in `common/arc_fault_guard.h`.
 * `experimental_backup_restore`, all models ([above](#backup-and-restore)).  Its page is `common/webui/backup.js`, and what that
   knows about each setting is in `common/webui/restore/`, which `tools/restore_data.py` makes.
+* `experimental_firmware_update`, all models ([above](#firmware-update)).  Its page is `common/webui/update.js`, and the sending is in
+  `common/components/lxp_updater`.
 
 Some of them need a word more:
 
@@ -649,6 +747,12 @@ directories side by side, as they are here, since the includes are relative.
   factory's firmware ([above](#how-it-was-tested)).  Needs `../lxp-firmware` with its emulator, and the factory images, which
   aren't public.  1 to 2 minutes on the XPs, 5 to 10 on the 18kPV.  `--all` adds the battery type and what else needs standby,
   `--firmware ARM DSP` picks other versions.
+* `node tools/test_update.mjs`: tests how the update page reads firmware files, with made-up ones.
+* `python3 tools/test_updater.py`: tests the dongle's side of a firmware update against a simulated inverter and battery.  It needs g++.
+* `make test-dongle-upgrade` in lxp-firmware, by hand, when the updater changes: the whole way from a browser to both chips of a factory inverter
+  ([how it has been tested](#firmware-update)).  It needs the maker's files.
+* `node tools/known_firmware.mjs ../lxp-factory --check`: the checksums of the maker's files are up to date.  Without `--check` it makes
+  them again.  It needs the private lxp-factory.
 
 ## Web interface
 
@@ -669,6 +773,10 @@ directories side by side, as they are here, since the includes are relative.
 * `common/webui/backup.js` (served by `lxp_webui`, only with `experimental_backup_restore`): the *Backup* tab.  It does all the thinking.
   The dongle only reads a range of registers or writes one, as jobs: `/webui/registers` starts one and `/webui/job` says how it went.
   A write says what the register held, and is refused if that has changed.
+* `common/webui/update.js` and `common/components/lxp_updater` (only with `experimental_firmware_update`): the *Update* tab.  The page reads the
+  maker's file and makes packets of it.  `lxp_updater` keeps them in the flash where the dongle's own next update would go, so until then the dongle
+  has no older version of itself to go back to.  `update_core.h` checks them again and has the protocol.  While it sends, from a task of its
+  own, the Modbus hub's loop is off.  `common/webui/update/known.json` has checksums and versions of the maker's files, never the files.
 
 The history is 288 samples, each a 5-minute average, for an inverter's PV, battery, grid, load, AC couple (plus generator on
 the 18kPV) and SOC.  Time when the inverter didn't answer shows as a gap.  As in the Monitor Center's graph, battery

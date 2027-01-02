@@ -128,7 +128,7 @@ function md5(text) {
 // Sends a change.  The header is that of an HTTP digest login: a hash of the password and of this very
 // request, never the password itself.  The browser's own login would do the same, but a phone's sign-in
 // page can't show it.  ESPHome doesn't keep track of nonces, so there's no need to ask it for one.
-async function post(path) {
+async function post(path, body) {
   const { pathname, search } = new URL(path, location);
   const uri = pathname + search;
   const realm = "lxp", nc = "00000001", qop = "auth";
@@ -138,10 +138,12 @@ async function post(path) {
   return fetch(uri, {
     method: "POST",
     headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
+      // The device takes a form as a whole, and anything else in pieces.
+      "Content-Type": body ? "application/octet-stream" : "application/x-www-form-urlencoded",
       Authorization: `Digest username="admin", realm="${realm}", nonce="${nonce}", uri="${uri}", `
         + `qop=${qop}, nc=${nc}, cnonce="${cnonce}", response="${response}"`,
     },
+    body,
     signal: AbortSignal.timeout(10000),
   });
 }
@@ -468,7 +470,9 @@ const tabs = html("nav", { class: "tabs", "aria-label": "Views" });
 const topics = html("nav", { class: "topics", "aria-label": "Topics" });
 const chosen = () => decodeURIComponent(location.hash.slice(1));
 const BACKUP = "Backup"; // the page of webui/backup.js, if it's built in
+const UPDATE = "Update"; // the same for webui/update.js
 let backup = null;
+let update = null; // the same for the Update page
 let lastTopic = null; // where Advanced opens again
 const entityOf = new WeakMap(); // by row
 // The settings, when built with settings_read_only.  The one button left, for the clock, still works.
@@ -531,16 +535,19 @@ function drawTabs(app) {
   const topic = chosen();
   const onBackup = Boolean(backup) && topic === BACKUP;
   if (backup) backup.hidden = !onBackup;
+  const onUpdate = Boolean(update) && topic === UPDATE;
+  if (update) update.hidden = !onUpdate;
+  const onPage = onBackup || onUpdate;
   // An unknown topic, such as an old bookmark, shows everything.
   const current = topic && (all.includes(topic) ? topic : ALL);
-  if (current && !onBackup) lastTopic = current;
+  if (current && !onPage) lastTopic = current;
   overview.hidden = Boolean(current);
-  main.hidden = topics.hidden = !current || onBackup;
-  drawBasis(list, onBackup ? null : current);
-  readOnly.hidden = !current || onBackup || !globalThis.LXP_READ_ONLY;
+  main.hidden = topics.hidden = !current || onPage;
+  drawBasis(list, onPage ? null : current);
+  readOnly.hidden = !current || onPage || !globalThis.LXP_READ_ONLY;
   drawLinks(tabs, [
-    ["Overview", "", !current], ["Advanced", lastTopic ?? all[0] ?? ALL, Boolean(current) && !onBackup],
-    ...(backup ? [["Backup", BACKUP, onBackup]] : [])]);
+    ["Overview", "", !current], ["Advanced", lastTopic ?? all[0] ?? ALL, Boolean(current) && !onPage],
+    ...(backup ? [["Backup", BACKUP, onBackup]] : []), ...(update ? [["Update", UPDATE, onUpdate]] : [])]);
   drawLinks(topics, [...all, ALL].map(name => [name, name, name === current]));
 
   for (const entity of list.entities) {
@@ -809,6 +816,19 @@ if (globalThis.LXP_BACKUP) {
     overview.after(backup);
   } catch (error) {
     console.error("No backup page:", error);
+  }
+}
+if (globalThis.LXP_UPDATE) {
+  try {
+    const { startUpdate } = await import("/webui/update.js");
+    update = startUpdate({
+      html, post, readOnly: globalThis.LXP_READ_ONLY,
+      signIn: async () => password !== null || ask(() => "Updating the firmware needs the password.", "Continue",
+        () => "/webui/update/login"),
+    });
+    overview.after(update);
+  } catch (error) {
+    console.error("No update page:", error);
   }
 }
 const list = app.shadowRoot.querySelector("esp-entity-table");

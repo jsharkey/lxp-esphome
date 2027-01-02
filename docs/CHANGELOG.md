@@ -6,6 +6,14 @@ interface, in Home Assistant's device info and in the log.  Dates are when the v
 ⚠️ marks a change that you may have to act on, such as an entity that was removed or replaced.
 Versions like FAAB-20xx are the inverter's own firmware, shown in *Firmware version*.
 
+## 1.25 (2027-01-02)
+
+* All models: an experimental [firmware update](DETAILS.md#firmware-update), as an *Update* tab in the web interface.  It takes one of the maker's
+  `.hex` firmware files for the inverter's ARM or DSP, checks that it's for your model and fits what the inverter has, and installs it.  Off unless
+  you set `experimental_firmware_update: true`.  On the 12000XP, 6000XP and 18kPV it also takes EG4's `.bin` files for
+  [batteries](DETAILS.md#battery-firmware), which the inverter passes on to the battery that it's connected to.  ⚠️ It has only been tried in emulation, never on a real unit, and a failed update can leave the
+  inverter or battery out of service until the maker repairs it.
+
 ## 1.24 (2027-01-02)
 
 Fixes to the experimental [backup and restore](DETAILS.md#backup-and-restore), found by [testing it](DETAILS.md#how-it-was-tested) on
